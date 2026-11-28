@@ -8,7 +8,7 @@ using Verse.AI;
 
 namespace MemorialDirector
 {
-    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic }
+    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season }
 
     /// <summary>
     /// 所有剧本指令：每个指令都有“检查”（开拍前）和“执行”（到点时）两部分。
@@ -30,6 +30,10 @@ namespace MemorialDirector
             { "登场", CommandKind.Enter },
             { "退场", CommandKind.Exit },
             { "换义肢", CommandKind.Prosthetic },
+            { "清场", CommandKind.Clear },
+            { "地形", CommandKind.Terrain },
+            { "种植", CommandKind.Plant },
+            { "季节", CommandKind.Season },
         };
 
         static readonly Dictionary<string, string> prosthetics = new Dictionary<string, string>
@@ -53,6 +57,10 @@ namespace MemorialDirector
             { CommandKind.Enter, new[] { "角色", "到", "面向" } },
             { CommandKind.Exit, new[] { "角色" } },
             { CommandKind.Prosthetic, new[] { "角色", "类型", "部位" } },
+            { CommandKind.Clear, new[] { "区域", "保留植物" } },
+            { CommandKind.Terrain, new[] { "区域", "类型" } },
+            { CommandKind.Plant, new[] { "区域", "植物", "密度", "种子" } },
+            { CommandKind.Season, new[] { "季节" } },
         };
 
         /// <summary>检查时用：剧本里每个 &lt;登场&gt; 的角色名 → 最早登场的时刻。</summary>
@@ -162,6 +170,28 @@ namespace MemorialDirector
 
                 case CommandKind.Exit:
                     RequirePawn(c, "角色", map, Err);
+                    break;
+
+                case CommandKind.Clear:
+                    SetDressing.CheckRect(c, map, Err);
+                    break;
+
+                case CommandKind.Terrain:
+                    SetDressing.CheckRect(c, map, Err);
+                    if (SetDressing.FindTerrain(c.Get("类型")) == null)
+                        Err($"找不到地形“{c.Get("类型")}”。可以写：{SetDressing.TerrainNames}，或地形的英文 defName。");
+                    break;
+
+                case CommandKind.Plant:
+                    SetDressing.CheckRect(c, map, Err);
+                    if (SetDressing.FindPlant(c.Get("植物")) == null)
+                        Err($"找不到植物“{c.Get("植物")}”。可以写：{SetDressing.PlantNames}，或植物的英文 defName。");
+                    if (c.Has("密度") && (!float.TryParse(c.Get("密度"), NumberStyles.Float, CultureInfo.InvariantCulture, out float d) || d < 0f || d > 1f))
+                        Err("密度 要写 0 到 1 之间的小数，例如 0.3。");
+                    break;
+
+                case CommandKind.Season:
+                    if (!SetDressing.TryParseSeason(c.Get("季节"), out _)) Err("季节 只能写：春、夏、秋、冬。");
                     break;
 
                 case CommandKind.Prosthetic:
@@ -308,6 +338,11 @@ namespace MemorialDirector
                     if (p != null) ActorFactory.Remove(p);
                     break;
                 }
+
+                case CommandKind.Clear: SetDressing.Clear(c, map); break;
+                case CommandKind.Terrain: SetDressing.Terrain(c, map); break;
+                case CommandKind.Plant: SetDressing.Plant(c, map); break;
+                case CommandKind.Season: SetDressing.SetSeason(c, map); break;
 
                 case CommandKind.Prosthetic:
                 {

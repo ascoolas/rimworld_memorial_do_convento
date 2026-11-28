@@ -16,6 +16,10 @@
   </modDependencies>
   <loadAfter>
     <li>brrainz.harmony</li>
+    <li>OskarPotocki.VanillaFactionsExpanded.Core</li>
+    <li>VanillaExpanded.VHE</li>
+    <li>OskarPotocki.VFE.Medieval2</li>
+    <li>void.charactereditor</li>
   </loadAfter>
   <description>把 RimWorld 当成木偶剧场：按剧本文件自动调度角色走位、朝向、镜头、天气和时刻，用于拍摄《修道院纪事》系列视频。
 

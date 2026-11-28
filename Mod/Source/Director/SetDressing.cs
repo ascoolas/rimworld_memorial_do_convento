@@ -1,0 +1,149 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using RimWorld;
+using Verse;
+
+namespace MemorialDirector
+{
+    /// <summary>
+    /// 布景指令：清场、地形、种植、季节。可以写成单独的“布景剧本”，在任意地图上一键把布景搭好，然后存档。
+    /// </summary>
+    public static class SetDressing
+    {
+        static readonly Dictionary<string, string> terrainAlias = new Dictionary<string, string>
+        {
+            { "土路", "PackedDirt" },
+            { "泥土", "Soil" },
+            { "沃土", "SoilRich" },
+            { "沙地", "Sand" },
+            { "砾石", "Gravel" },
+            { "泥地", "Mud" },
+            { "苔藓", "MossyTerrain" },
+        };
+
+        static readonly Dictionary<string, string> plantAlias = new Dictionary<string, string>
+        {
+            { "草", "Plant_Grass" },
+            { "高草", "Plant_TallGrass" },
+            { "灌木", "Plant_Bush" },
+            { "荆棘", "Plant_Brambles" },
+            { "蒲公英", "Plant_Dandelion" },
+            { "橡树", "Plant_TreeOak" },
+            { "松树", "Plant_TreePine" },
+            { "杨树", "Plant_TreePoplar" },
+            { "橄榄树", "Plant_TreeOlive" },
+        };
+
+        static readonly Dictionary<string, Season> seasons = new Dictionary<string, Season>
+        {
+            { "春", Season.Spring }, { "夏", Season.Summer }, { "秋", Season.Fall }, { "冬", Season.Winter },
+        };
+
+        public static string TerrainNames => string.Join("、", terrainAlias.Keys);
+        public static string PlantNames => string.Join("、", plantAlias.Keys);
+
+        // 区域写法：x1,z1,x2,z2（两个对角）
+        public static bool TryParseRect(string text, out CellRect rect)
+        {
+            rect = CellRect.Empty;
+            if (text == null) return false;
+            var p = text.Replace('，', ',').Split(',');
+            if (p.Length != 4) return false;
+            var n = new int[4];
+            for (int i = 0; i < 4; i++)
+                if (!int.TryParse(p[i].Trim(), out n[i])) return false;
+            rect = CellRect.FromLimits(Math.Min(n[0], n[2]), Math.Min(n[1], n[3]), Math.Max(n[0], n[2]), Math.Max(n[1], n[3]));
+            return true;
+        }
+
+        public static TerrainDef FindTerrain(string name)
+        {
+            if (name == null) return null;
+            name = name.Trim();
+            if (terrainAlias.TryGetValue(name, out var d)) name = d;
+            return DefDatabase<TerrainDef>.GetNamedSilentFail(name);
+        }
+
+        public static ThingDef FindPlant(string name)
+        {
+            if (name == null) return null;
+            name = name.Trim();
+            if (plantAlias.TryGetValue(name, out var d)) name = d;
+            var def = DefDatabase<ThingDef>.GetNamedSilentFail(name);
+            return def != null && def.plant != null ? def : null;
+        }
+
+        public static bool TryParseSeason(string text, out Season s) => seasons.TryGetValue(text?.Trim() ?? "", out s);
+
+        public static void CheckRect(Cue c, Map map, Action<string> err)
+        {
+            if (!c.Has("区域")) { err("缺少 区域=\"x1,z1,x2,z2\"（矩形的两个对角）。"); return; }
+            if (!TryParseRect(c.Get("区域"), out var r)) { err($"区域 \"{c.Get("区域")}\" 写得不对，要写四个数：x1,z1,x2,z2。"); return; }
+            if (!r.Overlaps(CellRect.WholeMap(map))) err($"区域 {c.Get("区域")} 完全在地图外。地图大小是 {map.Size.x}×{map.Size.z}。");
+        }
+
+        static CellRect Rect(Cue c, Map map)
+        {
+            TryParseRect(c.Get("区域"), out var r);
+            return r.ClipInsideMap(map);
+        }
+
+        /// <summary>清场：清掉区域里的一切（树、石头、建筑、物品、污渍、屋顶、积雪），只留人和动物。</summary>
+        public static void Clear(Cue c, Map map)
+        {
+            bool keepPlants = c.Get("保留植物") == "是";
+            foreach (var cell in Rect(c, map))
+            {
+                foreach (var t in cell.GetThingList(map).ToList())
+                {
+                    if (t is Pawn || t.Destroyed) continue;
+                    if (keepPlants && t is Plant) continue;
+                    t.Destroy(DestroyMode.Vanish);
+                }
+                map.roofGrid.SetRoof(cell, null);
+                map.snowGrid.SetDepth(cell, 0f);
+            }
+        }
+
+        public static void Terrain(Cue c, Map map)
+        {
+            var def = FindTerrain(c.Get("类型"));
+            if (def == null) return;
+            foreach (var cell in Rect(c, map)) map.terrainGrid.SetTerrain(cell, def);
+        }
+
+        /// <summary>种植：按密度在区域里随机种上成熟的植物。同一个种子每次种出来一模一样。</summary>
+        public static void Plant(Cue c, Map map)
+        {
+            var def = FindPlant(c.Get("植物"));
+            if (def == null) return;
+            float density = 0.3f;
+            if (c.Has("密度")) float.TryParse(c.Get("密度"), NumberStyles.Float, CultureInfo.InvariantCulture, out density);
+            int seed = c.Has("种子") && int.TryParse(c.Get("种子"), out var s) ? s : c.line;
+            var rng = new Random(seed);
+            foreach (var cell in Rect(c, map))
+            {
+                double roll = rng.NextDouble();
+                float growth = 0.75f + (float)rng.NextDouble() * 0.25f;
+                if (roll >= density) continue;
+                if (cell.GetPlant(map) != null || cell.GetEdifice(map) != null) continue;
+                if (cell.GetFirstPawn(map) != null) continue;
+                if (!PlantUtility.CanEverPlantAt(def, cell, map, false, false)) continue;
+                var plant = (Plant)ThingMaker.MakeThing(def);
+                plant.Growth = growth;
+                GenSpawn.Spawn(plant, cell, map);
+            }
+        }
+
+        /// <summary>季节：把日期往后拨，直到地图所在地进入这个季节（不会倒回去）。</summary>
+        public static void SetSeason(Cue c, Map map)
+        {
+            if (!TryParseSeason(c.Get("季节"), out var target)) return;
+            var tm = Find.TickManager;
+            for (int day = 0; day < 60 && GenLocalDate.Season(map) != target; day++)
+                tm.DebugSetTicksGame(tm.TicksGame + GenDate.TicksPerDay);
+        }
+    }
+}
