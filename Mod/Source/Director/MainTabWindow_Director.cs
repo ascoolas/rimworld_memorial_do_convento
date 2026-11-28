@@ -116,8 +116,12 @@ namespace MemorialDirector
             var errors = script.Validate(Find.CurrentMap);
             if (errors.Count == 0)
             {
+                string rec = !DirectorMod.Settings.obsRecord ? "自动录制：关。"
+                    : Recorder.ShotIdOf(script) is string id
+                        ? $"自动录制：开拍后录成 {id}_t{Recorder.NextTake(id)}，存到 {Recorder.RawDirFor(id)}。"
+                        : "自动录制：认不出镜头号，这个剧本不录。";
                 Find.WindowStack.Add(new Dialog_MessageBox(
-                    $"“{script.name}”检查通过。\n\n共 {script.cues.Count} 条指令，时长 {script.Duration}。"));
+                    $"“{script.name}”检查通过。\n\n共 {script.cues.Count} 条指令，时长 {script.Duration}。\n\n{rec}"));
             }
             else
             {

@@ -38,7 +38,7 @@ namespace MemorialDirector
 
         // ---------------- 镜头号 ----------------
 
-        static readonly Regex shotRx = new Regex(@"E(\d{1,2})\D*?SH(\d+[A-Za-z]?)", RegexOptions.IgnoreCase);
+        static readonly Regex shotRx = new Regex(@"E(\d{1,2}).*?SH(\d+[A-Za-z]?)", RegexOptions.IgnoreCase);
 
         /// <summary>剧本的镜头号，例如 E01_SH60。剧本根元素写了 镜头号="…" 就用它，否则从剧本名称或文件名里认。认不出就返回 null（不录制，比如布景剧本）。</summary>
         public static string ShotIdOf(Script script)
@@ -95,7 +95,8 @@ namespace MemorialDirector
             var id = ShotIdOf(script);
             if (id == null)
             {
-                Messages.Message($"[导演] “{script.name}”没有镜头号（如 E01-S06-SH60），这次不录制。", MessageTypeDefOf.NeutralEvent, false);
+                // 截图模式下右上角消息看不见，所以用弹窗提醒；剧本照常开拍
+                Find.WindowStack.Add(new Dialog_MessageBox($"[导演] “{script.name}”的名称里认不出镜头号（如 E01-S06-SH60），这条不录制，剧本照常播放。\n\n如果这是正式镜头，请在剧本根元素上写 镜头号=\"E01_SH60\"。"));
                 return false;
             }
             shot = id;
