@@ -37,6 +37,14 @@ namespace MemorialDirector
 
         public string DisplayName => !string.IsNullOrEmpty(nick) ? nick : first;
 
+        /// <summary>卡名 = 文件名（不含 .xml），例如“巴尔塔萨-39”。同一个角色的不同年龄版本靠卡名区分。</summary>
+        public string Id => string.IsNullOrEmpty(path) ? DisplayName : Path.GetFileNameWithoutExtension(path);
+
+        /// <summary>两张卡是不是同一个角色（不同年龄版本）：昵称或全名相同。</summary>
+        public bool SameCharacter(ActorCard o) =>
+            o != null && (string.Equals(DisplayName, o.DisplayName, StringComparison.OrdinalIgnoreCase)
+                       || string.Equals(FullName, o.FullName, StringComparison.OrdinalIgnoreCase));
+
         public bool Matches(string name)
         {
             name = name?.Trim();
@@ -199,7 +207,30 @@ namespace MemorialDirector
                 .Select(ActorCard.Load).ToList();
         }
 
-        public static ActorCard Find(string name) => LoadAll().FirstOrDefault(c => c.Matches(name));
+        public static ActorCard Find(string name) => Find(name, out _);
+
+        /// <summary>
+        /// 按剧本里写的名字找演员卡：先按卡名（文件名）精确匹配，例如“巴尔塔萨-39”；
+        /// 找不到再按名/昵称/全名匹配，只有一张卡对得上才算找到，多张就报错让剧本写卡名。
+        /// </summary>
+        public static ActorCard Find(string name, out string error)
+        {
+            error = null;
+            name = name?.Trim();
+            if (string.IsNullOrEmpty(name)) { error = "角色名是空的。"; return null; }
+            var all = LoadAll();
+            var byId = all.FirstOrDefault(c => string.Equals(c.Id, name, StringComparison.OrdinalIgnoreCase));
+            if (byId != null) return byId;
+            var byName = all.Where(c => c.Matches(name)).ToList();
+            if (byName.Count == 1) return byName[0];
+            if (byName.Count > 1)
+            {
+                error = $"有 {byName.Count} 张演员卡都叫“{name}”：{string.Join("、", byName.Select(c => c.Id))}。请在 角色= 里写卡名（文件名）。";
+                return null;
+            }
+            error = $"演员库（Actors 文件夹）里没有“{name}”这张演员卡。";
+            return null;
+        }
     }
 
     public static class ActorFactory
@@ -377,6 +408,44 @@ namespace MemorialDirector
             p.Drawer.renderer.SetAllGraphicsDirty();
             PortraitsCache.SetDirty(p);
             return p;
+        }
+
+        /// <summary>
+        /// 按演员卡让角色出现在某个格子：
+        /// 这张卡的人已经在地图上 → 瞬移过去；同一角色的其他版本在地图上 → 先请下场再换上这一版；
+        /// 都没有 → 新生成。保证同一个角色同时只有一个版本在场。
+        /// </summary>
+        public static Pawn Place(ActorCard c, Map map, IntVec3 cell, Rot4 rot)
+        {
+            var stage = Stage.Instance;
+            var same = map.mapPawns.AllPawnsSpawned.Where(p => p.RaceProps.Humanlike && IsCharacter(p, c)).ToList();
+            // 已标记为这张卡的人；或者只有一个没标记过卡名的同名人（旧存档里放上去的），就沿用他/她
+            var exact = same.FirstOrDefault(p => stage?.CardOf(p) == c.Id)
+                     ?? (same.Count == 1 && stage?.CardOf(same[0]) == null ? same[0] : null);
+            foreach (var other in same)
+                if (other != exact) { stage?.Forget(other); Remove(other); }
+            if (exact != null)
+            {
+                Teleport(exact, cell, rot);
+                stage?.SetCard(exact, c.Id);
+                return exact;
+            }
+            var np = Spawn(c, map, cell, rot);
+            stage?.SetCard(np, c.Id);
+            return np;
+        }
+
+        /// <summary>地图上的这个人是不是这张卡所演的角色（任何版本）。</summary>
+        static bool IsCharacter(Pawn p, ActorCard c)
+        {
+            var tag = Stage.Instance?.CardOf(p);
+            if (tag != null)
+            {
+                if (tag == c.Id) return true;
+                var tagged = ActorLibrary.LoadAll().FirstOrDefault(x => x.Id == tag);
+                if (tagged != null) return tagged.SameCharacter(c);
+            }
+            return Commands.NameMatchesPublic(p, c.DisplayName) || Commands.NameMatchesPublic(p, c.FullName);
         }
 
         /// <summary>把角色移到某个格子（瞬移），用于“登场”时角色已经在地图上的情况。</summary>

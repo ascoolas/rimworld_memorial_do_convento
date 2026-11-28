@@ -143,8 +143,13 @@ namespace MemorialDirector
             foreach (var cue in cues)
             {
                 if (cue.kind != CommandKind.Enter || !cue.Has("角色")) continue;
-                var n = cue.Get("角色");
-                if (!Commands.plannedEntrances.ContainsKey(n)) Commands.plannedEntrances[n] = cue.tick;
+                var n = cue.Get("角色").Trim();
+                // 登场写卡名（巴尔塔萨-39）时，后面的指令写卡名或角色名（巴尔塔萨）都算已登场
+                var names = new List<string> { n };
+                var card = ActorLibrary.Find(n);
+                if (card != null) names.AddRange(new[] { card.Id, card.DisplayName, card.first, card.FullName });
+                foreach (var name in names)
+                    if (!string.IsNullOrEmpty(name) && !Commands.plannedEntrances.ContainsKey(name)) Commands.plannedEntrances[name] = cue.tick;
             }
             foreach (var cue in cues)
             {

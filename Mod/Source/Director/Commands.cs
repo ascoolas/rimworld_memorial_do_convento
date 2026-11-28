@@ -153,13 +153,10 @@ namespace MemorialDirector
                 case CommandKind.Enter:
                 {
                     if (!c.Has("角色")) { Err("缺少 角色。"); break; }
-                    var onMap = FindPawnRaw(c.Get("角色"), map, out _);
-                    if (onMap == null)
-                    {
-                        var card = ActorLibrary.Find(c.Get("角色"));
-                        if (card == null) Err($"地图上没有“{c.Get("角色")}”，演员库（Actors 文件夹）里也没有这张演员卡。");
-                        else foreach (var e in card.Check()) Err(e);
-                    }
+                    var card = ActorLibrary.Find(c.Get("角色"), out var cardErr);
+                    if (card != null) foreach (var e in card.Check()) Err(e);
+                    else if (FindPawnRaw(c.Get("角色"), map, out _) == null)
+                        Err($"地图上没有“{c.Get("角色")}”。{cardErr}");
                     if (!c.Has("到")) { Err("缺少 到=\"x,z\"。"); break; }
                     if (!TryParseCell(c.Get("到"), out var at)) Err("登场的 到 只能写坐标 x,z。");
                     else if (!at.InBounds(map)) Err($"坐标 {c.Get("到")} 在地图外。");
@@ -318,14 +315,11 @@ namespace MemorialDirector
                 {
                     TryParseCell(c.Get("到"), out var at);
                     var rot = c.Has("面向") ? directions[c.Get("面向")] : Rot4.South;
-                    var p = FindPawnRaw(c.Get("角色"), map, out _);
-                    if (p != null) ActorFactory.Teleport(p, at, rot);
-                    else
-                    {
-                        var card = ActorLibrary.Find(c.Get("角色"));
-                        if (card == null) return;
-                        p = ActorFactory.Spawn(card, map, at, rot);
-                    }
+                    // 有演员卡就按卡登场（同一角色的其他年龄版本会先下场）；没有卡就瞬移地图上已有的人
+                    var card = ActorLibrary.Find(c.Get("角色"));
+                    Pawn p = card != null ? ActorFactory.Place(card, map, at, rot) : FindPawnRaw(c.Get("角色"), map, out _);
+                    if (p == null) return;
+                    if (card == null) ActorFactory.Teleport(p, at, rot);
                     var st = stage.GetState(p);
                     st.ClearFacing();
                     st.faceDir = rot;
@@ -503,6 +497,10 @@ namespace MemorialDirector
             name = name?.Trim();
             if (string.IsNullOrEmpty(name)) { error = "角色名是空的。"; return null; }
 
+            // 先按卡名找（例如“巴尔塔萨-39”），再按名字找
+            var stage = Stage.Instance;
+            var byCard = map.mapPawns.AllPawnsSpawned.Where(p => string.Equals(stage?.CardOf(p), name, System.StringComparison.OrdinalIgnoreCase)).ToList();
+            if (byCard.Count == 1) return byCard[0];
             var matches = map.mapPawns.AllPawnsSpawned.Where(p => NameMatches(p, name)).ToList();
             if (matches.Count == 1) return matches[0];
             if (matches.Count > 1)
@@ -515,6 +513,8 @@ namespace MemorialDirector
             error = $"地图上找不到角色“{name}”。地图上的人有：{string.Join("、", known)}。";
             return null;
         }
+
+        public static bool NameMatchesPublic(Pawn p, string name) => !string.IsNullOrEmpty(name) && NameMatches(p, name.Trim());
 
         static bool NameMatches(Pawn p, string name)
         {

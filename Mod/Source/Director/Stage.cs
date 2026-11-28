@@ -37,6 +37,21 @@ namespace MemorialDirector
 
         public Stage(Game game) { }
 
+        // ---------- 地图上的人用的是哪张演员卡（随存档保存） ----------
+
+        Dictionary<string, string> cardByPawn = new Dictionary<string, string>();
+
+        public string CardOf(Pawn p) => p != null && cardByPawn.TryGetValue(p.ThingID, out var id) ? id : null;
+        public void SetCard(Pawn p, string cardId) { if (p != null) cardByPawn[p.ThingID] = cardId; }
+        public void Forget(Pawn p) { if (p != null) cardByPawn.Remove(p.ThingID); }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Collections.Look(ref cardByPawn, "actorCards", LookMode.Value, LookMode.Value);
+            if (cardByPawn == null) cardByPawn = new Dictionary<string, string>();
+        }
+
         public bool Running => runner != null;
 
         public ActorState GetState(Pawn p)

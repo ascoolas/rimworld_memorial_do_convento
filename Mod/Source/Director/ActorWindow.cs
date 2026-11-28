@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -57,7 +58,7 @@ namespace MemorialDirector
                 var r = new Rect(0f, i * 34f, view.width, 32f);
                 if (i % 2 == 0) Widgets.DrawLightHighlight(r);
                 var problems = c.Check(includeWarnings: true);
-                string label = $"{c.DisplayName}（{c.FullName}，{(c.gender == Gender.Female ? "女" : "男")}，{c.age:0} 岁）";
+                string label = $"{c.Id}（{c.FullName}，{(c.gender == Gender.Female ? "女" : "男")}，{c.age:0} 岁）";
                 if (problems.Count > 0) label = "<color=#ff9a6a>⚠</color> " + label;
                 Widgets.Label(new Rect(r.x + 6f, r.y + 6f, r.width - 220f, 26f), label);
                 if (problems.Count > 0) TooltipHandler.TipRegion(r, string.Join("\n", problems));
@@ -73,9 +74,8 @@ namespace MemorialDirector
         {
             var map = Find.CurrentMap;
             if (map == null) return;
-            var existing = Commands.FindPawnRaw(c.DisplayName, map, out _);
             var tp = new TargetingParameters { canTargetLocations = true, canTargetPawns = false, canTargetBuildings = false };
-            Messages.Message($"点击地图上的一个格子，让“{c.DisplayName}”出现在那里（右键取消）。", MessageTypeDefOf.NeutralEvent, false);
+            Messages.Message($"点击地图上的一个格子，让“{c.Id}”出现在那里（右键取消）。", MessageTypeDefOf.NeutralEvent, false);
             Find.Targeter.BeginTargeting(tp, t =>
             {
                 if (!t.Cell.InBounds(map) || !t.Cell.Standable(map))
@@ -83,8 +83,7 @@ namespace MemorialDirector
                     Messages.Message("这个格子站不了人。", MessageTypeDefOf.RejectInput, false);
                     return;
                 }
-                if (existing != null && existing.Spawned) ActorFactory.Teleport(existing, t.Cell, Rot4.South);
-                else ActorFactory.Spawn(c, map, t.Cell, Rot4.South);
+                ActorFactory.Place(c, map, t.Cell, Rot4.South);
             });
         }
 
@@ -100,7 +99,10 @@ namespace MemorialDirector
             foreach (var ch in Path.GetInvalidFileNameChars()) name = name.Replace(ch, '_');
             string path = Path.Combine(ActorLibrary.Dir, name + ".xml");
             int seed = Rand.Range(1, 999999);
-            var old = cards.FirstOrDefault(c => c.Matches(name));
+            // 这个人是按哪张卡放上来的，就存回那张卡（例如“巴尔塔萨-39”），不会覆盖到别的年龄版本
+            var tag = Stage.Instance?.CardOf(p);
+            var old = (tag != null ? cards.FirstOrDefault(c => c.Id == tag) : null)
+                   ?? cards.FirstOrDefault(c => string.Equals(c.Id, name, StringComparison.OrdinalIgnoreCase));
             if (old != null)
             {
                 seed = old.seed;
@@ -111,6 +113,7 @@ namespace MemorialDirector
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 ActorCard.FromPawn(p, seed).Save(path);
+                Stage.Instance?.SetCard(p, Path.GetFileNameWithoutExtension(path));
                 Messages.Message($"已保存演员卡：{path}", MessageTypeDefOf.PositiveEvent, false);
                 Refresh();
             }
