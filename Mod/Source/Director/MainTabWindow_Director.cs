@@ -41,16 +41,20 @@ namespace MemorialDirector
             l.Label("导演面板");
             Text.Font = GameFont.Small;
 
-            if (stage != null && stage.Running)
+            if (stage != null && stage.Busy)
             {
                 var r = stage.runner;
-                l.Label($"正在拍摄：{r.script.name}    {Script.FormatTime(r.elapsed)} / {r.script.Duration}");
+                if (r != null) l.Label($"正在拍摄：{r.script.name}    {Script.FormatTime(r.elapsed)} / {r.script.Duration}");
+                if (Recorder.StatusText != null) l.Label(Recorder.StatusText);
                 if (l.ButtonText("停止（快捷键 F8）")) stage.StopScript(true);
             }
             else
             {
                 l.Label("当前没有在拍摄。选中一个剧本，先点“检查”，没问题再点“开拍”。");
             }
+            l.Label(S.obsRecord
+                ? $"自动录制：开（素材存到 {S.footageRoot}）"
+                : "自动录制：关（在“拍摄模式设置”里打开）");
             l.GapLine();
 
             var row = l.GetRect(30f);
@@ -157,7 +161,7 @@ namespace MemorialDirector
 
     public class Dialog_DirectorSettings : Window
     {
-        public override Vector2 InitialSize => new Vector2(640f, 420f);
+        public override Vector2 InitialSize => new Vector2(680f, 760f);
 
         public Dialog_DirectorSettings()
         {

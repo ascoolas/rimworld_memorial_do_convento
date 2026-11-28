@@ -27,6 +27,7 @@ namespace MemorialDirector
     {
         public string name;
         public string path;
+        public string shotId; // 根元素的 镜头号=，可不写（从名称里认）
         public List<Cue> cues = new List<Cue>();
         public int endTick;
         public List<string> parseErrors = new List<string>();
@@ -57,6 +58,7 @@ namespace MemorialDirector
             var root = doc.Root;
             var title = root.Attribute("名称")?.Value;
             if (!string.IsNullOrWhiteSpace(title)) s.name = title.Trim();
+            s.shotId = root.Attribute("镜头号")?.Value?.Trim();
 
             int lastTick = 0;
             bool hasEnd = false;

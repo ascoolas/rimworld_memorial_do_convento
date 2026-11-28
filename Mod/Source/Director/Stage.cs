@@ -54,6 +54,9 @@ namespace MemorialDirector
 
         public bool Running => runner != null;
 
+        /// <summary>正在拍或正在录（包括录制前后余量）。</summary>
+        public bool Busy => runner != null || Recorder.Active;
+
         public ActorState GetState(Pawn p)
         {
             if (!actors.TryGetValue(p, out var st))
@@ -143,6 +146,11 @@ namespace MemorialDirector
 
         public bool StartScript(Script script, Map map, out List<string> errors)
         {
+            if (Recorder.Active)
+            {
+                errors = new List<string> { "上一条还在录制或正在停止录制，请等一两秒再开拍。" };
+                return false;
+            }
             errors = script.Validate(map);
             if (errors.Count > 0) return false;
 
@@ -152,11 +160,18 @@ namespace MemorialDirector
             if (S.autoScreenshotMode) SetScreenshotMode(true);
             Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
             runner.Process(); // 0 秒的指令立即执行，第一帧镜头就到位
+            // 自动录制：先暂停在第一帧，等 OBS 开录并录完前余量，再开始走剧本
+            if (runner != null && Recorder.Begin(script)) Find.TickManager.Pause();
             return true;
         }
 
         public void StopScript(bool byUser)
         {
+            if (Recorder.Active)
+            {
+                Recorder.Abort();
+                if (runner == null) { camera.Reset(); return; }
+            }
             if (runner == null) return;
             var name = runner.script.name;
             runner = null;
@@ -168,9 +183,19 @@ namespace MemorialDirector
         {
             var name = runner?.script.name;
             runner = null;
+            Log.Message("[导演] 剧本播放完毕：" + name);
+            if (Recorder.state == Recorder.State.Rolling)
+            {
+                Recorder.ScriptFinished(); // 继续录后余量，镜头照常跟随，余量录完再暂停
+                return;
+            }
+            EndAfterPostRoll();
+        }
+
+        public void EndAfterPostRoll()
+        {
             camera.StopFollow();
             if (S.pauseAtEnd) Find.TickManager.Pause();
-            Log.Message("[导演] 剧本播放完毕：" + name);
         }
 
         public static void SetScreenshotMode(bool on)
@@ -185,7 +210,7 @@ namespace MemorialDirector
         {
             if (S.holdActors) KeepActorsInLine();
             if (S.freezeNeeds && Find.TickManager.TicksGame % 60 == 0) FreezeNeeds();
-            if (runner != null)
+            if (runner != null && !Recorder.HoldingScript)
             {
                 runner.elapsed++;
                 runner.Process();
@@ -197,11 +222,12 @@ namespace MemorialDirector
         public override void GameComponentUpdate()
         {
             CameraDirector.UnlockZoomRange();
-            if (Running && S.lockCamera)
+            Recorder.Update(this);
+            if (Busy && S.lockCamera)
                 Traverse.Create(Find.CameraDriver).Field("velocity").SetValue(Vector3.zero);
             camera.Update();
 
-            bool hide = Running && S.hideCursor;
+            bool hide = Busy && S.hideCursor;
             if (hide) Cursor.visible = false;
             else if (cursorHidden) Cursor.visible = true;
             cursorHidden = hide;

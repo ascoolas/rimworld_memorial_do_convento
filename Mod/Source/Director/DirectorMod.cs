@@ -23,6 +23,15 @@ namespace MemorialDirector
         public bool hideCursor = true;          // 开拍后隐藏鼠标指针
         public string lastScript = "";
 
+        // 自动录制（OBS）
+        public bool obsRecord = false;
+        public string obsHost = "127.0.0.1";
+        public int obsPort = 4455;
+        public string obsPassword = "";
+        public string footageRoot = @"D:\Memorial";
+        public float preRoll = 1f;
+        public float postRoll = 1f;
+
         public override void ExposeData()
         {
             Scribe_Values.Look(ref silentStoryteller, "silentStoryteller", true);
@@ -38,6 +47,13 @@ namespace MemorialDirector
             Scribe_Values.Look(ref blockNaming, "blockNaming", true);
             Scribe_Values.Look(ref lockCamera, "lockCamera", true);
             Scribe_Values.Look(ref hideCursor, "hideCursor", true);
+            Scribe_Values.Look(ref obsRecord, "obsRecord", false);
+            Scribe_Values.Look(ref obsHost, "obsHost", "127.0.0.1");
+            Scribe_Values.Look(ref obsPort, "obsPort", 4455);
+            Scribe_Values.Look(ref obsPassword, "obsPassword", "");
+            Scribe_Values.Look(ref footageRoot, "footageRoot", @"D:\Memorial");
+            Scribe_Values.Look(ref preRoll, "preRoll", 1f);
+            Scribe_Values.Look(ref postRoll, "postRoll", 1f);
         }
 
         public void DoSettingsList(Listing_Standard l)
@@ -59,6 +75,22 @@ namespace MemorialDirector
             l.CheckboxLabeled("剧本结束时自动暂停游戏", ref pauseAtEnd);
             l.CheckboxLabeled("开拍后锁定镜头：键盘、鼠标、滚轮都不能移动镜头（F8 停止后恢复）", ref lockCamera);
             l.CheckboxLabeled("开拍后隐藏鼠标指针", ref hideCursor);
+            l.GapLine();
+            l.Label("自动录制（OBS）");
+            l.CheckboxLabeled("开拍时让 OBS 自动录制（每个镜头一个文件，自动命名，重拍不覆盖）", ref obsRecord,
+                "需要 OBS 28 以上，并在 OBS 的 工具 → WebSocket 服务器设置 里开启服务器。\n文件名自动为 镜头号_条数，如 E01_SH60_t1.mkv；布景剧本等没有镜头号的剧本不录。");
+            footageRoot = l.TextEntryLabeled("素材根目录：", footageRoot);
+            obsPassword = l.TextEntryLabeled("OBS 密码：", obsPassword);
+            var portText = l.TextEntryLabeled("OBS 端口：", obsPort.ToString());
+            if (int.TryParse(portText, out var port) && port > 0 && port < 65536) obsPort = port;
+            l.Label($"前余量 {preRoll:0.0} 秒，后余量 {postRoll:0.0} 秒");
+            preRoll = Mathf.Round(l.Slider(preRoll, 0f, 3f) * 2f) / 2f;
+            postRoll = Mathf.Round(l.Slider(postRoll, 0f, 3f) * 2f) / 2f;
+            if (l.ButtonText("测试 OBS 连接"))
+            {
+                Write();
+                Find.WindowStack.Add(new Dialog_MessageBox(Recorder.TestConnection()));
+            }
         }
     }
 
