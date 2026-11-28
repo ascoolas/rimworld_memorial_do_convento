@@ -47,3 +47,4 @@ echo.
 echo 完成！游戏里的 Mods\MemorialDirector 现在直接指向仓库里的 Mod 文件夹。
 echo 以后更新：在 GitHub Desktop 里点 Fetch origin / Pull origin，然后重启游戏即可。
 pause
+

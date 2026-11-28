@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<演员 名="巴尔塔萨" 姓="马特乌斯" 昵称="巴尔塔萨" 性别="男" 年龄="39" 种子="414902" 童年="MD_Child_MafraFarmBoy" 成年="MD_Adult_VeteranInfantry">
+  <外貌 体型="Male" 头型="Male_NarrowNormal" 发型="VHE_Dean" 发色="0.345,0.345,0.353" 肤色="0.757,0.576,0.427" 胡子="Full" />
+  <服装 物品="Apparel_Pants" 材料="Cloth" 颜色="0.329,0.278,0.22" />
+  <服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="0.718,0.667,0.557" />
+  <服装 物品="Apparel_Duster" 材料="Cloth" 颜色="0.208,0.259,0.4" />
+  <伤病 类型="MissingBodyPart" 部位="left hand" />
+</演员>
