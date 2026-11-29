@@ -157,6 +157,7 @@ namespace MemorialDirector
             StopScript(false);
             actors.Clear();
             runner = new ScriptRunner(script, map, this);
+            if (S.hideOverlays) Find.Selector.ClearSelection(); // 选择框和选中信息栏都不出现在画面里
             if (S.autoScreenshotMode) SetScreenshotMode(true);
             Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
             runner.Process(); // 0 秒的指令立即执行，第一帧镜头就到位
@@ -255,7 +256,7 @@ namespace MemorialDirector
 
         void DrawMouseCell()
         {
-            if (!S.showMouseCell || Running) return;
+            if (!S.showMouseCell || Busy) return;
             var map = Find.CurrentMap;
             if (map == null || WorldRendererUtility.WorldRendered) return;
             if (Find.UIRoot?.screenshotMode != null && Find.UIRoot.screenshotMode.Active) return;

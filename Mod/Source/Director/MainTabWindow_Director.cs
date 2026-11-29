@@ -165,7 +165,7 @@ namespace MemorialDirector
 
     public class Dialog_DirectorSettings : Window
     {
-        public override Vector2 InitialSize => new Vector2(680f, 760f);
+        public override Vector2 InitialSize => new Vector2(680f, 790f);
 
         public Dialog_DirectorSettings()
         {

@@ -21,6 +21,7 @@ namespace MemorialDirector
         public bool blockNaming = true;         // 不弹出“给派系/殖民地取名”
         public bool lockCamera = true;          // 开拍后键盘鼠标不能动镜头
         public bool hideCursor = true;          // 开拍后隐藏鼠标指针
+        public bool hideOverlays = true;        // 开拍后隐藏名字标签、选择框
         public string lastScript = "";
 
         // 自动录制（OBS）
@@ -47,6 +48,7 @@ namespace MemorialDirector
             Scribe_Values.Look(ref blockNaming, "blockNaming", true);
             Scribe_Values.Look(ref lockCamera, "lockCamera", true);
             Scribe_Values.Look(ref hideCursor, "hideCursor", true);
+            Scribe_Values.Look(ref hideOverlays, "hideOverlays", true);
             Scribe_Values.Look(ref obsRecord, "obsRecord", false);
             Scribe_Values.Look(ref obsHost, "obsHost", "127.0.0.1");
             Scribe_Values.Look(ref obsPort, "obsPort", 4455);
@@ -75,6 +77,7 @@ namespace MemorialDirector
             l.CheckboxLabeled("剧本结束时自动暂停游戏", ref pauseAtEnd);
             l.CheckboxLabeled("开拍后锁定镜头：键盘、鼠标、滚轮都不能移动镜头（F8 停止后恢复）", ref lockCamera);
             l.CheckboxLabeled("开拍后隐藏鼠标指针", ref hideCursor);
+            l.CheckboxLabeled("开拍后隐藏小人名字标签和选择框（停止后恢复）", ref hideOverlays);
             l.GapLine();
             l.Label("自动录制（OBS）");
             l.CheckboxLabeled("开拍时让 OBS 自动录制（每个镜头一个文件，自动命名，重拍不覆盖）", ref obsRecord,

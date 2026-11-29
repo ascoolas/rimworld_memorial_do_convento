@@ -27,7 +27,12 @@ namespace MemorialDirector
             Prefix(h, typeof(NamePlayerFactionAndSettlementUtility), "CanNameAnythingNow", nameof(CanName_Prefix));
             Prefix(h, typeof(CameraDriver), "CameraDriverOnGUI", nameof(CameraInput_Prefix));
             Postfix(h, typeof(CameraDriver), "CalculateCurInputDollyVect", nameof(CameraDolly_Postfix));
+            Prefix(h, typeof(PawnUIOverlay), "DrawPawnGUIOverlay", nameof(HideOverlay_Prefix));
+            Prefix(h, typeof(SelectionDrawer), "DrawSelectionOverlays", nameof(HideOverlay_Prefix));
         }
+
+        /// <summary>拍摄时（含录制前后余量）不画小人名字标签和选择框。</summary>
+        static bool HideOverlay_Prefix() => !(S.hideOverlays && Stage.Instance != null && Stage.Instance.Busy);
 
         static void Prefix(Harmony h, Type type, string method, string prefix)
         {
