@@ -363,6 +363,7 @@ namespace MemorialDirector
                     foreach (var t in cell.GetThingList(map).ToList())
                     {
                         if (t is Building_Fogueira f) { f.SetBrightness(on ? 1f : 0f, Commands.SecondsOf(c, "渐变")); continue; }
+                        if (t is Building_Candelabro cd) { cd.SetLit(on); continue; }
                         var flick = t.TryGetComp<CompFlickable>();
                         if (flick != null) { flick.SwitchIsOn = on; continue; }
                         var fuel = t.TryGetComp<CompRefuelable>();

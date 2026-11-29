@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    第三批 A 组：跨集复用的道具（规格：project-files/art/贴图规格_第三批_E01其余.md；贴图由 Tools/art/gen_batch3a.py 生成）。
+    华盖、肩舆、马车现在是静止的布景；跟着人走（游行、出行）要等“移动道具”指令。
+  -->
+
+  <!-- ===== A1 窗户：墙上的一格，窗洞透明，后面的人从窗洞露出来。面向 = 窗朝外的一侧 ===== -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Window</defName>
+    <label>窗（片场）</label>
+    <description>石灰墙上的窗，两扇绿百叶向内开着。</description>
+    <graphicData>
+      <texPath>MemorialDirector/Props/Window/Window</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <size>(1,1)</size>
+    <rotatable>true</rotatable>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>Impassable</passability>
+    <fillPercent>0.5</fillPercent>
+    <blockLight>false</blockLight>
+    <blockWind>true</blockWind>
+    <useHitPoints>false</useHitPoints>
+    <statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building>
+      <isEdifice>true</isEdifice>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+    </building>
+  </ThingDef>
+
+  <!-- ===== A2 烛台（1×1，画两格高）。<灯 到="…" 状态="开|关"/> 点亮/熄灭，贴图跟着换 ===== -->
+  <ThingDef Name="MD_CandelabroBase" ParentName="BuildingBase" Abstract="True">
+    <thingClass>MemorialDirector.Building_Candelabro</thingClass>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <altitudeLayer>BuildingOnTop</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>30</pathCost>
+    <fillPercent>0.1</fillPercent>
+    <useHitPoints>false</useHitPoints>
+    <statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building>
+      <isEdifice>true</isEdifice>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+    </building>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>6</glowRadius>
+        <glowColor>(240,190,110,0)</glowColor>
+      </li>
+    </comps>
+  </ThingDef>
+  <ThingDef ParentName="MD_CandelabroBase">
+    <defName>MD_Candelabro</defName>
+    <label>镀金烛台</label>
+    <description>宫廷用的落地三枝镀金烛台。</description>
+    <graphicData><texPath>MemorialDirector/Props/Candelabro/Candelabro_Aceso</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,2)</drawSize><drawOffset>(0,0,0.5)</drawOffset></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_CandelabroBase">
+    <defName>MD_Candelabro_Ferro</defName>
+    <label>铁烛台</label>
+    <description>教堂、修道院和平民屋里用的落地三枝铁烛台。</description>
+    <graphicData><texPath>MemorialDirector/Props/Candelabro/Candelabro_Ferro_Aceso</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,2)</drawSize><drawOffset>(0,0,0.5)</drawOffset></graphicData>
+  </ThingDef>
+
+  <!-- ===== A3 圣像：三种姿态，默认大理石白；<放置 物品="MD_Santo_A" 到="…" 颜色="#8A6A4A"/> 着色成彩绘木雕 ===== -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Santo_A</defName>
+    <label>圣像（祝福）</label>
+    <description>一尊站立的圣徒像。默认大理石白，可用 颜色 着色成彩绘木雕。</description>
+    <graphicData><texPath>MemorialDirector/Props/Santo/Santo_A</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+    <comps><li><compClass>CompColorable</compClass></li></comps>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Santo_B</defName>
+    <label>圣像（抱书）</label>
+    <description>一尊站立的圣徒像。默认大理石白，可用 颜色 着色成彩绘木雕。</description>
+    <graphicData><texPath>MemorialDirector/Props/Santo/Santo_B</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+    <comps><li><compClass>CompColorable</compClass></li></comps>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Santo_C</defName>
+    <label>圣像（合十）</label>
+    <description>一尊站立的圣徒像。默认大理石白，可用 颜色 着色成彩绘木雕。</description>
+    <graphicData><texPath>MemorialDirector/Props/Santo/Santo_C</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+    <comps><li><compClass>CompColorable</compClass></li></comps>
+  </ThingDef>
+
+  <!-- ===== A4 华盖（3×3）：顶篷半透明，画在人上层；抬杆人站四角 (±1,±1) ===== -->
+  <ThingDef Name="MD_ProcessionPropBase" ParentName="BuildingBase" Abstract="True">
+    <thingClass>Building</thingClass>
+    <passability>Standable</passability>
+    <pathCost>0</pathCost>
+    <fillPercent>0</fillPercent>
+    <useHitPoints>false</useHitPoints>
+    <statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building>
+      <isEdifice>false</isEdifice>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+    </building>
+  </ThingDef>
+  <ThingDef ParentName="MD_ProcessionPropBase">
+    <defName>MD_Palio</defName>
+    <label>华盖（片场）</label>
+    <description>深红织锦华盖，四根镀金杆，金流苏。</description>
+    <graphicData>
+      <texPath>MemorialDirector/Props/Palio</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Transparent</shaderType>
+      <drawSize>(3,3)</drawSize>
+    </graphicData>
+    <size>(3,3)</size>
+    <rotatable>false</rotatable>
+    <altitudeLayer>PawnState</altitudeLayer>
+  </ThingDef>
+
+  <!-- ===== A5 圣像肩舆（3×2 台 + 抬杆，画布 4×4）。圣像另用 MD_Santo_A 放在台中心 ===== -->
+  <ThingDef ParentName="MD_ProcessionPropBase">
+    <defName>MD_Andor</defName>
+    <label>圣像肩舆（片场）</label>
+    <description>镀金木台，四角插花，两根长抬杆。</description>
+    <graphicData>
+      <texPath>MemorialDirector/Props/Andor/Andor</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(4,4)</drawSize>
+    </graphicData>
+    <size>(3,2)</size>
+    <rotatable>true</rotatable>
+    <altitudeLayer>Building</altitudeLayer>
+  </ThingDef>
+
+  <!-- ===== A8 马车（车厢 3×2 + 辕杆，画布 4×4）。车顶天窗透明，坐在中心格的人从上面看得见 ===== -->
+  <ThingDef ParentName="MD_ProcessionPropBase">
+    <defName>MD_Coche</defName>
+    <label>宫廷马车（片场）</label>
+    <description>巴洛克宫廷马车，深红车身，镀金线脚。马另外用原版的马。</description>
+    <graphicData>
+      <texPath>MemorialDirector/Props/Coche/Coche</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(4,4)</drawSize>
+    </graphicData>
+    <size>(3,2)</size>
+    <rotatable>true</rotatable>
+    <altitudeLayer>PawnUnused</altitudeLayer>
+  </ThingDef>
+
+  <!-- ===== A6 旗幡：武器，<持械 角色="…" 武器="MD_Estandarte_Virgem"/>，竖着举 ===== -->
+  <ThingDef Name="MD_EstandarteBase" ParentName="BaseWeapon" Abstract="True">
+    <techLevel>Medieval</techLevel>
+    <tradeability>None</tradeability>
+    <useHitPoints>false</useHitPoints>
+    <equippedAngleOffset>-53</equippedAngleOffset>
+    <statBases>
+      <Mass>3</Mass>
+      <MarketValue>20</MarketValue>
+    </statBases>
+    <tools>
+      <li>
+        <label>杆</label>
+        <capacities><li>Blunt</li></capacities>
+        <power>3</power>
+        <cooldownTime>2</cooldownTime>
+      </li>
+    </tools>
+  </ThingDef>
+  <ThingDef ParentName="MD_EstandarteBase">
+    <defName>MD_Estandarte_Virgem</defName>
+    <label>圣母旗幡</label>
+    <description>蓝底白色圣母像的游行旗幡。</description>
+    <graphicData><texPath>MemorialDirector/Weapons/Estandarte_Virgem</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,2)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_EstandarteBase">
+    <defName>MD_Estandarte_Cristo</defName>
+    <label>基督旗幡</label>
+    <description>深红底白色十字架基督像的游行旗幡。</description>
+    <graphicData><texPath>MemorialDirector/Weapons/Estandarte_Cristo</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,2)</drawSize></graphicData>
+  </ThingDef>
+
+  <!-- ===== A7 赎罪者尖帽：白麻布尖帽连面罩；彩带六色各一件 ===== -->
+  <ThingDef Name="MD_CapiroteBase" ParentName="ApparelNoQualityBase" Abstract="True">
+    <thingClass>Apparel</thingClass>
+    <tickerType>Never</tickerType>
+    <useHitPoints>false</useHitPoints>
+    <graphicData><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+    <statBases>
+      <Mass>0.2</Mass>
+      <MarketValue>5</MarketValue>
+      <EquipDelay>1</EquipDelay>
+    </statBases>
+    <thingCategories><li>Headgear</li></thingCategories>
+    <apparel>
+      <bodyPartGroups><li>FullHead</li></bodyPartGroups>
+      <layers><li>Overhead</li></layers>
+      <careIfWornByCorpse>false</careIfWornByCorpse>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+      <canBeGeneratedToSatisfyToxicEnvironmentResistance>false</canBeGeneratedToSatisfyToxicEnvironmentResistance>
+    </apparel>
+    <tradeability>None</tradeability>
+    <generateCommonality>0</generateCommonality>
+  </ThingDef>
+  <ThingDef ParentName="MD_CapiroteBase">
+    <defName>MD_Capirote</defName>
+    <label>赎罪者尖帽</label>
+    <description>白麻布高尖帽连面罩，没有彩带。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Capirote/Capirote_Base_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Capirote/Capirote_Base</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_CapiroteBase">
+    <defName>MD_Capirote_Rosa</defName>
+    <label>赎罪者尖帽（粉彩带）</label>
+    <description>白麻布高尖帽连面罩，帽尖垂下两条粉色彩带。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Capirote/Capirote_Rosa_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Capirote/Capirote_Rosa</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_CapiroteBase">
+    <defName>MD_Capirote_Verde</defName>
+    <label>赎罪者尖帽（绿彩带）</label>
+    <description>白麻布高尖帽连面罩，帽尖垂下两条绿色彩带。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Capirote/Capirote_Verde_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Capirote/Capirote_Verde</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_CapiroteBase">
+    <defName>MD_Capirote_Amarelo</defName>
+    <label>赎罪者尖帽（黄彩带）</label>
+    <description>白麻布高尖帽连面罩，帽尖垂下两条黄色彩带。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Capirote/Capirote_Amarelo_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Capirote/Capirote_Amarelo</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_CapiroteBase">
+    <defName>MD_Capirote_Lilas</defName>
+    <label>赎罪者尖帽（丁香紫彩带）</label>
+    <description>白麻布高尖帽连面罩，帽尖垂下两条丁香紫色彩带。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Capirote/Capirote_Lilas_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Capirote/Capirote_Lilas</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_CapiroteBase">
+    <defName>MD_Capirote_Vermelho</defName>
+    <label>赎罪者尖帽（红彩带）</label>
+    <description>白麻布高尖帽连面罩，帽尖垂下两条红色彩带。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Capirote/Capirote_Vermelho_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Capirote/Capirote_Vermelho</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_CapiroteBase">
+    <defName>MD_Capirote_Azul</defName>
+    <label>赎罪者尖帽（天蓝彩带）</label>
+    <description>白麻布高尖帽连面罩，帽尖垂下两条天蓝色彩带。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Capirote/Capirote_Azul_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Capirote/Capirote_Azul</wornGraphicPath></apparel>
+  </ThingDef>
+</Defs>

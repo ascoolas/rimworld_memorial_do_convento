@@ -126,3 +126,47 @@ namespace MemorialDirector
         }
     }
 }
+
+namespace MemorialDirector
+{
+    /// <summary>烛台：点着/熄灭两张图，跟着光一起换。&lt;灯 到="…" 状态="开|关"/&gt;。</summary>
+    public class Building_Candelabro : Building
+    {
+        public bool lit = true;
+        Graphic unlit;
+
+        public override Graphic Graphic
+        {
+            get
+            {
+                if (lit) return base.Graphic;
+                if (unlit == null)
+                {
+                    var gd = def.graphicData;
+                    unlit = GraphicDatabase.Get<Graphic_Single>(gd.texPath.Replace("_Aceso", "_Apagado"), gd.shaderType?.Shader ?? ShaderDatabase.Cutout, gd.drawSize, Color.white);
+                }
+                return unlit;
+            }
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref lit, "lit", true);
+        }
+
+        public override void SpawnSetup(Map map, bool respawningAfterLoad)
+        {
+            base.SpawnSetup(map, respawningAfterLoad);
+            if (!lit) { var g = GetComp<CompGlower>(); if (g != null) map.glowGrid.DeRegisterGlower(g); }
+        }
+
+        public void SetLit(bool on)
+        {
+            lit = on;
+            var g = GetComp<CompGlower>();
+            if (g != null && Spawned) { Map.glowGrid.DeRegisterGlower(g); if (on) Map.glowGrid.RegisterGlower(g); }
+            if (Spawned) DirtyMapMesh(Map);
+        }
+    }
+}

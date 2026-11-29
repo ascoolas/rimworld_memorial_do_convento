@@ -98,7 +98,7 @@ namespace MemorialDirector
             { CommandKind.Pose, new[] { "角色", "类型", "面向", "范围" } },
             { CommandKind.Bubble, new[] { "角色", "类型", "对象", "范围" } },
             { CommandKind.Anim, new[] { "角色", "类型", "用时", "方向", "目标", "距离", "范围" } },
-            { CommandKind.Place, new[] { "物品", "到", "面向", "材料", "燃料", "数量", "尸体", "种子" } },
+            { CommandKind.Place, new[] { "物品", "到", "面向", "材料", "燃料", "数量", "尸体", "种子", "颜色" } },
             { CommandKind.FireLight, new[] { "目标", "亮度", "渐变", "火星" } },
             { CommandKind.Ambient, new[] { "亮度", "渐变" } },
             { CommandKind.Hold, new[] { "角色", "物品", "材料", "数量", "范围" } },
