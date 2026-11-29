@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    第二批自制道具（规格：project-files/art/贴图规格_第二批_S06-S09-S10.md；贴图由 Tools/art/gen_batch2.py 生成）。
+    物品用 <放置 物品="…" 到="…" 数量="…"/> 摆，或 <拿 角色="…" 物品="…"/> 拿在手里。
+  -->
+
+  <!-- ===== 带血长钉（S07-SH71） ===== -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Item_Espigao_Sangue</defName>
+    <label>带血的长钉</label>
+    <description>长钉，下半截有暗红的污迹。</description>
+    <graphicData>
+      <texPath>MemorialDirector/Props/Espigao_Item_Sangue</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.8,0.8)</drawSize>
+    </graphicData>
+  </ThingDef>
+
+  <!-- ===== 破碗：空 / 酒 / 汤 ===== -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Tigela_Vazia</defName>
+    <label>破碗</label>
+    <description>缺了口的陶碗。</description>
+    <graphicData><texPath>MemorialDirector/Props/Tigela/Tigela_Vazia</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Tigela_Vinho</defName>
+    <label>一碗酒</label>
+    <description>陶碗里盛着红酒。</description>
+    <graphicData><texPath>MemorialDirector/Props/Tigela/Tigela_Vinho</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Tigela_Sopa</defName>
+    <label>一碗汤</label>
+    <description>陶碗里盛着菜汤。</description>
+    <graphicData><texPath>MemorialDirector/Props/Tigela/Tigela_Sopa</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+  </ThingDef>
+
+  <!-- ===== 铜币：1 枚 = a，2–19 = b，满 20 = c（一小堆）。更多就再放一堆 ===== -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Moeda</defName>
+    <label>铜币</label>
+    <description>几个 réis 的小铜钱。</description>
+    <graphicData><texPath>MemorialDirector/Props/Moeda</texPath><graphicClass>Graphic_StackCount</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+    <stackLimit>20</stackLimit>
+  </ThingDef>
+
+  <!-- ===== 西瓜：1 个 = a，2–5 = b，满 6 = c（一堆）；切块拿在手里吃 ===== -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Melancia</defName>
+    <label>西瓜</label>
+    <description>罗西奥广场上卖的西瓜。</description>
+    <graphicData><texPath>MemorialDirector/Props/Melancia</texPath><graphicClass>Graphic_StackCount</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+    <stackLimit>6</stackLimit>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Melancia_Fatia</defName>
+    <label>西瓜块</label>
+    <description>一角西瓜。</description>
+    <graphicData><texPath>MemorialDirector/Props/Melancia_Fatia</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.5,0.5)</drawSize></graphicData>
+  </ThingDef>
+
+  <!-- ===== 断手（S06-SH67 梦境、S05-SH57 托盘） ===== -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_MaoEsquerda</defName>
+    <label>左手</label>
+    <description>一只断下的左手。</description>
+    <graphicData><texPath>MemorialDirector/Weapons/MaoEsquerda</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+  </ThingDef>
+
+  <!-- ===== 回忆插入（S09-SH87） ===== -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Pedaco_Braco</defName>
+    <label>残肢（臂）</label>
+    <description>回忆里的残块。</description>
+    <graphicData><texPath>MemorialDirector/Props/Pedaco/Pedaco_Braco</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Pedaco_Perna</defName>
+    <label>残肢（小腿）</label>
+    <description>回忆里的残块。</description>
+    <graphicData><texPath>MemorialDirector/Props/Pedaco/Pedaco_Perna</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Pedaco_Coxa</defName>
+    <label>残肢（大腿）</label>
+    <description>回忆里的残块。</description>
+    <graphicData><texPath>MemorialDirector/Props/Pedaco/Pedaco_Coxa</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Saco_Fechado</defName>
+    <label>麻袋</label>
+    <description>扎紧的麻袋。</description>
+    <graphicData><texPath>MemorialDirector/Props/Saco/Saco_Fechado</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Saco_Aberto</defName>
+    <label>敞口麻袋</label>
+    <description>解开的麻袋。</description>
+    <graphicData><texPath>MemorialDirector/Props/Saco/Saco_Aberto</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Enxoval</defName>
+    <label>襁褓</label>
+    <description>裹着缎带的襁褓。</description>
+    <graphicData><texPath>MemorialDirector/Props/Enxoval</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.7,0.7)</drawSize></graphicData>
+  </ThingDef>
+
+  <!-- ===== 背袋 Alforge（腰带层，按背包方式画在背上）。满 / 空两种 =====
+       <换装 角色="巴尔塔萨" 穿="MD_Alforge_Cheio"/>。
+       收起铁钩/长钉时自动从“空”换成“满”，拿出来时自动换回“空”。 -->
+  <ThingDef Name="MD_AlforgeBase" ParentName="ApparelNoQualityBase" Abstract="True">
+    <thingClass>Apparel</thingClass>
+    <tickerType>Never</tickerType>
+    <useHitPoints>false</useHitPoints>
+    <graphicData><graphicClass>Graphic_Single</graphicClass><drawSize>(0.7,0.7)</drawSize></graphicData>
+    <statBases>
+      <Mass>1</Mass>
+      <MarketValue>5</MarketValue>
+      <EquipDelay>1</EquipDelay>
+    </statBases>
+    <thingCategories><li>ApparelUtility</li></thingCategories>
+    <apparel>
+      <bodyPartGroups><li>Waist</li></bodyPartGroups>
+      <layers><li>Belt</li></layers>
+      <wornGraphicData><renderUtilityAsPack>true</renderUtilityAsPack></wornGraphicData>
+      <careIfWornByCorpse>false</careIfWornByCorpse>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+      <canBeGeneratedToSatisfyToxicEnvironmentResistance>false</canBeGeneratedToSatisfyToxicEnvironmentResistance>
+    </apparel>
+    <tradeability>None</tradeability>
+    <generateCommonality>0</generateCommonality>
+  </ThingDef>
+  <ThingDef ParentName="MD_AlforgeBase">
+    <defName>MD_Alforge_Cheio</defName>
+    <label>背袋（满）</label>
+    <description>斜挎在左肩的粗布背袋，装着铁钩和长钉。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Alforge/Alforge_Cheio_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Alforge/Alforge_Cheio</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_AlforgeBase">
+    <defName>MD_Alforge_Vazio</defName>
+    <label>背袋（空）</label>
+    <description>斜挎在左肩的粗布背袋，瘪的。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Alforge/Alforge_Vazio_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Alforge/Alforge_Vazio</wornGraphicPath></apparel>
+  </ThingDef>
+
+  <!-- ===== 车子 Carroça（3×2，车头朝东）。车身画在车下的人（躺着或坐着）上层，车下压暗 ===== -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Carroca</defName>
+    <label>车子（片场）</label>
+    <description>两轮木板车。躺在下面的人从板缝里露出来。</description>
+    <thingClass>MemorialDirector.Building_Carroca</thingClass>
+    <graphicData>
+      <texPath>MemorialDirector/Props/Carroca_east</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(3,3)</drawSize>
+    </graphicData>
+    <size>(3,2)</size>
+    <rotatable>false</rotatable>
+    <altitudeLayer>PawnUnused</altitudeLayer>
+    <passability>Standable</passability>
+    <pathCost>30</pathCost>
+    <fillPercent>0.2</fillPercent>
+    <useHitPoints>false</useHitPoints>
+    <statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building>
+      <isEdifice>false</isEdifice>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+    </building>
+  </ThingDef>
+
+  <!-- ===== 火刑柱 + 柴堆（3×3，柱子立在中心格） =====
+       <放置 物品="MD_Pyre" 到="中心格"/>，然后 <柴堆 到="中心格" 阶段="a|b|c|灰|无" 柱="新|烧黑"/>。 -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Pyre</defName>
+    <label>火刑柱（片场）</label>
+    <description>火刑柱和柴堆。柴堆分几档，由导演控制。</description>
+    <thingClass>MemorialDirector.Building_Pyre</thingClass>
+    <graphicData>
+      <texPath>MemorialDirector/Props/Stake_Novo</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1,3)</drawSize>
+    </graphicData>
+    <size>(3,3)</size>
+    <rotatable>false</rotatable>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>100</pathCost>
+    <fillPercent>0.3</fillPercent>
+    <useHitPoints>false</useHitPoints>
+    <statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building>
+      <isEdifice>true</isEdifice>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+    </building>
+  </ThingDef>
+
+  <!-- ===== 自制粒子（白图，按 color 着色）。剧本：<粒子 类型="音符|泪|合掌|怒火" 角色="…"/> ===== -->
+  <FleckDef Name="MD_FleckBase" Abstract="True">
+    <fleckSystemClass>FleckSystemThrown</fleckSystemClass>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <fadeInTime>0.15</fadeInTime>
+    <solidTime>1.2</solidTime>
+    <fadeOutTime>0.8</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Nota_1</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Nota_1</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(242,232,208)</color></graphicData>
+    <solidTime>1.6</solidTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Nota_2</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Nota_2</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(242,232,208)</color></graphicData>
+    <solidTime>1.6</solidTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Lagrima</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Lagrima</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(156,200,232)</color></graphicData>
+    <fadeInTime>0.05</fadeInTime>
+    <solidTime>0.6</solidTime>
+    <fadeOutTime>0.4</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Prece</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Prece</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(242,232,208)</color></graphicData>
+    <fadeInTime>0.4</fadeInTime>
+    <solidTime>1.8</solidTime>
+    <fadeOutTime>1.0</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Ira</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Ira</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(210,58,42)</color></graphicData>
+    <fadeInTime>0.05</fadeInTime>
+    <solidTime>1.0</solidTime>
+    <fadeOutTime>0.5</fadeOutTime>
+  </FleckDef>
+</Defs>

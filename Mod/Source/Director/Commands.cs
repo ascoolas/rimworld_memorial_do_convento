@@ -8,7 +8,7 @@ using Verse.AI;
 
 namespace MemorialDirector
 {
-    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall }
+    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre }
 
     /// <summary>
     /// 所有剧本指令：每个指令都有“检查”（开拍前）和“执行”（到点时）两部分。
@@ -62,6 +62,8 @@ namespace MemorialDirector
             { "拖", CommandKind.Drag },
             { "松手", CommandKind.Release },
             { "墙", CommandKind.Wall },
+            { "柴堆", CommandKind.Pyre },
+            { "火刑柱", CommandKind.Pyre },
         };
 
         static readonly Dictionary<string, string> prosthetics = new Dictionary<string, string>
@@ -117,6 +119,7 @@ namespace MemorialDirector
             { CommandKind.Drag, new[] { "角色", "尸体" } },
             { CommandKind.Release, new[] { "角色" } },
             { CommandKind.Wall, new[] { "区域", "类型", "材料", "门", "门类型" } },
+            { CommandKind.Pyre, new[] { "到", "阶段", "柱" } },
         };
 
         /// <summary>当前检查/执行用的地图（坐标里写锚点名时用）。</summary>

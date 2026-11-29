@@ -28,6 +28,8 @@ namespace MemorialDirector
             { "火星", "MicroSparks" }, { "烟", "Smoke" }, { "尘", "DustPuff" }, { "尘土", "DustPuffThick" }, { "火光", "FireGlow" },
             { "睡", "SleepZ" }, { "Zzz", "SleepZ" }, { "心", "Heart" }, { "闪光", "ShotFlash" }, { "水花", "WaterSplash" },
             { "白烟", "AirPuff" }, { "治疗", "HealingCross" },
+            { "音符", "MD_Nota_1" }, { "唱", "MD_Nota_1" }, { "音符2", "MD_Nota_2" }, { "泪", "MD_Lagrima" }, { "眼泪", "MD_Lagrima" },
+            { "合掌", "MD_Prece" }, { "祈祷", "MD_Prece" }, { "怒火", "MD_Ira" }, { "生气", "MD_Ira" },
         };
 
         static readonly Dictionary<string, string> effecterAlias = new Dictionary<string, string>
@@ -44,11 +46,14 @@ namespace MemorialDirector
             return DefDatabase<DamageDef>.GetNamedSilentFail(name);
         }
 
-        static FleckDef FindFleck(string name)
+        public static FleckDef FindFleck(string name)
         {
             name = name?.Trim() ?? "";
             if (fleckAlias.TryGetValue(name, out var en)) name = en;
-            return DefDatabase<FleckDef>.GetNamedSilentFail(name);
+            var def = DefDatabase<FleckDef>.GetNamedSilentFail(name);
+            // 音符两张图随机换着用
+            if (def != null && def.defName == "MD_Nota_1" && Rand.Bool) def = DefDatabase<FleckDef>.GetNamedSilentFail("MD_Nota_2") ?? def;
+            return def;
         }
 
         static EffecterDef FindEffecter(string name)
@@ -154,6 +159,12 @@ namespace MemorialDirector
                         err($"地图上没有“{c.Get("尸体")}”（活人或尸体）。");
                     break;
                 case CommandKind.Release: Who(); break;
+                case CommandKind.Pyre:
+                    Cell("到", true);
+                    if (c.Has("阶段") && !Building_Pyre.stageAlias.ContainsKey(c.Get("阶段").Trim().ToLowerInvariant()) && !Building_Pyre.stageAlias.ContainsKey(c.Get("阶段").Trim()))
+                        err("阶段 写 无、a、b、c 或 灰。");
+                    if (!c.Has("阶段") && !c.Has("柱")) err("写 阶段（无/a/b/c/灰）或 柱（新/烧黑）。");
+                    break;
                 case CommandKind.Wall:
                     if (!SetDressing.TryParseRect(c.Get("区域"), out _)) err("区域 写 \"x1,z1,x2,z2\"（墙沿着这个矩形的四条边）。");
                     if (c.Has("类型") && DefDatabase<ThingDef>.GetNamedSilentFail(c.Get("类型")) == null && ActorFactory.PickDef(c.Get("类型")) == null) err($"找不到墙 {c.Get("类型")}。");
@@ -197,6 +208,8 @@ namespace MemorialDirector
                 case CommandKind.Stow:
                 {
                     var p = P(); if (p == null) return;
+                    var had = p.carryTracker.CarriedThing;
+                    if (had != null && IsIronPiece(had.def)) SwapBag(p, "MD_Alforge_Vazio", "MD_Alforge_Cheio");
                     p.carryTracker.DestroyCarriedThing();
                     break;
                 }
@@ -239,6 +252,12 @@ namespace MemorialDirector
                     else return;
                     int n = Mathf.Clamp(Int(c, "数量", 1), 1, 200);
                     float size = Float(c, "大小", 1f);
+                    if (PropFlecks.Handles(def))
+                    {
+                        if (c.Has("角色")) { for (int i = 0; i < n; i++) PropFlecks.ForPawn(P(), FindFleck(c.Get("类型")), 1, size); }
+                        else for (int i = 0; i < n; i++) PropFlecks.Throw(FindFleck(c.Get("类型")), pos + (n == 1 ? Vector3.zero : new Vector3(Rand.Range(-0.5f, 0.5f), 0, Rand.Range(-0.5f, 0.5f))), map, size);
+                        break;
+                    }
                     for (int i = 0; i < n; i++)
                     {
                         var at = n == 1 ? pos : pos + new Vector3(Rand.Range(-0.5f, 0.5f), 0, Rand.Range(-0.5f, 0.5f));
@@ -375,6 +394,15 @@ namespace MemorialDirector
                 case CommandKind.Wall:
                     BuildWalls(c, map);
                     break;
+                case CommandKind.Pyre:
+                {
+                    if (!Commands.TryParseCell(c.Get("到"), out var cell)) return;
+                    var pyre = FindPyre(map, cell); if (pyre == null) return;
+                    string st = c.Has("阶段") && Building_Pyre.stageAlias.TryGetValue(c.Get("阶段").Trim().ToLowerInvariant(), out var s1) ? s1 : (c.Has("阶段") && Building_Pyre.stageAlias.TryGetValue(c.Get("阶段").Trim(), out var s2) ? s2 : null);
+                    bool? burnt = c.Has("柱") ? c.Get("柱").Contains("黑") || c.Get("柱").Contains("烧") : (bool?)null;
+                    pyre.Set(st, burnt);
+                    break;
+                }
             }
         }
 
@@ -393,6 +421,27 @@ namespace MemorialDirector
             {
                 p.TakeDamage(dinfo);
             }
+        }
+
+        static bool IsIronPiece(ThingDef d) => d.defName.StartsWith("MD_Item_");
+
+        /// <summary>穿着 from 背袋就换成 to（收起铁器 → 满；拿出来 → 空）。</summary>
+        static void SwapBag(Pawn p, string from, string to)
+        {
+            var worn = p.apparel?.WornApparel.FirstOrDefault(a => a.def.defName == from);
+            var toDef = DefDatabase<ThingDef>.GetNamedSilentFail(to);
+            if (worn == null || toDef == null) return;
+            p.apparel.Remove(worn); worn.Destroy();
+            p.apparel.Wear((Apparel)ThingMaker.MakeThing(toDef), false, true);
+            p.Drawer.renderer.SetAllGraphicsDirty();
+        }
+
+        /// <summary>到= 可以写柴堆的任意一格（通常写中心格）。</summary>
+        static Building_Pyre FindPyre(Map map, IntVec3 cell)
+        {
+            if (!cell.InBounds(map)) return null;
+            return cell.GetThingList(map).OfType<Building_Pyre>().FirstOrDefault()
+                ?? map.listerThings.AllThings.OfType<Building_Pyre>().Where(b => b.OccupiedRect().ExpandedBy(1).Contains(cell)).FirstOrDefault();
         }
 
         static void BuildWalls(Cue c, Map map)

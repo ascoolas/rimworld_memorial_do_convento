@@ -73,18 +73,22 @@ namespace MemorialDirector
             { "求婚", "MarriageProposal" },
             { "分手", "Breakup" },
             { "笑", "Chitchat" },
-            { "祈祷", "DeepTalk" },
-            { "哭", "Slight" },
+        };
+
+        // 这些气泡改用自制粒子（第二批贴图）：祈祷 = 合掌上浮，哭 = 掉泪，唱 = 音符；怒 = 原版气泡再加一团怒火
+        static readonly Dictionary<string, (string fleck, int count)> fleckBubbles = new Dictionary<string, (string, int)>
+        {
+            { "祈祷", ("合掌", 1) }, { "哭", ("泪", 3) }, { "唱", ("音符", 3) }, { "唱歌", ("音符", 3) }, { "音乐", ("音符", 3) },
         };
 
         static readonly HashSet<string> textBubbles = new HashSet<string> { "!", "?", "！", "？", "…", "...", "!!", "?!" };
 
-        public static string BubbleNames => string.Join("、", bubbleDefs.Keys) + "、! ? …（文字）";
+        public static string BubbleNames => string.Join("、", bubbleDefs.Keys.Concat(fleckBubbles.Keys)) + "、! ? …（文字）";
 
         public static bool BubbleKnown(string type)
         {
             type = type?.Trim() ?? "";
-            return bubbleDefs.ContainsKey(type) || textBubbles.Contains(type) || DefDatabase<InteractionDef>.GetNamedSilentFail(type) != null;
+            return bubbleDefs.ContainsKey(type) || fleckBubbles.ContainsKey(type) || textBubbles.Contains(type) || DefDatabase<InteractionDef>.GetNamedSilentFail(type) != null;
         }
 
         public static void Bubble(Pawn p, string type, Pawn recipient)
@@ -96,6 +100,12 @@ namespace MemorialDirector
                 MoteMaker.ThrowText(p.DrawPos + new Vector3(0f, 0f, 0.6f), p.Map, type.Replace('！', '!').Replace('？', '?'), 2.5f);
                 return;
             }
+            if (fleckBubbles.TryGetValue(type, out var fb))
+            {
+                for (int i = 0; i < fb.count; i++) PropFlecks.ForPawn(p, ActionCommands.FindFleck(fb.fleck), 1, 1f);
+                return;
+            }
+            if (type == "怒" || type == "骂") PropFlecks.ForPawn(p, ActionCommands.FindFleck("怒火"), 1, 1f);
             var defName = bubbleDefs.TryGetValue(type, out var dn) ? dn : type;
             var idef = DefDatabase<InteractionDef>.GetNamedSilentFail(defName) ?? InteractionDefOf.Chitchat;
             MoteMaker.MakeInteractionBubble(p, recipient, idef.interactionMote ?? ThingDefOf.Mote_Speech, idef.GetSymbol(p.Faction, p.Ideo), idef.GetSymbolColor(p.Faction));
