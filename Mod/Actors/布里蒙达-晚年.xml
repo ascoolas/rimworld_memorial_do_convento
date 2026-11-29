@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<演员 名="布里蒙达" 姓="德·热苏斯" 昵称="布里蒙达" 性别="女" 年龄="47" 种子="1739047" 童年="MD_Child_DaughterOfSebastiana" 成年="MD_Adult_SevenMoons">
+  <外貌 体型="Female" 头型="Female_AveragePointy" 发型="Victoria" 发色="0.8,0.6,0.3" 肤色="1,0.919,0.793" 胡子="NoBeard" />
+  <服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="0.8,0.76,0.66" />
+  <服装 物品="Apparel_Pants" 材料="Cloth" 颜色="0.3,0.26,0.22" />
+  <服装 物品="Apparel_Robe" 材料="Cloth" 颜色="0.718,0.631,0.486" />
+</演员>

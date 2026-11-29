@@ -17,7 +17,13 @@ namespace MemorialDirector
                 pawn.pather.StopDead();
                 Face();
             };
-            hold.tickAction = Face;
+            hold.tickAction = () =>
+            {
+                Face();
+                // 导演给的姿势（躺、俯卧）
+                var st = Stage.Instance != null && Stage.Instance.TryGetState(pawn, out var s) ? s : null;
+                if (st != null && st.posture != RimWorld.PawnPosture.Standing) pawn.jobs.posture = st.posture;
+            };
             hold.defaultCompleteMode = ToilCompleteMode.Never;
             hold.handlingFacing = true; // 朝向由导演控制，游戏不要自己转头
             yield return hold;

@@ -21,6 +21,14 @@ namespace MemorialDirector
         public string Get(string key) => attrs.TryGetValue(key, out var v) ? v.Trim() : null;
         public bool Has(string key) => !string.IsNullOrWhiteSpace(Get(key));
         public string Where => $"第 {line} 行 <{tag}>";
+        public int index;            // 对组执行时：这是组里第几个人
+
+        public Cue CloneWith(string key, string value)
+        {
+            var c = new Cue { tag = tag, kind = kind, tick = tick, line = line, attrs = new Dictionary<string, string>(attrs) };
+            c.attrs[key] = value;
+            return c;
+        }
     }
 
     public class Script
@@ -142,10 +150,18 @@ namespace MemorialDirector
             if (cues.Count == 0 && parseErrors.Count == 0)
                 errors.Add("剧本里没有任何指令。");
             Commands.plannedEntrances.Clear();
+            Anchors.planned.Clear();
+            Crowd.plannedGroups.Clear();
+            foreach (var cue in cues)
+            {
+                if (cue.kind == CommandKind.Anchor && cue.Has("名") && cue.Has("到")) Anchors.planned[cue.Get("名")] = cue.Get("到");
+                if (cue.kind == CommandKind.Crowd && cue.Has("组")) Crowd.plannedGroups.Add(cue.Get("组"));
+            }
             foreach (var cue in cues)
             {
                 if (cue.kind != CommandKind.Enter || !cue.Has("角色")) continue;
                 var n = cue.Get("角色").Trim();
+                if (Crowd.IsGroupRef(n)) continue;
                 // 登场写卡名（巴尔塔萨-39）时，后面的指令写卡名或角色名（巴尔塔萨）都算已登场
                 var names = new List<string> { n };
                 var card = ActorLibrary.Find(n);

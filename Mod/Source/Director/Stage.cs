@@ -15,6 +15,21 @@ namespace MemorialDirector
         public LocalTargetInfo faceTarget = LocalTargetInfo.Invalid;
         public Rot4 faceDir = Rot4.Invalid;
 
+        // 表演（见 Performance.cs）
+        public string pose = "stand";
+        public PawnPosture posture = PawnPosture.Standing;
+        public Vector3 poseOffset;
+        public bool sway;
+        public bool hideLabel;                        // 登场 名牌="隐藏"：这条戏里不显示名字
+        public List<Anim> anims = new List<Anim>();
+        public float ticksPerCell, fixedTicksPerCell; // >0：导演指定的每格用时
+        public int arriveTick;                        // >0：要在这个 tick 走到
+        public Pawn yieldTo; public float yieldDist = 1.6f; public int yieldCooldown;
+        public CellRect? wanderRect; public int wanderUntil, wanderNext = -1;
+        public System.Random wanderRng; public LocomotionUrgency wanderUrgency = LocomotionUrgency.Amble;
+
+        public bool HasPerformance => sway || anims.Count > 0 || poseOffset != Vector3.zero;
+
         public void ClearFacing()
         {
             faceTarget = LocalTargetInfo.Invalid;
@@ -50,12 +65,26 @@ namespace MemorialDirector
             base.ExposeData();
             Scribe_Collections.Look(ref cardByPawn, "actorCards", LookMode.Value, LookMode.Value);
             if (cardByPawn == null) cardByPawn = new Dictionary<string, string>();
+            Scribe_Collections.Look(ref groupByPawn, "actorGroups", LookMode.Value, LookMode.Value);
+            if (groupByPawn == null) groupByPawn = new Dictionary<string, string>();
         }
 
         public bool Running => runner != null;
 
         /// <summary>正在拍或正在录（包括录制前后余量）。</summary>
         public bool Busy => runner != null || Recorder.Active;
+
+        public bool TryGetState(Pawn p, out ActorState st) => actors.TryGetValue(p, out st);
+
+        /// <summary>有没有人在做姿势/小动作（没有就跳过绘制补丁，省性能）。</summary>
+        public bool AnyPerformance;
+
+        // ---------- 群演分组（随存档保存） ----------
+
+        Dictionary<string, string> groupByPawn = new Dictionary<string, string>();
+        public string GroupOf(Pawn p) => p != null && groupByPawn.TryGetValue(p.ThingID, out var g) ? g : null;
+        public void SetGroup(Pawn p, string g) { if (p != null) groupByPawn[p.ThingID] = g; }
+        public void ForgetGroup(Pawn p) { if (p != null) groupByPawn.Remove(p.ThingID); }
 
         public ActorState GetState(Pawn p)
         {
@@ -211,6 +240,14 @@ namespace MemorialDirector
         {
             if (S.holdActors) KeepActorsInLine();
             if (S.freezeNeeds && Find.TickManager.TicksGame % 60 == 0) FreezeNeeds();
+            if (actors.Count > 0)
+            {
+                Performance.Tick(this, actors);
+                bool any = false;
+                foreach (var st in actors.Values) if (st.HasPerformance) { any = true; break; }
+                AnyPerformance = any;
+            }
+            else AnyPerformance = false;
             if (runner != null && !Recorder.HoldingScript)
             {
                 runner.elapsed++;
@@ -260,6 +297,7 @@ namespace MemorialDirector
             var map = Find.CurrentMap;
             if (map == null || WorldRendererUtility.WorldRendered) return;
             if (Find.UIRoot?.screenshotMode != null && Find.UIRoot.screenshotMode.Active) return;
+            if (Event.current.type == EventType.Repaint) Anchors.DrawLabels(map);
             var c = UI.MouseCell();
             if (!c.InBounds(map)) return;
             var text = c.x + "," + c.z;

@@ -28,6 +28,20 @@ namespace MemorialDirector
             Prefix(h, typeof(CameraDriver), "CameraDriverOnGUI", nameof(CameraInput_Prefix));
             Postfix(h, typeof(CameraDriver), "CalculateCurInputDollyVect", nameof(CameraDolly_Postfix));
             Prefix(h, typeof(PawnUIOverlay), "DrawPawnGUIOverlay", nameof(PawnLabel_Prefix));
+            // 表演：姿势/小动作的绘制偏移；导演指定速度时的每格用时
+            try
+            {
+                h.Patch(AccessTools.PropertyGetter(typeof(Pawn_DrawTracker), "DrawPos"),
+                    postfix: new HarmonyMethod(typeof(Performance), nameof(Performance.DrawPos_Postfix)));
+            }
+            catch (Exception e) { Log.Error("[导演] 安装补丁 Pawn_DrawTracker.DrawPos 失败：" + e); }
+            try
+            {
+                var cost = AccessTools.Method(typeof(Pawn_PathFollower), "CostToMoveIntoCell", new[] { typeof(Pawn), typeof(IntVec3) });
+                if (cost == null) Log.Warning("[导演] 找不到 Pawn_PathFollower.CostToMoveIntoCell，“到达/速度”不起作用。");
+                else h.Patch(cost, postfix: new HarmonyMethod(typeof(Performance), nameof(Performance.Cost_Postfix)));
+            }
+            catch (Exception e) { Log.Error("[导演] 安装补丁 CostToMoveIntoCell 失败：" + e); }
             Prefix(h, typeof(SelectionDrawer), "DrawSelectionOverlays", nameof(HideOverlay_Prefix));
         }
 
@@ -41,7 +55,8 @@ namespace MemorialDirector
         {
             var stage = Stage.Instance;
             if (!S.hideOverlays || stage == null || !stage.Busy) return true;
-            return stage.CardOf(overlayPawn(__instance)) != null;
+            var p = overlayPawn(__instance);
+            return stage.CardOf(p) != null && !(stage.TryGetState(p, out var st) && st.hideLabel);
         }
 
         static void Prefix(Harmony h, Type type, string method, string prefix)

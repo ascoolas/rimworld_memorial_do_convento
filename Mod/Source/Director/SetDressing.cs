@@ -21,6 +21,10 @@ namespace MemorialDirector
             { "砾石", "Gravel" },
             { "泥地", "Mud" },
             { "苔藓", "MossyTerrain" },
+            { "石板", "FlagstoneLimestone" },
+            { "石灰岩石板", "FlagstoneLimestone" },
+            { "大理石石板", "FlagstoneMarble" },
+            { "砂岩石板", "FlagstoneSandstone" },
         };
 
         static readonly Dictionary<string, string> plantAlias = new Dictionary<string, string>

@@ -8,7 +8,7 @@ using Verse.AI;
 
 namespace MemorialDirector
 {
-    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season }
+    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place }
 
     /// <summary>
     /// 所有剧本指令：每个指令都有“检查”（开拍前）和“执行”（到点时）两部分。
@@ -34,6 +34,14 @@ namespace MemorialDirector
             { "地形", CommandKind.Terrain },
             { "种植", CommandKind.Plant },
             { "季节", CommandKind.Season },
+            { "锚点", CommandKind.Anchor },
+            { "群演", CommandKind.Crowd },
+            { "解散", CommandKind.Dismiss },
+            { "闲逛", CommandKind.Wander },
+            { "姿势", CommandKind.Pose },
+            { "气泡", CommandKind.Bubble },
+            { "动作", CommandKind.Anim },
+            { "放置", CommandKind.Place },
         };
 
         static readonly Dictionary<string, string> prosthetics = new Dictionary<string, string>
@@ -49,24 +57,41 @@ namespace MemorialDirector
             { CommandKind.Camera, new[] { "对准", "缩放", "用时" } },
             { CommandKind.Follow, new[] { "角色", "缩放", "用时" } },
             { CommandKind.Unfollow, new string[0] },
-            { CommandKind.Walk, new[] { "角色", "到", "步态", "面向" } },
+            { CommandKind.Walk, new[] { "角色", "到", "步态", "面向", "到达", "速度" } },
             { CommandKind.Face, new[] { "角色", "目标" } },
             { CommandKind.Weather, new[] { "类型", "渐变" } },
             { CommandKind.Hour, new[] { "小时" } },
             { CommandKind.End, new string[0] },
-            { CommandKind.Enter, new[] { "角色", "到", "面向" } },
+            { CommandKind.Enter, new[] { "角色", "到", "面向", "名牌" } },
             { CommandKind.Exit, new[] { "角色" } },
             { CommandKind.Prosthetic, new[] { "角色", "类型", "部位" } },
             { CommandKind.Clear, new[] { "区域", "保留植物" } },
             { CommandKind.Terrain, new[] { "区域", "类型" } },
             { CommandKind.Plant, new[] { "区域", "植物", "密度", "种子" } },
             { CommandKind.Season, new[] { "季节" } },
+            { CommandKind.Anchor, new[] { "名", "到", "删除" } },
+            { CommandKind.Crowd, new[] { "组", "模板", "数量", "区域", "面向", "种子", "间距" } },
+            { CommandKind.Dismiss, new[] { "组" } },
+            { CommandKind.Wander, new[] { "角色", "区域", "用时", "种子", "步态" } },
+            { CommandKind.Pose, new[] { "角色", "类型", "面向" } },
+            { CommandKind.Bubble, new[] { "角色", "类型", "对象" } },
+            { CommandKind.Anim, new[] { "角色", "类型", "用时", "方向", "目标", "距离" } },
+            { CommandKind.Place, new[] { "物品", "到", "面向", "材料", "燃料" } },
         };
+
+        /// <summary>当前检查/执行用的地图（坐标里写锚点名时用）。</summary>
+        public static Map ctxMap;
 
         /// <summary>检查时用：剧本里每个 &lt;登场&gt; 的角色名 → 最早登场的时刻。</summary>
         public static Dictionary<string, int> plannedEntrances = new Dictionary<string, int>();
         static int checkingTick = -1;
-        public static void EndChecking() { checkingTick = -1; plannedEntrances.Clear(); }
+        public static void EndChecking() { checkingTick = -1; plannedEntrances.Clear(); Anchors.planned.Clear(); Crowd.plannedGroups.Clear(); }
+
+        public static bool TryDirection(string text, out Rot4 rot) => directions.TryGetValue(text?.Trim() ?? "", out rot);
+        public static string DirectionNames => "北、南、东、西";
+        public static bool TryGait(string text, out LocomotionUrgency u) => gaits.TryGetValue(text?.Trim() ?? "", out u);
+        public static string GaitNames => string.Join("、", gaits.Keys);
+        public static float SecondsOf(Cue c, string key) => Seconds(c, key);
 
         static readonly Dictionary<string, string> weatherAlias = new Dictionary<string, string>
         {
@@ -108,6 +133,7 @@ namespace MemorialDirector
         {
             void Err(string msg) => errors.Add($"{c.Where}：{msg}");
             checkingTick = c.tick;
+            ctxMap = map;
 
             switch (c.kind)
             {
@@ -200,6 +226,15 @@ namespace MemorialDirector
                     if (!float.TryParse(c.Get("小时") ?? "", NumberStyles.Float, CultureInfo.InvariantCulture, out float h) || h < 0f || h >= 24f)
                         Err("小时 要写 0 到 23 之间的数字，例如 小时=\"14\"。");
                     break;
+
+                default:
+                    PerformanceCommands.Check(c, map, Err);
+                    break;
+            }
+            if (c.kind == CommandKind.Walk)
+            {
+                if (c.Has("到达") && !Script.TryParseSeconds(c.Get("到达"), out _)) Err("到达 写剧本里的秒数，例如 到达=\"12.5\"（在 12.5 秒时走到）。");
+                if (c.Has("速度") && (!float.TryParse(c.Get("速度"), NumberStyles.Float, CultureInfo.InvariantCulture, out float sp) || sp <= 0f)) Err("速度 写每秒走几格，例如 速度=\"1.5\"。");
             }
         }
 
@@ -239,6 +274,19 @@ namespace MemorialDirector
 
         public static void Execute(Cue c, Map map, Stage stage)
         {
+            ctxMap = map;
+            // 角色写“组:名字”：对组里每个人各执行一次
+            if (c.kind != CommandKind.Enter && c.Has("角色") && Crowd.IsGroupRef(c.Get("角色")))
+            {
+                int i = 0;
+                foreach (var m in Crowd.Members(map, Crowd.GroupName(c.Get("角色"))))
+                {
+                    var one = c.CloneWith("角色", m.ThingID);
+                    one.index = i++;
+                    Execute(one, map, stage);
+                }
+                return;
+            }
             switch (c.kind)
             {
                 case CommandKind.Camera:
@@ -323,6 +371,7 @@ namespace MemorialDirector
                     var st = stage.GetState(p);
                     st.ClearFacing();
                     st.faceDir = rot;
+                    st.hideLabel = IsNoPublic(c.Get("名牌")) || c.Get("名牌") == "隐藏";
                     break;
                 }
 
@@ -345,6 +394,10 @@ namespace MemorialDirector
                     SwapProsthetic(p, c.Get("部位") ?? "左手", prosthetics[c.Get("类型")]);
                     break;
                 }
+
+                default:
+                    PerformanceCommands.Execute(c, map, stage);
+                    break;
             }
         }
 
@@ -375,6 +428,17 @@ namespace MemorialDirector
 
             var job = JobMaker.MakeJob(JobDefOf.Goto, dest);
             job.locomotionUrgency = c.Has("步态") ? gaits[c.Get("步态")] : LocomotionUrgency.Jog;
+            // 速度：每秒几格（固定）；到达：在剧本第几秒走到（导演边走边调速）
+            st.fixedTicksPerCell = c.Has("速度") && float.TryParse(c.Get("速度"), NumberStyles.Float, CultureInfo.InvariantCulture, out float cps) && cps > 0f ? 60f / cps : 0f;
+            st.ticksPerCell = st.fixedTicksPerCell;
+            st.arriveTick = 0;
+            if (c.Has("到达") && Script.TryParseSeconds(c.Get("到达"), out float arrive) && stage.runner != null)
+            {
+                int arriveAt = Find.TickManager.TicksGame + Mathf.Max(1, Mathf.RoundToInt(arrive * 60f) - stage.runner.elapsed);
+                st.arriveTick = arriveAt;
+                float dist = (dest - p.Position).LengthHorizontal * 1.1f;
+                st.ticksPerCell = Mathf.Clamp((arriveAt - Find.TickManager.TicksGame) / Mathf.Max(1f, dist), 3f, 600f);
+            }
             stage.GiveDirectedJob(p, job);
         }
 
@@ -452,10 +516,19 @@ namespace MemorialDirector
         }
 
         static bool IsYes(string v) => v != null && (v.Trim() == "是" || v.Trim().ToLowerInvariant() == "true");
+        public static bool IsYesPublic(string v) => IsYes(v);
+        public static bool IsNoPublic(string v) => v != null && (v.Trim() == "否" || v.Trim() == "无" || v.Trim().ToLowerInvariant() == "false");
 
         // ======================= 工具 =======================
 
+        /// <summary>坐标“x,z”，或锚点名（“名字”“名字+dx,dz”）。</summary>
         public static bool TryParseCell(string text, out IntVec3 cell)
+        {
+            if (TryParseNumbers(text, out cell)) return true;
+            return Anchors.TryResolve(ctxMap, text, out cell);
+        }
+
+        public static bool TryParseNumbers(string text, out IntVec3 cell)
         {
             cell = IntVec3.Invalid;
             if (text == null) return false;
@@ -481,6 +554,14 @@ namespace MemorialDirector
         /// <summary>按名字找地图上的角色：可以写昵称、名、姓或全名。</summary>
         public static Pawn FindPawn(string name, Map map, out string error)
         {
+            if (Crowd.IsGroupRef(name))
+            {
+                // 检查时：组要么剧本前面会生成，要么地图上已经有
+                var g = Crowd.GroupName(name);
+                error = Crowd.plannedGroups.Contains(g) || Crowd.Members(map, g).Count > 0 ? null
+                    : $"没有叫“{g}”的群演组。先用 <群演 组=\"{g}\" …/> 生成。";
+                return null;
+            }
             var p = FindPawnRaw(name, map, out error);
             if (p == null && error != null && checkingTick >= 0 && name != null
                 && plannedEntrances.TryGetValue(name.Trim(), out int enterTick))
@@ -499,6 +580,8 @@ namespace MemorialDirector
 
             // 先按卡名找（例如“巴尔塔萨-39”），再按名字找
             var stage = Stage.Instance;
+            var byId = map.mapPawns.AllPawnsSpawned.FirstOrDefault(p => p.ThingID == name);
+            if (byId != null) return byId;
             var byCard = map.mapPawns.AllPawnsSpawned.Where(p => string.Equals(stage?.CardOf(p), name, System.StringComparison.OrdinalIgnoreCase)).ToList();
             if (byCard.Count == 1) return byCard[0];
             var matches = map.mapPawns.AllPawnsSpawned.Where(p => NameMatches(p, name)).ToList();

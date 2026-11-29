@@ -1,0 +1,297 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using RimWorld;
+using UnityEngine;
+using Verse;
+using Verse.AI;
+
+namespace MemorialDirector
+{
+    /// <summary>一个正在播放的小动作（用绘制偏移实现，不改变角色真正站的格子）。</summary>
+    public class Anim
+    {
+        public string type;
+        public int start, dur;   // dur <= 0 表示一直持续，直到 停止
+        public Vector3 dir;      // 让开等动作的方向
+    }
+
+    /// <summary>
+    /// 表演：姿势、头顶气泡、小动作、闲逛、按时到达的走位。
+    /// </summary>
+    public static class Performance
+    {
+        // ---------------- 姿势 ----------------
+
+        public static readonly Dictionary<string, string> poseNames = new Dictionary<string, string>
+        {
+            { "站", "stand" }, { "站立", "stand" },
+            { "坐", "sit" }, { "坐下", "sit" },
+            { "跪", "kneel" }, { "跪下", "kneel" },
+            { "躺", "lie" }, { "仰卧", "lie" }, { "躺下", "lie" },
+            { "俯卧", "prone" }, { "趴", "prone" },
+            { "侧卧", "side" },
+        };
+
+        public static void SetPose(Pawn p, ActorState st, string pose)
+        {
+            pose = poseNames.TryGetValue(pose?.Trim() ?? "", out var k) ? k : "stand";
+            st.pose = pose;
+            switch (pose)
+            {
+                case "lie": st.posture = PawnPosture.LayingOnGroundFaceUp; st.poseOffset = Vector3.zero; break;
+                case "prone": st.posture = PawnPosture.LayingOnGroundNormal; st.poseOffset = Vector3.zero; break;
+                case "side": st.posture = PawnPosture.LayingOnGroundNormal; st.poseOffset = Vector3.zero; break;
+                case "kneel": st.posture = PawnPosture.Standing; st.poseOffset = new Vector3(0f, 0f, -0.15f); break;
+                case "sit":
+                    st.posture = PawnPosture.Standing;
+                    // 格子上有椅子/长凳就照原样（游戏本身就画成坐着）；坐在地上时身体下移一点
+                    bool seat = p.Spawned && p.Position.GetEdifice(p.Map) is Building b && b.def.building != null && b.def.building.isSittable;
+                    st.poseOffset = seat ? Vector3.zero : new Vector3(0f, 0f, -0.12f);
+                    break;
+                default: st.posture = PawnPosture.Standing; st.poseOffset = Vector3.zero; break;
+            }
+            if (p.Spawned)
+            {
+                if (p.CurJobDef != DirectorDefOf.MemorialDirector_Hold) Stage.StartHold(p);
+                p.jobs.posture = st.posture;
+                p.Drawer.renderer.SetAllGraphicsDirty();
+            }
+        }
+
+        // ---------------- 气泡 ----------------
+
+        static readonly Dictionary<string, string> bubbleDefs = new Dictionary<string, string>
+        {
+            { "说话", "Chitchat" }, { "聊天", "Chitchat" },
+            { "深谈", "DeepTalk" },
+            { "怒", "Insult" }, { "骂", "Insult" }, { "侮辱", "Insult" },
+            { "安慰", "KindWords" }, { "好话", "KindWords" },
+            { "轻蔑", "Slight" },
+            { "爱", "RomanceAttempt" }, { "示爱", "RomanceAttempt" },
+            { "求婚", "MarriageProposal" },
+            { "分手", "Breakup" },
+            { "笑", "Chitchat" },
+            { "祈祷", "DeepTalk" },
+            { "哭", "Slight" },
+        };
+
+        static readonly HashSet<string> textBubbles = new HashSet<string> { "!", "?", "！", "？", "…", "...", "!!", "?!" };
+
+        public static string BubbleNames => string.Join("、", bubbleDefs.Keys) + "、! ? …（文字）";
+
+        public static bool BubbleKnown(string type)
+        {
+            type = type?.Trim() ?? "";
+            return bubbleDefs.ContainsKey(type) || textBubbles.Contains(type) || DefDatabase<InteractionDef>.GetNamedSilentFail(type) != null;
+        }
+
+        public static void Bubble(Pawn p, string type, Pawn recipient)
+        {
+            if (p == null || !p.Spawned) return;
+            type = type.Trim();
+            if (textBubbles.Contains(type))
+            {
+                MoteMaker.ThrowText(p.DrawPos + new Vector3(0f, 0f, 0.6f), p.Map, type.Replace('！', '!').Replace('？', '?'), 2.5f);
+                return;
+            }
+            var defName = bubbleDefs.TryGetValue(type, out var dn) ? dn : type;
+            var idef = DefDatabase<InteractionDef>.GetNamedSilentFail(defName) ?? InteractionDefOf.Chitchat;
+            MoteMaker.MakeInteractionBubble(p, recipient, idef.interactionMote ?? ThingDefOf.Mote_Speech, idef.GetSymbol(p.Faction, p.Ideo), idef.GetSymbolColor(p.Faction));
+        }
+
+        // ---------------- 小动作 ----------------
+
+        public static readonly Dictionary<string, string> animNames = new Dictionary<string, string>
+        {
+            { "微动", "sway" }, { "原地微动", "sway" },
+            { "让开", "shove" }, { "侧让", "shove" },
+            { "抬头", "lookup" }, { "仰望", "lookup" },
+            { "低头", "lookdown" },
+            { "点头", "nod" },
+            { "鞠躬", "bow" },
+            { "颤抖", "tremble" }, { "发抖", "tremble" },
+            { "踉跄", "stagger" },
+            { "后仰", "recoil" },
+            { "跳", "hop" },
+            { "停止", "stop" },
+        };
+
+        public static string AnimNames => string.Join("、", animNames.Keys);
+
+        public static void StartAnim(Pawn p, ActorState st, string name, float seconds, Rot4 dir)
+        {
+            var type = animNames.TryGetValue(name.Trim(), out var k) ? k : name.Trim();
+            int now = Find.TickManager.TicksGame;
+            if (type == "stop") { st.anims.Clear(); st.sway = false; return; }
+            if (type == "sway") { st.sway = true; return; }
+            int dur;
+            switch (type)
+            {
+                case "shove": dur = 36; break;
+                case "nod": dur = 36; break;
+                case "bow": dur = 72; break;
+                case "stagger": dur = 60; break;
+                case "recoil": dur = 30; break;
+                case "hop": dur = 24; break;
+                case "tremble": dur = 120; break;
+                default: dur = 0; break; // 抬头、低头：一直保持
+            }
+            if (seconds > 0f) dur = Mathf.RoundToInt(seconds * 60f);
+            // 同类的持续动作只保留一个
+            st.anims.RemoveAll(a => a.type == type || ((type == "lookup" || type == "lookdown") && (a.type == "lookup" || a.type == "lookdown")));
+            var v = dir.IsValid ? dir.FacingCell.ToVector3() : Vector3.right;
+            st.anims.Add(new Anim { type = type, start = now, dur = dur, dir = v });
+        }
+
+        /// <summary>当前的绘制偏移（姿势 + 小动作 + 微动）。</summary>
+        public static Vector3 Offset(Pawn p, ActorState st)
+        {
+            Vector3 o = st.poseOffset;
+            int now = Find.TickManager.TicksGame;
+            if (st.sway)
+            {
+                float ph = (p.thingIDNumber * 0.6180339f) % 1f;
+                o.x += 0.025f * Mathf.Sin(2f * Mathf.PI * (now / 170f + ph));
+                o.z += 0.012f * Mathf.Sin(2f * Mathf.PI * (now / 230f + ph * 1.7f));
+            }
+            for (int i = st.anims.Count - 1; i >= 0; i--)
+            {
+                var a = st.anims[i];
+                float t = now - a.start;
+                if (a.dur > 0 && t > a.dur) { st.anims.RemoveAt(i); continue; }
+                float u = a.dur > 0 ? Mathf.Clamp01(t / a.dur) : 1f;
+                float bell = Mathf.Sin(Mathf.PI * u);
+                switch (a.type)
+                {
+                    case "shove": o += a.dir * (0.8f * bell); break;
+                    case "lookup": o.z += 0.05f * Mathf.Clamp01(t / 20f); break;
+                    case "lookdown": o.z -= 0.04f * Mathf.Clamp01(t / 20f); break;
+                    case "nod": o.z -= 0.05f * Mathf.Abs(Mathf.Sin(2f * Mathf.PI * u)); break;
+                    case "bow": o.z -= 0.12f * bell; break;
+                    case "stagger": o.x += 0.18f * Mathf.Sin(3f * Mathf.PI * u) * (1f - u); break;
+                    case "recoil": o.z += 0.1f * bell; break;
+                    case "hop": o.z += 0.25f * bell; break;
+                    case "tremble": o.x += 0.02f * Mathf.Sin(t * 1.9f); break;
+                }
+            }
+            return o;
+        }
+
+        // ---------------- 每 tick ----------------
+
+        public static void Tick(Stage stage, Dictionary<Pawn, ActorState> actors)
+        {
+            int now = Find.TickManager.TicksGame;
+            foreach (var kv in actors)
+            {
+                var p = kv.Key;
+                var st = kv.Value;
+                if (p == null || !p.Spawned || p.Dead) continue;
+
+                // 姿势：每 tick 确保躺着的人保持躺姿
+                if (st.posture != PawnPosture.Standing && p.CurJobDef == DirectorDefOf.MemorialDirector_Hold)
+                    p.jobs.posture = st.posture;
+
+                // 按时到达：每 10 tick 根据剩下的路和剩下的时间重新算速度
+                if (st.arriveTick > 0 && now % 10 == 0)
+                {
+                    if (!p.pather.Moving) { st.arriveTick = 0; st.ticksPerCell = st.fixedTicksPerCell; }
+                    else
+                    {
+                        float left = PathUnitsLeft(p);
+                        int remain = st.arriveTick - now;
+                        if (left > 0.01f && remain > 0) st.ticksPerCell = Mathf.Clamp(remain / left, 3f, 600f);
+                        else if (remain <= 0) st.ticksPerCell = 3f;
+                    }
+                }
+
+                // 让路：靠近的人经过时，向远离他的方向让开一下
+                if (st.yieldTo != null && now % 6 == 0)
+                {
+                    var who = st.yieldTo;
+                    if (who.Spawned && who.Map == p.Map && now >= st.yieldCooldown
+                        && (who.DrawPos - p.DrawPos).MagnitudeHorizontalSquared() < st.yieldDist * st.yieldDist && who.pather.Moving)
+                    {
+                        var away = p.DrawPos - who.DrawPos;
+                        away.y = 0f;
+                        var moveDir = (who.pather.nextCell.ToVector3Shifted() - who.DrawPos); moveDir.y = 0f;
+                        // 往行进方向的侧面让：取垂直于行进方向、朝向自己这一侧的单位向量
+                        var side = new Vector3(-moveDir.z, 0f, moveDir.x).normalized;
+                        if (Vector3.Dot(side, away) < 0f) side = -side;
+                        if (side == Vector3.zero) side = away.normalized;
+                        st.anims.RemoveAll(a => a.type == "shove");
+                        st.anims.Add(new Anim { type = "shove", start = now, dur = 36, dir = side });
+                        st.yieldCooldown = now + 90;
+                    }
+                }
+
+                // 闲逛
+                if (st.wanderRect.HasValue)
+                {
+                    if (st.wanderUntil > 0 && now >= st.wanderUntil) { st.wanderRect = null; continue; }
+                    bool idle = !p.pather.Moving && (p.CurJobDef == DirectorDefOf.MemorialDirector_Hold || p.CurJob == null);
+                    if (!idle) continue;
+                    if (st.wanderNext < 0) { st.wanderNext = now + st.wanderRng.Next(60, 300); continue; }
+                    if (now < st.wanderNext) continue;
+                    st.wanderNext = -1;
+                    var rect = st.wanderRect.Value;
+                    for (int tries = 0; tries < 12; tries++)
+                    {
+                        var c = new IntVec3(st.wanderRng.Next(rect.minX, rect.maxX + 1), 0, st.wanderRng.Next(rect.minZ, rect.maxZ + 1));
+                        if (!c.InBounds(p.Map) || !c.Standable(p.Map) || c == p.Position) continue;
+                        if ((c - p.Position).LengthHorizontalSquared > 49) continue;
+                        if (c.GetFirstPawn(p.Map) != null) continue;
+                        if (!p.CanReach(c, PathEndMode.OnCell, Danger.Deadly)) continue;
+                        var job = JobMaker.MakeJob(JobDefOf.Goto, c);
+                        job.locomotionUrgency = st.wanderUrgency;
+                        stage.GiveDirectedJob(p, job);
+                        break;
+                    }
+                }
+            }
+        }
+
+        static float PathUnitsLeft(Pawn p)
+        {
+            var path = p.pather.curPath;
+            if (path == null || !path.Found) return (p.pather.Destination.Cell - p.Position).LengthHorizontal;
+            float sum = 0f;
+            var prev = p.Position;
+            int n = path.NodesLeftCount;
+            for (int i = 0; i < n; i++)
+            {
+                var c = path.Peek(i);
+                if (c == prev) continue;
+                sum += (c.x != prev.x && c.z != prev.z) ? 1.41421f : 1f;
+                prev = c;
+            }
+            return sum;
+        }
+
+        // ---------------- Harmony ----------------
+
+        static readonly AccessTools.FieldRef<Pawn_DrawTracker, Pawn> drawPawn = AccessTools.FieldRefAccess<Pawn_DrawTracker, Pawn>("pawn");
+
+        public static void DrawPos_Postfix(Pawn_DrawTracker __instance, ref Vector3 __result)
+        {
+            var stage = Stage.Instance;
+            if (stage == null || !stage.AnyPerformance) return;
+            var p = drawPawn(__instance);
+            if (p == null || !stage.TryGetState(p, out var st)) return;
+            var o = Offset(p, st);
+            __result.x += o.x;
+            __result.z += o.z;
+        }
+
+        /// <summary>导演指定了速度（或按时到达）的人，每格用时由导演决定，不受地形和步态影响。</summary>
+        public static void Cost_Postfix(Pawn pawn, IntVec3 c, ref float __result)
+        {
+            var stage = Stage.Instance;
+            if (stage == null || pawn == null || !stage.TryGetState(pawn, out var st) || st.ticksPerCell <= 0f) return;
+            bool diag = c.x != pawn.Position.x && c.z != pawn.Position.z;
+            __result = Mathf.Max(1f, st.ticksPerCell * (diag ? 1.41421f : 1f));
+        }
+    }
+}
