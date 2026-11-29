@@ -190,7 +190,9 @@ namespace MemorialDirector
         public static List<string> ListFiles(string dir)
         {
             if (!Directory.Exists(dir)) return new List<string>();
+            // 名字以 _ 开头的文件夹（如 _归档）不显示在面板里
             return Directory.GetFiles(dir, "*.xml", SearchOption.AllDirectories)
+                .Where(f => !f.Substring(dir.Length).Replace('\\', '/').Split('/').Any(part => part.StartsWith("_")))
                 .OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList();
         }
     }
