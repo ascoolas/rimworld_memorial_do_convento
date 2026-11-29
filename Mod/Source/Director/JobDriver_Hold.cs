@@ -34,6 +34,12 @@ namespace MemorialDirector
             var stage = Stage.Instance;
             if (stage == null) return;
             var st = stage.GetState(pawn);
+            // 让路时：扭头看一眼经过的人，然后再转回去
+            if (st.yieldTo != null && Find.TickManager.TicksGame < st.yieldLookUntil && st.yieldTo.Spawned && st.yieldTo.Position != pawn.Position)
+            {
+                pawn.rotationTracker.FaceCell(st.yieldTo.Position);
+                return;
+            }
             if (st.faceTarget.IsValid)
             {
                 if (st.faceTarget.HasThing && (!st.faceTarget.Thing.Spawned || st.faceTarget.Thing.Map != pawn.Map)) return;

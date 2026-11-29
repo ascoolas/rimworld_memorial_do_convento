@@ -94,16 +94,20 @@ namespace MemorialDirector
             return r.ClipInsideMap(map);
         }
 
-        /// <summary>清场：清掉区域里的一切（树、石头、建筑、物品、污渍、屋顶、积雪），只留人和动物。</summary>
+        /// <summary>清场：清掉区域里的一切（树、石头、建筑、物品、污渍、屋顶、积雪、地热喷泉、巨石、野生动物），只留演员和群演。</summary>
         public static void Clear(Cue c, Map map)
         {
             bool keepPlants = c.Get("保留植物") == "是";
-            foreach (var cell in Rect(c, map))
+            var rect = Rect(c, map);
+            FilmSet.RemoveIndestructibles(map, rect); // 地热喷泉、虚空巨石等：直接拿走
+            FilmSet.RemoveWildAnimals(map, rect);
+            foreach (var cell in rect)
             {
                 foreach (var t in cell.GetThingList(map).ToList())
                 {
                     if (t is Pawn || t.Destroyed) continue;
                     if (keepPlants && t is Plant) continue;
+                    if (!t.def.destroyable) { if (t.Spawned) t.DeSpawn(); continue; }
                     t.Destroy(DestroyMode.Vanish);
                 }
                 map.roofGrid.SetRoof(cell, null);

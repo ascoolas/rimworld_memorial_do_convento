@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -30,10 +31,18 @@ namespace MemorialDirector
                     var t = CrowdTemplate.Find(c.Get("模板"));
                     if (t == null) err($"找不到群演模板“{c.Get("模板")}”。现有模板：{CrowdTemplate.Names}（在 Mod/Crowds 文件夹里）。");
                     else foreach (var e in t.Check()) err(e);
-                    if (!int.TryParse(c.Get("数量") ?? "", out int n) || n < 1 || n > 300) err("数量 写 1 到 300 的整数。");
+                    if (c.Has("密度"))
+                    {
+                        if (c.Has("数量")) err("数量 和 密度 只写一个。");
+                        if (!float.TryParse(c.Get("密度"), NumberStyles.Float, CultureInfo.InvariantCulture, out var den) || den <= 0f || den > 1f)
+                            err("密度 写 0 到 1 之间的小数：1 = 区域里每格站一人，0.3 = 三成格子有人。");
+                    }
+                    else if (!int.TryParse(c.Get("数量") ?? "", out int n) || n < 1 || n > 300) err("数量 写 1 到 300 的整数（或改写 密度）。");
                     if (!SetDressing.TryParseRect(c.Get("区域"), out var rect)) err("区域 写 \"x1,z1,x2,z2\"。");
                     else if (!rect.InBounds(map)) err($"区域 {c.Get("区域")} 超出地图。");
                     if (c.Has("面向") && !Commands.TryDirection(c.Get("面向"), out _)) err($"面向 只能写 {Commands.DirectionNames}。");
+                    foreach (var part in (c.Get("空出") ?? "").Split(new[] { ';', '；', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                        if (!Commands.TryParseCell(part, out _)) err($"空出 里的 {part} 不是坐标或锚点名（多个用 ; 隔开）。");
                     break;
                 }
 
@@ -79,7 +88,40 @@ namespace MemorialDirector
                     if (c.Has("面向") && !Commands.TryDirection(c.Get("面向"), out _)) err($"面向 只能写 {Commands.DirectionNames}。");
                     break;
                 }
+
+                case CommandKind.FireLight:
+                {
+                    if (!c.Has("目标")) err("缺少 目标：写篝火的中心坐标/锚点名，或 全部。");
+                    else if (c.Get("目标").Trim() != "全部")
+                    {
+                        if (!Commands.TryParseCell(c.Get("目标"), out var at)) err($"目标 {c.Get("目标")} 不是坐标或锚点名（也可以写 全部）。");
+                    }
+                    if (!c.Has("亮度") && !c.Has("火星")) err("至少写 亮度 或 火星。");
+                    if (c.Has("亮度") && (!float.TryParse(c.Get("亮度"), NumberStyles.Float, CultureInfo.InvariantCulture, out var b) || b < 0f || b > 3f))
+                        err("亮度 写 0 到 3 的数：1 = 正常，1.4 = 更旺，0 = 熄灭。");
+                    if (c.Has("火星") && !Commands.IsYesPublic(c.Get("火星")) && !int.TryParse(c.Get("火星"), out _)) err("火星 写 是，或火星颗数（例如 30）。");
+                    break;
+                }
+
+                case CommandKind.Ambient:
+                {
+                    var v = c.Get("亮度")?.Trim();
+                    if (v == null) err("缺少 亮度：0 到 1 的数（0.12 = 很暗的夜），或 原样（交还给游戏的昼夜）。");
+                    else if (v != "原样" && (!float.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out var a) || a < 0f || a > 1f))
+                        err("亮度 写 0 到 1 的数，或 原样。");
+                    break;
+                }
             }
+        }
+
+        /// <summary>“全部”= 地图上所有片场篝火；否则取离目标格最近（3 格内）的那一堆。</summary>
+        static List<Building_Fogueira> FiresFor(string target, Map map)
+        {
+            var all = map.listerThings.AllThings.OfType<Building_Fogueira>().ToList();
+            if (target == null || target.Trim() == "全部") return all;
+            if (!Commands.TryParseCell(target, out var at)) return new List<Building_Fogueira>();
+            var best = all.Where(f => f.OccupiedRect().ExpandedBy(2).Contains(at)).OrderBy(f => (f.Position - at).LengthHorizontalSquared).FirstOrDefault();
+            return best != null ? new List<Building_Fogueira> { best } : new List<Building_Fogueira>();
         }
 
         static void RequireWho(Cue c, Map map, Action<string> err)
@@ -102,11 +144,22 @@ namespace MemorialDirector
                 {
                     var t = CrowdTemplate.Find(c.Get("模板"));
                     if (t == null || !SetDressing.TryParseRect(c.Get("区域"), out var rect)) return;
-                    int n = int.Parse(c.Get("数量"));
                     int seed = int.TryParse(c.Get("种子") ?? "", out var s) ? s : c.Get("组").GetHashCode();
-                    float spacing = float.TryParse(c.Get("间距") ?? "", NumberStyles.Float, CultureInfo.InvariantCulture, out var sp) ? sp : 1f;
+                    bool dense = c.Has("密度");
+                    float spacing = float.TryParse(c.Get("间距") ?? "", NumberStyles.Float, CultureInfo.InvariantCulture, out var sp) ? sp : (dense ? 0f : 1f);
+                    int n;
+                    if (dense)
+                    {
+                        float.TryParse(c.Get("密度"), NumberStyles.Float, CultureInfo.InvariantCulture, out var den);
+                        int cells = rect.ClipInsideMap(map).Cells.Count(x => x.Standable(map)) - (c.Get("空出") ?? "").Split(new[] { ';', '；', ' ' }, StringSplitOptions.RemoveEmptyEntries).Length;
+                        n = Mathf.Clamp(Mathf.RoundToInt(cells * den), 1, 400);
+                    }
+                    else n = int.Parse(c.Get("数量"));
                     Commands.TryDirection(c.Get("面向"), out var face);
-                    Crowd.Spawn(map, c.Get("组"), t, n, rect, seed, c.Has("面向") ? face : Rot4.Invalid, spacing);
+                    var keepEmpty = new HashSet<IntVec3>();
+                    foreach (var part in (c.Get("空出") ?? "").Split(new[] { ';', '；', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                        if (Commands.TryParseCell(part, out var e)) keepEmpty.Add(e);
+                    Crowd.Spawn(map, c.Get("组"), t, n, rect, seed, c.Has("面向") ? face : Rot4.Invalid, spacing, Commands.IsYesPublic(c.Get("追加")), keepEmpty);
                     break;
                 }
 
@@ -176,6 +229,28 @@ namespace MemorialDirector
                     GenSpawn.Spawn(thing, at, map, c.Has("面向") ? rot : Rot4.North, WipeMode.Vanish);
                     var fuel = thing.TryGetComp<CompRefuelable>();
                     if (fuel != null && !Commands.IsNoPublic(c.Get("燃料"))) fuel.Refuel(fuel.Props.fuelCapacity);
+                    break;
+                }
+
+                case CommandKind.FireLight:
+                {
+                    var fires = FiresFor(c.Get("目标"), map);
+                    float secs = Commands.SecondsOf(c, "渐变");
+                    bool hasB = float.TryParse(c.Get("亮度") ?? "", NumberStyles.Float, CultureInfo.InvariantCulture, out var b);
+                    int sparks = c.Has("火星") ? (int.TryParse(c.Get("火星"), out var k) ? k : (Commands.IsYesPublic(c.Get("火星")) ? 25 : 0)) : 0;
+                    foreach (var f in fires)
+                    {
+                        if (hasB) f.SetBrightness(b, secs);
+                        if (sparks > 0) f.Burst(sparks);
+                    }
+                    break;
+                }
+
+                case CommandKind.Ambient:
+                {
+                    var v = c.Get("亮度")?.Trim();
+                    if (v == "原样") Lighting.Clear();
+                    else if (float.TryParse(v ?? "", NumberStyles.Float, CultureInfo.InvariantCulture, out var a)) Lighting.Set(a, Commands.SecondsOf(c, "渐变"));
                     break;
                 }
             }

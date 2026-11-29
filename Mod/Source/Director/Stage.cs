@@ -24,7 +24,7 @@ namespace MemorialDirector
         public List<Anim> anims = new List<Anim>();
         public float ticksPerCell, fixedTicksPerCell; // >0：导演指定的每格用时
         public int arriveTick;                        // >0：要在这个 tick 走到
-        public Pawn yieldTo; public float yieldDist = 1.6f; public int yieldCooldown;
+        public Pawn yieldTo; public float yieldDist = 1.6f; public int yieldCooldown; public int yieldLookUntil;
         public CellRect? wanderRect; public int wanderUntil, wanderNext = -1;
         public System.Random wanderRng; public LocomotionUrgency wanderUrgency = LocomotionUrgency.Amble;
 
@@ -185,6 +185,7 @@ namespace MemorialDirector
 
             StopScript(false);
             actors.Clear();
+            Lighting.Clear();
             runner = new ScriptRunner(script, map, this);
             if (S.hideOverlays) Find.Selector.ClearSelection(); // 选择框和选中信息栏都不出现在画面里
             if (S.autoScreenshotMode) SetScreenshotMode(true);
@@ -238,6 +239,7 @@ namespace MemorialDirector
 
         public override void GameComponentTick()
         {
+            Lighting.Tick();
             if (S.holdActors) KeepActorsInLine();
             if (S.freezeNeeds && Find.TickManager.TicksGame % 60 == 0) FreezeNeeds();
             if (actors.Count > 0)

@@ -8,7 +8,7 @@ using Verse.AI;
 
 namespace MemorialDirector
 {
-    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place }
+    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient }
 
     /// <summary>
     /// 所有剧本指令：每个指令都有“检查”（开拍前）和“执行”（到点时）两部分。
@@ -42,6 +42,8 @@ namespace MemorialDirector
             { "气泡", CommandKind.Bubble },
             { "动作", CommandKind.Anim },
             { "放置", CommandKind.Place },
+            { "火光", CommandKind.FireLight },
+            { "环境光", CommandKind.Ambient },
         };
 
         static readonly Dictionary<string, string> prosthetics = new Dictionary<string, string>
@@ -55,10 +57,10 @@ namespace MemorialDirector
         {
             { CommandKind.Note, new[] { "内容" } },
             { CommandKind.Camera, new[] { "对准", "缩放", "用时" } },
-            { CommandKind.Follow, new[] { "角色", "缩放", "用时" } },
+            { CommandKind.Follow, new[] { "角色", "缩放", "用时", "偏移", "偏移到" } },
             { CommandKind.Unfollow, new string[0] },
-            { CommandKind.Walk, new[] { "角色", "到", "步态", "面向", "到达", "速度" } },
-            { CommandKind.Face, new[] { "角色", "目标" } },
+            { CommandKind.Walk, new[] { "角色", "到", "步态", "面向", "到达", "速度", "范围" } },
+            { CommandKind.Face, new[] { "角色", "目标", "范围" } },
             { CommandKind.Weather, new[] { "类型", "渐变" } },
             { CommandKind.Hour, new[] { "小时" } },
             { CommandKind.End, new string[0] },
@@ -70,13 +72,15 @@ namespace MemorialDirector
             { CommandKind.Plant, new[] { "区域", "植物", "密度", "种子" } },
             { CommandKind.Season, new[] { "季节" } },
             { CommandKind.Anchor, new[] { "名", "到", "删除" } },
-            { CommandKind.Crowd, new[] { "组", "模板", "数量", "区域", "面向", "种子", "间距" } },
+            { CommandKind.Crowd, new[] { "组", "模板", "数量", "密度", "追加", "空出", "区域", "面向", "种子", "间距" } },
             { CommandKind.Dismiss, new[] { "组" } },
             { CommandKind.Wander, new[] { "角色", "区域", "用时", "种子", "步态" } },
-            { CommandKind.Pose, new[] { "角色", "类型", "面向" } },
-            { CommandKind.Bubble, new[] { "角色", "类型", "对象" } },
-            { CommandKind.Anim, new[] { "角色", "类型", "用时", "方向", "目标", "距离" } },
+            { CommandKind.Pose, new[] { "角色", "类型", "面向", "范围" } },
+            { CommandKind.Bubble, new[] { "角色", "类型", "对象", "范围" } },
+            { CommandKind.Anim, new[] { "角色", "类型", "用时", "方向", "目标", "距离", "范围" } },
             { CommandKind.Place, new[] { "物品", "到", "面向", "材料", "燃料" } },
+            { CommandKind.FireLight, new[] { "目标", "亮度", "渐变", "火星" } },
+            { CommandKind.Ambient, new[] { "亮度", "渐变" } },
         };
 
         /// <summary>当前检查/执行用的地图（坐标里写锚点名时用）。</summary>
@@ -148,6 +152,8 @@ namespace MemorialDirector
                     RequirePawn(c, "角色", map, Err);
                     CheckZoom(c, Err);
                     CheckSeconds(c, "用时", Err);
+                    if (c.Has("偏移到") && !TryParseFloatPair(c.Get("偏移到"), out _, out _)) Err("偏移到 写 \"dx,dz\"：用时 内从 偏移 平滑变到这个偏移。");
+                    if (c.Has("偏移") && !TryParseFloatPair(c.Get("偏移"), out _, out _)) Err("偏移 写 \"dx,dz\"，例如 偏移=\"0,4\"（画面中心在角色上方 4 格）。");
                     break;
 
                 case CommandKind.Walk:
@@ -260,6 +266,11 @@ namespace MemorialDirector
 
         static void CheckSpot(string text, Map map, System.Action<string> err, bool allowDirection)
         {
+            if (!TryParseNumbers(text, out _) && TryParseFloatPair(text, out var fx, out var fz))
+            {
+                if (fx < 0 || fz < 0 || fx >= map.Size.x || fz >= map.Size.z) err($"坐标 {text} 在地图外。地图大小是 {map.Size.x}×{map.Size.z}。");
+                return;
+            }
             if (TryParseCell(text, out var cell))
             {
                 if (!cell.InBounds(map)) err($"坐标 {text} 在地图外。地图大小是 {map.Size.x}×{map.Size.z}。");
@@ -279,8 +290,10 @@ namespace MemorialDirector
             if (c.kind != CommandKind.Enter && c.Has("角色") && Crowd.IsGroupRef(c.Get("角色")))
             {
                 int i = 0;
+                CellRect? only = c.Has("范围") && SetDressing.TryParseRect(c.Get("范围"), out var rr) ? rr : (CellRect?)null;
                 foreach (var m in Crowd.Members(map, Crowd.GroupName(c.Get("角色"))))
                 {
+                    if (only.HasValue && !only.Value.Contains(m.Position)) continue;
                     var one = c.CloneWith("角色", m.ThingID);
                     one.index = i++;
                     Execute(one, map, stage);
@@ -302,7 +315,11 @@ namespace MemorialDirector
                 {
                     var p = FindPawn(c.Get("角色"), map, out _);
                     if (p == null) return;
-                    stage.camera.Follow(p);
+                    Vector2 off = Vector2.zero;
+                    if (c.Has("偏移") && TryParseFloatPair(c.Get("偏移"), out var ox, out var oz)) off = new Vector2(ox, oz);
+                    Vector2 offTo = off;
+                    if (c.Has("偏移到") && TryParseFloatPair(c.Get("偏移到"), out var tx, out var tz)) offTo = new Vector2(tx, tz);
+                    stage.camera.Follow(p, off, Seconds(c, "用时"), c.Has("偏移到") ? offTo : (Vector2?)null);
                     if (c.Has("缩放"))
                         stage.camera.MoveTo(null, CameraDirector.ZoomFromWord(c.Get("缩放"), out _), Seconds(c, "用时"));
                     break;
@@ -504,6 +521,7 @@ namespace MemorialDirector
 
         static Vector3 SpotPosition(string text, Map map)
         {
+            if (TryParseFloatPair(text, out var fx, out var fz)) return new Vector3(fx + 0.5f, 0f, fz + 0.5f);
             if (TryParseCell(text, out var cell)) return cell.ToVector3Shifted();
             var p = FindPawn(text, map, out _);
             return p != null ? p.DrawPos : CameraDirector.CurrentRootPos();
@@ -526,6 +544,17 @@ namespace MemorialDirector
         {
             if (TryParseNumbers(text, out cell)) return true;
             return Anchors.TryResolve(ctxMap, text, out cell);
+        }
+
+        /// <summary>两个数（可带小数），如“75,76.5”。</summary>
+        public static bool TryParseFloatPair(string text, out float x, out float z)
+        {
+            x = z = 0f;
+            if (text == null) return false;
+            var parts = text.Replace('，', ',').Split(',');
+            return parts.Length == 2
+                && float.TryParse(parts[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out x)
+                && float.TryParse(parts[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out z);
         }
 
         public static bool TryParseNumbers(string text, out IntVec3 cell)

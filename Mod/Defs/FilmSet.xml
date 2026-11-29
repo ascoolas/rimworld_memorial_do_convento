@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    拍摄专用开局：“修道院纪事·片场”。
+    新游戏 → 选剧本时选它。地图生成后自动：
+      · 移走地热喷泉、虚空巨石等不可摧毁的东西
+      · 清掉所有野生动物、散落物资；之后也不再刷新野生动物和野草
+      · 开局唯一的那个小人在游戏开始后自动离场（演员全部由导演 Mod 按演员卡登场）
+      · 没有殖民者也不会“游戏结束”
+  -->
+  <ScenPartDef>
+    <defName>MD_FilmSet</defName>
+    <label>片场（导演 Mod）</label>
+    <category>Fixed</category>
+    <scenPartClass>MemorialDirector.ScenPart_FilmSet</scenPartClass>
+    <selectionWeight>0</selectionWeight>
+    <canBeRandomlyAdded>false</canBeRandomlyAdded>
+    <summaryPriority>1000</summaryPriority>
+  </ScenPartDef>
+
+  <ScenarioDef>
+    <defName>MD_FilmSetScenario</defName>
+    <label>修道院纪事·片场</label>
+    <description>拍摄专用开局。干净的地图：没有殖民者、没有物资、没有动物、没有地热喷泉和巨石。进游戏后用“布景剧本”搭景，存档复用。</description>
+    <scenario>
+      <summary>拍摄专用开局：干净的空地图，演员由导演 Mod 安排登场。</summary>
+      <playerFaction>
+        <def>PlayerFaction</def>
+        <factionDef>PlayerColony</factionDef>
+      </playerFaction>
+      <surfaceLayer>
+        <def>SurfaceLayerFixed</def>
+        <layer>Surface</layer>
+        <settingsDef>Surface</settingsDef>
+        <hide>True</hide>
+        <tag>Surface</tag>
+        <connections>
+          <li>
+            <tag>Orbit</tag>
+            <zoomMode>ZoomOut</zoomMode>
+          </li>
+        </connections>
+      </surfaceLayer>
+      <parts>
+        <li Class="ScenPart_PlanetLayer">
+          <def>PlanetLayer</def>
+          <layer>Orbit</layer>
+          <settingsDef>Orbit</settingsDef>
+          <hide>True</hide>
+          <tag>Orbit</tag>
+          <connections>
+            <li>
+              <tag>Surface</tag>
+              <zoomMode>ZoomIn</zoomMode>
+            </li>
+          </connections>
+        </li>
+        <li Class="ScenPart_ConfigPage_ConfigureStartingPawns">
+          <def>ConfigPage_ConfigureStartingPawns</def>
+          <pawnCount>1</pawnCount>
+          <pawnChoiceCount>1</pawnChoiceCount>
+        </li>
+        <li Class="ScenPart_PlayerPawnsArriveMethod">
+          <def>PlayerPawnsArriveMethod</def>
+          <method>Standing</method>
+        </li>
+        <li Class="MemorialDirector.ScenPart_FilmSet">
+          <def>MD_FilmSet</def>
+        </li>
+      </parts>
+    </scenario>
+  </ScenarioDef>
+
+  <!--
+    片场篝火（Fogueira）：3×3，不蔓延、不耗燃料、有火焰动画。
+    剧本里用 <放置 物品="MD_Fogueira" 到="71,80"/> 摆上（到=中心格），用 <火光> 调亮度、爆火星。
+  -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Fogueira</defName>
+    <label>篝火（片场）</label>
+    <description>片场用的大篝火。不会蔓延，不需要添柴，亮度由导演控制。</description>
+    <thingClass>MemorialDirector.Building_Fogueira</thingClass>
+    <graphicData>
+      <texPath>MemorialDirector/Props/Fogueira</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(3,3)</drawSize>
+    </graphicData>
+    <size>(3,3)</size>
+    <rotatable>false</rotatable>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>200</pathCost>
+    <fillPercent>0.15</fillPercent>
+    <useHitPoints>false</useHitPoints>
+    <statBases>
+      <WorkToBuild>0</WorkToBuild>
+    </statBases>
+    <tickerType>Normal</tickerType>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <building>
+      <isEdifice>true</isEdifice>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+    </building>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>12</glowRadius>
+        <glowColor>(215,135,60,0)</glowColor>
+      </li>
+    </comps>
+  </ThingDef>
+
+</Defs>

@@ -10,6 +10,10 @@ namespace MemorialDirector
     public class CameraDirector
     {
         Pawn follow;
+        Vector2 followOffset, followOffsetTo;
+        bool offsetMoves;
+        Vector3 blendFrom;
+        float blendT, blendDur;
 
         bool animating;
         bool animPos;
@@ -52,7 +56,18 @@ namespace MemorialDirector
 
         public void StopFollow() => follow = null;
 
-        public void Follow(Pawn p) => follow = p;
+        /// <summary>跟随角色。seconds &gt; 0 时镜头在这段时间里平滑地赶上角色（不跳）。</summary>
+        /// <summary>offsetTo 不为空时：不做“赶上”，而是在 seconds 内把偏移从 offset 平滑变到 offsetTo（镜头不跳）。</summary>
+        public void Follow(Pawn p, Vector2 offset = default, float seconds = 0f, Vector2? offsetTo = null)
+        {
+            follow = p;
+            followOffset = offset;
+            offsetMoves = offsetTo.HasValue;
+            followOffsetTo = offsetTo ?? offset;
+            blendFrom = CurrentRootPos();
+            blendT = 0f;
+            blendDur = seconds;
+        }
 
         /// <summary>移动镜头。pos 为 null 表示位置不变；size 为 null 表示缩放不变；seconds 为 0 表示硬切。</summary>
         public void MoveTo(Vector3? pos, float? size, float seconds)
@@ -96,7 +111,17 @@ namespace MemorialDirector
                 if (follow.Spawned && follow.Map == Find.CurrentMap)
                 {
                     var d = follow.DrawPos;
-                    followPos = new Vector3(d.x, 0f, d.z);
+                    float b = 1f;
+                    if (blendDur > 0f)
+                    {
+                        if (!Find.TickManager.Paused && blendT < blendDur) blendT += Time.deltaTime * Find.TickManager.TickRateMultiplier;
+                        b = Mathf.Clamp01(blendT / blendDur);
+                        // 偏移渐变用匀速（角色本身匀速走，镜头才不会忽快忽慢）；“赶上”用缓入缓出
+                        if (!offsetMoves) b = b * b * (3f - 2f * b);
+                    }
+                    var off = offsetMoves ? Vector2.Lerp(followOffset, followOffsetTo, b) : followOffset;
+                    followPos = new Vector3(d.x + off.x, 0f, d.z + off.y);
+                    if (!offsetMoves && b < 1f) followPos = Vector3.Lerp(blendFrom, followPos.Value, b);
                 }
             }
 

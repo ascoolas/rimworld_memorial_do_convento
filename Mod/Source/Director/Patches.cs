@@ -43,19 +43,33 @@ namespace MemorialDirector
             }
             catch (Exception e) { Log.Error("[导演] 安装补丁 CostToMoveIntoCell 失败：" + e); }
             Prefix(h, typeof(SelectionDrawer), "DrawSelectionOverlays", nameof(HideOverlay_Prefix));
+            try
+            {
+                var sky = AccessTools.Method(typeof(SkyManager), "CurrentSkyTarget");
+                if (sky == null) Log.Warning("[导演] 找不到 SkyManager.CurrentSkyTarget，<环境光> 不起作用。");
+                else h.Patch(sky, postfix: new HarmonyMethod(typeof(Lighting), nameof(Lighting.SkyTarget_Postfix)));
+            }
+            catch (Exception e) { Log.Error("[导演] 安装补丁 SkyManager.CurrentSkyTarget 失败：" + e); }
+            // 片场开局：没有殖民者也不算游戏结束；不刷野生动物和野草
+            Prefix(h, typeof(GameEnder), "CheckOrUpdateGameOver", nameof(FilmSet_Prefix));
+            Prefix(h, typeof(WildAnimalSpawner), "WildAnimalSpawnerTick", nameof(FilmSet_Prefix));
+            Prefix(h, typeof(WildPlantSpawner), "WildPlantSpawnerTick", nameof(FilmSet_Prefix));
         }
+
+        static bool FilmSet_Prefix() => !ScenPart_FilmSet.Active;
 
         /// <summary>拍摄时（含录制前后余量）不画选择框。</summary>
         static bool HideOverlay_Prefix() => !(S.hideOverlays && Stage.Instance != null && Stage.Instance.Busy);
 
         static readonly AccessTools.FieldRef<PawnUIOverlay, Pawn> overlayPawn = AccessTools.FieldRefAccess<PawnUIOverlay, Pawn>("pawn");
 
-        /// <summary>拍摄时名字标签只留主要人物（按演员卡登场的人），其他人（以后的群众演员）不显示。</summary>
+        /// <summary>群演任何时候都不显示名字；拍摄时其他人也只留按演员卡登场、没写 名牌="隐藏" 的主要人物。</summary>
         static bool PawnLabel_Prefix(PawnUIOverlay __instance)
         {
             var stage = Stage.Instance;
-            if (!S.hideOverlays || stage == null || !stage.Busy) return true;
             var p = overlayPawn(__instance);
+            if (stage != null && stage.GroupOf(p) != null) return false; // 群演任何时候都不显示名字
+            if (!S.hideOverlays || stage == null || !stage.Busy) return true;
             return stage.CardOf(p) != null && !(stage.TryGetState(p, out var st) && st.hideLabel);
         }
 

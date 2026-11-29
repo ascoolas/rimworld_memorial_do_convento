@@ -224,6 +224,7 @@ namespace MemorialDirector
                         st.anims.RemoveAll(a => a.type == "shove");
                         st.anims.Add(new Anim { type = "shove", start = now, dur = 36, dir = side });
                         st.yieldCooldown = now + 90;
+                        st.yieldLookUntil = now + 30; // 扭头看她 0.5 秒
                     }
                 }
 

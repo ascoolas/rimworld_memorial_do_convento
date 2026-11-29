@@ -24,6 +24,7 @@ namespace MemorialDirector
         public List<Color> palette = new List<Color>();
         public List<Color> hairColors = new List<Color>();
         public List<Color> skinColors = new List<Color>();
+        public List<string> maleHair = new List<string>(), femaleHair = new List<string>();
         public List<string> errors = new List<string>();
 
         public static string Dir => Path.Combine(DirectorMod.Instance.Content.RootDir, "Crowds");
@@ -68,6 +69,9 @@ namespace MemorialDirector
             t.palette = Colors(root.Element("配色")?.Value);
             t.hairColors = Colors(root.Element("发色")?.Value);
             t.skinColors = Colors(root.Element("肤色")?.Value);
+            List<string> Names(XElement e) => (e?.Value ?? "").Split(new[] { ',', '，', ' ', '\n', '\r', '\t' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+            t.maleHair = Names(root.Element("男发型"));
+            t.femaleHair = Names(root.Element("女发型"));
             return t;
         }
 
@@ -92,6 +96,8 @@ namespace MemorialDirector
                 if (ActorFactory.PickDef(it.def) == null) errs.Add($"{who}：找不到物品 {it.def}");
                 if (it.stuff != null && DefDatabase<ThingDef>.GetNamedSilentFail(it.stuff) == null) errs.Add($"{who}：找不到材料 {it.stuff}");
             }
+            foreach (var h in maleHair.Concat(femaleHair))
+                if (DefDatabase<HairDef>.GetNamedSilentFail(h) == null) errs.Add($"{who}：找不到发型 {h}");
             return errs.Distinct().ToList();
         }
 
@@ -112,6 +118,8 @@ namespace MemorialDirector
                     c.apparel.Add(new ActorCard.Item { def = it.def, stuff = it.stuff, color = palette.Count > 0 ? palette[rng.Next(palette.Count)] : (Color?)null });
             if (hairColors.Count > 0) c.hairColor = hairColors[rng.Next(hairColors.Count)];
             if (skinColors.Count > 0) c.skinColor = skinColors[rng.Next(skinColors.Count)];
+            var hairs = c.gender == Gender.Male ? maleHair : femaleHair;
+            if (hairs.Count > 0) c.hair = hairs[rng.Next(hairs.Count)];
             if (c.gender == Gender.Female) c.beard = "NoBeard";
             return c;
         }
@@ -136,10 +144,10 @@ namespace MemorialDirector
         }
 
         /// <summary>在区域里找 count 个可站的格子（固定种子，彼此至少隔 spacing 格）。</summary>
-        public static List<IntVec3> PickCells(Map map, CellRect rect, int count, int seed, float spacing)
+        public static List<IntVec3> PickCells(Map map, CellRect rect, int count, int seed, float spacing, HashSet<IntVec3> keepEmpty = null)
         {
             var rng = new System.Random(seed);
-            var cells = rect.Cells.Where(c => c.InBounds(map) && c.Standable(map)).ToList();
+            var cells = rect.Cells.Where(c => c.InBounds(map) && c.Standable(map) && (keepEmpty == null || !keepEmpty.Contains(c))).ToList();
             // 洗牌（固定种子）
             for (int i = cells.Count - 1; i > 0; i--) { int j = rng.Next(i + 1); var t = cells[i]; cells[i] = cells[j]; cells[j] = t; }
             var picked = new List<IntVec3>();
@@ -159,14 +167,17 @@ namespace MemorialDirector
             return picked;
         }
 
-        public static void Spawn(Map map, string group, CrowdTemplate t, int count, CellRect rect, int seed, Rot4 face, float spacing)
+        /// <summary>append=true 时不先解散这一组，新的人接着编号加进来（前排、中段、后段分几次铺）。</summary>
+        public static void Spawn(Map map, string group, CrowdTemplate t, int count, CellRect rect, int seed, Rot4 face, float spacing, bool append = false, HashSet<IntVec3> keepEmpty = null)
         {
             var stage = Stage.Instance;
-            Dismiss(map, group);
-            var cells = PickCells(map, rect, count, seed, spacing);
+            int offset = 0;
+            if (append) offset = Members(map, group).Count;
+            else Dismiss(map, group);
+            var cells = PickCells(map, rect, count, seed, spacing, keepEmpty);
             for (int i = 0; i < cells.Count; i++)
             {
-                var card = t.MakeCard(group, i, seed);
+                var card = t.MakeCard(group, i + offset, seed);
                 var p = ActorFactory.Spawn(card, map, cells[i], face.IsValid ? face : Rot4.South);
                 stage?.SetGroup(p, group);
                 if (stage != null && face.IsValid) stage.GetState(p).faceDir = face;
