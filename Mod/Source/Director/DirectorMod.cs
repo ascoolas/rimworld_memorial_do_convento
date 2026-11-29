@@ -77,7 +77,7 @@ namespace MemorialDirector
             l.CheckboxLabeled("剧本结束时自动暂停游戏", ref pauseAtEnd);
             l.CheckboxLabeled("开拍后锁定镜头：键盘、鼠标、滚轮都不能移动镜头（F8 停止后恢复）", ref lockCamera);
             l.CheckboxLabeled("开拍后隐藏鼠标指针", ref hideCursor);
-            l.CheckboxLabeled("开拍后隐藏小人名字标签和选择框（停止后恢复）", ref hideOverlays);
+            l.CheckboxLabeled("开拍后隐藏选择框和配角名字（主要人物的名字照常显示；停止后恢复）", ref hideOverlays);
             l.GapLine();
             l.Label("自动录制（OBS）");
             l.CheckboxLabeled("开拍时让 OBS 自动录制（每个镜头一个文件，自动命名，重拍不覆盖）", ref obsRecord,

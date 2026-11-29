@@ -27,12 +27,22 @@ namespace MemorialDirector
             Prefix(h, typeof(NamePlayerFactionAndSettlementUtility), "CanNameAnythingNow", nameof(CanName_Prefix));
             Prefix(h, typeof(CameraDriver), "CameraDriverOnGUI", nameof(CameraInput_Prefix));
             Postfix(h, typeof(CameraDriver), "CalculateCurInputDollyVect", nameof(CameraDolly_Postfix));
-            Prefix(h, typeof(PawnUIOverlay), "DrawPawnGUIOverlay", nameof(HideOverlay_Prefix));
+            Prefix(h, typeof(PawnUIOverlay), "DrawPawnGUIOverlay", nameof(PawnLabel_Prefix));
             Prefix(h, typeof(SelectionDrawer), "DrawSelectionOverlays", nameof(HideOverlay_Prefix));
         }
 
-        /// <summary>拍摄时（含录制前后余量）不画小人名字标签和选择框。</summary>
+        /// <summary>拍摄时（含录制前后余量）不画选择框。</summary>
         static bool HideOverlay_Prefix() => !(S.hideOverlays && Stage.Instance != null && Stage.Instance.Busy);
+
+        static readonly AccessTools.FieldRef<PawnUIOverlay, Pawn> overlayPawn = AccessTools.FieldRefAccess<PawnUIOverlay, Pawn>("pawn");
+
+        /// <summary>拍摄时名字标签只留主要人物（按演员卡登场的人），其他人（以后的群众演员）不显示。</summary>
+        static bool PawnLabel_Prefix(PawnUIOverlay __instance)
+        {
+            var stage = Stage.Instance;
+            if (!S.hideOverlays || stage == null || !stage.Busy) return true;
+            return stage.CardOf(overlayPawn(__instance)) != null;
+        }
 
         static void Prefix(Harmony h, Type type, string method, string prefix)
         {
