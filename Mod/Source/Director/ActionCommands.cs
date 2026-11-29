@@ -159,6 +159,10 @@ namespace MemorialDirector
                         err($"地图上没有“{c.Get("尸体")}”（活人或尸体）。");
                     break;
                 case CommandKind.Release: Who(); break;
+                case CommandKind.PropState:
+                    Cell("到", true);
+                    if (!c.Has("状态") && !c.Has("缩放") && !c.Has("透明") && !c.Has("摆动")) err("写 状态、缩放、透明 或 摆动 里的至少一个。");
+                    break;
                 case CommandKind.Pyre:
                     Cell("到", true);
                     if (c.Has("阶段") && !Building_Pyre.stageAlias.ContainsKey(c.Get("阶段").Trim().ToLowerInvariant()) && !Building_Pyre.stageAlias.ContainsKey(c.Get("阶段").Trim()))
@@ -395,6 +399,18 @@ namespace MemorialDirector
                 case CommandKind.Wall:
                     BuildWalls(c, map);
                     break;
+                case CommandKind.PropState:
+                {
+                    if (!Commands.TryParseCell(c.Get("到"), out var cell) || !cell.InBounds(map)) return;
+                    var prop = cell.GetThingList(map).OfType<Building_MDProp>().FirstOrDefault()
+                        ?? map.listerThings.AllThings.OfType<Building_MDProp>().Where(b => b.OccupiedRect().Contains(cell)).FirstOrDefault();
+                    if (prop == null) { Log.Warning($"[导演] {c.Get("到")} 没有多层道具。"); return; }
+                    if (c.Has("状态")) prop.SetState(c.Get("状态"));
+                    if (c.Has("缩放") || c.Has("透明"))
+                        prop.Tween(c.Has("缩放") ? Float(c, "缩放", 1f) : (float?)null, c.Has("透明") ? Float(c, "透明", 1f) : (float?)null, Commands.SecondsOf(c, "用时"));
+                    if (c.Has("摆动")) prop.Swing(Float(c, "摆动", 0f), c.Get("持续")?.Trim() == "是");
+                    break;
+                }
                 case CommandKind.Pyre:
                 {
                     if (!Commands.TryParseCell(c.Get("到"), out var cell)) return;

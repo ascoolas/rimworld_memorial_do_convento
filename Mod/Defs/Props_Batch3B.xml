@@ -1,0 +1,440 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    第三批 B 组：E01 主场景道具（规格：project-files/art/贴图规格_第三批_E01其余.md；贴图由 Tools/art/gen_batch3b.py 生成）。
+    多层道具（MD_LayeredPropBase）用 <道具> 指令控制：
+      <道具 到="…" 状态="开"/>                     换状态（每件道具能用的状态写在它上面的注释里）
+      <道具 到="…" 缩放="1" 透明="0" 用时="3"/>    整体缩放 / 淡出
+      <道具 到="…" 摆动="10"/>                     挂着的东西晃一下慢慢停；持续="是" 一直晃（划桨）；摆动="0" 停
+    这类道具不占格（可以摆在桌子上、人可以站进去）。
+  -->
+  <ThingDef Name="MD_LayeredPropBase" ParentName="BuildingBase" Abstract="True">
+    <thingClass>MemorialDirector.Building_MDProp</thingClass>
+    <drawerType>RealtimeOnly</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>Standable</passability>
+    <pathCost>0</pathCost>
+    <fillPercent>0</fillPercent>
+    <useHitPoints>false</useHitPoints>
+    <statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building>
+      <isEdifice>false</isEdifice>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+    </building>
+  </ThingDef>
+
+  <!-- B1 大教堂模型（3×2，正立面朝南）。状态 0 散 / 1 柱子 / 2 立面（默认，S01）/ 3 侧翼 / 4 完整。摆在原版桌子上 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_BasilicaModel</defName>
+    <label>圣伯多禄大教堂模型</label>
+    <description>桌上的大教堂模型，没有穹顶。</description>
+    <graphicData><texPath>MemorialDirector/Props/BasilicaModel/BasilicaModel_2</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(3,2)</size>
+    <rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState>2</defaultState>
+        <stateAliases><li>散=0</li><li>柱子=1</li><li>立面=2</li><li>侧翼=3</li><li>完整=4</li></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/BasilicaModel/BasilicaModel_{state}</texPath><altitude>BuildingOnTop</altitude><drawSize>(3,3)</drawSize><offset>(0,0,0.5)</offset></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <!-- B2 木箱（2×1）。状态 合 / 开 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_VelvetChest</defName>
+    <label>天鹅绒大木箱</label>
+    <description>胡桃木箱，里面是用红天鹅绒包好的模型构件。</description>
+    <graphicData><texPath>MemorialDirector/Props/VelvetChest/VelvetChest_Fechado</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(2,1)</size>
+    <rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState>Fechado</defaultState>
+        <stateAliases><li>合=Fechado</li><li>关=Fechado</li><li>开=Aberto</li></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/VelvetChest/VelvetChest_{state}</texPath><altitude>Building</altitude><drawSize>(2,2)</drawSize></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_CupolaChest</defName>
+    <label>穹顶木箱</label>
+    <description>拱形盖的大木箱，穹顶单独装在里面。</description>
+    <graphicData><texPath>MemorialDirector/Props/CupolaChest</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(2,2)</size>
+    <rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState></defaultState>
+        <stateAliases></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/CupolaChest</texPath><altitude>Building</altitude><drawSize>(2,2)</drawSize></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Veludo_Pacote</defName>
+    <label>天鹅绒包</label>
+    <description>红天鹅绒裹成的方包，金色系带。</description>
+    <graphicData><texPath>MemorialDirector/Props/Veludo_Pacote</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+  </ThingDef>
+  <!-- B3 御床（3×4，床头朝北）。人躺在床上、被子和华盖盖在人上层。状态 平（白缎被，默认）/ 羽绒（巨大羽绒被，只露头顶）/ 无（不盖被） -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_RoyalBed</defName>
+    <label>荷兰御床</label>
+    <description>看不出是木头的大床：金线绣花床围，床头华盖。</description>
+    <graphicData><texPath>MemorialDirector/Props/RoyalBed/RoyalBed_Base</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(3,4)</size>
+    <rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState>Normal</defaultState>
+        <stateAliases><li>平=Normal</li><li>缎被=Normal</li><li>羽绒=Edredao</li><li>羽绒被=Edredao</li><li>无=</li></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/RoyalBed/RoyalBed_Base</texPath><altitude>Building</altitude><drawSize>(4,4)</drawSize></li>
+          <li><texPath>MemorialDirector/Props/RoyalBed/Colcha_{state}</texPath><altitude>PawnUnused</altitude><drawSize>(4,4)</drawSize></li>
+          <li><texPath>MemorialDirector/Props/RoyalBed/RoyalBed_Dossel</texPath><altitude>PawnState</altitude><drawSize>(4,4)</drawSize></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <!-- B4 铃绳（挂墙，向下垂 2 格）。<道具 摆动="12"/> 拉一下晃动 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_BellCord</defName>
+    <label>铃绳</label>
+    <description>深红织带，末端金流苏。</description>
+    <graphicData><texPath>MemorialDirector/Props/BellCord/BellCord_0</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState></defaultState>
+        <stateAliases></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/BellCord/BellCord_0</texPath><altitude>PawnState</altitude><drawSize>(1,2)</drawSize><offset>(0,0,0.5)</offset><pivot>(0,1)</pivot></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <!-- B4 告解格栅（南北 2 格），两人分坐东西两侧 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Confessional</defName>
+    <label>告解格栅</label>
+    <description>带木格栅的屏风，格子透明，两侧各一个跪垫。</description>
+    <graphicData><texPath>MemorialDirector/Props/Confessional</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,2)</size>
+    <rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState></defaultState>
+        <stateAliases></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/Confessional</texPath><altitude>Building</altitude><drawSize>(2,2)</drawSize></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Genuflexorio</defName>
+    <label>跪凳</label>
+    <description>深红软垫跪凳，扶手朝北。</description>
+    <graphicData><texPath>MemorialDirector/Props/Genuflexorio</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState></defaultState>
+        <stateAliases></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/Genuflexorio</texPath><altitude>Building</altitude><drawSize>(1,1)</drawSize></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <!-- B5 灵柩台（南北 2 格），尸体用 <放置 尸体="是"/> 或 <致死> 后躺在上面 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Bier</defName>
+    <label>灵柩台</label>
+    <description>黑布覆盖的木台，白十字，四角矮烛台。</description>
+    <graphicData><texPath>MemorialDirector/Props/Bier</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,2)</size>
+    <rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState></defaultState>
+        <stateAliases></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/Bier</texPath><altitude>Building</altitude><drawSize>(2,2)</drawSize></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <!-- B6 银吊灯（挂在上方）。状态 在（默认）/ 被偷（只剩链子）；<道具 摆动="15"/> 链子晃。灯光用 <灯 状态="关"/> -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_SilverLamp</defName>
+    <label>银吊灯</label>
+    <description>教堂的银油灯，三根吊链。</description>
+    <graphicData><texPath>MemorialDirector/Props/SilverLamp/SilverLamp</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <comps><li Class="CompProperties_Glower"><glowRadius>5</glowRadius><glowColor>(240,200,130,0)</glowColor></li></comps>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState></defaultState>
+        <stateAliases><li>在=</li><li>被偷=Roubado</li><li>偷走=Roubado</li></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/SilverLamp/Chain</texPath><altitude>PawnState</altitude><drawSize>(1,2)</drawSize><offset>(0,0,0.6)</offset><pivot>(0,1)</pivot></li>
+          <li><texPath>MemorialDirector/Props/SilverLamp/SilverLamp</texPath><altitude>PawnState</altitude><drawSize>(1,1)</drawSize><offset>(0,0,0)</offset><hideIn><li>Roubado</li></hideIn><pivot>(0,1.6)</pivot></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Candeeiro_Prata</defName>
+    <label>银灯</label>
+    <description>被摘下来的银油灯。</description>
+    <graphicData><texPath>MemorialDirector/Props/SilverLamp/Candeeiro_Prata</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.7,0.7)</drawSize></graphicData>
+  </ThingDef>
+  <!-- B7 圣安多尼像。状态 完整 / 无冠 / 无冠无十字 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_StAnthony</defName>
+    <label>圣安多尼像</label>
+    <description>方济各会褐袍，左臂抱着圣子。</description>
+    <graphicData><texPath>MemorialDirector/Props/StAnthony/StAnthony_Completo</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState>Completo</defaultState>
+        <stateAliases><li>完整=Completo</li><li>无冠=SemCoroa</li><li>无冠无十字=SemCoroa_SemCruz</li></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/StAnthony/StAnthony_{state}</texPath><altitude>BuildingOnTop</altitude><drawSize>(1,2)</drawSize><offset>(0,0,0.5)</offset></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <!-- B8 鞭子：武器，<持械 武器="MD_Chicote_Rosa"/>；彩带六色与尖帽一致 -->
+  <ThingDef Name="MD_ChicoteBase" ParentName="BaseWeapon" Abstract="True">
+    <techLevel>Medieval</techLevel>
+    <tradeability>None</tradeability>
+    <useHitPoints>false</useHitPoints>
+    <statBases><Mass>0.5</Mass><MarketValue>5</MarketValue></statBases>
+    <tools><li><label>鞭梢</label><capacities><li>Blunt</li></capacities><power>2</power><cooldownTime>1.5</cooldownTime></li></tools>
+  </ThingDef>
+  <ThingDef ParentName="MD_ChicoteBase">
+    <defName>MD_Chicote</defName>
+    <label>鞭子</label>
+    <description>赎罪者的鞭子：短木柄，皮绳末端挂着嵌玻璃碎片的硬蜡球。</description>
+    <graphicData><texPath>MemorialDirector/Weapons/Chicote</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ChicoteBase">
+    <defName>MD_Chicote_Rosa</defName>
+    <label>鞭子（粉彩带）</label>
+    <description>赎罪者的鞭子：短木柄，皮绳末端挂着嵌玻璃碎片的硬蜡球。</description>
+    <graphicData><texPath>MemorialDirector/Weapons/Chicote_Rosa</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ChicoteBase">
+    <defName>MD_Chicote_Verde</defName>
+    <label>鞭子（绿彩带）</label>
+    <description>赎罪者的鞭子：短木柄，皮绳末端挂着嵌玻璃碎片的硬蜡球。</description>
+    <graphicData><texPath>MemorialDirector/Weapons/Chicote_Verde</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ChicoteBase">
+    <defName>MD_Chicote_Amarelo</defName>
+    <label>鞭子（黄彩带）</label>
+    <description>赎罪者的鞭子：短木柄，皮绳末端挂着嵌玻璃碎片的硬蜡球。</description>
+    <graphicData><texPath>MemorialDirector/Weapons/Chicote_Amarelo</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ChicoteBase">
+    <defName>MD_Chicote_Lilas</defName>
+    <label>鞭子（丁香紫彩带）</label>
+    <description>赎罪者的鞭子：短木柄，皮绳末端挂着嵌玻璃碎片的硬蜡球。</description>
+    <graphicData><texPath>MemorialDirector/Weapons/Chicote_Lilas</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ChicoteBase">
+    <defName>MD_Chicote_Vermelho</defName>
+    <label>鞭子（红彩带）</label>
+    <description>赎罪者的鞭子：短木柄，皮绳末端挂着嵌玻璃碎片的硬蜡球。</description>
+    <graphicData><texPath>MemorialDirector/Weapons/Chicote_Vermelho</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ChicoteBase">
+    <defName>MD_Chicote_Azul</defName>
+    <label>鞭子（天蓝彩带）</label>
+    <description>赎罪者的鞭子：短木柄，皮绳末端挂着嵌玻璃碎片的硬蜡球。</description>
+    <graphicData><texPath>MemorialDirector/Weapons/Chicote_Azul</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+
+  <!-- B9 黑斗篷头罩 Manto（只露眼缝，身上配黑色长外套）和女人头巾 Lenço（白 + 六色） -->
+  <ThingDef Name="MD_HeadclothBase" ParentName="ApparelNoQualityBase" Abstract="True">
+    <thingClass>Apparel</thingClass>
+    <tickerType>Never</tickerType>
+    <useHitPoints>false</useHitPoints>
+    <graphicData><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+    <statBases><Mass>0.2</Mass><MarketValue>3</MarketValue><EquipDelay>1</EquipDelay></statBases>
+    <thingCategories><li>Headgear</li></thingCategories>
+    <apparel>
+      <bodyPartGroups><li>UpperHead</li></bodyPartGroups>
+      <layers><li>Overhead</li></layers>
+      <careIfWornByCorpse>false</careIfWornByCorpse>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+      <canBeGeneratedToSatisfyToxicEnvironmentResistance>false</canBeGeneratedToSatisfyToxicEnvironmentResistance>
+    </apparel>
+    <tradeability>None</tradeability>
+    <generateCommonality>0</generateCommonality>
+  </ThingDef>
+  <ThingDef Name="MD_MantoBase" ParentName="MD_HeadclothBase" Abstract="True">
+    <apparel><bodyPartGroups Inherit="False"><li>FullHead</li></bodyPartGroups></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_MantoBase">
+    <defName>MD_Manto</defName>
+    <label>黑斗篷头罩</label>
+    <description>从头顶罩下的黑布，只露一条眼缝。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Manto/Manto_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Manto/Manto</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_HeadclothBase">
+    <defName>MD_Lenco</defName>
+    <label>头巾（白）</label>
+    <description>三角巾包头，在下巴下系结。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Lenco/Lenco_Branco_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Lenco/Lenco_Branco</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_HeadclothBase">
+    <defName>MD_Lenco_Rosa</defName>
+    <label>头巾（粉）</label>
+    <description>三角巾包头，在下巴下系结。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Lenco/Lenco_Rosa_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Lenco/Lenco_Rosa</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_HeadclothBase">
+    <defName>MD_Lenco_Verde</defName>
+    <label>头巾（绿）</label>
+    <description>三角巾包头，在下巴下系结。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Lenco/Lenco_Verde_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Lenco/Lenco_Verde</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_HeadclothBase">
+    <defName>MD_Lenco_Amarelo</defName>
+    <label>头巾（黄）</label>
+    <description>三角巾包头，在下巴下系结。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Lenco/Lenco_Amarelo_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Lenco/Lenco_Amarelo</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_HeadclothBase">
+    <defName>MD_Lenco_Lilas</defName>
+    <label>头巾（丁香紫）</label>
+    <description>三角巾包头，在下巴下系结。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Lenco/Lenco_Lilas_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Lenco/Lenco_Lilas</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_HeadclothBase">
+    <defName>MD_Lenco_Vermelho</defName>
+    <label>头巾（红）</label>
+    <description>三角巾包头，在下巴下系结。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Lenco/Lenco_Vermelho_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Lenco/Lenco_Vermelho</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_HeadclothBase">
+    <defName>MD_Lenco_Azul</defName>
+    <label>头巾（天蓝）</label>
+    <description>三角巾包头，在下巴下系结。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Lenco/Lenco_Azul_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Lenco/Lenco_Azul</wornGraphicPath></apparel>
+  </ThingDef>
+
+  <!-- B10 渡船（5×12，面向北 = 船头朝上；面向西 = 往西开）。帆 60% 透明盖在人上层。状态 落（默认）/ 张。桨用 MD_Remo -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Fragata</defName>
+    <label>渡船</label>
+    <description>特茹河上平底宽身的货运帆船。</description>
+    <graphicData><texPath>MemorialDirector/Props/Fragata/Fragata_north</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(5,12)</size>
+    <rotatable>true</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState>Baixa</defaultState>
+        <stateAliases><li>落=Baixa</li><li>收=Baixa</li><li>张=Alta</li><li>升=Alta</li></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/Fragata/Fragata_{rot}</texPath><altitude>Building</altitude><drawSize>(12,12)</drawSize></li>
+          <li><texPath>MemorialDirector/Props/Fragata/Vela_{state}_{rot}</texPath><altitude>PawnState</altitude><drawSize>(12,12)</drawSize><alpha>0.6</alpha></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <!-- 桨（画 3 格长，跟着朝向转）。<道具 摆动="20" 持续="是"/> 划桨，摆动="0" 停 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Remo</defName>
+    <label>桨</label>
+    <description>一支长桨。</description>
+    <graphicData><texPath>MemorialDirector/Props/Fragata/Remo</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size>
+    <rotatable>true</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState></defaultState>
+        <stateAliases></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/Fragata/Remo</texPath><altitude>PawnState</altitude><drawSize>(1,3)</drawSize><offset>(0,0,0)</offset><pivot>(0,1.2)</pivot><rotateWithThing>true</rotateWithThing></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Prancha</defName>
+    <label>搭板</label>
+    <description>上下船的木搭板。</description>
+    <graphicData><texPath>MemorialDirector/Props/Prancha</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,3)</size>
+    <rotatable>true</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState></defaultState>
+        <stateAliases></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/Prancha</texPath><altitude>Building</altitude><drawSize>(1,3)</drawSize><rotateWithThing>true</rotateWithThing></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <!-- B11 英国船（只停泊，东西向，64px/格的远景贴图） -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Navio</defName>
+    <label>英国船</label>
+    <description>停在码头的三桅船，只露靠岸的一段。</description>
+    <graphicData><texPath>MemorialDirector/Props/Navio_east</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(16,8)</size>
+    <rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState></defaultState>
+        <stateAliases></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/Navio_east</texPath><altitude>Building</altitude><drawSize>(24,24)</drawSize></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <!-- B12 耶西之树（根在所在格，向北长 7 格）。生长：<道具 缩放="0"/> 再 <道具 缩放="1" 用时="4"/>；消失：<道具 透明="0" 用时="2"/> -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_JesseTree</defName>
+    <label>耶西之树</label>
+    <description>金色的藤蔓树，花冠里坐着先祖和王室。</description>
+    <graphicData><texPath>MemorialDirector/Props/JesseTree</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState></defaultState>
+        <stateAliases></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/JesseTree</texPath><altitude>MoteOverhead</altitude><drawSize>(5,7)</drawSize><offset>(0,0,3.5)</offset></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+</Defs>
