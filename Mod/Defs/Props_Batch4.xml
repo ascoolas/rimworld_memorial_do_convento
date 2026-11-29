@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 第四批：全剧核心复用资产（规格：project-files/art/贴图规格_第四批_全剧核心资产.md；贴图由 Tools/art/gen_batch4.py 生成）。 -->
+
+  <!-- 大鸟（6×9，面向北 = 头朝上；东西朝向整体转）。<道具 到="…" 状态="…"/>，几项用 ; 隔开：
+       阶段（直接写）：骨架1 / 骨架2 / 无头 / 完成（默认）
+       帆=收（上升）/ 张（下降、停泊，盖住琥珀）    球=空 / 满（球里暗云慢慢转）
+       伪装=无 / 干枝 / 绿枝 / 鸟窝                  甲板=好 / 朽          顶棚=好 / 烧
+     例：<道具 到="…" 状态="完成;帆=张;伪装=干枝;甲板=朽"/>
+     落地倾斜：<道具 到="…" 倾斜="8"/> 再 <道具 到="…" 层="左翼" 角度="-12"/>；鸟脖子：层="头" 角度="…"；影子：层="影子" 偏移="1.5,-1" 透明="0.2" -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Passarola</defName>
+    <label>大鸟</label>
+    <description>贝壳形的飞行机器：编藤船身、铁片骨、两翼、海鸥似的头、黑帆、铁丝顶棚和琥珀。</description>
+    <graphicData><texPath>MemorialDirector/Props/Passarola/Passarola_Casco_Completa</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(6,9)</size>
+    <rotatable>true</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState>Completa</defaultState>
+        <defaults><li>帆=Recolhida</li><li>球=Vazia</li><li>伪装=</li><li>甲板=Completa</li><li>顶棚=</li></defaults>
+        <stateAliases><li>骨架1=Esqueleto_1</li><li>骨架2=Esqueleto_2</li><li>无头=SemCabeca</li><li>完成=Completa</li><li>帆:收=Recolhida</li><li>帆:张=Aberta</li><li>球:空=Vazia</li><li>球:满=Cheia</li><li>伪装:无=</li><li>伪装:干枝=Seca</li><li>伪装:绿枝=Verde</li><li>伪装:鸟窝=Ninho</li><li>甲板:好=Completa</li><li>甲板:朽=Podre</li><li>顶棚:好=</li><li>顶棚:烧=_Queimado</li></stateAliases>
+        <layers>
+          <li><name>影子</name><texPath>MemorialDirector/Props/Passarola/Passarola_Sombra</texPath><altitude>Shadows</altitude><drawSize>(10,10)</drawSize><alpha>0.35</alpha><onlyIn><li>SemCabeca</li><li>Completa</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
+          <li><name>左翼</name><texPath>MemorialDirector/Props/Passarola/Passarola_Asa_Osso_L</texPath><altitude>Building</altitude><drawSize>(2,4)</drawSize><offset>(-2.25,0,0)</offset><onlyIn><li>Esqueleto_2</li></onlyIn><pivot>(0.85,0)</pivot><rotateWithThing>true</rotateWithThing></li>
+          <li><name>右翼</name><texPath>MemorialDirector/Props/Passarola/Passarola_Asa_Osso_R</texPath><altitude>Building</altitude><drawSize>(2,4)</drawSize><offset>(2.25,0,0)</offset><onlyIn><li>Esqueleto_2</li></onlyIn><pivot>(-0.85,0)</pivot><rotateWithThing>true</rotateWithThing></li>
+          <li><name>左翼</name><texPath>MemorialDirector/Props/Passarola/Passarola_Asa_L</texPath><altitude>Building</altitude><drawSize>(2,4)</drawSize><offset>(-2.25,0,0)</offset><onlyIn><li>SemCabeca</li><li>Completa</li></onlyIn><pivot>(0.85,0)</pivot><rotateWithThing>true</rotateWithThing></li>
+          <li><name>右翼</name><texPath>MemorialDirector/Props/Passarola/Passarola_Asa_R</texPath><altitude>Building</altitude><drawSize>(2,4)</drawSize><offset>(2.25,0,0)</offset><onlyIn><li>SemCabeca</li><li>Completa</li></onlyIn><pivot>(-0.85,0)</pivot><rotateWithThing>true</rotateWithThing></li>
+          <li><name>船身</name><texPath>MemorialDirector/Props/Passarola/Passarola_Casco_Esqueleto_1</texPath><altitude>BuildingOnTop</altitude><drawSize>(10,10)</drawSize><onlyIn><li>Esqueleto_1</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
+          <li><name>船身</name><texPath>MemorialDirector/Props/Passarola/Passarola_Casco_Esqueleto_2</texPath><altitude>BuildingOnTop</altitude><drawSize>(10,10)</drawSize><onlyIn><li>Esqueleto_2</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
+          <li><name>船身</name><texPath>MemorialDirector/Props/Passarola/Passarola_Casco_{甲板}</texPath><altitude>BuildingOnTop</altitude><drawSize>(10,10)</drawSize><onlyIn><li>SemCabeca</li><li>Completa</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
+          <li><name>左球云</name><texPath>MemorialDirector/Props/Passarola/Esfera_Nuvem</texPath><altitude>ItemImportant</altitude><drawSize>(0.75,0.75)</drawSize><offset>(-1,0,0)</offset><alpha>0.8</alpha><onlyIn><li>球:Cheia</li></onlyIn><spin>25</spin><rotateWithThing>true</rotateWithThing></li>
+          <li><name>右球云</name><texPath>MemorialDirector/Props/Passarola/Esfera_Nuvem</texPath><altitude>ItemImportant</altitude><drawSize>(0.75,0.75)</drawSize><offset>(1,0,0)</offset><alpha>0.8</alpha><onlyIn><li>球:Cheia</li></onlyIn><spin>-25</spin><rotateWithThing>true</rotateWithThing></li>
+          <li><name>头</name><texPath>MemorialDirector/Props/Passarola/Passarola_Cabeca</texPath><altitude>PawnUnused</altitude><drawSize>(2,2)</drawSize><offset>(0,0,3.75)</offset><onlyIn><li>Completa</li></onlyIn><pivot>(0,-1)</pivot><rotateWithThing>true</rotateWithThing></li>
+          <li><name>头</name><texPath>MemorialDirector/Props/Passarola/Passarola_Cabeca_Ninho</texPath><altitude>PawnUnused</altitude><drawSize>(2,2)</drawSize><offset>(0,0,3.75)</offset><onlyIn><li>伪装:Ninho</li></onlyIn><pivot>(0,-1)</pivot><rotateWithThing>true</rotateWithThing></li>
+          <li><name>顶棚</name><texPath>MemorialDirector/Props/Passarola/Passarola_Teto{顶棚}</texPath><altitude>PawnState</altitude><drawSize>(10,10)</drawSize><alpha>0.7</alpha><onlyIn><li>SemCabeca</li><li>Completa</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
+          <li><name>帆</name><texPath>MemorialDirector/Props/Passarola/Passarola_Vela_{帆}</texPath><altitude>MoteOverheadLow</altitude><drawSize>(10,10)</drawSize><alpha>0.55</alpha><onlyIn><li>SemCabeca</li><li>Completa</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
+          <li><name>伪装</name><texPath>MemorialDirector/Props/Passarola/Passarola_Camuflagem_{伪装}</texPath><altitude>MoteOverhead</altitude><drawSize>(10,10)</drawSize><rotateWithThing>true</rotateWithThing></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <!-- 大鸟远景（天空地图 size 30 以上用，头朝东；面向 北 = 头朝上方转 90°） -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Passarola_Longe</defName>
+    <label>大鸟（远景）</label>
+    <description>远景用的大鸟，64px/格。</description>
+    <graphicData><texPath>MemorialDirector/Props/Passarola/Passarola_Longe_east</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size>
+    <rotatable>true</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState></defaultState>
+        <defaults></defaults>
+        <stateAliases></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/Passarola/Passarola_Longe_east</texPath><altitude>MoteOverhead</altitude><drawSize>(10,10)</drawSize><rotateWithThing>true</rotateWithThing></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Material_Lona</defName>
+    <label>一卷帆布</label>
+    <description>造大鸟的材料。</description>
+    <graphicData><texPath>MemorialDirector/Props/Material/Material_Lona</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Material_Ripa</defName>
+    <label>一捆长木条</label>
+    <description>造大鸟的材料。</description>
+    <graphicData><texPath>MemorialDirector/Props/Material/Material_Ripa</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Material_Arame</defName>
+    <label>一团铁丝</label>
+    <description>造大鸟的材料。</description>
+    <graphicData><texPath>MemorialDirector/Props/Material/Material_Arame</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Material_Chapa</defName>
+    <label>一叠薄铁片</label>
+    <description>造大鸟的材料。</description>
+    <graphicData><texPath>MemorialDirector/Props/Material/Material_Chapa</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Material_Vime</defName>
+    <label>一捆藤条</label>
+    <description>造大鸟的材料。</description>
+    <graphicData><texPath>MemorialDirector/Props/Material/Material_Vime</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Desenho_Passarola</defName>
+    <label>大鸟图纸</label>
+    <description>羊皮纸上画着大鸟的侧视图。</description>
+    <graphicData><texPath>MemorialDirector/Props/Material/Desenho_Passarola</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(2,1)</drawSize></graphicData>
+  </ThingDef>
+
+  <!-- ===== 悔罪服三种（Shell 层，按体型出图）+ 尖帽 + 大蜡烛 ===== -->
+  <ThingDef Name="MD_SambenitoBase" ParentName="ApparelNoQualityBase" Abstract="True">
+    <thingClass>Apparel</thingClass>
+    <tickerType>Never</tickerType>
+    <useHitPoints>false</useHitPoints>
+    <graphicData><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <statBases><Mass>0.5</Mass><MarketValue>3</MarketValue><EquipDelay>1</EquipDelay></statBases>
+    <thingCategories><li>Apparel</li></thingCategories>
+    <apparel>
+      <bodyPartGroups><li>Torso</li><li>Shoulders</li></bodyPartGroups>
+      <layers><li>Shell</li></layers>
+      <careIfWornByCorpse>false</careIfWornByCorpse>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+      <canBeGeneratedToSatisfyToxicEnvironmentResistance>false</canBeGeneratedToSatisfyToxicEnvironmentResistance>
+    </apparel>
+    <tradeability>None</tradeability>
+    <generateCommonality>0</generateCommonality>
+  </ThingDef>
+  <ThingDef ParentName="MD_SambenitoBase">
+    <defName>MD_Sambenito_Aspa</defName>
+    <label>悔罪服（红十字）</label>
+    <description>黄色罩衣，前后一个红色 X 形十字：罪不至死。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Sambenito/Sambenito_Aspa_Male_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Sambenito/Sambenito_Aspa</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_CapiroteBase">
+    <defName>MD_Carocha_Aspa</defName>
+    <label>纸尖帽（红十字）</label>
+    <description>和悔罪服配套的纸糊高尖帽。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Carocha/Carocha_Aspa_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Carocha/Carocha_Aspa</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_SambenitoBase">
+    <defName>MD_Sambenito_FogoRevolto</defName>
+    <label>悔罪服（倒火）</label>
+    <description>黄色罩衣，火苗朝下：已忏悔，免死。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Sambenito/Sambenito_FogoRevolto_Male_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Sambenito/Sambenito_FogoRevolto</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_CapiroteBase">
+    <defName>MD_Carocha_FogoRevolto</defName>
+    <label>纸尖帽（倒火）</label>
+    <description>和悔罪服配套的纸糊高尖帽。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Carocha/Carocha_FogoRevolto_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Carocha/Carocha_FogoRevolto</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_SambenitoBase">
+    <defName>MD_Sambenito_Samarra</defName>
+    <label>悔罪服（灰袍）</label>
+    <description>灰色长袍，火舌和魔鬼围着人头：判死刑。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Sambenito/Sambenito_Samarra_Male_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Sambenito/Sambenito_Samarra</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_CapiroteBase">
+    <defName>MD_Carocha_Samarra</defName>
+    <label>纸尖帽（灰袍）</label>
+    <description>和悔罪服配套的纸糊高尖帽。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Carocha/Carocha_Samarra_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Carocha/Carocha_Samarra</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_EstandarteBase">
+    <defName>MD_Cirio</defName>
+    <label>大蜡烛</label>
+    <description>火刑游行里犯人手里拿的长蜡烛。</description>
+    <graphicData><texPath>MemorialDirector/Weapons/Cirio</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,1.2)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_EstandarteBase">
+    <defName>MD_Cirio_Verde</defName>
+    <label>绿蜡烛</label>
+    <description>火刑游行里犯人手里拿的长蜡烛。</description>
+    <graphicData><texPath>MemorialDirector/Weapons/Cirio_Verde</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,1.2)</drawSize></graphicData>
+  </ThingDef>
+
+  <!-- 大键琴（2×3，面向北 = 键盘朝南）。状态 合 / 开；状态="色=红" 换红漆。沉井：<道具 缩放="0.6" 透明="0" 用时="3"/> -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Cravo</defName>
+    <label>大键琴</label>
+    <description>翼形的大键琴，单排键盘，盖子内侧画着风景。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cravo/Cravo_Fechado_north</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(2,3)</size>
+    <rotatable>true</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState>Fechado</defaultState>
+        <defaults><li>色=</li></defaults>
+        <stateAliases><li>合=Fechado</li><li>开=Aberto</li><li>色:绿=</li><li>色:红=_Vermelho</li></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/Cravo/Cravo{色}_{state}_{rot}</texPath><altitude>Building</altitude><drawSize>(3,3)</drawSize></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Banco_Cravo</defName>
+    <label>琴凳</label>
+    <description>深红软垫的琴凳。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cravo/Banco_Cravo</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+
+  <!-- ===== 琥珀玻璃瓶（拿在手里）；意志密云用 <粒子 类型="意志"/> ===== -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Frasco_Aberto</defName>
+    <label>琥珀玻璃瓶（开）</label>
+    <description>瓶底装着一块黄琥珀的小玻璃瓶。</description>
+    <graphicData><texPath>MemorialDirector/Props/Frasco/Frasco_Aberto</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.45,0.45)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Frasco_Fechado</defName>
+    <label>琥珀玻璃瓶（塞住）</label>
+    <description>瓶底装着一块黄琥珀的小玻璃瓶。</description>
+    <graphicData><texPath>MemorialDirector/Props/Frasco/Frasco_Fechado</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.45,0.45)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Frasco_Embrulhado</defName>
+    <label>裹布的玻璃瓶</label>
+    <description>瓶底装着一块黄琥珀的小玻璃瓶。</description>
+    <graphicData><texPath>MemorialDirector/Props/Frasco/Frasco_Embrulhado</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.45,0.45)</drawSize></graphicData>
+  </ThingDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Vontade</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Vontade</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(70,58,82)</color></graphicData>
+    <fadeInTime>0.4</fadeInTime><solidTime>2.0</solidTime><fadeOutTime>0.8</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Vontade_Rasto</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Vontade_Rasto</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(70,58,82,200)</color></graphicData>
+    <fadeInTime>0.05</fadeInTime><solidTime>0.4</solidTime><fadeOutTime>0.5</fadeOutTime>
+  </FleckDef>
+
+  <!-- 巨石（5×2，默认东西向；面向东 = 转成南北向）。状态 粗 / 雕好。放到印度船平板车上就摆在车中心 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Pedra_Mae</defName>
+    <label>万石之母</label>
+    <description>雪白的大理石巨板，七米长。</description>
+    <graphicData><texPath>MemorialDirector/Props/Pedra/Pedra_Mae</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(5,2)</size>
+    <rotatable>true</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState>Pedra_Mae</defaultState>
+        <defaults></defaults>
+        <stateAliases><li>粗=Pedra_Mae</li><li>雕好=Pedra_Mae_Lavrada</li></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/Pedra/{state}</texPath><altitude>BuildingOnTop</altitude><drawSize>(5,5)</drawSize><rotateWithThing>true</rotateWithThing></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <!-- 印度船平板车（6×3，面向东 = 车头朝东） -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_CarroIndia</defName>
+    <label>印度船平板车</label>
+    <description>六个大木轮上的厚木平台，前端像船头。</description>
+    <graphicData><texPath>MemorialDirector/Props/CarroIndia/CarroIndia_east</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(6,3)</size>
+    <rotatable>true</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState></defaultState>
+        <defaults></defaults>
+        <stateAliases></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/CarroIndia/CarroIndia_{rot}</texPath><altitude>Building</altitude><drawSize>(6,6)</drawSize></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Calco</defName>
+    <label>楔石</label>
+    <description>楔在车轮下的三角石块。</description>
+    <graphicData><texPath>MemorialDirector/Props/Pedra/Calco</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+  </ThingDef>
+  <!-- 牛轭（2×1，放在一对牛的头颈中点）。状态 素 / 彩绘（巴尔塔萨那一对） -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Canga</defName>
+    <label>牛轭</label>
+    <description>两头牛并排套的木轭。</description>
+    <graphicData><texPath>MemorialDirector/Props/Canga/Canga</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(2,1)</size>
+    <rotatable>true</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState></defaultState>
+        <defaults></defaults>
+        <stateAliases><li>素=</li><li>彩绘=_Pintada</li></stateAliases>
+        <layers>
+          <li><name>轭</name><texPath>MemorialDirector/Props/Canga/Canga{state}</texPath><altitude>PawnState</altitude><drawSize>(2,1)</drawSize><rotateWithThing>true</rotateWithThing></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Cabo_Tracao</defName>
+    <label>牵引缆绳</label>
+    <description>一段粗麻绳。</description>
+    <graphicData><texPath>MemorialDirector/Props/Canga/Cabo_Tracao</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1.0,1.0)</drawSize></graphicData>
+  </ThingDef>
+</Defs>

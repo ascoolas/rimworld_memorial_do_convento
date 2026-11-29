@@ -116,7 +116,7 @@
         <defaultState></defaultState>
         <stateAliases></stateAliases>
         <layers>
-          <li><texPath>MemorialDirector/Props/BellCord/BellCord_0</texPath><altitude>PawnState</altitude><drawSize>(1,2)</drawSize><offset>(0,0,0.5)</offset><pivot>(0,1)</pivot></li>
+          <li><texPath>MemorialDirector/Props/BellCord/BellCord_0</texPath><altitude>PawnState</altitude><drawSize>(1,2)</drawSize><offset>(0,0,0.5)</offset><pivot>(0,1)</pivot><swings>true</swings></li>
         </layers>
       </li>
     </modExtensions>
@@ -188,8 +188,8 @@
         <defaultState></defaultState>
         <stateAliases><li>在=</li><li>被偷=Roubado</li><li>偷走=Roubado</li></stateAliases>
         <layers>
-          <li><texPath>MemorialDirector/Props/SilverLamp/Chain</texPath><altitude>PawnState</altitude><drawSize>(1,2)</drawSize><offset>(0,0,0.6)</offset><pivot>(0,1)</pivot></li>
-          <li><texPath>MemorialDirector/Props/SilverLamp/SilverLamp</texPath><altitude>PawnState</altitude><drawSize>(1,1)</drawSize><offset>(0,0,0)</offset><hideIn><li>Roubado</li></hideIn><pivot>(0,1.6)</pivot></li>
+          <li><texPath>MemorialDirector/Props/SilverLamp/Chain</texPath><altitude>PawnState</altitude><drawSize>(1,2)</drawSize><offset>(0,0,0.6)</offset><pivot>(0,1)</pivot><swings>true</swings></li>
+          <li><texPath>MemorialDirector/Props/SilverLamp/SilverLamp</texPath><altitude>PawnState</altitude><drawSize>(1,1)</drawSize><offset>(0,0,0)</offset><hideIn><li>Roubado</li></hideIn><pivot>(0,1.6)</pivot><swings>true</swings></li>
         </layers>
       </li>
     </modExtensions>
@@ -379,7 +379,7 @@
         <defaultState></defaultState>
         <stateAliases></stateAliases>
         <layers>
-          <li><texPath>MemorialDirector/Props/Fragata/Remo</texPath><altitude>PawnState</altitude><drawSize>(1,3)</drawSize><offset>(0,0,0)</offset><pivot>(0,1.2)</pivot><rotateWithThing>true</rotateWithThing></li>
+          <li><texPath>MemorialDirector/Props/Fragata/Remo</texPath><altitude>PawnState</altitude><drawSize>(1,3)</drawSize><offset>(0,0,0)</offset><pivot>(0,1.2)</pivot><swings>true</swings><rotateWithThing>true</rotateWithThing></li>
         </layers>
       </li>
     </modExtensions>

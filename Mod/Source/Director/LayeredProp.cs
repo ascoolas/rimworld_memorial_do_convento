@@ -8,22 +8,27 @@ namespace MemorialDirector
 {
     /// <summary>
     /// 通用多层道具的配置（写在 ThingDef 的 modExtensions 里）。每层一张贴图，可以分别放在人物下层或上层。
-    /// texPath 里可以写 {state}（换成当前状态）和 {rot}（换成 north/east/south/west）。
+    /// 状态可以有好几个“槽”（例如大鸟的 阶段、帆、伪装），默认槽名为空。
+    /// texPath 里可以写 {state}（默认槽）、{槽名}、{rot}（north/east/south/west）。
     /// </summary>
     public class MDPropLayers : DefModExtension
     {
         public List<MDPropLayer> layers = new List<MDPropLayer>();
         public string defaultState = "";
-        /// <summary>“中文=English”，剧本里可以写中文状态名。</summary>
+        /// <summary>其他槽的初始值，写成“槽=值”。</summary>
+        public List<string> defaults = new List<string>();
+        /// <summary>“中文=English”（默认槽）或“槽:中文=English”。</summary>
         public List<string> stateAliases = new List<string>();
 
-        public string Resolve(string s)
+        public string Resolve(string slot, string s)
         {
             s = s?.Trim() ?? "";
             foreach (var a in stateAliases)
             {
                 int i = a.IndexOf('='); if (i <= 0) continue;
-                if (a.Substring(0, i).Trim() == s) return a.Substring(i + 1).Trim();
+                string key = a.Substring(0, i).Trim(), aslot = "";
+                int j = key.IndexOf(':'); if (j >= 0) { aslot = key.Substring(0, j).Trim(); key = key.Substring(j + 1).Trim(); }
+                if (aslot == slot && key == s) return a.Substring(i + 1).Trim();
             }
             return s;
         }
@@ -31,28 +36,38 @@ namespace MemorialDirector
 
     public class MDPropLayer
     {
+        /// <summary>层名：&lt;道具 层="…" 角度/偏移/透明/&gt; 用它找层；同名的几层一起动。</summary>
+        public string name;
         public string texPath;
         public AltitudeLayer altitude = AltitudeLayer.Building;
         public Vector2 drawSize = Vector2.one;
         public Vector3 offset = Vector3.zero;
         public float alpha = 1f;
-        /// <summary>只在这些状态下画（空 = 都画）。</summary>
+        /// <summary>只在这些状态下画（空 = 都画）。写“值”（默认槽）或“槽:值”。</summary>
         public List<string> onlyIn;
         /// <summary>这些状态下不画。</summary>
         public List<string> hideIn;
-        /// <summary>摆动的挂点（相对贴图中心，单位：格）。设了就可以用 &lt;状态 摆动="…"/&gt; 让这一层摆。</summary>
-        public Vector2 pivot = Vector2.zero;   // (0,0) = 不摆
-        /// <summary>贴图跟着道具朝向一起转（单张贴图的木板、桨）。</summary>
+        /// <summary>转动和摆动的挂点（相对贴图中心，单位：格）。(0,0) = 绕中心。</summary>
+        public Vector2 pivot = Vector2.zero;
+        /// <summary>能被 摆动 带动（铃绳、吊链、桨）。</summary>
+        public bool swings;
+        /// <summary>贴图跟着道具朝向一起转。</summary>
         public bool rotateWithThing;
+        /// <summary>自转（度/秒），例如圆球里的意志暗云。</summary>
+        public float spin;
     }
 
     /// <summary>
-    /// 多层道具：按 MDPropLayers 逐层实时绘制。支持状态切换、整体缩放/透明渐变、某层绕挂点摆动。
-    /// 剧本：&lt;状态 到="…" 状态="开"/&gt;、&lt;状态 到="…" 缩放="1" 透明="0" 用时="3"/&gt;、&lt;状态 到="…" 摆动="10"/&gt;
+    /// 多层道具：按 MDPropLayers 逐层实时绘制。支持多槽状态、整体缩放/透明渐变、整体倾斜、单层转角/偏移/透明、摆动、自转。
+    /// 剧本见使用说明里的 &lt;道具&gt;。
     /// </summary>
     public class Building_MDProp : Building
     {
-        public string state;
+        Dictionary<string, string> slots = new Dictionary<string, string>();
+        Dictionary<string, float> layerAngle = new Dictionary<string, float>();
+        Dictionary<string, Vector3> layerOffset = new Dictionary<string, Vector3>();
+        Dictionary<string, float> layerAlpha = new Dictionary<string, float>();
+        float tilt;
         float scale = 1f, scaleFrom = 1f, scaleTo = 1f;
         float alpha = 1f, alphaFrom = 1f, alphaTo = 1f;
         int tweenStart, tweenTicks;
@@ -60,23 +75,55 @@ namespace MemorialDirector
         static readonly Dictionary<string, Graphic> cache = new Dictionary<string, Graphic>();
 
         public MDPropLayers Ext => def.GetModExtension<MDPropLayers>();
+        public string state => slots.TryGetValue("", out var s) ? s : "";
 
         public override void PostMake()
         {
             base.PostMake();
-            state = Ext?.defaultState ?? "";
+            var ext = Ext; if (ext == null) return;
+            slots[""] = ext.defaultState ?? "";
+            foreach (var d in ext.defaults) { int i = d.IndexOf('='); if (i > 0) slots[d.Substring(0, i).Trim()] = d.Substring(i + 1).Trim(); }
         }
 
         public override void ExposeData()
         {
             base.ExposeData();
-            Scribe_Values.Look(ref state, "state", Ext?.defaultState ?? "");
+            Scribe_Collections.Look(ref slots, "slots", LookMode.Value, LookMode.Value);
+            Scribe_Collections.Look(ref layerAngle, "layerAngle", LookMode.Value, LookMode.Value);
+            Scribe_Collections.Look(ref layerOffset, "layerOffset", LookMode.Value, LookMode.Value);
+            Scribe_Collections.Look(ref layerAlpha, "layerAlpha", LookMode.Value, LookMode.Value);
+            Scribe_Values.Look(ref tilt, "tilt");
             Scribe_Values.Look(ref scale, "scale", 1f); Scribe_Values.Look(ref scaleTo, "scaleTo", 1f); Scribe_Values.Look(ref scaleFrom, "scaleFrom", 1f);
             Scribe_Values.Look(ref alpha, "alpha", 1f); Scribe_Values.Look(ref alphaTo, "alphaTo", 1f); Scribe_Values.Look(ref alphaFrom, "alphaFrom", 1f);
             Scribe_Values.Look(ref tweenStart, "tweenStart"); Scribe_Values.Look(ref tweenTicks, "tweenTicks");
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                slots = slots ?? new Dictionary<string, string>(); layerAngle = layerAngle ?? new Dictionary<string, float>();
+                layerOffset = layerOffset ?? new Dictionary<string, Vector3>(); layerAlpha = layerAlpha ?? new Dictionary<string, float>();
+            }
         }
 
-        public void SetState(string s) { if (s != null) state = Ext?.Resolve(s) ?? s; }
+        /// <summary>“值”设默认槽；“槽=值”设别的槽；几项用 ; 隔开。</summary>
+        public void SetState(string text)
+        {
+            if (text == null) return;
+            foreach (var part in text.Split(';', '；', ','))
+            {
+                var p = part.Trim(); if (p.Length == 0 && text.Trim().Length > 0) continue;
+                string slot = "", val = p;
+                int i = p.IndexOf('='); if (i > 0) { slot = p.Substring(0, i).Trim(); val = p.Substring(i + 1).Trim(); }
+                slots[slot] = Ext?.Resolve(slot, val) ?? val;
+            }
+        }
+
+        public void SetLayer(string name, float? angle, Vector3? offset, float? layerA)
+        {
+            if (angle.HasValue) layerAngle[name] = angle.Value;
+            if (offset.HasValue) layerOffset[name] = offset.Value;
+            if (layerA.HasValue) layerAlpha[name] = layerA.Value;
+        }
+
+        public void SetTilt(float degrees) { tilt = degrees; }
 
         public void Tween(float? toScale, float? toAlpha, float seconds)
         {
@@ -99,6 +146,13 @@ namespace MemorialDirector
             if (t >= 1f) tweenTicks = 0;
         }
 
+        bool Matches(string cond)
+        {
+            string slot = "", val = cond;
+            int i = cond.IndexOf(':'); if (i >= 0) { slot = cond.Substring(0, i); val = cond.Substring(i + 1); }
+            return (slots.TryGetValue(slot, out var cur) ? cur : "") == val;
+        }
+
         public override void Print(SectionLayer layer) { }   // 全部实时画
 
         protected override void DrawAt(Vector3 drawLoc, bool flip = false)
@@ -107,6 +161,7 @@ namespace MemorialDirector
             Update();
             if (alpha <= 0.01f || scale <= 0.01f) return;
             string rotName = Rotation == Rot4.North ? "north" : Rotation == Rot4.East ? "east" : Rotation == Rot4.South ? "south" : "west";
+            float now = Find.TickManager.TicksGame / 60f;
             float swing = 0f;
             if (swingAmp > 0f)
             {
@@ -115,35 +170,41 @@ namespace MemorialDirector
                 if (!swingLoop && secs > 16f) swingAmp = 0f;
             }
             var center = DrawPos;
+            var whole = Quaternion.AngleAxis(Rotation.AsAngle + tilt, Vector3.up);   // 位置跟着朝向和倾斜转
             foreach (var l in ext.layers)
             {
-                if (l.onlyIn != null && l.onlyIn.Count > 0 && !l.onlyIn.Contains(state)) continue;
-                if (l.hideIn != null && l.hideIn.Contains(state)) continue;
+                if (l.onlyIn != null && l.onlyIn.Count > 0 && !l.onlyIn.Any(Matches)) continue;
+                if (l.hideIn != null && l.hideIn.Any(Matches)) continue;
                 string path = l.texPath.Replace("{state}", state).Replace("{rot}", rotName);
-                if (l.texPath.Contains("{state}") && string.IsNullOrEmpty(state)) continue;
-                float a = Mathf.Clamp01(l.alpha * alpha);
-                var g = Get(path, l.drawSize, a);
+                foreach (var kv in slots) if (kv.Key.Length > 0) path = path.Replace("{" + kv.Key + "}", kv.Value);
+                if (path.Contains("{") || path.EndsWith("_") || path.Contains("__")) continue;   // 槽没设或设成空 → 这层不画
+                float a = Mathf.Clamp01(l.alpha * alpha * (l.name != null && layerAlpha.TryGetValue(l.name, out var la) ? la : 1f));
+                if (a <= 0.01f) continue;
+                var g = Get(path, a);
                 if (g == null) continue;
-                var off = l.offset.RotatedBy(Rotation);
+                var off = l.offset;
+                if (l.name != null && layerOffset.TryGetValue(l.name, out var lo)) off += lo;
+                var pos = center + whole * (off * scale);
                 var size = l.drawSize * scale;
-                var pos = center + off * scale;
-                Quaternion q = l.rotateWithThing ? Quaternion.AngleAxis(Rotation.AsAngle, Vector3.up) : Quaternion.identity;
-                if (l.pivot != Vector2.zero && swing != 0f)
+                Quaternion q = l.rotateWithThing ? whole : Quaternion.AngleAxis(tilt, Vector3.up);
+                float ang = (l.name != null && layerAngle.TryGetValue(l.name, out var lang) ? lang : 0f) + (l.swings ? swing : 0f);
+                if (ang != 0f)
                 {
-                    // 绕挂点转：先把贴图中心移到相对挂点的位置
-                    var p = new Vector3(l.pivot.x, 0, l.pivot.y) * scale;
+                    // 绕挂点转：挂点也跟着整体转
+                    var p = whole * (new Vector3(l.pivot.x, 0, l.pivot.y) * scale);
                     var pivotWorld = pos + p;
-                    var sq = Quaternion.AngleAxis(swing, Vector3.up);
-                    pos = pivotWorld + sq * (-p);
-                    q = sq * q;
+                    var aq = Quaternion.AngleAxis(ang, Vector3.up);
+                    pos = pivotWorld + aq * (-p);
+                    q = aq * q;
                 }
+                if (l.spin != 0f) q = Quaternion.AngleAxis(now * l.spin % 360f, Vector3.up) * q;
                 pos.y = l.altitude.AltitudeFor();
                 var m = Matrix4x4.TRS(pos, q, new Vector3(size.x, 1f, size.y));
                 Graphics.DrawMesh(MeshPool.plane10, m, g.MatSingle, 0);
             }
         }
 
-        static Graphic Get(string path, Vector2 size, float alpha)
+        static Graphic Get(string path, float alpha)
         {
             int q = Mathf.RoundToInt(alpha * 20f);
             string key = path + "|" + q;

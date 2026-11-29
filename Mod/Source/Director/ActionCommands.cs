@@ -35,6 +35,7 @@ namespace MemorialDirector
             { "臭虫", "MD_Percevejo" }, { "念珠", "MD_Rosario" }, { "香气", "MD_Aroma" }, { "心形蜡烛", "MD_Vela_Coracao" },
             { "海豚", "MD_Golfinho" }, { "水光", "MD_Brilho_Agua" }, { "波光", "MD_Brilho_Agua" }, { "缆绳", "MD_Cabo" },
             { "十字", "MD_Cruz_Bencao" }, { "祝福", "MD_Cruz_Bencao" }, { "滴水", "MD_Gota" }, { "水滴", "MD_Gota" }, { "铃铛", "MD_Sino" },
+            { "意志", "MD_Vontade" }, { "密云", "MD_Vontade" }, { "意志拖尾", "MD_Vontade_Rasto" },
         };
 
         static readonly Dictionary<string, string> effecterAlias = new Dictionary<string, string>
@@ -166,7 +167,8 @@ namespace MemorialDirector
                 case CommandKind.Release: Who(); break;
                 case CommandKind.PropState:
                     Cell("到", true);
-                    if (!c.Has("状态") && !c.Has("缩放") && !c.Has("透明") && !c.Has("摆动")) err("写 状态、缩放、透明 或 摆动 里的至少一个。");
+                    if (!c.Has("状态") && !c.Has("缩放") && !c.Has("透明") && !c.Has("摆动") && !c.Has("倾斜") && !c.Has("层")) err("写 状态、缩放、透明、摆动、倾斜 或 层 里的至少一个。");
+                    if (c.Has("层") && !c.Has("角度") && !c.Has("偏移") && !c.Has("透明")) err("写了 层，还要写 角度、偏移 或 透明。");
                     break;
                 case CommandKind.Pyre:
                     Cell("到", true);
@@ -411,7 +413,15 @@ namespace MemorialDirector
                         ?? map.listerThings.AllThings.OfType<Building_MDProp>().Where(b => b.OccupiedRect().Contains(cell)).FirstOrDefault();
                     if (prop == null) { Log.Warning($"[导演] {c.Get("到")} 没有多层道具。"); return; }
                     if (c.Has("状态")) prop.SetState(c.Get("状态"));
-                    if (c.Has("缩放") || c.Has("透明"))
+                    if (c.Has("倾斜")) prop.SetTilt(Float(c, "倾斜", 0f));
+                    if (c.Has("层"))
+                    {
+                        Vector3? off = null;
+                        if (c.Has("偏移") && Commands.TryParseFloatPair(c.Get("偏移"), out var ox, out var oz)) off = new Vector3(ox, 0, oz);
+                        foreach (var ln in c.Get("层").Split('|', ';', '；'))
+                            prop.SetLayer(ln.Trim(), c.Has("角度") ? Float(c, "角度", 0f) : (float?)null, off, c.Has("透明") ? Float(c, "透明", 1f) : (float?)null);
+                    }
+                    else if (c.Has("缩放") || c.Has("透明"))
                         prop.Tween(c.Has("缩放") ? Float(c, "缩放", 1f) : (float?)null, c.Has("透明") ? Float(c, "透明", 1f) : (float?)null, Commands.SecondsOf(c, "用时"));
                     if (c.Has("摆动")) prop.Swing(Float(c, "摆动", 0f), c.Get("持续")?.Trim() == "是");
                     break;

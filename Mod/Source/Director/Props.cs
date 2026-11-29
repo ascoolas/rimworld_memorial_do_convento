@@ -136,6 +136,9 @@ namespace MemorialDirector
                 case "MD_Cabo":
                     d.velocityAngle = Rand.Range(40f, 70f); d.velocitySpeed = 1.4f; d.rotationRate = 120f;
                     break;
+                case "MD_Vontade":
+                    d.velocityAngle = Rand.Range(-10f, 10f); d.velocitySpeed = 0.06f; d.rotationRate = Rand.Range(-15f, 15f);
+                    break;
                 case "MD_Gota":
                     d.scale = 0.18f * size; d.velocityAngle = 180f; d.velocitySpeed = 0.5f;
                     break;
@@ -155,6 +158,7 @@ namespace MemorialDirector
             {
                 Vector3 at = def.defName == "MD_Lagrima"
                     ? p.DrawPos + new Vector3(Rand.Sign * 0.12f, 0, 0.25f)
+                    : def.defName == "MD_Vontade" ? p.DrawPos + new Vector3(0, 0, 0.05f)
                     : p.DrawPos + new Vector3(Rand.Range(-0.25f, 0.25f), 0, 0.7f + i * 0.05f);
                 Throw(def, at, p.Map, size);
             }

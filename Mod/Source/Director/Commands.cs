@@ -121,7 +121,7 @@ namespace MemorialDirector
             { CommandKind.Release, new[] { "角色" } },
             { CommandKind.Wall, new[] { "区域", "类型", "材料", "门", "门类型" } },
             { CommandKind.Pyre, new[] { "到", "阶段", "柱" } },
-            { CommandKind.PropState, new[] { "到", "状态", "缩放", "透明", "用时", "摆动", "持续" } },
+            { CommandKind.PropState, new[] { "到", "状态", "缩放", "透明", "用时", "摆动", "持续", "层", "角度", "偏移", "倾斜" } },
         };
 
         /// <summary>当前检查/执行用的地图（坐标里写锚点名时用）。</summary>

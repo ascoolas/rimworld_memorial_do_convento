@@ -66,7 +66,7 @@
     <graphicData><texPath>MemorialDirector/Props/Food/Carcaca_Boi</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <size>(1,1)</size>
     <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
-      <li><texPath>MemorialDirector/Props/Food/Carcaca_Boi</texPath><altitude>PawnState</altitude><drawSize>(1,2)</drawSize><offset>(0,0,0.5)</offset><pivot>(0,1)</pivot></li>
+      <li><texPath>MemorialDirector/Props/Food/Carcaca_Boi</texPath><altitude>PawnState</altitude><drawSize>(1,2)</drawSize><offset>(0,0,0.5)</offset><pivot>(0,1)</pivot><swings>true</swings></li>
     </layers></li></modExtensions>
   </ThingDef>
   <ThingDef ParentName="MD_LayeredPropBase">
@@ -76,7 +76,7 @@
     <graphicData><texPath>MemorialDirector/Props/Food/Carcaca_Porco</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <size>(1,1)</size>
     <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
-      <li><texPath>MemorialDirector/Props/Food/Carcaca_Porco</texPath><altitude>PawnState</altitude><drawSize>(1,2)</drawSize><offset>(0,0,0.5)</offset><pivot>(0,1)</pivot></li>
+      <li><texPath>MemorialDirector/Props/Food/Carcaca_Porco</texPath><altitude>PawnState</altitude><drawSize>(1,2)</drawSize><offset>(0,0,0.5)</offset><pivot>(0,1)</pivot><swings>true</swings></li>
     </layers></li></modExtensions>
   </ThingDef>
 
