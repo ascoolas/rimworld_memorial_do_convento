@@ -14,6 +14,7 @@ namespace MemorialDirector
     {
         public static void Check(Cue c, Map map, Action<string> err)
         {
+            if (c.kind >= CommandKind.Hold) { ActionCommands.Check(c, map, err); return; }
             switch (c.kind)
             {
                 case CommandKind.Anchor:
@@ -133,6 +134,7 @@ namespace MemorialDirector
 
         public static void Execute(Cue c, Map map, Stage stage)
         {
+            if (c.kind >= CommandKind.Hold) { ActionCommands.Execute(c, map, stage); return; }
             switch (c.kind)
             {
                 case CommandKind.Anchor:
@@ -223,7 +225,21 @@ namespace MemorialDirector
                     var def = DefDatabase<ThingDef>.GetNamedSilentFail(c.Get("物品"));
                     if (def == null || !Commands.TryParseCell(c.Get("到"), out var at)) return;
                     ThingDef stuff = def.MadeFromStuff ? (DefDatabase<ThingDef>.GetNamedSilentFail(c.Get("材料") ?? "") ?? GenStuff.DefaultStuffFor(def)) : null;
+                    int count = int.TryParse(c.Get("数量") ?? "", out var cnt) ? Mathf.Max(1, cnt) : 1;
+                    if (def.category == ThingCategory.Item)
+                    {
+                        // 同一格已有同种物品：直接改数量（硬币越堆越多）
+                        var existing = at.GetThingList(map).FirstOrDefault(x => x.def == def);
+                        if (existing != null)
+                        {
+                            existing.stackCount = Mathf.Min(count, def.stackLimit);
+                            existing.DirtyMapMesh(map);
+                            break;
+                        }
+                    }
                     var thing = ThingMaker.MakeThing(def, stuff);
+                    thing.stackCount = Mathf.Min(count, def.stackLimit);
+                    if (def.category == ThingCategory.Item) thing.SetForbidden(true, false);
                     Commands.TryDirection(c.Get("面向"), out var rot);
                     if (thing.def.CanHaveFaction) thing.SetFaction(Faction.OfPlayer);
                     GenSpawn.Spawn(thing, at, map, c.Has("面向") ? rot : Rot4.North, WipeMode.Vanish);

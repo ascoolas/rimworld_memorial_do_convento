@@ -8,7 +8,7 @@ using Verse.AI;
 
 namespace MemorialDirector
 {
-    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient }
+    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall }
 
     /// <summary>
     /// 所有剧本指令：每个指令都有“检查”（开拍前）和“执行”（到点时）两部分。
@@ -44,6 +44,24 @@ namespace MemorialDirector
             { "放置", CommandKind.Place },
             { "火光", CommandKind.FireLight },
             { "环境光", CommandKind.Ambient },
+            { "拿", CommandKind.Hold }, { "拿着", CommandKind.Hold },
+            { "给", CommandKind.Give },
+            { "收起", CommandKind.Stow },
+            { "放下", CommandKind.Drop },
+            { "吃", CommandKind.Eat },
+            { "效果", CommandKind.Effect },
+            { "粒子", CommandKind.Fleck },
+            { "震动", CommandKind.Shake },
+            { "攻击", CommandKind.Attack },
+            { "伤害", CommandKind.Damage },
+            { "致死", CommandKind.Kill },
+            { "持械", CommandKind.Arm },
+            { "换装", CommandKind.Apparel },
+            { "门", CommandKind.Door },
+            { "灯", CommandKind.Light },
+            { "拖", CommandKind.Drag },
+            { "松手", CommandKind.Release },
+            { "墙", CommandKind.Wall },
         };
 
         static readonly Dictionary<string, string> prosthetics = new Dictionary<string, string>
@@ -78,9 +96,27 @@ namespace MemorialDirector
             { CommandKind.Pose, new[] { "角色", "类型", "面向", "范围" } },
             { CommandKind.Bubble, new[] { "角色", "类型", "对象", "范围" } },
             { CommandKind.Anim, new[] { "角色", "类型", "用时", "方向", "目标", "距离", "范围" } },
-            { CommandKind.Place, new[] { "物品", "到", "面向", "材料", "燃料" } },
+            { CommandKind.Place, new[] { "物品", "到", "面向", "材料", "燃料", "数量" } },
             { CommandKind.FireLight, new[] { "目标", "亮度", "渐变", "火星" } },
             { CommandKind.Ambient, new[] { "亮度", "渐变" } },
+            { CommandKind.Hold, new[] { "角色", "物品", "材料", "数量", "范围" } },
+            { CommandKind.Give, new[] { "角色", "对象" } },
+            { CommandKind.Stow, new[] { "角色", "范围" } },
+            { CommandKind.Drop, new[] { "角色", "到", "范围" } },
+            { CommandKind.Eat, new[] { "角色", "用时", "效果", "范围" } },
+            { CommandKind.Effect, new[] { "类型", "角色", "到", "用时" } },
+            { CommandKind.Fleck, new[] { "类型", "角色", "到", "数量", "大小", "范围" } },
+            { CommandKind.Shake, new[] { "强度", "用时" } },
+            { CommandKind.Attack, new[] { "角色", "目标", "命中", "伤害类型", "数值", "部位", "致死" } },
+            { CommandKind.Damage, new[] { "角色", "类型", "数值", "部位", "致死", "来自" } },
+            { CommandKind.Kill, new[] { "角色", "类型", "部位" } },
+            { CommandKind.Arm, new[] { "角色", "武器", "材料", "显示", "范围" } },
+            { CommandKind.Apparel, new[] { "角色", "穿", "脱", "材料", "颜色", "范围" } },
+            { CommandKind.Door, new[] { "到", "状态" } },
+            { CommandKind.Light, new[] { "到", "状态", "渐变" } },
+            { CommandKind.Drag, new[] { "角色", "尸体" } },
+            { CommandKind.Release, new[] { "角色" } },
+            { CommandKind.Wall, new[] { "区域", "类型", "材料", "门", "门类型" } },
         };
 
         /// <summary>当前检查/执行用的地图（坐标里写锚点名时用）。</summary>

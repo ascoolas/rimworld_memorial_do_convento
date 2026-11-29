@@ -244,6 +244,9 @@ namespace MemorialDirector
             { "左脚", "left foot" }, { "右脚", "right foot" },
             { "左眼", "left eye" }, { "右眼", "right eye" },
             { "左耳", "left ear" }, { "右耳", "right ear" },
+            { "心脏", "Heart" }, { "心", "Heart" }, { "头", "Head" }, { "脖子", "Neck" }, { "颈", "Neck" },
+            { "躯干", "Torso" }, { "胸", "Torso" }, { "肺", "Lung" }, { "肝", "Liver" }, { "胃", "Stomach" },
+            { "脑", "Brain" }, { "鼻子", "Nose" }, { "下巴", "Jaw" },
         };
 
         /// <summary>物品可以写成 A|B|C：用第一个在当前游戏里存在的（没装某个 DLC 时自动用备选）。</summary>

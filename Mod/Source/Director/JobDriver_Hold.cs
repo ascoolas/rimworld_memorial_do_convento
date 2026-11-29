@@ -34,6 +34,8 @@ namespace MemorialDirector
             var stage = Stage.Instance;
             if (stage == null) return;
             var st = stage.GetState(pawn);
+            // 环顾等动作：临时朝向
+            if (st.lookRot.IsValid && Find.TickManager.TicksGame < st.lookUntil) { pawn.Rotation = st.lookRot; return; }
             // 让路时：扭头看一眼经过的人，然后再转回去
             if (st.yieldTo != null && Find.TickManager.TicksGame < st.yieldLookUntil && st.yieldTo.Spawned && st.yieldTo.Position != pawn.Position)
             {

@@ -18,6 +18,7 @@
     <reportString>听候导演安排。</reportString>
     <casualInterruptible>false</casualInterruptible>
     <suspendable>false</suspendable>
+    <carryThingAfterJob>true</carryThingAfterJob>
     <alwaysShowWeapon>false</alwaysShowWeapon>
   </JobDef>
 

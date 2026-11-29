@@ -20,7 +20,9 @@ namespace MemorialDirector
         public PawnPosture posture = PawnPosture.Standing;
         public Vector3 poseOffset;
         public bool sway;
-        public bool hideLabel;                        // 登场 名牌="隐藏"：这条戏里不显示名字
+        public bool hideLabel;
+        public bool showWeapon;                       // 持械：手里的武器画出来（不用征召）
+        public Rot4 lookRot = Rot4.Invalid; public int lookUntil;   // 环顾等动作临时改朝向                        // 登场 名牌="隐藏"：这条戏里不显示名字
         public List<Anim> anims = new List<Anim>();
         public float ticksPerCell, fixedTicksPerCell; // >0：导演指定的每格用时
         public int arriveTick;                        // >0：要在这个 tick 走到
@@ -186,6 +188,8 @@ namespace MemorialDirector
             StopScript(false);
             actors.Clear();
             Lighting.Clear();
+            Effects.Clear();
+            Drag.Clear();
             runner = new ScriptRunner(script, map, this);
             if (S.hideOverlays) Find.Selector.ClearSelection(); // 选择框和选中信息栏都不出现在画面里
             if (S.autoScreenshotMode) SetScreenshotMode(true);
@@ -240,6 +244,8 @@ namespace MemorialDirector
         public override void GameComponentTick()
         {
             Lighting.Tick();
+            Effects.Tick();
+            Drag.Tick();
             if (S.holdActors) KeepActorsInLine();
             if (S.freezeNeeds && Find.TickManager.TicksGame % 60 == 0) FreezeNeeds();
             if (actors.Count > 0)

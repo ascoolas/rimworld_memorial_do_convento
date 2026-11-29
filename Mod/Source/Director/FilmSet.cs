@@ -167,15 +167,18 @@ namespace MemorialDirector
             base.DrawAt(drawLoc, flip);
             if (brightness <= 0.05f) return;
             var basePos = DrawPos;
-            for (int i = 0; i < flameOffsets.Length; i++)
+            float scale = def.size.x / 3f; // 小篝火（1×1）按比例缩小
+            int count = def.size.x >= 3 ? flameOffsets.Length : 2;
+            for (int i = 0; i < count; i++)
             {
-                var pos = basePos + flameOffsets[i] * Mathf.Max(0.6f, brightness);
+                int k = def.size.x >= 3 ? i : i + 2; // 小篝火只画后中和中间两团
+                var pos = basePos + flameOffsets[k] * Mathf.Max(0.6f, brightness) * scale;
                 pos.y = basePos.y + 0.04f + i * 0.002f;
-                var fire = Fire(flameSizes[i] * brightness);
+                var fire = Fire(flameSizes[k] * brightness * Mathf.Max(scale, 0.45f));
                 var frames = fire is Graphic_Collection col ? subGraphicsRef(col) : null;
                 if (frames == null || frames.Length == 0) { fire.Draw(pos, Rot4.North, this); continue; }
                 // 每团火错开帧，免得四团火一起闪
-                int frame = (Find.TickManager.TicksGame / 15 + i * 3 + thingIDNumber) % frames.Length;
+                int frame = (Find.TickManager.TicksGame / 15 + k * 3 + thingIDNumber) % frames.Length;
                 frames[frame].Draw(pos, Rot4.North, this);
             }
         }

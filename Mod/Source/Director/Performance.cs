@@ -115,6 +115,21 @@ namespace MemorialDirector
             { "踉跄", "stagger" },
             { "后仰", "recoil" },
             { "跳", "hop" },
+            { "摇头", "headshake" },
+            { "咬", "bite" }, { "绑义肢", "bite" },
+            { "挥手", "wave" },
+            { "缩", "flinch" }, { "一缩", "flinch" },
+            { "绊", "stumble" }, { "绊倒", "stumble" },
+            { "伸手", "extend" }, { "前伸", "extend" },
+            { "俯身", "lean" },
+            { "放", "place" },
+            { "拿起", "pick" },
+            { "摆弄", "interact" },
+            { "扑", "lunge" },
+            { "倒地", "knockdown" }, { "被击倒", "knockdown" },
+            { "耸肩", "shrug" },
+            { "环顾", "lookaround" },
+            { "吃", "eat" },
             { "停止", "stop" },
         };
 
@@ -136,12 +151,28 @@ namespace MemorialDirector
                 case "recoil": dur = 30; break;
                 case "hop": dur = 24; break;
                 case "tremble": dur = 120; break;
+                case "headshake": dur = 48; break;
+                case "bite": dur = 90; break;
+                case "wave": dur = 60; break;
+                case "flinch": dur = 18; break;
+                case "stumble": dur = 30; break;
+                case "extend": dur = 40; break;
+                case "lean": dur = 60; break;
+                case "place": case "pick": dur = 30; break;
+                case "interact": dur = 90; break;
+                case "lunge": dur = 18; break;
+                case "knockdown": dur = 120; break;
+                case "shrug": dur = 30; break;
+                case "lookaround": dur = 240; break;
+                case "eat": dur = 180; break;
                 default: dur = 0; break; // 抬头、低头：一直保持
             }
             if (seconds > 0f) dur = Mathf.RoundToInt(seconds * 60f);
             // 同类的持续动作只保留一个
             st.anims.RemoveAll(a => a.type == type || ((type == "lookup" || type == "lookdown") && (a.type == "lookup" || a.type == "lookdown")));
-            var v = dir.IsValid ? dir.FacingCell.ToVector3() : Vector3.right;
+            // 有方向的动作（伸手、俯身、扑……）默认朝着自己面向的方向
+            bool forward = type == "extend" || type == "lean" || type == "place" || type == "pick" || type == "interact" || type == "lunge" || type == "stumble";
+            var v = dir.IsValid ? dir.FacingCell.ToVector3() : (forward ? p.Rotation.FacingCell.ToVector3() : Vector3.right);
             st.anims.Add(new Anim { type = type, start = now, dur = dur, dir = v });
         }
 
@@ -174,6 +205,18 @@ namespace MemorialDirector
                     case "recoil": o.z += 0.1f * bell; break;
                     case "hop": o.z += 0.25f * bell; break;
                     case "tremble": o.x += 0.02f * Mathf.Sin(t * 1.9f); break;
+                    case "headshake": o.x += 0.04f * Mathf.Sin(6f * Mathf.PI * u); break;
+                    case "bite": { float d = Mathf.Abs(Mathf.Sin(3f * Mathf.PI * u)); o.x -= 0.07f * d; o.z -= 0.07f * d; break; }
+                    case "wave": o.x += 0.03f * Mathf.Sin(8f * Mathf.PI * u); o.z += 0.02f * bell; break;
+                    case "flinch": o.z -= 0.06f * bell; break;
+                    case "stumble": o += a.dir * (0.25f * bell); o.z -= 0.05f * bell; break;
+                    case "extend": o += a.dir * (0.2f * bell); break;
+                    case "lean": o += a.dir * (0.12f * bell); o.z -= 0.05f * bell; break;
+                    case "place": case "pick": o += a.dir * (0.15f * bell); o.z -= 0.04f * bell; break;
+                    case "interact": o += a.dir * (0.1f * Mathf.Abs(Mathf.Sin(4f * Mathf.PI * u))); break;
+                    case "lunge": o += a.dir * (0.35f * bell); break;
+                    case "shrug": o.z += 0.04f * bell; break;
+                    case "eat": o.z -= 0.03f * Mathf.Abs(Mathf.Sin(6f * Mathf.PI * u)); break;
                 }
             }
             return o;
@@ -190,9 +233,20 @@ namespace MemorialDirector
                 var st = kv.Value;
                 if (p == null || !p.Spawned || p.Dead) continue;
 
-                // 姿势：每 tick 确保躺着的人保持躺姿
-                if (st.posture != PawnPosture.Standing && p.CurJobDef == DirectorDefOf.MemorialDirector_Hold)
-                    p.jobs.posture = st.posture;
+                // 姿势：每 tick 确保躺着的人保持躺姿；“倒地”动作期间临时躺下
+                bool knocked = st.anims.Any(a => a.type == "knockdown");
+                if (p.CurJobDef == DirectorDefOf.MemorialDirector_Hold)
+                {
+                    if (knocked) p.jobs.posture = PawnPosture.LayingOnGroundNormal;
+                    else if (st.posture != PawnPosture.Standing || p.jobs.posture != PawnPosture.Standing) p.jobs.posture = st.posture;
+                }
+                // 环顾：每秒换一个方向（由角色编号决定，每次一样）
+                var look = st.anims.FirstOrDefault(a => a.type == "lookaround");
+                if (look != null && (now - look.start) % 60 == 0)
+                {
+                    st.lookRot = new Rot4((p.thingIDNumber + (now - look.start) / 60 * 3) % 4);
+                    st.lookUntil = look.dur > 0 ? look.start + look.dur : int.MaxValue;
+                }
 
                 // 按时到达：每 10 tick 根据剩下的路和剩下的时间重新算速度
                 if (st.arriveTick > 0 && now % 10 == 0)

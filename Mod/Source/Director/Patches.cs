@@ -50,6 +50,33 @@ namespace MemorialDirector
                 else h.Patch(sky, postfix: new HarmonyMethod(typeof(Lighting), nameof(Lighting.SkyTarget_Postfix)));
             }
             catch (Exception e) { Log.Error("[导演] 安装补丁 SkyManager.CurrentSkyTarget 失败：" + e); }
+            // 持械：不征召也画出手里的武器
+            try
+            {
+                var m = AccessTools.Method(typeof(PawnRenderUtility), "CarryWeaponOpenly");
+                if (m != null) h.Patch(m, postfix: new HarmonyMethod(typeof(Patches), nameof(CarryWeapon_Postfix)));
+            }
+            catch (Exception e) { Log.Error("[导演] 安装补丁 CarryWeaponOpenly 失败：" + e); }
+            // 拿着的东西：换工作（走路→待命）时不放下
+            try
+            {
+                var m = AccessTools.Method(typeof(Pawn_JobTracker), "CleanupCurrentJob");
+                if (m != null) h.Patch(m, prefix: new HarmonyMethod(typeof(Patches), nameof(KeepCarry_Prefix)));
+            }
+            catch (Exception e) { Log.Error("[导演] 安装补丁 CleanupCurrentJob 失败：" + e); }
+            // 拖尸体：尸体画在拖的人身后
+            try
+            {
+                h.Patch(AccessTools.PropertyGetter(typeof(Thing), "DrawPos"), postfix: new HarmonyMethod(typeof(Drag), nameof(Drag.DrawPos_Postfix)));
+            }
+            catch (Exception e) { Log.Error("[导演] 安装补丁 Thing.DrawPos 失败：" + e); }
+            // 拍摄中不弹信件（演员死亡等），免得进画面
+            try
+            {
+                var m = AccessTools.Method(typeof(LetterStack), "ReceiveLetter", new[] { typeof(Letter), typeof(string), typeof(int), typeof(bool) });
+                if (m != null) h.Patch(m, prefix: new HarmonyMethod(typeof(Patches), nameof(Letter_Prefix)));
+            }
+            catch (Exception e) { Log.Error("[导演] 安装补丁 ReceiveLetter 失败：" + e); }
             // 片场开局：没有殖民者也不算游戏结束；不刷野生动物和野草
             Prefix(h, typeof(GameEnder), "CheckOrUpdateGameOver", nameof(FilmSet_Prefix));
             Prefix(h, typeof(WildAnimalSpawner), "WildAnimalSpawnerTick", nameof(FilmSet_Prefix));
@@ -57,6 +84,26 @@ namespace MemorialDirector
         }
 
         static bool FilmSet_Prefix() => !ScenPart_FilmSet.Active;
+
+        static void CarryWeapon_Postfix(Pawn pawn, ref bool __result)
+        {
+            if (__result) return;
+            var stage = Stage.Instance;
+            if (stage != null && stage.TryGetState(pawn, out var st) && st.showWeapon) __result = true;
+        }
+
+        static void KeepCarry_Prefix(Pawn ___pawn, ref bool? carryThingAfterJobOverride)
+        {
+            if (___pawn?.carryTracker?.CarriedThing != null && Stage.IsActor(___pawn)) carryThingAfterJobOverride = true;
+        }
+
+        static bool Letter_Prefix(Letter let)
+        {
+            var stage = Stage.Instance;
+            if (stage == null || !stage.Busy) return true;
+            // 演员死亡、心情等信件在拍摄中直接丢掉
+            return false;
+        }
 
         /// <summary>拍摄时（含录制前后余量）不画选择框。</summary>
         static bool HideOverlay_Prefix() => !(S.hideOverlays && Stage.Instance != null && Stage.Instance.Busy);

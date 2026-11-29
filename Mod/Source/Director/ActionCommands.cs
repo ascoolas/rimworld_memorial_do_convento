@@ -1,0 +1,508 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using HarmonyLib;
+using RimWorld;
+using UnityEngine;
+using Verse;
+using Verse.AI;
+using Verse.Sound;
+
+namespace MemorialDirector
+{
+    /// <summary>
+    /// 第二批指令：物品（拿、给、收起、放下、吃）、打斗（攻击、伤害、致死、持械）、换装、门、灯、
+    /// 拖尸体、镜头震动、粒子、效果器、搭墙。
+    /// </summary>
+    public static class ActionCommands
+    {
+        static readonly Dictionary<string, string> damageAlias = new Dictionary<string, string>
+        {
+            { "刺", "Stab" }, { "捅", "Stab" }, { "割", "Cut" }, { "砍", "Cut" }, { "钝", "Blunt" }, { "拳", "Blunt" }, { "打", "Blunt" },
+            { "枪", "Bullet" }, { "枪伤", "Bullet" }, { "烧", "Burn" }, { "咬", "Bite" }, { "抓", "Scratch" },
+        };
+
+        static readonly Dictionary<string, string> fleckAlias = new Dictionary<string, string>
+        {
+            { "火星", "MicroSparks" }, { "烟", "Smoke" }, { "尘", "DustPuff" }, { "尘土", "DustPuffThick" }, { "火光", "FireGlow" },
+            { "睡", "SleepZ" }, { "Zzz", "SleepZ" }, { "心", "Heart" }, { "闪光", "ShotFlash" }, { "水花", "WaterSplash" },
+            { "白烟", "AirPuff" }, { "治疗", "HealingCross" },
+        };
+
+        static readonly Dictionary<string, string> effecterAlias = new Dictionary<string, string>
+        {
+            { "打铁", "Smith" }, { "锻造", "Smith" }, { "缝纫", "Tailor" }, { "做饭", "Cook" }, { "吃肉", "EatMeat" }, { "吃素", "EatVegetarian" },
+            { "手术", "Surgery" }, { "挖", "Mine" }, { "埋", "BuryPawn" }, { "建造", "ConstructWood" }, { "打扫", "Clean" },
+        };
+
+        public static DamageDef FindDamage(string name)
+        {
+            name = name?.Trim();
+            if (string.IsNullOrEmpty(name)) return null;
+            if (damageAlias.TryGetValue(name, out var en)) name = en;
+            return DefDatabase<DamageDef>.GetNamedSilentFail(name);
+        }
+
+        static FleckDef FindFleck(string name)
+        {
+            name = name?.Trim() ?? "";
+            if (fleckAlias.TryGetValue(name, out var en)) name = en;
+            return DefDatabase<FleckDef>.GetNamedSilentFail(name);
+        }
+
+        static EffecterDef FindEffecter(string name)
+        {
+            name = name?.Trim() ?? "";
+            if (effecterAlias.TryGetValue(name, out var en)) name = en;
+            return DefDatabase<EffecterDef>.GetNamedSilentFail(name);
+        }
+
+        static ThingDef FindStuff(string name) => string.IsNullOrEmpty(name) ? null : DefDatabase<ThingDef>.GetNamedSilentFail(name.Trim());
+
+        public static Thing MakeItem(string defText, string stuffText, int count)
+        {
+            var def = ActorFactory.PickDef(defText);
+            if (def == null) return null;
+            ThingDef stuff = def.MadeFromStuff ? (FindStuff(stuffText) ?? GenStuff.DefaultStuffFor(def)) : null;
+            var t = ThingMaker.MakeThing(def, stuff);
+            t.stackCount = Mathf.Clamp(count, 1, def.stackLimit);
+            return t;
+        }
+
+        static int Int(Cue c, string key, int def) => int.TryParse(c.Get(key) ?? "", out var v) ? v : def;
+        static float Float(Cue c, string key, float def) =>
+            float.TryParse(c.Get(key) ?? "", NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : def;
+
+        /// <summary>找尸体：写死者的名字/卡名。</summary>
+        public static Corpse FindCorpse(Map map, string name)
+        {
+            if (map == null || string.IsNullOrWhiteSpace(name)) return null;
+            name = name.Trim();
+            var stage = Stage.Instance;
+            return map.listerThings.ThingsInGroup(ThingRequestGroup.Corpse).OfType<Corpse>()
+                .FirstOrDefault(c => c.InnerPawn != null && (string.Equals(stage?.CardOf(c.InnerPawn), name, StringComparison.OrdinalIgnoreCase)
+                    || Commands.NameMatchesPublic(c.InnerPawn, name)));
+        }
+
+        // ======================= 检查 =======================
+
+        public static void Check(Cue c, Map map, Action<string> err)
+        {
+            void Who(string key = "角色")
+            {
+                if (!c.Has(key)) { err($"缺少 {key}。"); return; }
+                Commands.FindPawn(c.Get(key), map, out var e);
+                if (e != null) err(e);
+            }
+            void Cell(string key, bool required)
+            {
+                if (!c.Has(key)) { if (required) err($"缺少 {key}（坐标或锚点名）。"); return; }
+                if (!Commands.TryParseCell(c.Get(key), out var at)) err($"{key}=\"{c.Get(key)}\" 不是坐标或锚点名。");
+                else if (!at.InBounds(map)) err($"{key} {c.Get(key)} 在地图外。");
+            }
+            void Item(string key, bool required)
+            {
+                if (!c.Has(key)) { if (required) err($"缺少 {key}（英文 defName，可以写 A|B 备选）。"); return; }
+                if (ActorFactory.PickDef(c.Get(key)) == null) err($"找不到物品 {c.Get(key)}。");
+            }
+            switch (c.kind)
+            {
+                case CommandKind.Hold: Who(); Item("物品", true); break;
+                case CommandKind.Give: Who(); Who("对象"); break;
+                case CommandKind.Stow: Who(); break;
+                case CommandKind.Drop: Who(); Cell("到", false); break;
+                case CommandKind.Eat: Who(); break;
+                case CommandKind.Effect:
+                    if (FindEffecter(c.Get("类型")) == null) err($"找不到效果“{c.Get("类型")}”。可以写：{string.Join("、", effecterAlias.Keys)}，或 EffecterDef 英文名。");
+                    if (c.Has("角色")) Who(); else Cell("到", true);
+                    break;
+                case CommandKind.Fleck:
+                    if (FindFleck(c.Get("类型")) == null) err($"找不到粒子“{c.Get("类型")}”。可以写：{string.Join("、", fleckAlias.Keys)}，或 FleckDef 英文名。");
+                    if (c.Has("角色")) Who(); else Cell("到", true);
+                    break;
+                case CommandKind.Shake:
+                    if (!c.Has("强度")) err("缺少 强度（0.5 轻，2 重）。");
+                    break;
+                case CommandKind.Attack:
+                    Who(); Who("目标");
+                    if (c.Has("伤害类型") && FindDamage(c.Get("伤害类型")) == null) err($"找不到伤害类型 {c.Get("伤害类型")}（刺、割、钝、枪伤，或英文 DamageDef）。");
+                    break;
+                case CommandKind.Damage:
+                    Who();
+                    if (FindDamage(c.Get("类型")) == null) err($"找不到伤害类型 {c.Get("类型")}（刺、割、钝、枪伤，或英文 DamageDef）。");
+                    break;
+                case CommandKind.Kill:
+                    Who();
+                    if (c.Has("类型") && FindDamage(c.Get("类型")) == null) err($"找不到伤害类型 {c.Get("类型")}。");
+                    break;
+                case CommandKind.Arm:
+                    Who();
+                    if (c.Has("武器") && !Commands.IsNoPublic(c.Get("武器"))) Item("武器", true);
+                    break;
+                case CommandKind.Apparel:
+                    Who();
+                    if (!c.Has("穿") && !c.Has("脱")) err("至少写 穿 或 脱。");
+                    if (c.Has("穿")) Item("穿", true);
+                    break;
+                case CommandKind.Door: Cell("到", true); if (!c.Has("状态")) err("缺少 状态：开 或 关。"); break;
+                case CommandKind.Light: Cell("到", true); if (!c.Has("状态")) err("缺少 状态：开 或 关。"); break;
+                case CommandKind.Drag:
+                    Who();
+                    if (!c.Has("尸体")) err("缺少 尸体（死者的名字或卡名）。");
+                    else if (FindCorpse(map, c.Get("尸体")) == null && Commands.FindPawnRaw(c.Get("尸体"), map, out _) == null && !Commands.plannedEntrances.ContainsKey(c.Get("尸体").Trim()))
+                        err($"地图上没有“{c.Get("尸体")}”（活人或尸体）。");
+                    break;
+                case CommandKind.Release: Who(); break;
+                case CommandKind.Wall:
+                    if (!SetDressing.TryParseRect(c.Get("区域"), out _)) err("区域 写 \"x1,z1,x2,z2\"（墙沿着这个矩形的四条边）。");
+                    if (c.Has("类型") && DefDatabase<ThingDef>.GetNamedSilentFail(c.Get("类型")) == null && ActorFactory.PickDef(c.Get("类型")) == null) err($"找不到墙 {c.Get("类型")}。");
+                    if (c.Has("材料") && FindStuff(c.Get("材料")) == null) err($"找不到材料 {c.Get("材料")}。");
+                    foreach (var part in Split(c.Get("门"))) if (!Commands.TryParseCell(part, out _)) err($"门 里的 {part} 不是坐标。");
+                    break;
+            }
+        }
+
+        static IEnumerable<string> Split(string s) => (s ?? "").Split(new[] { ';', '；', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+
+        // ======================= 执行 =======================
+
+        public static void Execute(Cue c, Map map, Stage stage)
+        {
+            Pawn P(string key = "角色") => Commands.FindPawn(c.Get(key), map, out _);
+            switch (c.kind)
+            {
+                case CommandKind.Hold:
+                {
+                    var p = P(); if (p == null) return;
+                    var item = MakeItem(c.Get("物品"), c.Get("材料"), Int(c, "数量", 1));
+                    if (item == null) return;
+                    p.carryTracker.DestroyCarriedThing();
+                    p.carryTracker.innerContainer.TryAdd(item);
+                    break;
+                }
+                case CommandKind.Give:
+                {
+                    var a = P(); var b = P("对象");
+                    if (a == null || b == null) return;
+                    var t = a.carryTracker.CarriedThing;
+                    if (t == null) return;
+                    b.carryTracker.DestroyCarriedThing();
+                    a.carryTracker.innerContainer.TryTransferToContainer(t, b.carryTracker.innerContainer, t.stackCount);
+                    var st = stage.GetState(a);
+                    a.rotationTracker.FaceCell(b.Position);
+                    Performance.StartAnim(a, st, "伸手", 0f, Rot4.Invalid);
+                    break;
+                }
+                case CommandKind.Stow:
+                {
+                    var p = P(); if (p == null) return;
+                    p.carryTracker.DestroyCarriedThing();
+                    break;
+                }
+                case CommandKind.Drop:
+                {
+                    var p = P(); if (p == null || p.carryTracker.CarriedThing == null) return;
+                    var at = c.Has("到") && Commands.TryParseCell(c.Get("到"), out var cell) ? cell : p.Position;
+                    if (p.carryTracker.TryDropCarriedThing(at, ThingPlaceMode.Near, out var dropped) && dropped != null)
+                    {
+                        // 放下后合并到同格同种物品上（例如硬币越堆越多）
+                        dropped.SetForbidden(true, false);
+                    }
+                    Performance.StartAnim(p, stage.GetState(p), "放", 0f, Rot4.Invalid);
+                    break;
+                }
+                case CommandKind.Eat:
+                {
+                    var p = P(); if (p == null) return;
+                    float secs = Commands.SecondsOf(c, "用时"); if (secs <= 0f) secs = 3f;
+                    var st = stage.GetState(p);
+                    Performance.StartAnim(p, st, "吃", secs, Rot4.Invalid);
+                    var def = FindEffecter(c.Get("效果") ?? "吃素") ?? EffecterDefOf.EatMeat;
+                    Effects.Start(def, p, null, Mathf.RoundToInt(secs * 60f));
+                    break;
+                }
+                case CommandKind.Effect:
+                {
+                    var def = FindEffecter(c.Get("类型")); if (def == null) return;
+                    int ticks = Mathf.RoundToInt(Mathf.Max(0.1f, Commands.SecondsOf(c, "用时") > 0 ? Commands.SecondsOf(c, "用时") : 2f) * 60f);
+                    if (c.Has("角色")) { var p = P(); if (p != null) Effects.Start(def, p, null, ticks); }
+                    else if (Commands.TryParseCell(c.Get("到"), out var cell)) Effects.Start(def, null, new TargetInfo(cell, map), ticks);
+                    break;
+                }
+                case CommandKind.Fleck:
+                {
+                    var def = FindFleck(c.Get("类型")); if (def == null) return;
+                    Vector3 pos;
+                    if (c.Has("角色")) { var p = P(); if (p == null) return; pos = p.DrawPos + new Vector3(0, 0, 0.6f); }
+                    else if (Commands.TryParseCell(c.Get("到"), out var cell)) pos = cell.ToVector3Shifted();
+                    else return;
+                    int n = Mathf.Clamp(Int(c, "数量", 1), 1, 200);
+                    float size = Float(c, "大小", 1f);
+                    for (int i = 0; i < n; i++)
+                    {
+                        var at = n == 1 ? pos : pos + new Vector3(Rand.Range(-0.5f, 0.5f), 0, Rand.Range(-0.5f, 0.5f));
+                        if (def == FleckDefOf.MicroSparks) FleckMaker.ThrowMicroSparks(at, map);
+                        else if (def == FleckDefOf.Smoke) FleckMaker.ThrowSmoke(at, map, size);
+                        else if (def == FleckDefOf.FireGlow) FleckMaker.ThrowFireGlow(at, map, size);
+                        else if (def == FleckDefOf.DustPuff) FleckMaker.ThrowDustPuff(at, map, size);
+                        else if (def == FleckDefOf.SleepZ || def == FleckDefOf.Heart || def == FleckDefOf.HealingCross) FleckMaker.ThrowMetaIcon(at.ToIntVec3(), map, def, 0.42f);
+                        else FleckMaker.Static(at, map, def, size);
+                    }
+                    break;
+                }
+                case CommandKind.Shake:
+                {
+                    float mag = Float(c, "强度", 0.5f);
+                    float secs = Commands.SecondsOf(c, "用时");
+                    if (secs > 0f) Find.CameraDriver.shaker.DoShake(mag, Mathf.RoundToInt(secs * 60f));
+                    else Find.CameraDriver.shaker.DoShake(mag);
+                    break;
+                }
+                case CommandKind.Attack:
+                {
+                    var a = P(); var b = P("目标");
+                    if (a == null || b == null) return;
+                    a.rotationTracker.FaceCell(b.Position);
+                    var st = stage.GetState(a);
+                    st.ClearFacing(); st.faceTarget = b;
+                    a.Drawer.Notify_MeleeAttackOn(b);
+                    Performance.StartAnim(a, st, "扑", 0f, Rot4.Invalid);
+                    var snd = DefDatabase<SoundDef>.GetNamedSilentFail(c.Has("伤害类型") ? "Pawn_Melee_Knife_HitPawn" : "Pawn_Melee_Punch_HitPawn")
+                              ?? DefDatabase<SoundDef>.GetNamedSilentFail("Pawn_Melee_Punch_HitPawn");
+                    // 打中：被打的人后仰一下；写了伤害才真的受伤
+                    if (!Commands.IsNoPublic(c.Get("命中")))
+                    {
+                        snd?.PlayOneShot(new TargetInfo(b.Position, map));
+                        Performance.StartAnim(b, stage.GetState(b), "后仰", 0f, Rot4.Invalid);
+                        if (c.Has("伤害类型")) ApplyDamage(b, FindDamage(c.Get("伤害类型")), Float(c, "数值", 6f), c.Get("部位"), Commands.IsYesPublic(c.Get("致死")), a);
+                    }
+                    else DefDatabase<SoundDef>.GetNamedSilentFail("Pawn_Melee_Punch_Miss")?.PlayOneShot(new TargetInfo(b.Position, map));
+                    break;
+                }
+                case CommandKind.Damage:
+                {
+                    var p = P(); if (p == null) return;
+                    ApplyDamage(p, FindDamage(c.Get("类型")), Float(c, "数值", 10f), c.Get("部位"), Commands.IsYesPublic(c.Get("致死")), c.Has("来自") ? P("来自") : null);
+                    break;
+                }
+                case CommandKind.Kill:
+                {
+                    var p = P(); if (p == null) return;
+                    var def = FindDamage(c.Get("类型")) ?? DamageDefOf.Cut;
+                    ApplyDamage(p, def, 999f, c.Get("部位") ?? "Heart", true, null);
+                    break;
+                }
+                case CommandKind.Arm:
+                {
+                    var p = P(); if (p == null || p.equipment == null) return;
+                    var st = stage.GetState(p);
+                    if (c.Has("武器"))
+                    {
+                        p.equipment.DestroyAllEquipment();
+                        if (!Commands.IsNoPublic(c.Get("武器")) && MakeItem(c.Get("武器"), c.Get("材料"), 1) is ThingWithComps w)
+                            p.equipment.AddEquipment(w);
+                    }
+                    st.showWeapon = !Commands.IsNoPublic(c.Get("显示")) && p.equipment.Primary != null;
+                    p.Drawer.renderer.SetAllGraphicsDirty();
+                    break;
+                }
+                case CommandKind.Apparel:
+                {
+                    var p = P(); if (p == null || p.apparel == null) return;
+                    foreach (var name in (c.Get("脱") ?? "").Split('|', ';', '；'))
+                    {
+                        var n = name.Trim(); if (n.Length == 0) continue;
+                        foreach (var ap in p.apparel.WornApparel.Where(x => n == "全部" || string.Equals(x.def.defName, n, StringComparison.OrdinalIgnoreCase)).ToList())
+                        { p.apparel.Remove(ap); ap.Destroy(); }
+                    }
+                    if (c.Has("穿") && MakeItem(c.Get("穿"), c.Get("材料"), 1) is Apparel wear)
+                    {
+                        if (c.Has("颜色") && ColorUtility.TryParseHtmlString(c.Get("颜色").StartsWith("#") ? c.Get("颜色") : "#" + c.Get("颜色"), out var col)) wear.SetColor(col, false);
+                        foreach (var old in p.apparel.WornApparel.Where(x => !ApparelUtility.CanWearTogether(x.def, wear.def, p.RaceProps.body)).ToList())
+                        { p.apparel.Remove(old); old.Destroy(); }
+                        p.apparel.Wear(wear, false, true);
+                    }
+                    p.Drawer.renderer.SetAllGraphicsDirty();
+                    PortraitsCache.SetDirty(p);
+                    break;
+                }
+                case CommandKind.Door:
+                {
+                    if (!Commands.TryParseCell(c.Get("到"), out var cell)) return;
+                    if (!(cell.GetEdifice(map) is Building_Door door)) return;
+                    bool open = c.Get("状态")?.Trim() == "开";
+                    AccessTools.Field(typeof(Building_Door), "holdOpenInt")?.SetValue(door, open);
+                    if (open) AccessTools.Method(typeof(Building_Door), "DoorOpen")?.Invoke(door, new object[] { 60 });
+                    else AccessTools.Method(typeof(Building_Door), "DoorTryClose")?.Invoke(door, null);
+                    break;
+                }
+                case CommandKind.Light:
+                {
+                    if (!Commands.TryParseCell(c.Get("到"), out var cell)) return;
+                    bool on = c.Get("状态")?.Trim() == "开";
+                    foreach (var t in cell.GetThingList(map).ToList())
+                    {
+                        if (t is Building_Fogueira f) { f.SetBrightness(on ? 1f : 0f, Commands.SecondsOf(c, "渐变")); continue; }
+                        var flick = t.TryGetComp<CompFlickable>();
+                        if (flick != null) { flick.SwitchIsOn = on; continue; }
+                        var fuel = t.TryGetComp<CompRefuelable>();
+                        if (fuel != null && !on) fuel.ConsumeFuel(fuel.Fuel);
+                        else if (fuel != null && on) fuel.Refuel(fuel.Props.fuelCapacity);
+                        var glow = t.TryGetComp<CompGlower>();
+                        if (glow != null)
+                        {
+                            map.glowGrid.DeRegisterGlower(glow);
+                            if (on) map.glowGrid.RegisterGlower(glow);
+                        }
+                    }
+                    break;
+                }
+                case CommandKind.Drag:
+                {
+                    var p = P(); if (p == null) return;
+                    var corpse = FindCorpse(map, c.Get("尸体"));
+                    if (corpse == null) return;
+                    Drag.Start(p, corpse);
+                    break;
+                }
+                case CommandKind.Release:
+                {
+                    var p = P(); if (p == null) return;
+                    Drag.Stop(p);
+                    break;
+                }
+                case CommandKind.Wall:
+                    BuildWalls(c, map);
+                    break;
+            }
+        }
+
+        public static void ApplyDamage(Pawn p, DamageDef def, float amount, string part, bool lethal, Pawn instigator)
+        {
+            if (p == null || p.Dead || def == null) return;
+            var rec = ActorFactory.FindPart(p, part);
+            var dinfo = new DamageInfo(def, amount, 999f, -1f, instigator, rec);
+            if (lethal)
+            {
+                // 先受伤（出血、伤口），再按剧本死去
+                p.TakeDamage(dinfo);
+                if (!p.Dead) p.Kill(dinfo);
+            }
+            else
+            {
+                p.TakeDamage(dinfo);
+            }
+        }
+
+        static void BuildWalls(Cue c, Map map)
+        {
+            if (!SetDressing.TryParseRect(c.Get("区域"), out var rect)) return;
+            var wallDef = ActorFactory.PickDef(c.Get("类型") ?? "Wall") ?? ThingDefOf.Wall;
+            var stuff = wallDef.MadeFromStuff ? (FindStuff(c.Get("材料")) ?? ThingDefOf.WoodLog) : null;
+            var doorDef = ActorFactory.PickDef(c.Get("门类型") ?? "Door") ?? ThingDefOf.Door;
+            var doors = new HashSet<IntVec3>();
+            foreach (var part in Split(c.Get("门"))) if (Commands.TryParseCell(part, out var d)) doors.Add(d);
+            bool onlyLine = rect.Width == 1 || rect.Height == 1;
+            foreach (var cell in rect.ClipInsideMap(map))
+            {
+                bool edge = onlyLine || cell.x == rect.minX || cell.x == rect.maxX || cell.z == rect.minZ || cell.z == rect.maxZ;
+                if (!edge) continue;
+                var def = doors.Contains(cell) ? doorDef : wallDef;
+                var thing = ThingMaker.MakeThing(def, def.MadeFromStuff ? stuff : null);
+                if (thing.def.CanHaveFaction) thing.SetFaction(Faction.OfPlayer);
+                GenSpawn.Spawn(thing, cell, map, Rot4.North, WipeMode.Vanish);
+            }
+        }
+    }
+
+    /// <summary>效果器（打铁火花、吃东西、手术……）：按 tick 维持指定时长。</summary>
+    public static class Effects
+    {
+        class Running { public Effecter eff; public Pawn pawn; public TargetInfo cell; public int until; }
+        static readonly List<Running> running = new List<Running>();
+
+        public static void Start(EffecterDef def, Pawn p, TargetInfo? cell, int ticks)
+        {
+            var e = def.Spawn();
+            running.Add(new Running { eff = e, pawn = p, cell = cell ?? TargetInfo.Invalid, until = Find.TickManager.TicksGame + ticks });
+        }
+
+        public static void Tick()
+        {
+            int now = Find.TickManager.TicksGame;
+            for (int i = running.Count - 1; i >= 0; i--)
+            {
+                var r = running[i];
+                if (now >= r.until || (r.pawn != null && !r.pawn.Spawned))
+                {
+                    r.eff.Cleanup();
+                    running.RemoveAt(i);
+                    continue;
+                }
+                var a = r.pawn != null ? new TargetInfo(r.pawn) : r.cell;
+                var b = r.pawn != null ? new TargetInfo(r.pawn.Position + r.pawn.Rotation.FacingCell, r.pawn.Map) : r.cell;
+                r.eff.EffectTick(a, b);
+            }
+        }
+
+        public static void Clear()
+        {
+            foreach (var r in running) r.eff.Cleanup();
+            running.Clear();
+        }
+    }
+
+    /// <summary>拖尸体：尸体画在拖的人身后约一格，跟着走。</summary>
+    public static class Drag
+    {
+        static readonly Dictionary<Pawn, Corpse> dragging = new Dictionary<Pawn, Corpse>();
+        static readonly Dictionary<Corpse, Vector3> visual = new Dictionary<Corpse, Vector3>();
+        public static int Count => dragging.Count;
+
+        public static void Start(Pawn p, Corpse c) { Stop(p); dragging[p] = c; }
+
+        public static void Stop(Pawn p)
+        {
+            if (dragging.TryGetValue(p, out var c)) { visual.Remove(c); dragging.Remove(p); }
+        }
+
+        public static void Clear() { dragging.Clear(); visual.Clear(); }
+
+        static Vector3 Behind(Pawn p)
+        {
+            var back = -p.Rotation.FacingCell.ToVector3();
+            if (p.pather.Moving)
+            {
+                var dir = p.pather.nextCell.ToVector3Shifted() - p.DrawPos; dir.y = 0f;
+                if (dir.sqrMagnitude > 0.0001f) back = -dir.normalized;
+            }
+            return p.DrawPos + back * 1.0f;
+        }
+
+        public static void Tick()
+        {
+            if (dragging.Count == 0) return;
+            foreach (var kv in dragging.ToList())
+            {
+                var p = kv.Key; var c = kv.Value;
+                if (p == null || !p.Spawned || c == null || c.Destroyed) { Stop(p); continue; }
+                var want = Behind(p);
+                visual[c] = want;
+                var cell = want.ToIntVec3();
+                if (!c.Spawned || c.Position == cell || !cell.InBounds(p.Map)) continue;
+                // 尸体的格子跟着移动（画面位置由下面的补丁平滑处理）
+                var map = c.Map;
+                c.DeSpawn();
+                GenSpawn.Spawn(c, cell, map, WipeMode.Vanish);
+            }
+        }
+
+        /// <summary>补丁：Thing.DrawPos —— 被拖的尸体画在平滑的位置上。</summary>
+        public static void DrawPos_Postfix(Thing __instance, ref Vector3 __result)
+        {
+            if (visual.Count == 0 || !(__instance is Corpse c)) return;
+            if (visual.TryGetValue(c, out var v)) { __result.x = v.x; __result.z = v.z; }
+        }
+    }
+}

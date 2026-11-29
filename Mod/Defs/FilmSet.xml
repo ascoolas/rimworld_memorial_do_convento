@@ -111,4 +111,40 @@
     </comps>
   </ThingDef>
 
+  <!-- 小篝火（1×1）：S09 流浪汉的火堆。同样不蔓延、不耗燃料，可用 <火光> 慢慢调暗 -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Fogueira_Small</defName>
+    <label>小篝火（片场）</label>
+    <description>片场用的小火堆。不会蔓延，不需要添柴，亮度由导演控制。</description>
+    <thingClass>MemorialDirector.Building_Fogueira</thingClass>
+    <graphicData>
+      <texPath>MemorialDirector/Props/Fogueira</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.5,1.5)</drawSize>
+    </graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>200</pathCost>
+    <fillPercent>0.15</fillPercent>
+    <useHitPoints>false</useHitPoints>
+    <statBases>
+      <WorkToBuild>0</WorkToBuild>
+    </statBases>
+    <tickerType>Normal</tickerType>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <building>
+      <isEdifice>true</isEdifice>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+    </building>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>7</glowRadius>
+        <glowColor>(215,135,60,0)</glowColor>
+      </li>
+    </comps>
+  </ThingDef>
+
 </Defs>
