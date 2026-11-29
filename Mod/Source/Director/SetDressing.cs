@@ -25,7 +25,7 @@ namespace MemorialDirector
             { "石灰岩石板", "FlagstoneLimestone" },
             { "大理石石板", "FlagstoneMarble" },
             { "砂岩石板", "FlagstoneSandstone" },
-            { "木地板", "WoodPlankFloor" },
+            { "白瓷砖", "MD_Azulejo" }, { "木地板", "WoodPlankFloor" },
             { "砖地", "TileSandstone" },
             { "浅水", "WaterShallow" },
             { "深水", "WaterDeep" },

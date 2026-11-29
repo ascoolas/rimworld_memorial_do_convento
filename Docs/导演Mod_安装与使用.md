@@ -335,6 +335,22 @@ D:\Memorial\
 
 高跷（亲王幽灵）贴图已画，要等人物“抬高 0.7 格”的渲染偏移做好再接。
 
+### 自制道具（第三批 C 组小物件、D 组粒子）
+
+贴图由 `Tools/art/gen_batch3cd.py` 生成。
+
+| 道具 | defName |
+|---|---|
+| 夹馅面包、一盘煎沙丁鱼、生菜、菜叶、鱼篓、烤鸡、蛋糕、祭台银器 | `MD_Pao_Conduto`、`MD_Sardinhas`、`MD_Alface`、`MD_Folha_Couve`、`MD_Canastra`、`MD_Frango`、`MD_Bolo`、`MD_Prata_Altar` |
+| 沙丁鱼面包（1 / 2 / 3 份按数量换图） | `MD_Sardinhas_Pao` |
+| 挂肉（牛 / 猪，`<道具 摆动="6"/>` 晃） | `MD_Carcaca_Boi`、`MD_Carcaca_Porco` |
+| 王家蓝帽、金首饰 | `MD_ChapeuReal`、`MD_Ouro`（`<换装>`） |
+| 火把、火枪（`<持械>`） | `MD_Tocha`、`MD_Mosquete` |
+| 白瓷砖地面 | `<地形 类型="白瓷砖"/>` |
+| 地上的鱼鳞、葱头片 | `MD_Filth_Escamas`、`MD_Filth_Cebola`（`<放置>`） |
+
+新粒子（`<粒子 类型="…"/>`）：嘘声、嚎叫、耳光、V、1–9（或 数字1…）、大7、臭虫、念珠、香气、心形蜡烛、海豚、水光、缆绳、十字（祝福）、滴水、铃铛。
+
 ### 布景指令（写成“布景剧本”，在任意地图上一键搭景，然后存档）
 
 | 指令 | 属性 | 说明 |

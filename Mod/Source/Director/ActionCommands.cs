@@ -30,6 +30,11 @@ namespace MemorialDirector
             { "白烟", "AirPuff" }, { "治疗", "HealingCross" },
             { "音符", "MD_Nota_1" }, { "唱", "MD_Nota_1" }, { "音符2", "MD_Nota_2" }, { "泪", "MD_Lagrima" }, { "眼泪", "MD_Lagrima" },
             { "合掌", "MD_Prece" }, { "祈祷", "MD_Prece" }, { "怒火", "MD_Ira" }, { "生气", "MD_Ira" },
+            { "嘘声", "MD_Assobio" }, { "口哨", "MD_Assobio" }, { "嚎叫", "MD_Urro" }, { "吼", "MD_Urro" }, { "耳光", "MD_Bofetada" }, { "巴掌", "MD_Bofetada" },
+            { "V", "MD_Num_V" }, { "大7", "MD_Num_7_Grande" }, { "1", "MD_Num_1" }, { "数字1", "MD_Num_1" }, { "2", "MD_Num_2" }, { "数字2", "MD_Num_2" }, { "3", "MD_Num_3" }, { "数字3", "MD_Num_3" }, { "4", "MD_Num_4" }, { "数字4", "MD_Num_4" }, { "5", "MD_Num_5" }, { "数字5", "MD_Num_5" }, { "6", "MD_Num_6" }, { "数字6", "MD_Num_6" }, { "7", "MD_Num_7" }, { "数字7", "MD_Num_7" }, { "8", "MD_Num_8" }, { "数字8", "MD_Num_8" }, { "9", "MD_Num_9" }, { "数字9", "MD_Num_9" }, 
+            { "臭虫", "MD_Percevejo" }, { "念珠", "MD_Rosario" }, { "香气", "MD_Aroma" }, { "心形蜡烛", "MD_Vela_Coracao" },
+            { "海豚", "MD_Golfinho" }, { "水光", "MD_Brilho_Agua" }, { "波光", "MD_Brilho_Agua" }, { "缆绳", "MD_Cabo" },
+            { "十字", "MD_Cruz_Bencao" }, { "祝福", "MD_Cruz_Bencao" }, { "滴水", "MD_Gota" }, { "水滴", "MD_Gota" }, { "铃铛", "MD_Sino" },
         };
 
         static readonly Dictionary<string, string> effecterAlias = new Dictionary<string, string>

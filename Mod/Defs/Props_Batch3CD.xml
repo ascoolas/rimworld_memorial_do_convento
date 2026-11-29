@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 第三批 C 组（E01 小物件）和 D 组（粒子）。贴图由 Tools/art/gen_batch3cd.py 生成。 -->
+
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Pao_Conduto</defName>
+    <label>夹馅面包</label>
+    <description>掰开的圆面包，夹一片香肠。</description>
+    <graphicData><texPath>MemorialDirector/Props/Food/Pao_Conduto</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Sardinhas</defName>
+    <label>一盘煎沙丁鱼</label>
+    <description>陶盘上三条煎得焦黄的沙丁鱼。</description>
+    <graphicData><texPath>MemorialDirector/Props/Food/Sardinhas</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.7,0.7)</drawSize></graphicData>
+  </ThingDef>
+  <!-- 沙丁鱼面包：1 / 2 / 3 份按数量换图，边走边吃就一份份减 -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Sardinhas_Pao</defName>
+    <label>沙丁鱼面包</label>
+    <description>一片面包上横躺着沙丁鱼。</description>
+    <graphicData><texPath>MemorialDirector/Props/Food/Sardinhas_Pao</texPath><graphicClass>Graphic_StackCount</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+    <stackLimit>3</stackLimit>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Alface</defName>
+    <label>生菜</label>
+    <description>一棵松散的绿生菜。</description>
+    <graphicData><texPath>MemorialDirector/Props/Food/Alface</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Folha_Couve</defName>
+    <label>菜叶</label>
+    <description>一片卷边的菜叶。</description>
+    <graphicData><texPath>MemorialDirector/Props/Food/Folha_Couve</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.5,0.5)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Canastra</defName>
+    <label>鱼篓</label>
+    <description>浅圆藤篓，满是银色小鱼。</description>
+    <graphicData><texPath>MemorialDirector/Props/Food/Canastra</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Frango</defName>
+    <label>烤鸡</label>
+    <description>金黄的烤鸡。</description>
+    <graphicData><texPath>MemorialDirector/Props/Food/Frango</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Bolo</defName>
+    <label>蛋糕</label>
+    <description>三层白糖蛋糕。</description>
+    <graphicData><texPath>MemorialDirector/Props/Food/Bolo</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.7,0.7)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Prata_Altar</defName>
+    <label>祭台银器</label>
+    <description>一对银烛台和一只圣杯。</description>
+    <graphicData><texPath>MemorialDirector/Props/Prata_Altar</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+  <!-- 挂肉（挂在铁钩上，向下垂 2 格）：<道具 摆动="6"/> 碰一下晃 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Carcaca_Boi</defName>
+    <label>挂着的半扇牛</label>
+    <description>挂在铁钩上的半扇牛肉。</description>
+    <graphicData><texPath>MemorialDirector/Props/Food/Carcaca_Boi</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Food/Carcaca_Boi</texPath><altitude>PawnState</altitude><drawSize>(1,2)</drawSize><offset>(0,0,0.5)</offset><pivot>(0,1)</pivot></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Carcaca_Porco</defName>
+    <label>挂着的半扇猪</label>
+    <description>挂在铁钩上的半扇猪肉。</description>
+    <graphicData><texPath>MemorialDirector/Props/Food/Carcaca_Porco</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Food/Carcaca_Porco</texPath><altitude>PawnState</altitude><drawSize>(1,2)</drawSize><offset>(0,0,0.5)</offset><pivot>(0,1)</pivot></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+
+  <!-- 王家蓝帽（三角帽，S01 私生子们） -->
+  <ThingDef ParentName="MD_HeadclothBase">
+    <defName>MD_ChapeuReal</defName>
+    <label>王家蓝帽</label>
+    <description>蓝色三角帽，金边。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/ChapeuReal/ChapeuReal_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/ChapeuReal/ChapeuReal</wornGraphicPath></apparel>
+  </ThingDef>
+  <!-- 金首饰（卖鱼女）：金项链 + 粗金手镯，腰带层，和背袋不能同时戴 -->
+  <ThingDef ParentName="MD_AlforgeBase">
+    <defName>MD_Ouro</defName>
+    <label>金首饰</label>
+    <description>金项链和粗金手镯。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Ouro/Ouro_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Ouro/Ouro</wornGraphicPath></apparel>
+  </ThingDef>
+
+  <!-- 火把（举着；火光另用 <粒子 类型="火光"/>）、火枪（只看样子） -->
+  <ThingDef ParentName="MD_EstandarteBase">
+    <defName>MD_Tocha</defName>
+    <label>火把</label>
+    <description>木柄，顶端缠布。</description>
+    <equippedAngleOffset>0</equippedAngleOffset>
+    <graphicData><texPath>MemorialDirector/Weapons/Tocha</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_EstandarteBase">
+    <defName>MD_Mosquete</defName>
+    <label>火枪</label>
+    <description>燧发长枪，深木枪托。</description>
+    <equippedAngleOffset>0</equippedAngleOffset>
+    <graphicData><texPath>MemorialDirector/Weapons/Mosquete</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1.2,1.2)</drawSize></graphicData>
+  </ThingDef>
+
+  <!-- 白瓷砖（肉店墙面/地面）：<地形 类型="白瓷砖"/> -->
+  <TerrainDef ParentName="FloorBase">
+    <defName>MD_Azulejo</defName>
+    <label>白瓷砖</label>
+    <description>白色方瓷砖，细灰缝。</description>
+    <texturePath>MemorialDirector/Terrain/Azulejo</texturePath>
+    <designationCategory IsNull="True"/>
+    <costList IsNull="True"/>
+    <statBases><WorkToBuild>0</WorkToBuild><Beauty>1</Beauty></statBases>
+  </TerrainDef>
+
+  <!-- 地上污迹：鱼鳞（鱼市）、葱头片（狂欢节残留）。<放置 物品="MD_Filth_Escamas" 到="…"/> -->
+  <ThingDef ParentName="BaseFilth">
+    <defName>MD_Filth_Escamas</defName>
+    <label>鱼鳞</label>
+    <graphicData><texPath>MemorialDirector/Filth/Escamas</texPath><graphicClass>Graphic_Random</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="BaseFilth">
+    <defName>MD_Filth_Cebola</defName>
+    <label>葱头片</label>
+    <graphicData><texPath>MemorialDirector/Filth/Cebola</texPath><graphicClass>Graphic_Random</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+  </ThingDef>
+
+  <!-- ===== D 组粒子（<粒子 类型="…"/> 的中文名见使用说明） ===== -->
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Assobio</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Assobio</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(242,240,234)</color></graphicData>
+    <fadeInTime>0.15</fadeInTime><solidTime>1.2</solidTime><fadeOutTime>0.8</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Urro</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Urro</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(184,58,50)</color></graphicData>
+    <fadeInTime>0.05</fadeInTime><solidTime>0.4</solidTime><fadeOutTime>0.6</fadeOutTime><growthRate>1.2</growthRate>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Bofetada</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Bofetada</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(242,240,234)</color></graphicData>
+    <fadeInTime>0.02</fadeInTime><solidTime>0.3</solidTime><fadeOutTime>0.4</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Num_V</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Num_V</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(240,210,120)</color></graphicData>
+    <fadeInTime>0.3</fadeInTime><solidTime>2.0</solidTime><fadeOutTime>0.8</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Num_1</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Num_1</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(240,210,120)</color></graphicData>
+    <fadeInTime>0.3</fadeInTime><solidTime>1.6</solidTime><fadeOutTime>0.8</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Num_2</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Num_2</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(240,210,120)</color></graphicData>
+    <fadeInTime>0.3</fadeInTime><solidTime>1.6</solidTime><fadeOutTime>0.8</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Num_3</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Num_3</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(240,210,120)</color></graphicData>
+    <fadeInTime>0.3</fadeInTime><solidTime>1.6</solidTime><fadeOutTime>0.8</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Num_4</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Num_4</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(240,210,120)</color></graphicData>
+    <fadeInTime>0.3</fadeInTime><solidTime>1.6</solidTime><fadeOutTime>0.8</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Num_5</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Num_5</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(240,210,120)</color></graphicData>
+    <fadeInTime>0.3</fadeInTime><solidTime>1.6</solidTime><fadeOutTime>0.8</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Num_6</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Num_6</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(240,210,120)</color></graphicData>
+    <fadeInTime>0.3</fadeInTime><solidTime>1.6</solidTime><fadeOutTime>0.8</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Num_7</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Num_7</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(240,210,120)</color></graphicData>
+    <fadeInTime>0.3</fadeInTime><solidTime>1.6</solidTime><fadeOutTime>0.8</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Num_8</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Num_8</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(240,210,120)</color></graphicData>
+    <fadeInTime>0.3</fadeInTime><solidTime>1.6</solidTime><fadeOutTime>0.8</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Num_9</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Num_9</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(240,210,120)</color></graphicData>
+    <fadeInTime>0.3</fadeInTime><solidTime>1.6</solidTime><fadeOutTime>0.8</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Num_7_Grande</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Num_7_Grande</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(240,210,120)</color></graphicData>
+    <fadeInTime>0.5</fadeInTime><solidTime>2.5</solidTime><fadeOutTime>1.0</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Percevejo</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Percevejo_0</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(58,36,24)</color></graphicData>
+    <fadeInTime>0.1</fadeInTime><solidTime>3.0</solidTime><fadeOutTime>0.5</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Rosario</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Rosario</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(201,160,106)</color></graphicData>
+    <fadeInTime>0.4</fadeInTime><solidTime>2.5</solidTime><fadeOutTime>1.0</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Aroma</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Aroma</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(240,210,120,170)</color></graphicData>
+    <fadeInTime>0.6</fadeInTime><solidTime>1.5</solidTime><fadeOutTime>1.2</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Vela_Coracao</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Vela_Coracao</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType></graphicData>
+    <fadeInTime>0.3</fadeInTime><solidTime>2.5</solidTime><fadeOutTime>1.0</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Golfinho</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Golfinho</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(26,30,36)</color></graphicData>
+    <fadeInTime>0.05</fadeInTime><solidTime>1.1</solidTime><fadeOutTime>0.2</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Brilho_Agua</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Brilho_Agua</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(255,255,255)</color></graphicData>
+    <fadeInTime>0.15</fadeInTime><solidTime>0.3</solidTime><fadeOutTime>0.4</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Cabo</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Cabo</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(168,144,112)</color></graphicData>
+    <fadeInTime>0.05</fadeInTime><solidTime>1.2</solidTime><fadeOutTime>0.3</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Cruz_Bencao</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Cruz_Bencao</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(246,238,220)</color></graphicData>
+    <fadeInTime>0.4</fadeInTime><solidTime>1.5</solidTime><fadeOutTime>1.0</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Gota</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Gota</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(156,200,232)</color></graphicData>
+    <fadeInTime>0.05</fadeInTime><solidTime>0.5</solidTime><fadeOutTime>0.3</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Sino</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Sino</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><color>(240,210,120)</color></graphicData>
+    <fadeInTime>0.1</fadeInTime><solidTime>1.0</solidTime><fadeOutTime>0.6</fadeOutTime>
+  </FleckDef>
+</Defs>

@@ -108,6 +108,41 @@ namespace MemorialDirector
                 case "MD_Ira":
                     d.velocityAngle = Rand.Range(-20f, 20f); d.velocitySpeed = 0.25f; d.rotationRate = Rand.Range(-40f, 40f);
                     break;
+                case "MD_Assobio":
+                case "MD_Cruz_Bencao":
+                case "MD_Num_V":
+                case "MD_Num_7_Grande":
+                    d.velocityAngle = 0f; d.velocitySpeed = 0.15f;
+                    if (def.defName == "MD_Num_7_Grande") d.scale = 1.5f * size;
+                    break;
+                case "MD_Aroma":
+                    d.velocityAngle = Rand.Range(-15f, 15f); d.velocitySpeed = 0.25f; d.rotationRate = Rand.Range(-10f, 10f);
+                    break;
+                case "MD_Percevejo":
+                    d.scale = 0.12f * size; d.velocityAngle = Rand.Range(0f, 360f); d.velocitySpeed = 0.12f;
+                    d.rotation = d.velocityAngle;
+                    break;
+                case "MD_Rosario":
+                    d.rotationRate = 90f;
+                    break;
+                case "MD_Golfinho":
+                    // 从水里斜跳出去：向前上方，身子跟着翻
+                    d.velocityAngle = Rand.Bool ? 70f : -70f; d.velocitySpeed = 1.6f;
+                    d.rotation = d.velocityAngle > 0 ? -35f : 35f; d.rotationRate = d.velocityAngle > 0 ? 60f : -60f;
+                    break;
+                case "MD_Brilho_Agua":
+                    d.scale = Rand.Range(0.15f, 0.3f) * size; d.rotationRate = Rand.Range(-30f, 30f);
+                    break;
+                case "MD_Cabo":
+                    d.velocityAngle = Rand.Range(40f, 70f); d.velocitySpeed = 1.4f; d.rotationRate = 120f;
+                    break;
+                case "MD_Gota":
+                    d.scale = 0.18f * size; d.velocityAngle = 180f; d.velocitySpeed = 0.5f;
+                    break;
+                default:
+                    if (def.defName.StartsWith("MD_Num_")) { d.velocityAngle = 0f; d.velocitySpeed = 0.15f; }
+                    if (def.defName == "MD_Sino") d.rotationRate = Rand.Sign * 40f;
+                    break;
             }
             map.flecks.CreateFleck(d);
         }
