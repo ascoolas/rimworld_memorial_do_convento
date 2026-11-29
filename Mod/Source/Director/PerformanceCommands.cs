@@ -225,6 +225,21 @@ namespace MemorialDirector
                     var def = DefDatabase<ThingDef>.GetNamedSilentFail(c.Get("物品"));
                     if (def == null || !Commands.TryParseCell(c.Get("到"), out var at)) return;
                     ThingDef stuff = def.MadeFromStuff ? (DefDatabase<ThingDef>.GetNamedSilentFail(c.Get("材料") ?? "") ?? GenStuff.DefaultStuffFor(def)) : null;
+                    if (def.race != null)
+                    {
+                        // 动物（猪、马……）：按种子生成，每次一样；尸体="是" 直接放一具尸体
+                        var kind = DefDatabase<PawnKindDef>.AllDefs.FirstOrDefault(k => k.race == def);
+                        if (kind == null) break;
+                        int seed = int.TryParse(c.Get("种子") ?? "", out var sd) ? sd : c.line;
+                        Rand.PushState(seed);
+                        Pawn animal;
+                        try { animal = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, null, PawnGenerationContext.NonPlayer)); }
+                        finally { Rand.PopState(); }
+                        Commands.TryDirection(c.Get("面向"), out var arot);
+                        GenSpawn.Spawn(animal, at, map, c.Has("面向") ? arot : Rot4.South);
+                        if (Commands.IsYesPublic(c.Get("尸体"))) animal.Kill(null);
+                        break;
+                    }
                     int count = int.TryParse(c.Get("数量") ?? "", out var cnt) ? Mathf.Max(1, cnt) : 1;
                     if (def.category == ThingCategory.Item)
                     {

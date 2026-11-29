@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：流浪汉、退伍兵（S09 篝火边）。破旧，灰褐。 -->
+<群演模板 名="流浪汉" 男性比例="100" 年龄="30-60">
+  <男装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Mantle|Apparel_Duster" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Chaperon|Apparel_BowlerHat" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_BasicShirt" 材料="Cloth"/></套>
+  </男装>
+  <配色>#4A4238 #3C3A36 #5B4632 #50463A #46403A #6B5A44</配色>
+  <发色>#1A1612 #2B1E16 #3B2A1E #55463A #8A8A84</发色>
+  <肤色>#B9875F #A87650 #9B6B47 #C89A74</肤色>
+</群演模板>

@@ -25,6 +25,10 @@ namespace MemorialDirector
             { "石灰岩石板", "FlagstoneLimestone" },
             { "大理石石板", "FlagstoneMarble" },
             { "砂岩石板", "FlagstoneSandstone" },
+            { "木地板", "WoodPlankFloor" },
+            { "砖地", "TileSandstone" },
+            { "浅水", "WaterShallow" },
+            { "深水", "WaterDeep" },
         };
 
         static readonly Dictionary<string, string> plantAlias = new Dictionary<string, string>
@@ -73,10 +77,15 @@ namespace MemorialDirector
         public static ThingDef FindPlant(string name)
         {
             if (name == null) return null;
-            name = name.Trim();
-            if (plantAlias.TryGetValue(name, out var d)) name = d;
-            var def = DefDatabase<ThingDef>.GetNamedSilentFail(name);
-            return def != null && def.plant != null ? def : null;
+            // 可以写 A|B：第一个当前游戏里有的生效（例如 橄榄树|橡树，没装 Ideology 时用橡树）
+            foreach (var raw in name.Split('|'))
+            {
+                var n = raw.Trim();
+                if (plantAlias.TryGetValue(n, out var d)) n = d;
+                var def = DefDatabase<ThingDef>.GetNamedSilentFail(n);
+                if (def != null && def.plant != null) return def;
+            }
+            return null;
         }
 
         public static bool TryParseSeason(string text, out Season s) => seasons.TryGetValue(text?.Trim() ?? "", out s);

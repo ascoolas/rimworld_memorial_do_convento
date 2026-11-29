@@ -44,14 +44,17 @@ namespace MemorialDirector
         {
             cell = IntVec3.Invalid;
             if (map == null || string.IsNullOrWhiteSpace(text)) return false;
-            text = text.Trim().Replace('，', ',');
+            text = text.Trim().Replace('，', ',').Replace('＋', '+');
             string name = text;
             IntVec3 offset = IntVec3.Zero;
-            int cut = text.IndexOfAny(new[] { '+', '＋' });
-            if (cut > 0)
+            // “名字+dx,dz” 或 “名字-dx,dz”（- 是 dx 的负号）
+            var m = System.Text.RegularExpressions.Regex.Match(text, @"^(.+?)\s*([+-])\s*(-?\d+)\s*,\s*(-?\d+)$");
+            if (m.Success)
             {
-                name = text.Substring(0, cut).Trim();
-                if (!Commands.TryParseNumbers(text.Substring(cut + 1), out offset)) return false;
+                name = m.Groups[1].Value.Trim();
+                int dx = int.Parse(m.Groups[3].Value), dz = int.Parse(m.Groups[4].Value);
+                if (m.Groups[2].Value == "-") dx = -dx;
+                offset = new IntVec3(dx, 0, dz);
             }
             var comp = Of(map);
             if (comp != null && comp.anchors.TryGetValue(name, out var c)) { cell = c + offset; return true; }

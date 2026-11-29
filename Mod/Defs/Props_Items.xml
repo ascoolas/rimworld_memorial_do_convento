@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    巴尔塔萨拿在手里的两件铁器（物品版）。剧本：<拿 角色="巴尔塔萨" 物品="MD_Item_Gancho"/>
+    贴图暂借义肢贴图，美术出规格后替换。
+  -->
+  <ThingDef Name="MD_ItemBase" Abstract="True">
+    <thingClass>ThingWithComps</thingClass>
+    <category>Item</category>
+    <altitudeLayer>Item</altitudeLayer>
+    <drawerType>MapMeshOnly</drawerType>
+    <useHitPoints>false</useHitPoints>
+    <selectable>true</selectable>
+    <alwaysHaulable>true</alwaysHaulable>
+    <stackLimit>1</stackLimit>
+    <tickerType>Never</tickerType>
+    <pathCost>14</pathCost>
+    <statBases>
+      <Mass>0.5</Mass>
+      <MarketValue>5</MarketValue>
+    </statBases>
+  </ThingDef>
+
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Item_Gancho</defName>
+    <label>铁钩</label>
+    <description>埃武拉铁匠打的铁钩，带皮带。</description>
+    <graphicData>
+      <texPath>MemorialDirector/Props/IronHook</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.7,0.7)</drawSize>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Item_Espigao</defName>
+    <label>长钉</label>
+    <description>和铁钩出自同一个铁匠炉的长钉，带皮带。</description>
+    <graphicData>
+      <texPath>MemorialDirector/Props/IronSpike</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.7,0.7)</drawSize>
+    </graphicData>
+  </ThingDef>
+</Defs>

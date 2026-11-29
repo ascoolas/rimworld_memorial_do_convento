@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：搬柴工、码头工（S10 黎明码柴）。 -->
+<群演模板 名="搬柴工" 男性比例="100" 年龄="20-50">
+  <男装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Cap|Apparel_BowlerHat" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_BasicShirt" 材料="Cloth"/></套>
+  </男装>
+  <配色>#5B4632 #6B5A44 #4A4A40 #7A6A52 #8A7A4A</配色>
+  <发色>#1A1612 #2B1E16 #3B2A1E #4A3626</发色>
+  <肤色>#B9875F #A87650 #9B6B47 #C89A74</肤色>
+</群演模板>

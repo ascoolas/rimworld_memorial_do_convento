@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：艾斯贝兰萨修道院的修女（S09 墙内唱诗班）。深色长袍 + 兜帽。 -->
+<群演模板 名="修女" 男性比例="0" 年龄="18-70">
+  <女装>
+    <套><服装 物品="Apparel_Robe|Apparel_TribalA" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Chaperon|Apparel_BowlerHat" 材料="Cloth"/></套>
+  </女装>
+  <配色>#1E1E20 #26262A #2C2A2A</配色>
+  <发色>#2B1E16 #3B2A1E</发色>
+  <肤色>#D2A882 #C89A74 #E0B896</肤色>
+</群演模板>
