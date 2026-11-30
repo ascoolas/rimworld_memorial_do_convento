@@ -1,0 +1,127 @@
+using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using RimWorld;
+using UnityEngine;
+using Verse;
+using Verse.AI;
+
+namespace MemorialDirector
+{
+    /// <summary>
+    /// 上道具 / 下道具：人（或马）坐在移动道具的某个座位上，道具走到哪里人跟到哪里。
+    /// 抬高：人画高几格（亲王的高跷），可以在脚下画高跷。
+    /// 都只在本条剧本里有效，开拍时清空。
+    /// </summary>
+    public static class Ride
+    {
+        class Seat { public Building_MDProp prop; public Vector2 local; public Rot4 face; }
+
+        static readonly Dictionary<Pawn, Seat> seats = new Dictionary<Pawn, Seat>();
+        static readonly Dictionary<Pawn, float> raised = new Dictionary<Pawn, float>();
+        static readonly HashSet<Pawn> stilts = new HashSet<Pawn>();
+        static readonly AccessTools.FieldRef<Pawn_DrawTracker, Pawn> drawPawn = AccessTools.FieldRefAccess<Pawn_DrawTracker, Pawn>("pawn");
+
+        public static void Clear() { seats.Clear(); raised.Clear(); stilts.Clear(); }
+
+        public static Building_MDProp FindProp(Map map, IntVec3 cell)
+        {
+            if (map == null) return null;
+            var all = map.listerThings.AllThings.OfType<Building_MDProp>().ToList();
+            return all.FirstOrDefault(b => b.DrawPos.ToIntVec3() == cell)
+                ?? all.FirstOrDefault(b => b.VisualRect.Contains(cell))
+                ?? all.FirstOrDefault(b => b.OccupiedRect().Contains(cell));
+        }
+
+        public static void Attach(Pawn p, Building_MDProp prop, Vector2 local, Rot4 face)
+        {
+            if (p == null || prop == null) return;
+            seats[p] = new Seat { prop = prop, local = local, face = face };
+            p.pather?.StopDead();
+            if (!Stage.TryStartHold(p) && p.jobs != null)
+            {
+                var job = JobMaker.MakeJob(JobDefOf.Wait_MaintainPosture);
+                job.expiryInterval = 999999;
+                p.jobs.StartJob(job, JobCondition.InterruptForced);
+            }
+            Place(p, seats[p]);
+        }
+
+        public static void Detach(Pawn p, IntVec3? to)
+        {
+            if (p == null || !seats.Remove(p) || !p.Spawned) return;
+            var map = p.Map;
+            var cell = to ?? p.Position;
+            if (!cell.Standable(map)) CellFinder.TryFindRandomCellNear(cell, map, 4, c => c.Standable(map), out cell);
+            if (cell.IsValid && cell.InBounds(map)) p.Position = cell;
+            p.Drawer?.tweener?.ResetTweenedPosToRoot();
+        }
+
+        public static bool IsRiding(Pawn p) => seats.ContainsKey(p);
+
+        public static void Raise(Pawn p, float height, bool drawStilts)
+        {
+            if (p == null) return;
+            if (height == 0f) { raised.Remove(p); stilts.Remove(p); return; }
+            raised[p] = height;
+            if (drawStilts) stilts.Add(p); else stilts.Remove(p);
+        }
+
+        static Vector3 SeatPos(Seat s) => s.prop.SeatWorld(s.local);
+
+        static void Place(Pawn p, Seat s)
+        {
+            if (!p.Spawned || s.prop == null || !s.prop.Spawned) return;
+            var cell = SeatPos(s).ToIntVec3();
+            if (cell.InBounds(p.Map) && p.Position != cell) p.Position = cell;   // 格子跟上（镜头跟随、光照用）
+            var face = s.face.IsValid ? s.face : s.prop.Facing;
+            if (p.Rotation != face) p.Rotation = face;
+            var stage = Stage.Instance;
+            if (stage != null && stage.TryGetState(p, out var st)) st.faceDir = face;
+        }
+
+        public static void Tick()
+        {
+            if (seats.Count == 0) return;
+            foreach (var kv in seats.ToList())
+            {
+                var p = kv.Key; var s = kv.Value;
+                if (p == null || !p.Spawned || p.Dead || s.prop == null || !s.prop.Spawned) { seats.Remove(p); continue; }
+                if (p.pather != null && p.pather.Moving) p.pather.StopDead();
+                Place(p, s);
+            }
+        }
+
+        /// <summary>补丁：Pawn_DrawTracker.DrawPos（先于表演偏移执行）。</summary>
+        public static void DrawPos_Postfix(Pawn_DrawTracker __instance, ref Vector3 __result)
+        {
+            if (seats.Count == 0 && raised.Count == 0) return;
+            var p = drawPawn(__instance);
+            if (p == null) return;
+            if (seats.TryGetValue(p, out var s) && s.prop != null && s.prop.Spawned)
+            {
+                var w = SeatPos(s);
+                __result.x = w.x; __result.z = w.z;
+            }
+            if (raised.TryGetValue(p, out var h)) __result.z += h;
+        }
+
+        /// <summary>每帧：画高跷（在人脚下，人的下一层）。</summary>
+        public static void Draw()
+        {
+            if (stilts.Count == 0) return;
+            foreach (var p in stilts)
+            {
+                if (p == null || !p.Spawned || !raised.TryGetValue(p, out var h) || p.Map != Find.CurrentMap) continue;
+                var pos = p.DrawPos;
+                string dir = p.Rotation == Rot4.East || p.Rotation == Rot4.West ? "east" : p.Rotation == Rot4.North ? "north" : "south";
+                var g = GraphicDatabase.Get<Graphic_Single>("MemorialDirector/Apparel/Andas/Andas_" + dir, ShaderDatabase.Cutout, Vector2.one, Color.white);
+                // 贴图顶端是脚底：人身体中心往下约 0.35 格是脚，杆长约 0.8 格
+                float len = Mathf.Max(0.3f, h / 0.7f);                    // 抬得越高杆越长
+                var at = new Vector3(pos.x, pos.y - 0.04f, pos.z - 0.35f - len / 2f);
+                var mesh = p.Rotation == Rot4.West ? MeshPool.plane10Flip : MeshPool.plane10;
+                Graphics.DrawMesh(mesh, Matrix4x4.TRS(at, Quaternion.identity, new Vector3(1f, 1f, len)), g.MatSingle, 0);
+            }
+        }
+    }
+}

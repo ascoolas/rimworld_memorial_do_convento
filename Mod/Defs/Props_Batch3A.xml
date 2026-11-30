@@ -91,47 +91,42 @@
   </ThingDef>
 
   <!-- ===== A4 华盖（3×3）：顶篷半透明，画在人上层；抬杆人站四角 (±1,±1) ===== -->
-  <ThingDef Name="MD_ProcessionPropBase" ParentName="BuildingBase" Abstract="True">
-    <thingClass>Building</thingClass>
-    <passability>Standable</passability>
-    <pathCost>0</pathCost>
-    <fillPercent>0</fillPercent>
-    <useHitPoints>false</useHitPoints>
-    <statBases><WorkToBuild>0</WorkToBuild></statBases>
-    <building>
-      <isEdifice>false</isEdifice>
-      <claimable>false</claimable>
-      <deconstructible>false</deconstructible>
-    </building>
-  </ThingDef>
+  <!-- 华盖、肩舆、马车都是多层道具，可以 <移动道具>，抬杆人/马/坐车的人用 <上道具> 跟着走 -->
+  <ThingDef Name="MD_ProcessionPropBase" ParentName="MD_LayeredPropBase" Abstract="True" />
   <ThingDef ParentName="MD_ProcessionPropBase">
     <defName>MD_Palio</defName>
     <label>华盖（片场）</label>
     <description>深红织锦华盖，四根镀金杆，金流苏。</description>
-    <graphicData>
-      <texPath>MemorialDirector/Props/Palio</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
-      <shaderType>Transparent</shaderType>
-      <drawSize>(3,3)</drawSize>
-    </graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Palio</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize></graphicData>
     <size>(3,3)</size>
     <rotatable>false</rotatable>
-    <altitudeLayer>PawnState</altitudeLayer>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <layers>
+          <li><name>顶篷</name><texPath>MemorialDirector/Props/Palio</texPath><altitude>PawnState</altitude><drawSize>(3,3)</drawSize></li>
+        </layers>
+      </li>
+    </modExtensions>
   </ThingDef>
 
-  <!-- ===== A5 圣像肩舆（3×2 台 + 抬杆，画布 4×4）。圣像另用 MD_Santo_A 放在台中心 ===== -->
+  <!-- ===== A5 圣像肩舆（3×2 台 + 抬杆，画布 4×4）。<道具 状态="圣像=A"/> 台上立一尊圣像（A/B/C），<道具 层="圣像" 颜色="#8A6A4A"/> 着色 ===== -->
   <ThingDef ParentName="MD_ProcessionPropBase">
     <defName>MD_Andor</defName>
     <label>圣像肩舆（片场）</label>
     <description>镀金木台，四角插花，两根长抬杆。</description>
-    <graphicData>
-      <texPath>MemorialDirector/Props/Andor/Andor</texPath>
-      <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(4,4)</drawSize>
-    </graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Andor/Andor_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(4,4)</drawSize></graphicData>
     <size>(3,2)</size>
     <rotatable>true</rotatable>
-    <altitudeLayer>Building</altitudeLayer>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaults><li>圣像=A</li></defaults>
+        <stateAliases><li>圣像:无=</li><li>圣像:祝福=A</li><li>圣像:抱书=B</li><li>圣像:合十=C</li></stateAliases>
+        <layers>
+          <li><texPath>MemorialDirector/Props/Andor/Andor_{rot}</texPath><altitude>Building</altitude><drawSize>(4,4)</drawSize></li>
+          <li><name>圣像</name><texPath>MemorialDirector/Props/Santo/Santo_{圣像}</texPath><altitude>ItemImportant</altitude><drawSize>(1.3,1.3)</drawSize><offset>(0,0,0.3)</offset></li>
+        </layers>
+      </li>
+    </modExtensions>
   </ThingDef>
 
   <!-- ===== A8 马车（车厢 3×2 + 辕杆，画布 4×4）。车顶天窗透明，坐在中心格的人从上面看得见 ===== -->
@@ -139,14 +134,16 @@
     <defName>MD_Coche</defName>
     <label>宫廷马车（片场）</label>
     <description>巴洛克宫廷马车，深红车身，镀金线脚。马另外用原版的马。</description>
-    <graphicData>
-      <texPath>MemorialDirector/Props/Coche/Coche</texPath>
-      <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(4,4)</drawSize>
-    </graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Coche/Coche_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(4,4)</drawSize></graphicData>
     <size>(3,2)</size>
     <rotatable>true</rotatable>
-    <altitudeLayer>PawnUnused</altitudeLayer>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <layers>
+          <li><texPath>MemorialDirector/Props/Coche/Coche_{rot}</texPath><altitude>PawnUnused</altitude><drawSize>(4,4)</drawSize></li>
+        </layers>
+      </li>
+    </modExtensions>
   </ThingDef>
 
   <!-- ===== A6 旗幡：武器，<持械 角色="…" 武器="MD_Estandarte_Virgem"/>，竖着举 ===== -->

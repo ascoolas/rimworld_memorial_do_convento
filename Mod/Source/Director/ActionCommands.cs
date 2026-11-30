@@ -168,8 +168,23 @@ namespace MemorialDirector
                 case CommandKind.PropState:
                     Cell("到", true);
                     if (!c.Has("状态") && !c.Has("缩放") && !c.Has("透明") && !c.Has("摆动") && !c.Has("倾斜") && !c.Has("层")) err("写 状态、缩放、透明、摆动、倾斜 或 层 里的至少一个。");
-                    if (c.Has("层") && !c.Has("角度") && !c.Has("偏移") && !c.Has("透明")) err("写了 层，还要写 角度、偏移 或 透明。");
+                    if (c.Has("层") && !c.Has("角度") && !c.Has("偏移") && !c.Has("透明") && !c.Has("颜色")) err("写了 层，还要写 角度、偏移、透明 或 颜色。");
                     break;
+                case CommandKind.MoveProp:
+                    Cell("到", true);
+                    if (!c.Has("去") && !c.Has("朝向") && !c.Has("摇晃")) err("写 去（目标格）、朝向 或 摇晃 里的至少一个。");
+                    Cell("去", false);
+                    foreach (var part in Split(c.Get("经过"))) if (!Commands.TryParseCell(part, out _)) err($"经过 里的 {part} 不是坐标或锚点名。");
+                    if (c.Has("去") && !c.Has("速度") && !c.Has("用时") && !Commands.IsYesPublic(c.Get("瞬移"))) err("移动道具要写 速度（格/秒）或 用时；想直接摆过去写 瞬移=\"是\"。");
+                    if (c.Has("朝向") && !Commands.TryDirection(c.Get("朝向"), out _)) err("朝向 写 东/南/西/北。");
+                    break;
+                case CommandKind.Board:
+                    Who(); Cell("到", true);
+                    foreach (var part in Split(c.Get("座位"))) if (!Commands.TryParseFloatPair(part, out _, out _)) err($"座位 {part} 要写 \"dx,dz\"（相对道具中心，+z 是道具朝向的前方）。");
+                    if (c.Has("面向") && !Commands.TryDirection(c.Get("面向"), out _)) err("面向 写 东/南/西/北。");
+                    break;
+                case CommandKind.Alight: Who(); Cell("到", false); break;
+                case CommandKind.Raise: Who(); break;
                 case CommandKind.Pyre:
                     Cell("到", true);
                     if (c.Has("阶段") && !Building_Pyre.stageAlias.ContainsKey(c.Get("阶段").Trim().ToLowerInvariant()) && !Building_Pyre.stageAlias.ContainsKey(c.Get("阶段").Trim()))
@@ -409,8 +424,7 @@ namespace MemorialDirector
                 case CommandKind.PropState:
                 {
                     if (!Commands.TryParseCell(c.Get("到"), out var cell) || !cell.InBounds(map)) return;
-                    var prop = cell.GetThingList(map).OfType<Building_MDProp>().FirstOrDefault()
-                        ?? map.listerThings.AllThings.OfType<Building_MDProp>().Where(b => b.OccupiedRect().Contains(cell)).FirstOrDefault();
+                    var prop = cell.GetThingList(map).OfType<Building_MDProp>().FirstOrDefault() ?? Ride.FindProp(map, cell);
                     if (prop == null) { Log.Warning($"[导演] {c.Get("到")} 没有多层道具。"); return; }
                     if (c.Has("状态")) prop.SetState(c.Get("状态"));
                     if (c.Has("倾斜")) prop.SetTilt(Float(c, "倾斜", 0f));
@@ -419,11 +433,55 @@ namespace MemorialDirector
                         Vector3? off = null;
                         if (c.Has("偏移") && Commands.TryParseFloatPair(c.Get("偏移"), out var ox, out var oz)) off = new Vector3(ox, 0, oz);
                         foreach (var ln in c.Get("层").Split('|', ';', '；'))
+                        {
                             prop.SetLayer(ln.Trim(), c.Has("角度") ? Float(c, "角度", 0f) : (float?)null, off, c.Has("透明") ? Float(c, "透明", 1f) : (float?)null);
+                            if (c.Has("颜色") && ColorUtility.TryParseHtmlString(c.Get("颜色").StartsWith("#") ? c.Get("颜色") : "#" + c.Get("颜色"), out var lc)) prop.SetLayerColor(ln.Trim(), lc);
+                        }
                     }
                     else if (c.Has("缩放") || c.Has("透明"))
                         prop.Tween(c.Has("缩放") ? Float(c, "缩放", 1f) : (float?)null, c.Has("透明") ? Float(c, "透明", 1f) : (float?)null, Commands.SecondsOf(c, "用时"));
                     if (c.Has("摆动")) prop.Swing(Float(c, "摆动", 0f), c.Get("持续")?.Trim() == "是");
+                    break;
+                }
+                case CommandKind.MoveProp:
+                {
+                    if (!Commands.TryParseCell(c.Get("到"), out var cell)) return;
+                    var prop = Ride.FindProp(map, cell);
+                    if (prop == null) { Log.Warning($"[导演] {c.Get("到")} 没有多层道具，移动道具不起作用。"); return; }
+                    if (c.Has("朝向") && Commands.TryDirection(c.Get("朝向"), out var r)) prop.SetFacing(r);
+                    if (c.Has("摇晃")) prop.SetRock(Float(c, "摇晃", 0f));
+                    if (c.Has("去") && Commands.TryParseCell(c.Get("去"), out var to))
+                    {
+                        if (Commands.IsYesPublic(c.Get("瞬移"))) { prop.Teleport(to); break; }
+                        var pts = new List<IntVec3>();
+                        foreach (var part in Split(c.Get("经过"))) if (Commands.TryParseCell(part, out var w)) pts.Add(w);
+                        pts.Add(to);
+                        prop.MoveAlong(pts, Float(c, "速度", 0f), Commands.SecondsOf(c, "用时"));
+                    }
+                    break;
+                }
+                case CommandKind.Board:
+                {
+                    var p = P(); if (p == null || !Commands.TryParseCell(c.Get("到"), out var cell)) return;
+                    var prop = Ride.FindProp(map, cell);
+                    if (prop == null) { Log.Warning($"[导演] {c.Get("到")} 没有多层道具，上道具不起作用。"); return; }
+                    var list = Split(c.Get("座位")).ToList();
+                    Vector2 seat = Vector2.zero;
+                    if (list.Count > 0 && Commands.TryParseFloatPair(list[Math.Min(Math.Max(c.index, 0), list.Count - 1)], out var sx, out var sz)) seat = new Vector2(sx, sz);
+                    Rot4 face = c.Has("面向") && Commands.TryDirection(c.Get("面向"), out var fr) ? fr : Rot4.Invalid;
+                    Ride.Attach(p, prop, seat, face);
+                    break;
+                }
+                case CommandKind.Alight:
+                {
+                    var p = P(); if (p == null) return;
+                    Ride.Detach(p, Commands.TryParseCell(c.Get("到"), out var to) ? to : (IntVec3?)null);
+                    break;
+                }
+                case CommandKind.Raise:
+                {
+                    var p = P(); if (p == null) return;
+                    Ride.Raise(p, Float(c, "高度", 0.7f), c.Has("高跷") ? Commands.IsYesPublic(c.Get("高跷")) : c.kind == CommandKind.Raise && c.tag == "高跷");
                     break;
                 }
                 case CommandKind.Pyre:

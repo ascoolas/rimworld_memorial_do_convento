@@ -32,7 +32,9 @@ namespace MemorialDirector
             try
             {
                 h.Patch(AccessTools.PropertyGetter(typeof(Pawn_DrawTracker), "DrawPos"),
-                    postfix: new HarmonyMethod(typeof(Performance), nameof(Performance.DrawPos_Postfix)));
+                    postfix: new HarmonyMethod(typeof(Ride), nameof(Ride.DrawPos_Postfix)) { priority = Priority.First });   // 先放到座位上
+                h.Patch(AccessTools.PropertyGetter(typeof(Pawn_DrawTracker), "DrawPos"),
+                    postfix: new HarmonyMethod(typeof(Performance), nameof(Performance.DrawPos_Postfix)));   // 再加表演偏移
             }
             catch (Exception e) { Log.Error("[导演] 安装补丁 Pawn_DrawTracker.DrawPos 失败：" + e); }
             try

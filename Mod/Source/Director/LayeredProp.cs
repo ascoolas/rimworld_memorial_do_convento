@@ -72,6 +72,13 @@ namespace MemorialDirector
         float alpha = 1f, alphaFrom = 1f, alphaTo = 1f;
         int tweenStart, tweenTicks;
         float swingAmp; int swingStart; bool swingLoop;
+        Dictionary<string, Color> layerColor = new Dictionary<string, Color>();
+        // 移动道具：画面位置 = 原位置 + 行进偏移（格子位置不变，只是画在别处）
+        List<Vector3> route = new List<Vector3>();   // 相对原位置的折线，第一个点是出发时的偏移
+        int routeStart, routeTicks;
+        Vector3 travel;
+        Rot4 faceOverride = Rot4.Invalid;
+        float rockAmp;
         static readonly Dictionary<string, Graphic> cache = new Dictionary<string, Graphic>();
 
         public MDPropLayers Ext => def.GetModExtension<MDPropLayers>();
@@ -96,10 +103,17 @@ namespace MemorialDirector
             Scribe_Values.Look(ref scale, "scale", 1f); Scribe_Values.Look(ref scaleTo, "scaleTo", 1f); Scribe_Values.Look(ref scaleFrom, "scaleFrom", 1f);
             Scribe_Values.Look(ref alpha, "alpha", 1f); Scribe_Values.Look(ref alphaTo, "alphaTo", 1f); Scribe_Values.Look(ref alphaFrom, "alphaFrom", 1f);
             Scribe_Values.Look(ref tweenStart, "tweenStart"); Scribe_Values.Look(ref tweenTicks, "tweenTicks");
+            Scribe_Collections.Look(ref layerColor, "layerColor", LookMode.Value, LookMode.Value);
+            Scribe_Collections.Look(ref route, "route", LookMode.Value);
+            Scribe_Values.Look(ref routeStart, "routeStart"); Scribe_Values.Look(ref routeTicks, "routeTicks");
+            Scribe_Values.Look(ref travel, "travel");
+            Scribe_Values.Look(ref faceOverride, "faceOverride", Rot4.Invalid);
+            Scribe_Values.Look(ref rockAmp, "rockAmp");
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 slots = slots ?? new Dictionary<string, string>(); layerAngle = layerAngle ?? new Dictionary<string, float>();
                 layerOffset = layerOffset ?? new Dictionary<string, Vector3>(); layerAlpha = layerAlpha ?? new Dictionary<string, float>();
+                layerColor = layerColor ?? new Dictionary<string, Color>(); route = route ?? new List<Vector3>();
             }
         }
 
@@ -124,6 +138,64 @@ namespace MemorialDirector
         }
 
         public void SetTilt(float degrees) { tilt = degrees; }
+
+        public void SetLayerColor(string name, Color c) { layerColor[name] = c; }
+
+        // ---------------- 移动 ----------------
+
+        /// <summary>画面朝向：移动道具可以只在画面上转向（格子朝向不变）。</summary>
+        public Rot4 Facing => faceOverride.IsValid ? faceOverride : Rotation;
+        public void SetFacing(Rot4 r) { faceOverride = r; }
+        public void SetRock(float degrees) { rockAmp = degrees; }
+        public bool Moving => routeTicks > 0;
+
+        /// <summary>沿折线（地图格子）走过去。speed 格/秒；seconds &gt; 0 时按总用时。</summary>
+        public void MoveAlong(List<IntVec3> cells, float speed, float seconds)
+        {
+            UpdateTravel();
+            var pts = new List<Vector3> { travel };
+            foreach (var c in cells) pts.Add((c - Position).ToVector3());
+            float len = 0f; for (int i = 1; i < pts.Count; i++) len += (pts[i] - pts[i - 1]).magnitude;
+            route = pts; routeStart = Find.TickManager.TicksGame;
+            routeTicks = seconds > 0f ? Mathf.RoundToInt(seconds * 60f) : speed > 0f ? Mathf.RoundToInt(len / speed * 60f) : 0;
+            if (routeTicks <= 0) { travel = pts[pts.Count - 1]; routeTicks = 0; }
+        }
+
+        /// <summary>立刻摆到某格（不走过去）。</summary>
+        public void Teleport(IntVec3 c) { travel = (c - Position).ToVector3(); routeTicks = 0; }
+
+        void UpdateTravel()
+        {
+            if (routeTicks <= 0 || route.Count < 2) return;
+            float t = Mathf.Clamp01((Find.TickManager.TicksGame - routeStart) / (float)routeTicks);
+            // 起步和停下各缓一点（总长的 8%），中间匀速
+            const float e = 0.08f;
+            float u = t < e ? t * t / (2f * e * (1f - e)) : t > 1f - e ? 1f - (1f - t) * (1f - t) / (2f * e * (1f - e)) : (t - e / 2f) / (1f - e);
+            float len = 0f; for (int i = 1; i < route.Count; i++) len += (route[i] - route[i - 1]).magnitude;
+            float want = u * len;
+            for (int i = 1; i < route.Count; i++)
+            {
+                float seg = (route[i] - route[i - 1]).magnitude;
+                if (want <= seg || i == route.Count - 1) { travel = Vector3.Lerp(route[i - 1], route[i], seg > 0f ? Mathf.Clamp01(want / seg) : 1f); break; }
+                want -= seg;
+            }
+            if (t >= 1f) routeTicks = 0;
+        }
+
+        /// <summary>当前摇晃角度（度）。</summary>
+        public float Rock => rockAmp > 0f ? rockAmp * Mathf.Sin(Find.TickManager.TicksGame / 60f * Mathf.PI * 2f * 0.3f + thingIDNumber) : 0f;
+
+        public override Vector3 DrawPos { get { UpdateTravel(); return base.DrawPos + travel; } }
+
+        /// <summary>道具上某个座位（相对道具中心，+z 是道具朝向的前方）现在在地图上的位置。</summary>
+        public Vector3 SeatWorld(Vector2 local)
+        {
+            var q = Quaternion.AngleAxis(Facing.AsAngle + tilt + Rock, Vector3.up);
+            return DrawPos + q * new Vector3(local.x, 0f, local.y);
+        }
+
+        /// <summary>画面上现在占的格子范围（找道具用）。</summary>
+        public CellRect VisualRect => GenAdj.OccupiedRect(DrawPos.ToIntVec3(), Rotation, def.size);
 
         public void Tween(float? toScale, float? toAlpha, float seconds)
         {
@@ -160,7 +232,8 @@ namespace MemorialDirector
             var ext = Ext; if (ext == null) return;
             Update();
             if (alpha <= 0.01f || scale <= 0.01f) return;
-            string rotName = Rotation == Rot4.North ? "north" : Rotation == Rot4.East ? "east" : Rotation == Rot4.South ? "south" : "west";
+            var facing = Facing;
+            string rotName = facing == Rot4.North ? "north" : facing == Rot4.East ? "east" : facing == Rot4.South ? "south" : "west";
             float now = Find.TickManager.TicksGame / 60f;
             float swing = 0f;
             if (swingAmp > 0f)
@@ -170,7 +243,8 @@ namespace MemorialDirector
                 if (!swingLoop && secs > 16f) swingAmp = 0f;
             }
             var center = DrawPos;
-            var whole = Quaternion.AngleAxis(Rotation.AsAngle + tilt, Vector3.up);   // 位置跟着朝向和倾斜转
+            float rock = Rock;
+            var whole = Quaternion.AngleAxis(facing.AsAngle + tilt + rock, Vector3.up);   // 位置跟着朝向和倾斜转
             foreach (var l in ext.layers)
             {
                 if (l.onlyIn != null && l.onlyIn.Count > 0 && !l.onlyIn.Any(Matches)) continue;
@@ -180,13 +254,17 @@ namespace MemorialDirector
                 if (path.Contains("{") || path.EndsWith("_") || path.Contains("__")) continue;   // 槽没设或设成空 → 这层不画
                 float a = Mathf.Clamp01(l.alpha * alpha * (l.name != null && layerAlpha.TryGetValue(l.name, out var la) ? la : 1f));
                 if (a <= 0.01f) continue;
-                var g = Get(path, a);
+                bool mirror = false;
+                if (rotName == "west" && path.Contains("west") && ContentFinder<Texture2D>.Get(path, false) == null)
+                { path = path.Replace("west", "east"); mirror = true; }   // 没画西面：用东面镜像
+                Color tint = l.name != null && layerColor.TryGetValue(l.name, out var lc) ? lc : Color.white;
+                var g = Get(path, a, tint);
                 if (g == null) continue;
                 var off = l.offset;
                 if (l.name != null && layerOffset.TryGetValue(l.name, out var lo)) off += lo;
                 var pos = center + whole * (off * scale);
                 var size = l.drawSize * scale;
-                Quaternion q = l.rotateWithThing ? whole : Quaternion.AngleAxis(tilt, Vector3.up);
+                Quaternion q = l.rotateWithThing ? whole : Quaternion.AngleAxis(tilt + rock, Vector3.up);
                 float ang = (l.name != null && layerAngle.TryGetValue(l.name, out var lang) ? lang : 0f) + (l.swings ? swing : 0f);
                 if (ang != 0f)
                 {
@@ -200,19 +278,19 @@ namespace MemorialDirector
                 if (l.spin != 0f) q = Quaternion.AngleAxis(now * l.spin % 360f, Vector3.up) * q;
                 pos.y = l.altitude.AltitudeFor();
                 var m = Matrix4x4.TRS(pos, q, new Vector3(size.x, 1f, size.y));
-                Graphics.DrawMesh(MeshPool.plane10, m, g.MatSingle, 0);
+                Graphics.DrawMesh(mirror ? MeshPool.plane10Flip : MeshPool.plane10, m, g.MatSingle, 0);
             }
         }
 
-        static Graphic Get(string path, float alpha)
+        static Graphic Get(string path, float alpha, Color tint)
         {
             int q = Mathf.RoundToInt(alpha * 20f);
-            string key = path + "|" + q;
+            string key = path + "|" + q + "|" + ColorUtility.ToHtmlStringRGB(tint);
             if (!cache.TryGetValue(key, out var g))
             {
                 if (ContentFinder<Texture2D>.Get(path, false) == null) { cache[key] = null; Log.WarningOnce("[导演] 找不到贴图 " + path, path.GetHashCode()); return null; }
                 var shader = q >= 20 ? ShaderDatabase.Cutout : ShaderDatabase.Transparent;
-                g = GraphicDatabase.Get<Graphic_Single>(path, shader, Vector2.one, new Color(1f, 1f, 1f, q / 20f));
+                g = GraphicDatabase.Get<Graphic_Single>(path, shader, Vector2.one, new Color(tint.r, tint.g, tint.b, q / 20f));
                 cache[key] = g;
             }
             return g;
