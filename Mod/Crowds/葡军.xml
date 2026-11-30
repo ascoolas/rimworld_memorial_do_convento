@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 群演模板：1710 年葡萄牙步兵（S05 赫雷斯、S06 梦境）。蓝色军服外套；三角帽暂用牛仔帽染深色代替，等美术出 Tricornio 贴图。 -->
+<!-- 群演模板：1710 年葡萄牙步兵（S05 赫雷斯、S06 梦境）。蓝色军服外套；黑毡三角帽白边（MD_Tricornio_Borda）。 -->
 <群演模板 名="葡军" 男性比例="100" 年龄="18-40">
   <男装>
-    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_CollarShirt" 材料="Cloth"/><服装 物品="Apparel_Duster" 材料="Cloth"/><服装 物品="Apparel_CowboyHat" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_CollarShirt" 材料="Cloth"/><服装 物品="Apparel_Duster" 材料="Cloth"/><服装 物品="MD_Tricornio_Borda" 材料="Cloth" 颜色="#FFFFFF"/></套>
   </男装>
   <配色>#2C3A5E #33416A #283456</配色>
   <发色>#1A1612 #2B1E16 #3B2A1E #4A3626</发色>

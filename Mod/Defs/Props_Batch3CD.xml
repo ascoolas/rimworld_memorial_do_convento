@@ -88,6 +88,22 @@
     <graphicData><texPath>MemorialDirector/Apparel/ChapeuReal/ChapeuReal_south</texPath></graphicData>
     <apparel><wornGraphicPath>MemorialDirector/Apparel/ChapeuReal/ChapeuReal</wornGraphicPath></apparel>
   </ThingDef>
+  <!-- 士兵三角帽（S05 赫雷斯两军、骑兵）：Tricornio 浅灰底由颜色着色（黑毡帽写 颜色="#1F1F21"）；Tricornio_Borda 黑帽白边（葡军），颜色写白 -->
+  <ThingDef ParentName="MD_HeadclothBase">
+    <defName>MD_Tricornio</defName>
+    <label>三角帽</label>
+    <description>旧的黑毡三角帽，帽檐三个角翻起但不挺括。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Tricornio/Tricornio_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Tricornio/Tricornio</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_HeadclothBase">
+    <defName>MD_Tricornio_Borda</defName>
+    <label>白边三角帽</label>
+    <description>黑毡三角帽，帽沿一道白色窄边。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Tricornio_Borda/Tricornio_Borda_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Tricornio_Borda/Tricornio_Borda</wornGraphicPath></apparel>
+  </ThingDef>
+
   <!-- 金首饰（卖鱼女）：金项链 + 粗金手镯，腰带层，和背袋不能同时戴 -->
   <ThingDef ParentName="MD_AlforgeBase">
     <defName>MD_Ouro</defName>

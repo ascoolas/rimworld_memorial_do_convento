@@ -63,7 +63,7 @@ namespace MemorialDirector
                 if (p.Length == 2 && int.TryParse(p[0], out var a0) && int.TryParse(p[1], out var a1)) { t.minAge = a0; t.maxAge = Math.Max(a0, a1); }
             }
             List<ActorCard.Item> Outfit(XElement set) => set.Elements("服装")
-                .Select(e => new ActorCard.Item { def = A(e, "物品"), stuff = A(e, "材料") }).ToList();
+                .Select(e => { var fc = Colors(A(e, "颜色")); return new ActorCard.Item { def = A(e, "物品"), stuff = A(e, "材料"), color = fc.Count > 0 ? fc[0] : (Color?)null }; }).ToList();   // 写了 颜色 的这件固定颜色（帽子统一黑）
             foreach (var s in root.Element("男装")?.Elements("套") ?? Enumerable.Empty<XElement>()) t.maleOutfits.Add(Outfit(s));
             foreach (var s in root.Element("女装")?.Elements("套") ?? Enumerable.Empty<XElement>()) t.femaleOutfits.Add(Outfit(s));
             t.palette = Colors(root.Element("配色")?.Value);
@@ -115,7 +115,10 @@ namespace MemorialDirector
             var outfits = c.gender == Gender.Male ? maleOutfits : femaleOutfits;
             if (outfits.Count > 0)
                 foreach (var it in outfits[rng.Next(outfits.Count)])
-                    c.apparel.Add(new ActorCard.Item { def = it.def, stuff = it.stuff, color = palette.Count > 0 ? palette[rng.Next(palette.Count)] : (Color?)null });
+                    {
+                    Color? pick = palette.Count > 0 ? palette[rng.Next(palette.Count)] : (Color?)null;   // 照常抽一次，种子结果不变
+                    c.apparel.Add(new ActorCard.Item { def = it.def, stuff = it.stuff, color = it.color ?? pick });
+                }
             if (hairColors.Count > 0) c.hairColor = hairColors[rng.Next(hairColors.Count)];
             if (skinColors.Count > 0) c.skinColor = skinColors[rng.Next(skinColors.Count)];
             var hairs = c.gender == Gender.Male ? maleHair : femaleHair;
