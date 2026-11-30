@@ -30,8 +30,8 @@ def cloud(size, light=WG, dark=WD):
     return c
 
 cloud(128).finish(path=P('Flecks', 'Vontade.png'))
-cloud(128).finish(outline=0, path=P('Props', 'Passarola', 'Esfera_Nuvem.png'))
-cloud(128).finish(outline=0, path=P('Props', 'Frasco', 'Frasco_Nuvem.png'))
+cloud(128, '#2A2430', '#1A1620').finish(outline=0, path=P('Props', 'Passarola', 'Esfera_Nuvem.png'))   # 琥珀里的一团暗影
+cloud(128, '#2A2430', '#1A1620').finish(outline=0, path=P('Props', 'Frasco', 'Frasco_Nuvem.png'))
 
 # ---------- 2. 大鸟顶棚：网格 0.5 格、2px 铁灰，外框 3px ----------
 def teto(burnt=False):
@@ -102,6 +102,17 @@ def blob(c, x, y, r, cols, seed):
         a = rnd.uniform(0, math.pi * 2); px, py = x + r * 0.5 * math.cos(a), y + r * 0.4 * math.sin(a)
         c.ell((px - r * 0.18, py - r * 0.12, px + r * 0.18, py + r * 0.12), cols[2])
 
+def dry_blob(c, x, y, r, rnd):
+    """干瘪稀疏的叶团：锯齿轮廓的碎片，彼此留缝。"""
+    for k in range(rnd.randint(3, 5)):
+        a = rnd.uniform(0, math.pi * 2); d = rnd.uniform(0.2, 0.7) * r
+        px, py = x + d * math.cos(a), y + d * 0.8 * math.sin(a); rr = r * rnd.uniform(0.25, 0.42)
+        n = rnd.randint(9, 13)
+        pts = [(px + rr * (1 if i % 2 == 0 else rnd.uniform(0.45, 0.7)) * math.cos(2 * math.pi * i / n + rnd.uniform(-0.15, 0.15)),
+                py + rr * 0.8 * (1 if i % 2 == 0 else rnd.uniform(0.45, 0.7)) * math.sin(2 * math.pi * i / n)) for i in range(n)]
+        c.poly(pts, DRY[1] if k % 2 else DRY[2])
+        c.line([(px - rr * 0.5, py), (px + rr * 0.5, py + rr * 0.1)], DRY[0], 3)      # 卷曲的叶脉
+
 def camuflagem(kind):
     c = Canvas(1280, 1280)
     cols = DRY if kind == 'Seca' else LEAF
@@ -113,12 +124,16 @@ def camuflagem(kind):
             a = rnd.uniform(0, math.pi * 2); L = rnd.uniform(90, 150)
             pts = [(x + L * t * math.cos(a + 0.5 * t), y + L * t * math.sin(a + 0.5 * t)) for t in (0, 0.4, 0.8, 1.0)]
             c.line(pts, DRY[0] if kind == 'Seca' else '#4A3A28', 5)
+            if kind == 'Seca':                                       # 枯枝多伸细杈
+                ex, ey = pts[-1]; mx, my = pts[1]
+                for b in (-0.7, 0.7):
+                    c.line([(mx, my), (mx + 40 * math.cos(a + b), my + 40 * math.sin(a + b))], DRY[0], 3)
+                c.line([(ex, ey), (ex + 30 * math.cos(a + 0.4), ey + 30 * math.sin(a + 0.4))], DRY[0], 2)
     for i, (dx, dz) in enumerate(centers):
-        x, y = cell(dx, dz); blob(c, x, y, rnd.uniform(64, 96), cols, i)
-    if kind == 'Seca':                                               # 透出一点下面的黑帆
-        for dx, dz in ((0.3, 0.3), (-0.5, -1.0), (0.4, -1.7)):
-            x, y = cell(dx, dz); c.ell((x - 22, y - 14, x + 22, y + 14), TAR[1])
-    else:                                                            # 黑莓三五成串挂在叶团边上，几朵小白花
+        x, y = cell(dx, dz)
+        if kind == 'Seca': dry_blob(c, x, y, rnd.uniform(60, 90), rnd)
+        else: blob(c, x, y, rnd.uniform(64, 96), cols, i)
+    if kind != 'Seca':                                                            # 黑莓三五成串挂在叶团边上，几朵小白花
         for dx, dz in ((-1.5, 0.9), (1.4, -0.6), (-0.7, -2.1), (0.6, 2.6), (1.2, -2.4)):
             x, y = cell(dx, dz)
             for k in range(rnd.randint(3, 5)):
