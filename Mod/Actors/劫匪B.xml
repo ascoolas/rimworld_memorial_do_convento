@@ -1,6 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 配角演员卡（初稿，第二批 S06/S09）：只定了姓名、性别、年龄和大致服装。造型请在游戏里调好后“存为演员卡”锁定。 -->
-<演员 名="劫匪B" 昵称="劫匪B" 性别="男" 年龄="24" 种子="1711504">
-  <服装 物品="Apparel_Pants" 材料="Cloth" 颜色="0.3,0.25,0.2"/>
-  <服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="0.5,0.45,0.35"/>
+﻿<?xml version="1.0" encoding="utf-8"?>
+<演员 名="劫匪B" 昵称="劫匪B" 性别="男" 年龄="24" 种子="1711504" 童年="MercenaryRecruit36" 成年="MercenaryChef44">
+  <外貌 体型="Male" 头型="Male_NarrowPointy" 发型="VHE_Vile" 发色="0.904,0.771,0.595" 肤色="1,0.937,0.835" 胡子="LongDutch" />
+  <服装 物品="Apparel_Pants" 材料="Cloth" 颜色="0.3,0.25,0.2" />
+  <服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="0.5,0.45,0.35" />
+  <服装 物品="Apparel_WarVeil" 材料="WoolMuskox" 颜色="0.635,0.616,0.596" />
 </演员>

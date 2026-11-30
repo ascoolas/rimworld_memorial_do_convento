@@ -1,5 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 配角演员卡（初稿）：只定了姓名、性别、年龄和大致服装。造型请在游戏里用 Character Editor 调好后“存为演员卡”锁定。 -->
-<演员 名="伯爵夫人" 姓="冯·奥地利" 昵称="奥地利伯爵夫人" 性别="女" 年龄="40" 种子="1671">
-  <服装 物品="Apparel_Robe|Apparel_TribalA" 材料="Cloth" 颜色="0.35,0.3,0.25"/>
+﻿<?xml version="1.0" encoding="utf-8"?>
+<演员 名="伯爵夫人" 姓="冯·奥地利" 昵称="奥地利伯爵夫人" 性别="女" 年龄="40" 种子="1671" 童年="ShopKid36" 成年="Housemate8">
+  <外貌 体型="Female" 头型="Female_NarrowPointy" 发型="Frozen" 发色="0.79,0.563,0.406" 肤色="0.894,0.62,0.353" 胡子="NoBeard" />
+  <服装 物品="Apparel_Corset" 材料="Cloth" 颜色="0.255,0.282,0.149" />
+  <服装 物品="Apparel_RobeRoyal" 材料="Cloth" 颜色="0.255,0.282,0.149" />
 </演员>

@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 配角演员卡（初稿）：只定了姓名、性别、年龄和大致服装。造型请在游戏里用 Character Editor 调好后“存为演员卡”锁定。 -->
-<演员 名="弗朗西斯科" 姓="德·布拉干萨" 昵称="弗朗西斯科亲王" 性别="男" 年龄="20" 种子="1691">
-  <服装 物品="Apparel_Pants" 材料="Cloth" 颜色="0.08,0.08,0.08"/>
-  <服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="0.1,0.1,0.1"/>
-  <服装 物品="Apparel_Duster" 材料="Cloth" 颜色="0.08,0.08,0.08"/>
+﻿<?xml version="1.0" encoding="utf-8"?>
+<演员 名="弗朗西斯科" 姓="德·布拉干萨" 昵称="弗朗西斯科亲王" 性别="男" 年龄="20" 种子="1691" 童年="UrbworldUrchin61" 成年="Assembler69">
+  <外貌 体型="Hulk" 头型="Male_AverageNormal" 发型="Wavy" 发色="0.199,0.199,0.199" 肤色="1,0.937,0.741" 胡子="SideWhiskers" />
+  <服装 物品="Apparel_Pants" 材料="Cloth" 颜色="0.08,0.08,0.08" />
+  <服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="0.1,0.1,0.1" />
+  <服装 物品="Apparel_Duster" 材料="Cloth" 颜色="0.08,0.08,0.08" />
 </演员>

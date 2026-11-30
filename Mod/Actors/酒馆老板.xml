@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 配角演员卡（初稿，第二批 S06/S09）：只定了姓名、性别、年龄和大致服装。造型请在游戏里调好后“存为演员卡”锁定。 -->
-<演员 名="酒馆老板" 昵称="酒馆老板" 性别="男" 年龄="55" 种子="1711505">
-  <服装 物品="Apparel_Pants" 材料="Cloth" 颜色="0.3,0.27,0.24"/>
-  <服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="0.75,0.72,0.65"/>
+﻿<?xml version="1.0" encoding="utf-8"?>
+<演员 名="酒馆老板" 昵称="酒馆老板" 性别="男" 年龄="55" 种子="1711505" 童年="ChildStar74" 成年="Paramedic45">
+  <外貌 体型="Male" 头型="Male_AveragePointy" 发型="ScorpionTail" 发色="0.654,0.654,0.654" 肤色="1,0.937,0.835" 胡子="Circle" />
+  <服装 物品="Apparel_Parka" 材料="WoolMegasloth" 颜色="0.388,0.204,0.102" />
+  <服装 物品="Apparel_Headwrap" 材料="WoolMegasloth" 颜色="0.388,0.204,0.102" />
 </演员>

@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 配角演员卡（初稿，第三批 S07 渡船）：只定了姓名、性别、年龄和大致服装。造型请在游戏里调好后“存为演员卡”锁定。 -->
-<演员 名="开玩笑的人" 昵称="开玩笑的人" 性别="男" 年龄="30" 种子="1712704">
-  <服装 物品="Apparel_Pants" 材料="Cloth" 颜色="0.4,0.34,0.26"/>
-  <服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="0.72,0.64,0.48"/>
-  <服装 物品="VFEM2_Apparel_Cap|Apparel_BowlerHat" 材料="Cloth" 颜色="0.3,0.36,0.22"/>
+﻿<?xml version="1.0" encoding="utf-8"?>
+<演员 名="开玩笑的人" 昵称="开玩笑的人" 性别="男" 年龄="30" 种子="1712704" 童年="TestSubject15" 成年="Bodyguard58">
+  <外貌 体型="Hulk" 头型="Male_NarrowNormal" 发型="Elder" 发色="0.51,0.321,0.182" 肤色="0.976,0.859,0.647" 胡子="SideWhiskers" />
+  <服装 物品="Apparel_Pants" 材料="Cloth" 颜色="0.4,0.34,0.26" />
+  <服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="0.72,0.64,0.48" />
+  <服装 物品="VFEM2_Apparel_Cap" 材料="Cloth" 颜色="0.3,0.36,0.22" />
 </演员>

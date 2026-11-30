@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 配角演员卡（初稿）：只定了姓名、性别、年龄和大致服装。造型请在游戏里用 Character Editor 调好后“存为演员卡”锁定。 -->
-<演员 名="马利亚·安娜" 姓="德·奥地利" 昵称="王后" 性别="女" 年龄="28" 种子="1708">
-  <服装 物品="Apparel_Robe|Apparel_TribalA" 材料="Cloth" 颜色="0.75,0.72,0.8"/>
+﻿<?xml version="1.0" encoding="utf-8"?>
+<演员 名="马利亚·安娜" 姓="德·奥地利" 昵称="王后" 性别="女" 年龄="28" 种子="1708" 童年="WealthyStudent59" 成年="Roboticist41">
+  <外貌 体型="Thin" 头型="Female_NarrowNormal" 发型="VHE_Beautiful" 发色="0.213,0.137,0.069" 肤色="1,0.937,0.835" 胡子="NoBeard" />
+  <服装 物品="VFEM2_Apparel_DameDress" 材料="Cloth" 颜色="0.624,0.039,0.055" />
 </演员>
