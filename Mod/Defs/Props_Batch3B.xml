@@ -11,6 +11,7 @@
   <ThingDef Name="MD_LayeredPropBase" ParentName="BuildingBase" Abstract="True">
     <thingClass>MemorialDirector.Building_MDProp</thingClass>
     <drawerType>RealtimeOnly</drawerType>
+    <drawOffscreen>true</drawOffscreen>   <!-- 移动后格子不变，画面离开原位也要画 -->
     <altitudeLayer>Building</altitudeLayer>
     <passability>Standable</passability>
     <pathCost>0</pathCost>

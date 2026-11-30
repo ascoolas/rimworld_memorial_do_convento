@@ -126,8 +126,8 @@ namespace MemorialDirector
             { CommandKind.Wall, new[] { "区域", "类型", "材料", "门", "门类型" } },
             { CommandKind.Pyre, new[] { "到", "阶段", "柱" } },
             { CommandKind.PropState, new[] { "到", "状态", "缩放", "透明", "用时", "摆动", "持续", "层", "角度", "偏移", "倾斜", "颜色" } },
-            { CommandKind.MoveProp, new[] { "到", "去", "经过", "速度", "用时", "朝向", "摇晃", "瞬移" } },
-            { CommandKind.Board, new[] { "角色", "到", "座位", "面向", "范围" } },
+            { CommandKind.MoveProp, new[] { "到", "去", "经过", "速度", "用时", "缓动", "朝向", "摇晃", "瞬移" } },
+            { CommandKind.Board, new[] { "角色", "道具", "到", "座位", "面向", "用时", "范围" } },
             { CommandKind.Alight, new[] { "角色", "到", "范围" } },
             { CommandKind.Raise, new[] { "角色", "高度", "高跷", "范围" } },
         };

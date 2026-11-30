@@ -179,7 +179,8 @@ namespace MemorialDirector
                     if (c.Has("朝向") && !Commands.TryDirection(c.Get("朝向"), out _)) err("朝向 写 东/南/西/北。");
                     break;
                 case CommandKind.Board:
-                    Who(); Cell("到", true);
+                    if (c.Has("道具")) Cell("道具", true); else Who();
+                    Cell("到", true);
                     foreach (var part in Split(c.Get("座位"))) if (!Commands.TryParseFloatPair(part, out _, out _)) err($"座位 {part} 要写 \"dx,dz\"（相对道具中心，+z 是道具朝向的前方）。");
                     if (c.Has("面向") && !Commands.TryDirection(c.Get("面向"), out _)) err("面向 写 东/南/西/北。");
                     break;
@@ -456,20 +457,32 @@ namespace MemorialDirector
                         var pts = new List<IntVec3>();
                         foreach (var part in Split(c.Get("经过"))) if (Commands.TryParseCell(part, out var w)) pts.Add(w);
                         pts.Add(to);
-                        prop.MoveAlong(pts, Float(c, "速度", 0f), Commands.SecondsOf(c, "用时"));
+                        string ez = c.Get("缓动") ?? "两头";
+                        int ease = ez.Contains("否") || ez.Contains("匀") ? 0 : ez.Contains("起") ? 1 : ez.Contains("停") ? 2 : 3;
+                        prop.MoveAlong(pts, Float(c, "速度", 0f), Commands.SecondsOf(c, "用时"), ease);
                     }
                     break;
                 }
                 case CommandKind.Board:
                 {
-                    var p = P(); if (p == null || !Commands.TryParseCell(c.Get("到"), out var cell)) return;
+                    if (!Commands.TryParseCell(c.Get("到"), out var cell)) return;
                     var prop = Ride.FindProp(map, cell);
                     if (prop == null) { Log.Warning($"[导演] {c.Get("到")} 没有多层道具，上道具不起作用。"); return; }
+                    if (c.Has("道具"))
+                    {
+                        // 道具放到道具上：桨挂在船舷
+                        var small = Commands.TryParseCell(c.Get("道具"), out var sc) ? Ride.FindProp(map, sc) : null;
+                        if (small == null || small == prop) { Log.Warning($"[导演] {c.Get("道具")} 没有另一件多层道具。"); return; }
+                        var sl = Split(c.Get("座位")).ToList();
+                        small.MountOn(prop, sl.Count > 0 && Commands.TryParseFloatPair(sl[0], out var mx, out var mz) ? new Vector2(mx, mz) : Vector2.zero);
+                        break;
+                    }
+                    var p = P(); if (p == null) return;
                     var list = Split(c.Get("座位")).ToList();
                     Vector2 seat = Vector2.zero;
                     if (list.Count > 0 && Commands.TryParseFloatPair(list[Math.Min(Math.Max(c.index, 0), list.Count - 1)], out var sx, out var sz)) seat = new Vector2(sx, sz);
                     Rot4 face = c.Has("面向") && Commands.TryDirection(c.Get("面向"), out var fr) ? fr : Rot4.Invalid;
-                    Ride.Attach(p, prop, seat, face);
+                    Ride.Attach(p, prop, seat, face, Commands.SecondsOf(c, "用时"));
                     break;
                 }
                 case CommandKind.Alight:

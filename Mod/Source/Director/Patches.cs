@@ -66,6 +66,13 @@ namespace MemorialDirector
                 if (m != null) h.Patch(m, prefix: new HarmonyMethod(typeof(Patches), nameof(KeepCarry_Prefix)));
             }
             catch (Exception e) { Log.Error("[导演] 安装补丁 CleanupCurrentJob 失败：" + e); }
+            // 坐船：船上的人在水面上不算游泳
+            try
+            {
+                var m = AccessTools.PropertyGetter(typeof(Pawn), "Swimming");
+                if (m != null) h.Patch(m, prefix: new HarmonyMethod(typeof(Ride), nameof(Ride.Swimming_Prefix)));
+            }
+            catch (Exception e) { Log.Error("[导演] 安装补丁 Pawn.Swimming 失败：" + e); }
             // 拖尸体：尸体画在拖的人身后
             try
             {

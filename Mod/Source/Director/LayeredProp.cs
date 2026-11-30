@@ -76,9 +76,11 @@ namespace MemorialDirector
         // 移动道具：画面位置 = 原位置 + 行进偏移（格子位置不变，只是画在别处）
         List<Vector3> route = new List<Vector3>();   // 相对原位置的折线，第一个点是出发时的偏移
         int routeStart, routeTicks;
+        int routeEase = 3;                           // 1 起步缓、2 停下缓、3 两头缓、0 匀速（镜头之间接着走）
         Vector3 travel;
         Rot4 faceOverride = Rot4.Invalid;
         float rockAmp;
+        Building_MDProp carrier; Vector2 carrierSeat;   // 放在别的道具上（桨挂在船上）
         static readonly Dictionary<string, Graphic> cache = new Dictionary<string, Graphic>();
 
         public MDPropLayers Ext => def.GetModExtension<MDPropLayers>();
@@ -105,10 +107,12 @@ namespace MemorialDirector
             Scribe_Values.Look(ref tweenStart, "tweenStart"); Scribe_Values.Look(ref tweenTicks, "tweenTicks");
             Scribe_Collections.Look(ref layerColor, "layerColor", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref route, "route", LookMode.Value);
-            Scribe_Values.Look(ref routeStart, "routeStart"); Scribe_Values.Look(ref routeTicks, "routeTicks");
+            Scribe_Values.Look(ref routeEase, "routeEase", 3); Scribe_Values.Look(ref routeStart, "routeStart"); Scribe_Values.Look(ref routeTicks, "routeTicks");
             Scribe_Values.Look(ref travel, "travel");
             Scribe_Values.Look(ref faceOverride, "faceOverride", Rot4.Invalid);
             Scribe_Values.Look(ref rockAmp, "rockAmp");
+            Scribe_References.Look(ref carrier, "carrier");
+            Scribe_Values.Look(ref carrierSeat, "carrierSeat");
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 slots = slots ?? new Dictionary<string, string>(); layerAngle = layerAngle ?? new Dictionary<string, float>();
@@ -150,8 +154,9 @@ namespace MemorialDirector
         public bool Moving => routeTicks > 0;
 
         /// <summary>沿折线（地图格子）走过去。speed 格/秒；seconds &gt; 0 时按总用时。</summary>
-        public void MoveAlong(List<IntVec3> cells, float speed, float seconds)
+        public void MoveAlong(List<IntVec3> cells, float speed, float seconds, int ease = 3)
         {
+            routeEase = ease;
             UpdateTravel();
             var pts = new List<Vector3> { travel };
             foreach (var c in cells) pts.Add((c - Position).ToVector3());
@@ -169,8 +174,7 @@ namespace MemorialDirector
             if (routeTicks <= 0 || route.Count < 2) return;
             float t = Mathf.Clamp01((Find.TickManager.TicksGame - routeStart) / (float)routeTicks);
             // 起步和停下各缓一点（总长的 8%），中间匀速
-            const float e = 0.08f;
-            float u = t < e ? t * t / (2f * e * (1f - e)) : t > 1f - e ? 1f - (1f - t) * (1f - t) / (2f * e * (1f - e)) : (t - e / 2f) / (1f - e);
+            float u = Ease(t, (routeEase & 1) != 0 ? 0.08f : 0f, (routeEase & 2) != 0 ? 0.08f : 0f);
             float len = 0f; for (int i = 1; i < route.Count; i++) len += (route[i] - route[i - 1]).magnitude;
             float want = u * len;
             for (int i = 1; i < route.Count; i++)
@@ -182,10 +186,29 @@ namespace MemorialDirector
             if (t >= 1f) routeTicks = 0;
         }
 
-        /// <summary>当前摇晃角度（度）。</summary>
-        public float Rock => rockAmp > 0f ? rockAmp * Mathf.Sin(Find.TickManager.TicksGame / 60f * Mathf.PI * 2f * 0.3f + thingIDNumber) : 0f;
+        /// <summary>匀速中间段，前 a、后 b 比例的时间里线性加减速；速度处处连续。</summary>
+        static float Ease(float t, float a, float b)
+        {
+            float v = 1f / (1f - a / 2f - b / 2f);          // 中间段速度
+            if (t < a) return v * t * t / (2f * a);
+            if (t > 1f - b) { float r = 1f - t; return 1f - v * r * r / (2f * b); }
+            return v * (t - a / 2f);
+        }
 
-        public override Vector3 DrawPos { get { UpdateTravel(); return base.DrawPos + travel; } }
+        /// <summary>当前摇晃角度（度）。</summary>
+        public float Rock => carrier != null && carrier.Spawned ? carrier.Rock : rockAmp > 0f ? rockAmp * Mathf.Sin(Find.TickManager.TicksGame / 60f * Mathf.PI * 2f * 0.3f + thingIDNumber) : 0f;
+
+        public override Vector3 DrawPos
+        {
+            get
+            {
+                if (carrier != null && carrier != this && carrier.Spawned) { var w = carrier.SeatWorld(carrierSeat); w.y = base.DrawPos.y; return w; }
+                UpdateTravel(); return base.DrawPos + travel;
+            }
+        }
+
+        /// <summary>放到另一件道具的座位上（跟着它走）；carrier = null 取下来，留在原格。</summary>
+        public void MountOn(Building_MDProp c, Vector2 seat) { carrier = c == this ? null : c; carrierSeat = seat; }
 
         /// <summary>道具上某个座位（相对道具中心，+z 是道具朝向的前方）现在在地图上的位置。</summary>
         public Vector3 SeatWorld(Vector2 local)

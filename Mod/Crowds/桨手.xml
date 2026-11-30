@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：阿尔加维桨手（S07 渡船），晒黑、短打、赤脚感。 -->
+<群演模板 名="桨手" 男性比例="100" 年龄="20-45">
+  <男装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_BasicShirt" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Cap|Apparel_BowlerHat" 材料="Cloth"/></套>
+  </男装>
+  <配色>#6B5A44 #7A6A52 #5B4632 #8A7A5A #A89A7A</配色>
+  <发色>#1A1612 #2B1E16 #3B2A1E</发色>
+  <肤色>#9B6B47 #8A5C3C #A87650</肤色>
+</群演模板>
