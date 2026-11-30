@@ -105,7 +105,8 @@ namespace MemorialDirector
         {
             if (S == null || !S.holdActors || p == null) return false;
             if (!p.Spawned || p.Dead || p.Downed || p.InMentalState || p.Drafted) return false;
-            if (p.Faction == null || !p.Faction.IsPlayer || !p.RaceProps.Humanlike) return false;
+            if (p.Faction == null || !p.Faction.IsPlayer) return false;
+            if (!p.RaceProps.Humanlike && (Instance == null || Instance.GroupOf(p) == null)) return false;   // 动物：只管群演组里的（战马、拉车的马）
             return true;
         }
 

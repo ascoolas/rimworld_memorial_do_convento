@@ -15,7 +15,7 @@ namespace MemorialDirector
     /// </summary>
     public static class Ride
     {
-        class Seat { public Building_MDProp prop; public Vector2 local; public Rot4 face; public Vector3 from; public int start, ticks; }
+        class Seat { public Pawn mount; public Building_MDProp prop; public Vector2 local; public Rot4 face; public Vector3 from; public int start, ticks; }
 
         static readonly Dictionary<Pawn, Seat> seats = new Dictionary<Pawn, Seat>();
         static readonly Dictionary<Pawn, float> raised = new Dictionary<Pawn, float>();
@@ -66,6 +66,18 @@ namespace MemorialDirector
 
         public static bool IsRiding(Pawn p) => seats.ContainsKey(p);
 
+        /// <summary>骑马：人坐在马背上，马走到哪人跟到哪，朝向跟马。</summary>
+        public static void MountOn(Pawn rider, Pawn mount)
+        {
+            if (rider == null || mount == null || rider == mount) return;
+            seats[rider] = new Seat { mount = mount, from = rider.DrawPos, start = Find.TickManager.TicksGame, ticks = 0 };
+            rider.pather?.StopDead();
+            Stage.TryStartHold(rider);
+            Place(rider, seats[rider]);
+        }
+
+        static bool Valid(Seat s) => s.mount != null ? s.mount.Spawned && !s.mount.Dead : s.prop != null && s.prop.Spawned;
+
         /// <summary>补丁：Pawn.Swimming —— 坐在船上的人在水面格子上也不算游泳（不画成游泳姿势）。</summary>
         public static bool Swimming_Prefix(Pawn __instance, ref bool __result)
         {
@@ -81,13 +93,24 @@ namespace MemorialDirector
             if (drawStilts) stilts.Add(p); else stilts.Remove(p);
         }
 
-        static Vector3 SeatPos(Seat s) => s.prop.SeatWorld(s.local);
+        static Vector3 SeatPos(Seat s)
+        {
+            if (s.mount != null) { var m = s.mount.DrawPos; m.z += 0.3f; return m; }   // 坐在马背上
+            return s.prop.SeatWorld(s.local);
+        }
 
         static void Place(Pawn p, Seat s)
         {
-            if (!p.Spawned || s.prop == null || !s.prop.Spawned) return;
+            if (!p.Spawned || !Valid(s)) return;
             var cell = SeatPos(s).ToIntVec3();
             if (cell.InBounds(p.Map) && p.Position != cell) p.Position = cell;   // 格子跟上（镜头跟随、光照用）
+            if (s.mount != null)
+            {
+                p.Rotation = s.mount.Rotation;
+                var stg = Stage.Instance;
+                if (stg != null && Stage.IsActor(p)) { var st0 = stg.GetState(p); st0.ClearFacing(); st0.faceDir = s.mount.Rotation; }
+                return;
+            }
             if (Stage.IsActor(p)) return;                     // 演员的朝向交给待命工作（之后还能 <面向>）
             var face = s.face.IsValid ? s.face : s.prop.Facing;
             if (p.Rotation != face) p.Rotation = face;
@@ -99,7 +122,7 @@ namespace MemorialDirector
             foreach (var kv in seats.ToList())
             {
                 var p = kv.Key; var s = kv.Value;
-                if (p == null || !p.Spawned || p.Dead || s.prop == null || !s.prop.Spawned) { seats.Remove(p); continue; }
+                if (p == null || !p.Spawned || p.Dead || !Valid(s)) { seats.Remove(p); continue; }
                 if (p.pather != null && p.pather.Moving) p.pather.StopDead();
                 Place(p, s);
             }
@@ -111,7 +134,7 @@ namespace MemorialDirector
             if (seats.Count == 0 && raised.Count == 0) return;
             var p = drawPawn(__instance);
             if (p == null) return;
-            if (seats.TryGetValue(p, out var s) && s.prop != null && s.prop.Spawned)
+            if (seats.TryGetValue(p, out var s) && Valid(s))
             {
                 var w = SeatPos(s);
                 if (s.ticks > 0)
@@ -120,6 +143,7 @@ namespace MemorialDirector
                     if (t < 1f) w = Vector3.Lerp(s.from, w, t * t * (3f - 2f * t)); else s.ticks = 0;   // 走上座位，不跳
                 }
                 __result.x = w.x; __result.z = w.z;
+                if (s.mount != null) __result.y = s.mount.DrawPos.y + 0.04f;   // 画在马上面
             }
             if (raised.TryGetValue(p, out var h)) __result.z += h;
         }

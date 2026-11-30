@@ -186,6 +186,10 @@ namespace MemorialDirector
                     break;
                 case CommandKind.Alight: Who(); Cell("到", false); break;
                 case CommandKind.Raise: Who(); break;
+                case CommandKind.Mount: Who(); Who("坐骑"); break;
+                case CommandKind.Snow:
+                    if (!SetDressing.TryParseRect(c.Get("区域"), out _)) err("区域 写 \"x1,z1,x2,z2\"。");
+                    break;
                 case CommandKind.Pyre:
                     Cell("到", true);
                     if (c.Has("阶段") && !Building_Pyre.stageAlias.ContainsKey(c.Get("阶段").Trim().ToLowerInvariant()) && !Building_Pyre.stageAlias.ContainsKey(c.Get("阶段").Trim()))
@@ -489,6 +493,27 @@ namespace MemorialDirector
                 {
                     var p = P(); if (p == null) return;
                     Ride.Detach(p, Commands.TryParseCell(c.Get("到"), out var to) ? to : (IntVec3?)null);
+                    break;
+                }
+                case CommandKind.Snow:
+                {
+                    // 一下子铺上积雪（换季跳到冬天时用）；深度 0–1，0 = 化掉
+                    if (!SetDressing.TryParseRect(c.Get("区域"), out var rect)) return;
+                    float depth = Mathf.Clamp01(Float(c, "深度", 0.6f));
+                    foreach (var cell in rect.ClipInsideMap(map).Cells) map.snowGrid.SetDepth(cell, depth);
+                    break;
+                }
+                case CommandKind.Mount:
+                {
+                    var p = P(); if (p == null) return;
+                    Pawn horse;
+                    if (Crowd.IsGroupRef(c.Get("坐骑")))
+                    {
+                        var herd = Crowd.Members(map, Crowd.GroupName(c.Get("坐骑")));
+                        horse = herd.Count > 0 ? herd[Math.Min(Math.Max(c.index, 0), herd.Count - 1)] : null;
+                    }
+                    else horse = P("坐骑");
+                    Ride.MountOn(p, horse);
                     break;
                 }
                 case CommandKind.Raise:

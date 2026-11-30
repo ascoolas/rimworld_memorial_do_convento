@@ -8,7 +8,7 @@ using Verse.AI;
 
 namespace MemorialDirector
 {
-    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise }
+    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow }
 
     /// <summary>
     /// 所有剧本指令：每个指令都有“检查”（开拍前）和“执行”（到点时）两部分。
@@ -68,7 +68,7 @@ namespace MemorialDirector
             { "移动道具", CommandKind.MoveProp },
             { "上道具", CommandKind.Board }, { "上船", CommandKind.Board }, { "上车", CommandKind.Board },
             { "下道具", CommandKind.Alight }, { "下船", CommandKind.Alight }, { "下车", CommandKind.Alight },
-            { "抬高", CommandKind.Raise }, { "高跷", CommandKind.Raise },
+            { "抬高", CommandKind.Raise }, { "骑", CommandKind.Mount }, { "积雪", CommandKind.Snow }, { "骑马", CommandKind.Mount }, { "下马", CommandKind.Alight }, { "高跷", CommandKind.Raise },
         };
 
         static readonly Dictionary<string, string> prosthetics = new Dictionary<string, string>
@@ -84,7 +84,7 @@ namespace MemorialDirector
             { CommandKind.Camera, new[] { "对准", "缩放", "用时" } },
             { CommandKind.Follow, new[] { "角色", "缩放", "用时", "偏移", "偏移到" } },
             { CommandKind.Unfollow, new string[0] },
-            { CommandKind.Walk, new[] { "角色", "到", "步态", "面向", "到达", "速度", "范围" } },
+            { CommandKind.Walk, new[] { "角色", "到", "偏移", "步态", "面向", "到达", "速度", "范围" } },
             { CommandKind.Face, new[] { "角色", "目标", "范围" } },
             { CommandKind.Weather, new[] { "类型", "渐变" } },
             { CommandKind.Hour, new[] { "小时" } },
@@ -97,7 +97,7 @@ namespace MemorialDirector
             { CommandKind.Plant, new[] { "区域", "植物", "密度", "种子" } },
             { CommandKind.Season, new[] { "季节" } },
             { CommandKind.Anchor, new[] { "名", "到", "删除" } },
-            { CommandKind.Crowd, new[] { "组", "模板", "数量", "密度", "追加", "空出", "区域", "面向", "种子", "间距" } },
+            { CommandKind.Crowd, new[] { "组", "模板", "动物", "数量", "密度", "追加", "空出", "区域", "面向", "种子", "间距" } },
             { CommandKind.Dismiss, new[] { "组" } },
             { CommandKind.Wander, new[] { "角色", "区域", "用时", "种子", "步态" } },
             { CommandKind.Pose, new[] { "角色", "类型", "面向", "范围" } },
@@ -130,6 +130,8 @@ namespace MemorialDirector
             { CommandKind.Board, new[] { "角色", "道具", "到", "座位", "面向", "用时", "范围" } },
             { CommandKind.Alight, new[] { "角色", "到", "范围" } },
             { CommandKind.Raise, new[] { "角色", "高度", "高跷", "范围" } },
+            { CommandKind.Mount, new[] { "角色", "坐骑", "范围" } },
+            { CommandKind.Snow, new[] { "区域", "深度" } },
         };
 
         /// <summary>当前检查/执行用的地图（坐标里写锚点名时用）。</summary>
@@ -207,8 +209,12 @@ namespace MemorialDirector
 
                 case CommandKind.Walk:
                     RequirePawn(c, "角色", map, Err);
-                    if (!c.Has("到")) { Err("缺少 到=\"x,z\"（或 到=\"某个角色\"）。"); break; }
-                    if (TryParseCell(c.Get("到"), out var cell))
+                    if (c.Has("偏移") && !c.Has("到"))
+                    {
+                        if (!TryParseFloatPair(c.Get("偏移"), out _, out _)) Err("偏移 写 \"dx,dz\"：每个人从自己的位置走这么多格（整队前进、四散逃跑）。");
+                    }
+                    else if (!c.Has("到")) { Err("缺少 到=\"x,z\"（或 到=\"某个角色\"，或 偏移=\"dx,dz\"）。"); break; }
+                    else if (TryParseCell(c.Get("到"), out var cell))
                     {
                         if (!cell.InBounds(map)) Err($"坐标 {c.Get("到")} 在地图外。地图大小是 {map.Size.x}×{map.Size.z}。");
                         else if (!cell.Standable(map)) Err($"坐标 {c.Get("到")} 站不了人（有墙、树或其它障碍）。");
@@ -476,7 +482,14 @@ namespace MemorialDirector
 
             IntVec3 dest;
             var toText = c.Get("到");
-            if (!TryParseCell(toText, out dest))
+            if (toText == null && TryParseFloatPair(c.Get("偏移"), out var odx, out var odz))
+            {
+                // 相对自己走：找离目标最近的能站的格子
+                dest = (p.Position + new IntVec3(Mathf.RoundToInt(odx), 0, Mathf.RoundToInt(odz))).ClampInsideMap(map);
+                if (!dest.Standable(map)) CellFinder.TryFindRandomCellNear(dest, map, 3, x => x.Standable(map), out dest);
+                if (!dest.IsValid) return;
+            }
+            else if (!TryParseCell(toText, out dest))
             {
                 // 走到另一个角色身边，并面向他/她
                 var other = FindPawn(toText, map, out _);

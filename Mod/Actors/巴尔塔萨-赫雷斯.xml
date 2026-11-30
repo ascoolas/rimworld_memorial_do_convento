@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- 赫雷斯负伤前（S05）：双手完整，其余同 巴尔塔萨。 -->
+<演员 名="巴尔塔萨" 姓="马特乌斯" 昵称="巴尔塔萨" 性别="男" 年龄="26" 种子="1711" 童年="MD_Child_MafraFarmBoy" 成年="MD_Adult_VeteranInfantry">
+  <外貌 体型="Male" 头型="Male_NarrowNormal" 发型="VHE_Dean" 发色="0.09,0.09,0.09" 肤色="0.76,0.58,0.43" 胡子="Full" />
+  <服装 物品="Apparel_Pants" 材料="Cloth" 颜色="0.33,0.28,0.22" />
+  <服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="0.72,0.67,0.56" />
+  <服装 物品="Apparel_Duster" 材料="Cloth" 颜色="0.21,0.26,0.4" />
+</演员>

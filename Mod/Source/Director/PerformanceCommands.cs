@@ -30,7 +30,8 @@ namespace MemorialDirector
                 {
                     if (!c.Has("组")) err("缺少 组（这群人的名字，之后用 角色=\"组:名字\" 指挥他们）。");
                     var t = CrowdTemplate.Find(c.Get("模板"));
-                    if (t == null) err($"找不到群演模板“{c.Get("模板")}”。现有模板：{CrowdTemplate.Names}（在 Mod/Crowds 文件夹里）。");
+                    if (c.Has("动物")) { if (Crowd.AnimalDef(c.Get("动物")) == null) err($"找不到动物“{c.Get("动物")}”（写 马，或动物的英文 defName，如 Horse）。"); }
+                    else if (t == null) err($"找不到群演模板“{c.Get("模板")}”。现有模板：{CrowdTemplate.Names}（在 Mod/Crowds 文件夹里）。");
                     else foreach (var e in t.Check()) err(e);
                     if (c.Has("密度"))
                     {
@@ -145,7 +146,15 @@ namespace MemorialDirector
                 case CommandKind.Crowd:
                 {
                     var t = CrowdTemplate.Find(c.Get("模板"));
-                    if (t == null || !SetDressing.TryParseRect(c.Get("区域"), out var rect)) return;
+                    if (!SetDressing.TryParseRect(c.Get("区域"), out var rect)) return;
+                    if (c.Has("动物"))
+                    {
+                        Rot4 af = Rot4.Invalid; if (c.Has("面向")) Commands.TryDirection(c.Get("面向"), out af);
+                        Crowd.SpawnAnimals(map, c.Get("组"), Crowd.AnimalDef(c.Get("动物")), int.TryParse(c.Get("数量") ?? "", out var an) ? an : 1, rect,
+                            int.TryParse(c.Get("种子") ?? "", out var asd) ? asd : c.Get("组").GetHashCode(), af, 1.5f, Commands.IsYesPublic(c.Get("追加")));
+                        break;
+                    }
+                    if (t == null) return;
                     int seed = int.TryParse(c.Get("种子") ?? "", out var s) ? s : c.Get("组").GetHashCode();
                     bool dense = c.Has("密度");
                     float spacing = float.TryParse(c.Get("间距") ?? "", NumberStyles.Float, CultureInfo.InvariantCulture, out var sp) ? sp : (dense ? 0f : 1f);

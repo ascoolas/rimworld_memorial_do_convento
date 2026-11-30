@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：1710 年西班牙（波旁）步兵（S05 赫雷斯）。白色军服外套；三角帽暂用牛仔帽代替。 -->
+<群演模板 名="西军" 男性比例="100" 年龄="18-40">
+  <男装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_CollarShirt" 材料="Cloth"/><服装 物品="Apparel_Duster" 材料="Cloth"/><服装 物品="Apparel_CowboyHat" 材料="Cloth"/></套>
+  </男装>
+  <配色>#D8D4C8 #E2DED2 #CCC8BA</配色>
+  <发色>#1A1612 #2B1E16 #3B2A1E #4A3626</发色>
+  <肤色>#B9875F #A87650 #C89A74 #D2A884</肤色>
+</群演模板>

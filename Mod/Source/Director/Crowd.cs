@@ -184,6 +184,38 @@ namespace MemorialDirector
             }
         }
 
+        /// <summary>动物群演（战马、拉车的马）：玩家阵营、驯服，归到组里，可以 走/面向/骑。</summary>
+        public static void SpawnAnimals(Map map, string group, ThingDef race, int count, CellRect rect, int seed, Rot4 face, float spacing, bool append = false)
+        {
+            var stage = Stage.Instance;
+            if (append) { } else Dismiss(map, group);
+            var kind = DefDatabase<PawnKindDef>.AllDefs.FirstOrDefault(k => k.race == race);
+            if (kind == null) { Log.Warning("[导演] 找不到动物 " + race?.defName); return; }
+            var cells = PickCells(map, rect, count, seed, spacing);
+            Rand.PushState(seed);
+            try
+            {
+                foreach (var cell in cells)
+                {
+                    var p = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, Faction.OfPlayer, PawnGenerationContext.NonPlayer, fixedBiologicalAge: 5f, fixedGender: Gender.Male));
+                    GenSpawn.Spawn(p, cell, map, face.IsValid ? face : Rot4.South);
+                    stage?.SetGroup(p, group);
+                    if (stage != null && face.IsValid) stage.GetState(p).faceDir = face;
+                    Stage.TryStartHold(p);
+                }
+            }
+            finally { Rand.PopState(); }
+        }
+
+        public static ThingDef AnimalDef(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return null;
+            name = name.Trim();
+            if (name == "马" || name == "战马") name = "Horse";
+            var d = DefDatabase<ThingDef>.GetNamedSilentFail(name);
+            return d != null && d.race != null && d.race.Animal ? d : null;
+        }
+
         public static void Dismiss(Map map, string group)
         {
             var stage = Stage.Instance;
