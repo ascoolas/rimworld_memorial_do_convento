@@ -15,6 +15,7 @@ MADDER = ('#5E2A22', '#8A3B2E', '#A8584A'); COPPER = ('#5A3418', '#8A5428', '#C0
 BLOOD = ('#4A0E0E', '#8A1E1E', '#B83A32'); BONE = '#E6DCC8'
 
 # ---------- 1. 背袋 Alforge ----------
+# 注意：2026-12-01 起背袋贴图由 gen_alforge_v2.py 生成（小号素色斜挎包）。重跑本文件后要再跑一次 gen_alforge_v2.py。
 def pouch(c, box, full, show_leather):
     x0, y0, x1, y1 = box
     if full:

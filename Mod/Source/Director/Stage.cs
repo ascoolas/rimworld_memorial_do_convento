@@ -192,6 +192,7 @@ namespace MemorialDirector
             Effects.Clear();
             Drag.Clear();
             Ride.Clear();
+            Held.Clear();
             runner = new ScriptRunner(script, map, this);
             if (S.hideOverlays) Find.Selector.ClearSelection(); // 选择框和选中信息栏都不出现在画面里
             if (S.autoScreenshotMode) SetScreenshotMode(true);
@@ -249,6 +250,7 @@ namespace MemorialDirector
             Effects.Tick();
             Drag.Tick();
             Ride.Tick();
+            Held.Tick();
             if (S.holdActors) KeepActorsInLine();
             if (S.freezeNeeds && Find.TickManager.TicksGame % 60 == 0) FreezeNeeds();
             if (actors.Count > 0)

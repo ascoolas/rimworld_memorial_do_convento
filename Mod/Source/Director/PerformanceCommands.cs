@@ -62,6 +62,7 @@ namespace MemorialDirector
                     RequireWho(c, map, err);
                     if (!Performance.poseNames.ContainsKey(c.Get("类型") ?? "")) err($"类型 可以写：{string.Join("、", Performance.poseNames.Keys)}。");
                     if (c.Has("面向") && !Commands.TryDirection(c.Get("面向"), out _)) err($"面向 只能写 {Commands.DirectionNames}。");
+                    if (c.Has("偏移") && !Commands.TryParseFloatPair(c.Get("偏移"), out _, out _)) err("偏移 写 \"dx,dz\"（格，可带小数），把人画得挪开一点，例如从车底露出头。");
                     break;
 
                 case CommandKind.Bubble:
@@ -86,7 +87,7 @@ namespace MemorialDirector
                     if (def == null) err($"找不到物品“{c.Get("物品")}”（要写英文 defName，例如 Campfire、TorchLamp、Stool）。");
                     if (!c.Has("到") || !Commands.TryParseCell(c.Get("到"), out var at)) err("放置的 到 要写坐标 x,z 或锚点名。");
                     else if (!at.InBounds(map)) err($"坐标 {c.Get("到")} 在地图外。");
-                    if (c.Has("材料") && DefDatabase<ThingDef>.GetNamedSilentFail(c.Get("材料")) == null) err($"找不到材料 {c.Get("材料")}。");
+                    if (c.Has("材料") && ActorFactory.PickDef(c.Get("材料")) == null) err($"找不到材料 {c.Get("材料")}。");
                     if (c.Has("面向") && !Commands.TryDirection(c.Get("面向"), out _)) err($"面向 只能写 {Commands.DirectionNames}。");
                     break;
                 }
@@ -201,6 +202,7 @@ namespace MemorialDirector
                     var st = stage.GetState(p);
                     if (c.Has("面向") && Commands.TryDirection(c.Get("面向"), out var rot)) { st.ClearFacing(); st.faceDir = rot; p.Rotation = rot; }
                     Performance.SetPose(p, st, c.Get("类型"));
+                    if (c.Has("偏移") && Commands.TryParseFloatPair(c.Get("偏移"), out var px, out var pz)) st.poseOffset += new Vector3(px, 0f, pz);
                     break;
                 }
 
@@ -233,7 +235,17 @@ namespace MemorialDirector
                 {
                     var def = DefDatabase<ThingDef>.GetNamedSilentFail(c.Get("物品"));
                     if (def == null || !Commands.TryParseCell(c.Get("到"), out var at)) return;
-                    ThingDef stuff = def.MadeFromStuff ? (DefDatabase<ThingDef>.GetNamedSilentFail(c.Get("材料") ?? "") ?? GenStuff.DefaultStuffFor(def)) : null;
+                    ThingDef stuff = null;
+                    if (def.MadeFromStuff)
+                    {
+                        // 材料可写 A|B：第一个能用来做这件东西的生效
+                        foreach (var sn in (c.Get("材料") ?? "").Split('|'))
+                        {
+                            var sd = DefDatabase<ThingDef>.GetNamedSilentFail(sn.Trim());
+                            if (sd != null && sd.stuffProps != null && def.stuffCategories != null && sd.stuffProps.categories.Any(cat => def.stuffCategories.Contains(cat))) { stuff = sd; break; }
+                        }
+                        stuff = stuff ?? GenStuff.DefaultStuffFor(def);
+                    }
                     if (def.race != null)
                     {
                         // 动物（猪、马……）：按种子生成，每次一样；尸体="是" 直接放一具尸体

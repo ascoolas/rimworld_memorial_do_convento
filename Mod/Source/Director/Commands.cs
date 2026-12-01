@@ -100,7 +100,7 @@ namespace MemorialDirector
             { CommandKind.Crowd, new[] { "组", "模板", "动物", "数量", "密度", "追加", "空出", "区域", "面向", "种子", "间距" } },
             { CommandKind.Dismiss, new[] { "组" } },
             { CommandKind.Wander, new[] { "角色", "区域", "用时", "种子", "步态" } },
-            { CommandKind.Pose, new[] { "角色", "类型", "面向", "范围" } },
+            { CommandKind.Pose, new[] { "角色", "类型", "面向", "偏移", "范围" } },
             { CommandKind.Bubble, new[] { "角色", "类型", "对象", "范围" } },
             { CommandKind.Anim, new[] { "角色", "类型", "用时", "方向", "目标", "距离", "范围" } },
             { CommandKind.Place, new[] { "物品", "到", "面向", "材料", "燃料", "数量", "尸体", "种子", "颜色" } },
@@ -437,6 +437,13 @@ namespace MemorialDirector
                     var rot = c.Has("面向") ? directions[c.Get("面向")] : Rot4.South;
                     // 有演员卡就按卡登场（同一角色的其他年龄版本会先下场）；没有卡就瞬移地图上已有的人
                     var card = ActorLibrary.Find(c.Get("角色"));
+                    // 上一条拍完留下的这个人的尸体先收走（否则重拍会多出一具）
+                    for (int guard = 0; guard < 10; guard++)
+                    {
+                        var old = ActionCommands.FindCorpse(map, c.Get("角色"));
+                        if (old == null) break;
+                        old.Destroy(DestroyMode.Vanish);
+                    }
                     Pawn p = card != null ? ActorFactory.Place(card, map, at, rot) : FindPawnRaw(c.Get("角色"), map, out _);
                     if (p == null) return;
                     if (card == null) ActorFactory.Teleport(p, at, rot);

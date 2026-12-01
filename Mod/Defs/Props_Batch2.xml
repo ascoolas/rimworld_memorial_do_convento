@@ -135,14 +135,14 @@
   <ThingDef ParentName="MD_AlforgeBase">
     <defName>MD_Alforge_Cheio</defName>
     <label>背袋（满）</label>
-    <description>斜挎在左肩的粗布背袋，装着铁钩和长钉。</description>
+    <description>小号素色斜挎包，挎在左肩，装着铁钩和长钉。</description>
     <graphicData><texPath>MemorialDirector/Apparel/Alforge/Alforge_Cheio_south</texPath></graphicData>
     <apparel><wornGraphicPath>MemorialDirector/Apparel/Alforge/Alforge_Cheio</wornGraphicPath></apparel>
   </ThingDef>
   <ThingDef ParentName="MD_AlforgeBase">
     <defName>MD_Alforge_Vazio</defName>
     <label>背袋（空）</label>
-    <description>斜挎在左肩的粗布背袋，瘪的。</description>
+    <description>小号素色斜挎包，瘪的。</description>
     <graphicData><texPath>MemorialDirector/Apparel/Alforge/Alforge_Vazio_south</texPath></graphicData>
     <apparel><wornGraphicPath>MemorialDirector/Apparel/Alforge/Alforge_Vazio</wornGraphicPath></apparel>
   </ThingDef>

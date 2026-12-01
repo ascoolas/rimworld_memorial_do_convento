@@ -221,16 +221,19 @@ namespace MemorialDirector
                     if (item == null) return;
                     p.carryTracker.DestroyCarriedThing();
                     p.carryTracker.innerContainer.TryAdd(item);
+                    Held.Set(p, item);
                     break;
                 }
                 case CommandKind.Give:
                 {
                     var a = P(); var b = P("对象");
                     if (a == null || b == null) return;
+                    Held.Recover(a);
                     var t = a.carryTracker.CarriedThing;
                     if (t == null) return;
                     b.carryTracker.DestroyCarriedThing();
                     a.carryTracker.innerContainer.TryTransferToContainer(t, b.carryTracker.innerContainer, t.stackCount);
+                    Held.Forget(a); Held.Set(b, t);
                     var st = stage.GetState(a);
                     a.rotationTracker.FaceCell(b.Position);
                     Performance.StartAnim(a, st, "伸手", 0f, Rot4.Invalid);
@@ -239,6 +242,8 @@ namespace MemorialDirector
                 case CommandKind.Stow:
                 {
                     var p = P(); if (p == null) return;
+                    Held.Recover(p);
+                    Held.Forget(p);
                     var had = p.carryTracker.CarriedThing;
                     if (had != null && IsIronPiece(had.def)) SwapBag(p, "MD_Alforge_Vazio", "MD_Alforge_Cheio");
                     p.carryTracker.DestroyCarriedThing();
@@ -246,7 +251,9 @@ namespace MemorialDirector
                 }
                 case CommandKind.Drop:
                 {
-                    var p = P(); if (p == null || p.carryTracker.CarriedThing == null) return;
+                    var p = P(); if (p == null) return;
+                    Held.Recover(p); Held.Forget(p);
+                    if (p.carryTracker.CarriedThing == null) return;
                     var at = c.Has("到") && Commands.TryParseCell(c.Get("到"), out var cell) ? cell : p.Position;
                     if (p.carryTracker.TryDropCarriedThing(at, ThingPlaceMode.Near, out var dropped) && dropped != null)
                     {
@@ -680,6 +687,39 @@ namespace MemorialDirector
         {
             if (visual.Count == 0 || !(__instance is Corpse c)) return;
             if (visual.TryGetValue(c, out var v)) { __result.x = v.x; __result.z = v.z; }
+        }
+    }
+
+    /// <summary>
+    /// 剧本让人拿着的东西：游戏换工作（走路、待命、坐下）时偶尔会把手里的东西放到地上。
+    /// 这里记住每个人拿着什么，掉到地上就立刻捡回手里；收起/给/放下时才真正放手。
+    /// </summary>
+    public static class Held
+    {
+        static readonly Dictionary<Pawn, Thing> held = new Dictionary<Pawn, Thing>();
+        public static void Set(Pawn p, Thing t) { if (p != null && t != null) held[p] = t; }
+        public static void Forget(Pawn p) { if (p != null) held.Remove(p); }
+        public static void Clear() => held.Clear();
+
+        /// <summary>手里的东西掉到地上了：捡回来。</summary>
+        public static void Recover(Pawn p)
+        {
+            if (p == null || !held.TryGetValue(p, out var t)) return;
+            if (t == null || t.Destroyed) { held.Remove(p); return; }
+            if (p.carryTracker.CarriedThing == t) return;
+            if (t.Spawned && p.Spawned)
+            {
+                t.DeSpawn();
+                p.carryTracker.DestroyCarriedThing();
+                p.carryTracker.innerContainer.TryAdd(t);
+            }
+            else if (!t.Spawned && t.ParentHolder != p.carryTracker) held.Remove(p);   // 已经到别处（吃掉、给了人）
+        }
+
+        public static void Tick()
+        {
+            if (held.Count == 0) return;
+            foreach (var p in held.Keys.ToList()) Recover(p);
         }
     }
 }

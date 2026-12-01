@@ -42,6 +42,8 @@ namespace MemorialDirector
             { "松树", "Plant_TreePine" },
             { "杨树", "Plant_TreePoplar" },
             { "橄榄树", "Plant_TreeOlive" },
+            { "玫瑰", "Plant_Rose" }, { "萱草", "Plant_Daylily" }, { "柏树", "Plant_TreeCypress" },
+            { "桦树", "Plant_TreeBirch" }, { "玉米", "Plant_Corn" }, { "庄稼", "Plant_Corn" },
         };
 
         static readonly Dictionary<string, Season> seasons = new Dictionary<string, Season>

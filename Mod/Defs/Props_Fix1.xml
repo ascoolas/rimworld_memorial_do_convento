@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 看不见的月光 / 晨光光源（夜景太黑时补光）：<放置 物品="MD_Luar" 到="…"/>。
+       MD_Luar 冷白月光半径 12；MD_Luar_Fraco 半径 7 较暗；MD_Aurora 黎明前的淡蓝光，半径 14。 -->
+  <ThingDef Name="MD_LuarBase" ParentName="MD_LayeredPropBase" Abstract="True">
+    <graphicData><texPath>MemorialDirector/Props/Luar</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <selectable>true</selectable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers /></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LuarBase">
+    <defName>MD_Luar</defName>
+    <label>月光（片场补光）</label>
+    <description>看不见的冷白光源。</description>
+    <comps><li Class="CompProperties_Glower"><glowRadius>12</glowRadius><glowColor>(150,170,230,0)</glowColor></li></comps>
+  </ThingDef>
+  <ThingDef ParentName="MD_LuarBase">
+    <defName>MD_Luar_Fraco</defName>
+    <label>弱月光（片场补光）</label>
+    <description>看不见的冷白光源，较暗。</description>
+    <comps><li Class="CompProperties_Glower"><glowRadius>7</glowRadius><glowColor>(110,125,175,0)</glowColor></li></comps>
+  </ThingDef>
+  <ThingDef ParentName="MD_LuarBase">
+    <defName>MD_Aurora</defName>
+    <label>晨光（片场补光）</label>
+    <description>看不见的淡蓝晨光光源。</description>
+    <comps><li Class="CompProperties_Glower"><glowRadius>14</glowRadius><glowColor>(170,185,220,0)</glowColor></li></comps>
+  </ThingDef>
+</Defs>
