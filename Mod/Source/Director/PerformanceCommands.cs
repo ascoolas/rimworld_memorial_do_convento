@@ -83,8 +83,8 @@ namespace MemorialDirector
 
                 case CommandKind.Place:
                 {
-                    var def = DefDatabase<ThingDef>.GetNamedSilentFail(c.Get("物品") ?? "");
-                    if (def == null) err($"找不到物品“{c.Get("物品")}”（要写英文 defName，例如 Campfire、TorchLamp、Stool）。");
+                    var def = ActorFactory.PickDef(c.Get("物品"));
+                    if (def == null) err($"找不到物品“{c.Get("物品")}”（要写英文 defName，例如 Campfire、TorchLamp、Stool；可写 A|B，第一个存在的生效）。");
                     if (!c.Has("到") || !Commands.TryParseCell(c.Get("到"), out var at)) err("放置的 到 要写坐标 x,z 或锚点名。");
                     else if (!at.InBounds(map)) err($"坐标 {c.Get("到")} 在地图外。");
                     if (c.Has("材料") && ActorFactory.PickDef(c.Get("材料")) == null) err($"找不到材料 {c.Get("材料")}。");
@@ -233,7 +233,7 @@ namespace MemorialDirector
 
                 case CommandKind.Place:
                 {
-                    var def = DefDatabase<ThingDef>.GetNamedSilentFail(c.Get("物品"));
+                    var def = ActorFactory.PickDef(c.Get("物品"));
                     if (def == null || !Commands.TryParseCell(c.Get("到"), out var at)) return;
                     ThingDef stuff = null;
                     if (def.MadeFromStuff)
