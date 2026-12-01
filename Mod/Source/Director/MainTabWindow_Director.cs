@@ -120,7 +120,7 @@ namespace MemorialDirector
                     : Recorder.ShotIdOf(script) is string id
                         ? $"自动录制：开拍后录成 {id}_t{Recorder.NextTake(id)}，存到 {Recorder.RawDirFor(id)}。"
                         : "自动录制：认不出镜头号，这个剧本不录。";
-                Find.WindowStack.Add(new Dialog_MessageBox(
+                Find.WindowStack.Add(new Dialog_Report(
                     $"“{script.name}”检查通过。\n\n共 {script.cues.Count} 条指令，时长 {script.Duration}。\n\n{rec}"));
             }
             else
@@ -131,10 +131,13 @@ namespace MemorialDirector
 
         static void ShowErrors(Script script, List<string> errors)
         {
-            var shown = errors.Take(25).ToList();
-            var text = $"“{script.name}”有 {errors.Count} 个问题：\n\n" + string.Join("\n\n", shown);
-            if (errors.Count > shown.Count) text += $"\n\n……还有 {errors.Count - shown.Count} 个问题没有显示。";
-            Find.WindowStack.Add(new Dialog_MessageBox(text));
+            var head = $"“{script.name}”有 {errors.Count} 个问题：\n\n";
+            var shown = errors.Take(60).ToList();
+            var text = head + string.Join("\n\n", shown);
+            if (errors.Count > shown.Count) text += $"\n\n……还有 {errors.Count - shown.Count} 个问题没有显示（点“复制”会复制全部）。";
+            var file = System.IO.Path.GetFileName(S.lastScript ?? "");
+            var copy = $"[检查剧本] {file}\n" + head + string.Join("\n\n", errors);
+            Find.WindowStack.Add(new Dialog_Report(text, copy));
         }
 
         public static void StartScript(string path)

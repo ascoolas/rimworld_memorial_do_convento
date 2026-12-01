@@ -64,7 +64,7 @@ namespace MemorialDirector
                 if (problems.Count > 0) TooltipHandler.TipRegion(r, string.Join("\n", problems));
                 if (Widgets.ButtonText(new Rect(r.xMax - 210f, r.y + 2f, 100f, 28f), "放到地图上")) BeginPlace(c);
                 if (Widgets.ButtonText(new Rect(r.xMax - 104f, r.y + 2f, 100f, 28f), "查看问题", active: problems.Count > 0) && problems.Count > 0)
-                    Find.WindowStack.Add(new Dialog_MessageBox(string.Join("\n\n", problems)));
+                    Find.WindowStack.Add(new Dialog_Report(string.Join("\n\n", problems)));
             }
             Widgets.EndScrollView();
             l.End();
