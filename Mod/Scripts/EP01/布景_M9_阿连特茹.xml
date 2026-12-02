@@ -715,7 +715,7 @@
   <地形 区域="8,45,59,49" 类型="Gravel"/>
   <地形 区域="8,46,59,48" 类型="PackedDirt"/>
   <地形 区域="35,53,45,59" 类型="WoodPlankFloor"/>
-  <地形 区域="35,53,37,54" 类型="CarpetDark"/>
+  <地形 区域="35,53,37,54" 类型="CarpetDark|CarpetRed"/>
   <地形 区域="16,61,28,73" 类型="WoodPlankFloor"/>
   <地形 区域="22,50,23,59" 类型="PackedDirt"/>
   <地形 区域="9,53,13,57" 类型="WoodPlankFloor"/>
