@@ -57,10 +57,12 @@ class Canvas:
         x0, y0, x1, y1 = box
         self.erase([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
 
-    def finish(self, outline=3, rotate=0, path=None):
+    def finish(self, outline=3, rotate=0, path=None, shade=0):
         img = self.img
         if rotate:
             img = img.rotate(rotate, resample=Image.BICUBIC, expand=False)
+        if shade:
+            img = add_shade(img, shade)
         if outline:
             a = img.getchannel('A').point(lambda v: 255 if v > 100 else 0)
             k = outline * SS * 2 + 1
@@ -91,3 +93,21 @@ def stripes_h(c, box, colors, width, gap, start=0):
 def rot(pts, ang_deg, cx, cy):
     a = math.radians(ang_deg)
     return [(cx + (x - cx) * math.cos(a) - (y - cy) * math.sin(a), cy + (x - cx) * math.sin(a) + (y - cy) * math.cos(a)) for x, y in pts]
+
+
+def add_shade(img, px=8, dark=0.30, light=0.14):
+    """立体感：光从左上来——形状靠右下的一圈压暗，靠左上的一圈提亮（旋转之后再做，光向不变）。px 是最终像素宽度。"""
+    a = img.getchannel('A').point(lambda v: 255 if v > 100 else 0)
+    k = px * SS
+    shifted_br = ImageChops.offset(a, -k, -k)        # 形状往左上挪：没被盖住的是右下边缘
+    shifted_tl = ImageChops.offset(a, k // 2, k // 2)
+    edge_br = ImageChops.subtract(a, shifted_br).filter(ImageFilter.GaussianBlur(k / 3))
+    edge_tl = ImageChops.subtract(a, shifted_tl).filter(ImageFilter.GaussianBlur(k / 4))
+    edge_br = ImageChops.multiply(edge_br, a); edge_tl = ImageChops.multiply(edge_tl, a)
+    rgb = img.convert('RGB')
+    darker = Image.eval(rgb, lambda v: int(v * (1 - dark)))
+    lighter = Image.eval(rgb, lambda v: int(v + (255 - v) * light))
+    rgb = Image.composite(darker, rgb, edge_br)
+    rgb = Image.composite(lighter, rgb, edge_tl.point(lambda v: v // 2))
+    out = rgb.convert('RGBA'); out.putalpha(img.getchannel('A'))
+    return out

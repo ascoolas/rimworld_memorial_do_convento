@@ -261,7 +261,7 @@ namespace MemorialDirector
                         Commands.TryDirection(c.Get("面向"), out var arot);
                         GenSpawn.Spawn(animal, at, map, c.Has("面向") ? arot : Rot4.South);
                         if (Commands.IsYesPublic(c.Get("尸体"))) animal.Kill(null);
-                        else if (Commands.IsYesPublic(c.Get("拴住"))) Stage.Instance?.Tether(animal);
+                        else if (Commands.IsYesPublic(c.Get("拴住")) || Commands.IsYesPublic(c.Get("睡觉"))) Stage.Instance?.Tether(animal, Commands.IsYesPublic(c.Get("睡觉")));
                         break;
                     }
                     int count = int.TryParse(c.Get("数量") ?? "", out var cnt) ? Mathf.Max(1, cnt) : 1;

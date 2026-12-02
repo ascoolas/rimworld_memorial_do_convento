@@ -1,0 +1,98 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using Verse;
+using Verse.AI;
+
+namespace MemorialDirector
+{
+    /// <summary>
+    /// 开拍后的“闲人”：本条剧本没有点名的人（不在 角色/对象/目标… 里，也不在剧本用到的群演组里），
+    /// 不再“听候导演安排”僵在原地，而是在自己站的地方附近（5 格内）慢慢溜达、停下、看看四周，像殖民者无事可做时那样。
+    /// 不干活、不吃饭、不碰布景（只走路和站着）。拍完、停下或读档后又回到待命。
+    /// </summary>
+    public static class Extras
+    {
+        static readonly string[] castKeys = { "角色", "对象", "目标", "坐骑", "尸体", "来自", "面向", "到", "去", "对准" };
+        static HashSet<string> castNames;          // null = 没在拍
+        static HashSet<string> castGroups;
+        static readonly Dictionary<Pawn, bool> cache = new Dictionary<Pawn, bool>();
+        static readonly Dictionary<Pawn, IntVec3> home = new Dictionary<Pawn, IntVec3>();
+
+        public static bool Active => castNames != null;
+
+        public static void Begin(Script script)
+        {
+            castNames = new HashSet<string>(); castGroups = new HashSet<string>();
+            cache.Clear(); home.Clear();
+            foreach (var c in script.cues)
+            {
+                if (c.kind == CommandKind.Crowd && c.Has("组")) castGroups.Add(c.Get("组"));
+                foreach (var k in castKeys)
+                {
+                    var v = c.Get(k);
+                    if (string.IsNullOrEmpty(v)) continue;
+                    foreach (var part in v.Split('|', '、'))
+                    {
+                        var n = part.Trim();
+                        if (n.Length == 0) continue;
+                        if (Crowd.IsGroupRef(n)) castGroups.Add(Crowd.GroupName(n));
+                        else castNames.Add(n);
+                    }
+                }
+            }
+        }
+
+        public static void End() { castNames = null; castGroups = null; cache.Clear(); home.Clear(); }
+
+        /// <summary>开拍中、而且这个人没被剧本点名。</summary>
+        public static bool IsExtra(Pawn p)
+        {
+            if (castNames == null || p == null) return false;
+            if (cache.TryGetValue(p, out var v)) return v;
+            var stage = Stage.Instance;
+            bool cast = false;
+            var g = stage?.GroupOf(p);
+            if (g != null && castGroups.Contains(g)) cast = true;
+            else
+            {
+                var card = stage?.CardOf(p);
+                foreach (var n in castNames)
+                    if (n == p.ThingID || (card != null && string.Equals(card, n, StringComparison.OrdinalIgnoreCase)) || Commands.NameMatchesPublic(p, n)) { cast = true; break; }
+            }
+            cache[p] = !cast;
+            return !cast;
+        }
+
+        /// <summary>给闲人找下一件事：在附近走几步，或原地站一会儿。</summary>
+        public static Job NextJob(Pawn p)
+        {
+            if (!home.TryGetValue(p, out var h)) { h = p.Position; home[p] = h; }
+            var map = p.Map;
+            var rnd = new System.Random(p.thingIDNumber * 7919 + Find.TickManager.TicksGame);
+            if (rnd.NextDouble() < 0.55)
+            {
+                for (int i = 0; i < 12; i++)
+                {
+                    var c = h + new IntVec3(rnd.Next(-5, 6), 0, rnd.Next(-5, 6));
+                    if (c == p.Position || !c.InBounds(map) || !c.Standable(map) || c.GetFirstPawn(map) != null) continue;
+                    if (!p.CanReach(c, PathEndMode.OnCell, Danger.None)) continue;
+                    var go = JobMaker.MakeJob(JobDefOf.GotoWander, c);
+                    go.locomotionUrgency = LocomotionUrgency.Walk;
+                    return go;
+                }
+            }
+            var wait = JobMaker.MakeJob(JobDefOf.Wait_Wander);
+            wait.expiryInterval = rnd.Next(150, 480);
+            return wait;
+        }
+
+        public static void Start(Pawn p)
+        {
+            var job = NextJob(p);
+            p.jobs.ClearQueuedJobs();
+            p.jobs.StartJob(job, JobCondition.InterruptForced);
+        }
+    }
+}

@@ -157,7 +157,7 @@
       <texPath>MemorialDirector/Props/Carroca_east</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(3,3)</drawSize>
-    </graphicData>
+    <shadowData><volume>(2.40,0.5,1.40)</volume></shadowData></graphicData>
     <size>(3,2)</size>
     <rotatable>false</rotatable>
     <altitudeLayer>PawnUnused</altitudeLayer>

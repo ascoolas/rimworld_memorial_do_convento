@@ -58,13 +58,13 @@
     <defName>MD_Candelabro</defName>
     <label>镀金烛台</label>
     <description>宫廷用的落地三枝镀金烛台。</description>
-    <graphicData><texPath>MemorialDirector/Props/Candelabro/Candelabro_Aceso</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,2)</drawSize><drawOffset>(0,0,0.5)</drawOffset></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Candelabro/Candelabro_Aceso</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,2)</drawSize><drawOffset>(0,0,0.5)</drawOffset><shadowData><volume>(0.80,0.9,0.70)</volume></shadowData></graphicData>
   </ThingDef>
   <ThingDef ParentName="MD_CandelabroBase">
     <defName>MD_Candelabro_Ferro</defName>
     <label>铁烛台</label>
     <description>教堂、修道院和平民屋里用的落地三枝铁烛台。</description>
-    <graphicData><texPath>MemorialDirector/Props/Candelabro/Candelabro_Ferro_Aceso</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,2)</drawSize><drawOffset>(0,0,0.5)</drawOffset></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Candelabro/Candelabro_Ferro_Aceso</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,2)</drawSize><drawOffset>(0,0,0.5)</drawOffset><shadowData><volume>(0.80,0.9,0.70)</volume></shadowData></graphicData>
   </ThingDef>
 
   <!-- ===== A3 圣像：三种姿态，默认大理石白；<放置 物品="MD_Santo_A" 到="…" 颜色="#8A6A4A"/> 着色成彩绘木雕 ===== -->
@@ -114,7 +114,7 @@
     <defName>MD_Andor</defName>
     <label>圣像肩舆（片场）</label>
     <description>镀金木台，四角插花，两根长抬杆。</description>
-    <graphicData><texPath>MemorialDirector/Props/Andor/Andor_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(4,4)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Andor/Andor_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(4,4)</drawSize><shadowData><volume>(2.40,0.5,1.40)</volume></shadowData></graphicData>
     <size>(3,2)</size>
     <rotatable>true</rotatable>
     <modExtensions>
@@ -134,7 +134,7 @@
     <defName>MD_Coche</defName>
     <label>宫廷马车（片场）</label>
     <description>巴洛克宫廷马车，深红车身，镀金线脚。马另外用原版的马。</description>
-    <graphicData><texPath>MemorialDirector/Props/Coche/Coche_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(4,4)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Coche/Coche_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(4,4)</drawSize><shadowData><volume>(2.40,0.7,1.40)</volume></shadowData></graphicData>
     <size>(3,2)</size>
     <rotatable>true</rotatable>
     <modExtensions>

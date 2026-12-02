@@ -48,7 +48,7 @@
     <defName>MD_VelvetChest</defName>
     <label>天鹅绒大木箱</label>
     <description>胡桃木箱，里面是用红天鹅绒包好的模型构件。</description>
-    <graphicData><texPath>MemorialDirector/Props/VelvetChest/VelvetChest_Fechado</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/VelvetChest/VelvetChest_Fechado</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(1.60,0.35,0.70)</volume></shadowData></graphicData>
     <size>(2,1)</size>
     <rotatable>false</rotatable>
     <modExtensions>
@@ -65,7 +65,7 @@
     <defName>MD_CupolaChest</defName>
     <label>穹顶木箱</label>
     <description>拱形盖的大木箱，穹顶单独装在里面。</description>
-    <graphicData><texPath>MemorialDirector/Props/CupolaChest</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/CupolaChest</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(1.60,0.45,1.40)</volume></shadowData></graphicData>
     <size>(2,2)</size>
     <rotatable>false</rotatable>
     <modExtensions>
@@ -89,7 +89,7 @@
     <defName>MD_RoyalBed</defName>
     <label>荷兰御床</label>
     <description>看不出是木头的大床：金线绣花床围，床头华盖。</description>
-    <graphicData><texPath>MemorialDirector/Props/RoyalBed/RoyalBed_Base</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/RoyalBed/RoyalBed_Base</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(2.40,0.5,2.80)</volume></shadowData></graphicData>
     <size>(3,4)</size>
     <rotatable>false</rotatable>
     <modExtensions>
@@ -127,7 +127,7 @@
     <defName>MD_Confessional</defName>
     <label>告解格栅</label>
     <description>带木格栅的屏风，格子透明，两侧各一个跪垫。</description>
-    <graphicData><texPath>MemorialDirector/Props/Confessional</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Confessional</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.80,0.8,1.40)</volume></shadowData></graphicData>
     <size>(1,2)</size>
     <rotatable>false</rotatable>
     <modExtensions>
@@ -144,7 +144,7 @@
     <defName>MD_Genuflexorio</defName>
     <label>跪凳</label>
     <description>深红软垫跪凳，扶手朝北。</description>
-    <graphicData><texPath>MemorialDirector/Props/Genuflexorio</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Genuflexorio</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.80,0.35,0.70)</volume></shadowData></graphicData>
     <size>(1,1)</size>
     <rotatable>false</rotatable>
     <modExtensions>
@@ -162,7 +162,7 @@
     <defName>MD_Bier</defName>
     <label>灵柩台</label>
     <description>黑布覆盖的木台，白十字，四角矮烛台。</description>
-    <graphicData><texPath>MemorialDirector/Props/Bier</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Bier</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.80,0.35,1.40)</volume></shadowData></graphicData>
     <size>(1,2)</size>
     <rotatable>false</rotatable>
     <modExtensions>
@@ -206,7 +206,7 @@
     <defName>MD_StAnthony</defName>
     <label>圣安多尼像</label>
     <description>方济各会褐袍，左臂抱着圣子。</description>
-    <graphicData><texPath>MemorialDirector/Props/StAnthony/StAnthony_Completo</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/StAnthony/StAnthony_Completo</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.80,0.8,0.70)</volume></shadowData></graphicData>
     <size>(1,1)</size>
     <rotatable>false</rotatable>
     <modExtensions>
@@ -425,7 +425,7 @@
     <defName>MD_JesseTree</defName>
     <label>耶西之树</label>
     <description>金色的藤蔓树，花冠里坐着先祖和王室。</description>
-    <graphicData><texPath>MemorialDirector/Props/JesseTree</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/JesseTree</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.80,0.8,0.70)</volume></shadowData></graphicData>
     <size>(1,1)</size>
     <rotatable>false</rotatable>
     <modExtensions>

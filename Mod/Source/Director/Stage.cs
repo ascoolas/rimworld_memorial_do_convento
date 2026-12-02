@@ -86,15 +86,28 @@ namespace MemorialDirector
         // ---------- 拴住的动物（布景里放的鸡猪驴马，随存档保存：ThingID → "x,z"） ----------
 
         Dictionary<string, string> tethers = new Dictionary<string, string>();
-        public void Tether(Pawn p) { if (p != null) { tethers[p.ThingID] = $"{p.Position.x},{p.Position.z}"; HoldTethered(p, p.Position); } }
+        public void Tether(Pawn p, bool sleep = false)
+        {
+            if (p == null) return;
+            tethers[p.ThingID] = $"{p.Position.x},{p.Position.z}" + (sleep ? ",睡" : "");
+            HoldTethered(p, p.Position, sleep, true);
+        }
+        public void Untether(Pawn p)
+        {
+            if (p == null || !tethers.Remove(p.ThingID)) return;
+            p.jobs?.EndCurrentJob(JobCondition.InterruptForced);
+        }
 
-        static void HoldTethered(Pawn p, IntVec3 cell)
+        static void HoldTethered(Pawn p, IntVec3 cell, bool sleep, bool force = false)
         {
             if (p.jobs == null) return;
-            if (p.CurJobDef == JobDefOf.Wait_MaintainPosture && p.Position == cell) return;
+            var want = sleep ? JobDefOf.LayDown : JobDefOf.Wait_MaintainPosture;
+            if (!force && p.CurJobDef == want && p.Position == cell) return;
             p.pather?.StopDead();
             if (p.Position != cell && cell.InBounds(p.Map) && cell.Standable(p.Map)) { p.Position = cell; p.Drawer?.tweener?.ResetTweenedPosToRoot(); }
-            var job = JobMaker.MakeJob(JobDefOf.Wait_MaintainPosture);
+            Job job;
+            if (sleep) { job = JobMaker.MakeJob(JobDefOf.LayDown, cell); job.forceSleep = true; }
+            else job = JobMaker.MakeJob(JobDefOf.Wait_MaintainPosture);
             job.expiryInterval = 999999;
             p.jobs.StartJob(job, JobCondition.InterruptForced);
         }
@@ -108,7 +121,7 @@ namespace MemorialDirector
             {
                 if (p.Dead || !tethers.TryGetValue(p.ThingID, out var at)) continue;
                 var xz = at.Split(',');
-                if (xz.Length == 2 && int.TryParse(xz[0], out var x) && int.TryParse(xz[1], out var z)) HoldTethered(p, new IntVec3(x, 0, z));
+                if (xz.Length >= 2 && int.TryParse(xz[0], out var x) && int.TryParse(xz[1], out var z)) HoldTethered(p, new IntVec3(x, 0, z), xz.Length > 2 && xz[2] == "睡");
             }
         }
 
@@ -138,6 +151,7 @@ namespace MemorialDirector
             if (!p.Spawned || p.Dead || p.Downed || p.InMentalState || p.Drafted) return false;
             if (p.Faction == null || !p.Faction.IsPlayer) return false;
             if (!p.RaceProps.Humanlike && (Instance == null || Instance.GroupOf(p) == null)) return false;   // 动物：只管群演组里的（战马、拉车的马）
+            if (Extras.IsExtra(p)) return false;   // 开拍后没被剧本点名的人：不待命，自己溜达
             return true;
         }
 
@@ -173,6 +187,11 @@ namespace MemorialDirector
                 for (int i = 0; i < pawns.Count; i++)
                 {
                     var p = pawns[i];
+                    if (Extras.IsExtra(p))
+                    {
+                        if (p.CurJobDef == DirectorDefOf.MemorialDirector_Hold && !p.Downed && !p.InMentalState) Extras.Start(p);
+                        continue;
+                    }
                     if (!IsActor(p)) continue;
                     var cur = p.CurJob;
                     if (cur != null)
@@ -225,6 +244,7 @@ namespace MemorialDirector
             Ride.Clear();
             Held.Clear();
             runner = new ScriptRunner(script, map, this);
+            Extras.Begin(script);
             if (S.hideOverlays) Find.Selector.ClearSelection(); // 选择框和选中信息栏都不出现在画面里
             if (S.autoScreenshotMode) SetScreenshotMode(true);
             Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
@@ -241,6 +261,7 @@ namespace MemorialDirector
                 Recorder.Abort();
                 if (runner == null) { camera.Reset(); return; }
             }
+            if (byUser) Extras.End();
             if (runner == null) return;
             var name = runner.script.name;
             runner = null;

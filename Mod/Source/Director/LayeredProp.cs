@@ -248,6 +248,7 @@ namespace MemorialDirector
             return (slots.TryGetValue(slot, out var cur) ? cur : "") == val;
         }
 
+        Graphic_Shadow shadow;
         public override void Print(SectionLayer layer) { }   // 全部实时画
 
         protected override void DrawAt(Vector3 drawLoc, bool flip = false)
@@ -266,6 +267,13 @@ namespace MemorialDirector
                 if (!swingLoop && secs > 16f) swingAmp = 0f;
             }
             var center = DrawPos;
+            // 地上的影子（def 里 graphicData/shadowData）：跟着道具走，淡出时一起消失
+            var sd = def.graphicData?.shadowData;
+            if (sd != null && alpha > 0.5f)
+            {
+                if (shadow == null) shadow = new Graphic_Shadow(sd);
+                shadow.Draw(new Vector3(center.x, AltitudeLayer.Shadows.AltitudeFor(), center.z), facing, this, 0f);
+            }
             float rock = Rock;
             var whole = Quaternion.AngleAxis(facing.AsAngle + tilt + rock, Vector3.up);   // 位置跟着朝向和倾斜转
             foreach (var l in ext.layers)

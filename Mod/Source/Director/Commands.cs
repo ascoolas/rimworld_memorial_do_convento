@@ -8,7 +8,7 @@ using Verse.AI;
 
 namespace MemorialDirector
 {
-    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow }
+    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow, Animals }
 
     /// <summary>
     /// 所有剧本指令：每个指令都有“检查”（开拍前）和“执行”（到点时）两部分。
@@ -68,7 +68,7 @@ namespace MemorialDirector
             { "移动道具", CommandKind.MoveProp },
             { "上道具", CommandKind.Board }, { "上船", CommandKind.Board }, { "上车", CommandKind.Board },
             { "下道具", CommandKind.Alight }, { "下船", CommandKind.Alight }, { "下车", CommandKind.Alight },
-            { "抬高", CommandKind.Raise }, { "骑", CommandKind.Mount }, { "积雪", CommandKind.Snow }, { "骑马", CommandKind.Mount }, { "下马", CommandKind.Alight }, { "高跷", CommandKind.Raise },
+            { "抬高", CommandKind.Raise }, { "骑", CommandKind.Mount }, { "积雪", CommandKind.Snow }, { "动物", CommandKind.Animals }, { "骑马", CommandKind.Mount }, { "下马", CommandKind.Alight }, { "高跷", CommandKind.Raise },
         };
 
         static readonly Dictionary<string, string> prosthetics = new Dictionary<string, string>
@@ -103,7 +103,7 @@ namespace MemorialDirector
             { CommandKind.Pose, new[] { "角色", "类型", "面向", "偏移", "范围" } },
             { CommandKind.Bubble, new[] { "角色", "类型", "对象", "范围" } },
             { CommandKind.Anim, new[] { "角色", "类型", "用时", "方向", "目标", "距离", "范围" } },
-            { CommandKind.Place, new[] { "物品", "到", "面向", "材料", "燃料", "数量", "尸体", "种子", "颜色", "拴住", "种" } },
+            { CommandKind.Place, new[] { "物品", "到", "面向", "材料", "燃料", "数量", "尸体", "种子", "颜色", "拴住", "种", "睡觉" } },
             { CommandKind.FireLight, new[] { "目标", "亮度", "渐变", "火星" } },
             { CommandKind.Ambient, new[] { "亮度", "渐变" } },
             { CommandKind.Hold, new[] { "角色", "物品", "材料", "数量", "范围" } },
@@ -132,6 +132,7 @@ namespace MemorialDirector
             { CommandKind.Raise, new[] { "角色", "高度", "高跷", "范围" } },
             { CommandKind.Mount, new[] { "角色", "坐骑", "范围" } },
             { CommandKind.Snow, new[] { "区域", "深度" } },
+            { CommandKind.Animals, new[] { "区域", "状态" } },
         };
 
         /// <summary>当前检查/执行用的地图（坐标里写锚点名时用）。</summary>

@@ -190,6 +190,10 @@ namespace MemorialDirector
                 case CommandKind.Snow:
                     if (!SetDressing.TryParseRect(c.Get("区域"), out _)) err("区域 写 \"x1,z1,x2,z2\"。");
                     break;
+                case CommandKind.Animals:
+                    if (!SetDressing.TryParseRect(c.Get("区域"), out _)) err("区域 写 \"x1,z1,x2,z2\"。");
+                    if (!new[] { "睡觉", "站着", "拴住", "放开" }.Contains(c.Get("状态") ?? "")) err("状态 写 睡觉、站着（拴住，同义）或 放开。");
+                    break;
                 case CommandKind.Pyre:
                     Cell("到", true);
                     if (c.Has("阶段") && !Building_Pyre.stageAlias.ContainsKey(c.Get("阶段").Trim().ToLowerInvariant()) && !Building_Pyre.stageAlias.ContainsKey(c.Get("阶段").Trim()))
@@ -504,6 +508,19 @@ namespace MemorialDirector
                 {
                     var p = P(); if (p == null) return;
                     Ride.Detach(p, Commands.TryParseCell(c.Get("到"), out var to) ? to : (IntVec3?)null);
+                    break;
+                }
+                case CommandKind.Animals:
+                {
+                    // 区域里的动物：睡觉（趴下睡、不走动）/ 站着（拴在原地）/ 放开（恢复自由）
+                    if (!SetDressing.TryParseRect(c.Get("区域"), out var arect)) return;
+                    var st = c.Get("状态");
+                    foreach (var a in map.mapPawns.AllPawnsSpawned.ToList())
+                    {
+                        if (a.RaceProps.Humanlike || a.Dead || !arect.Contains(a.Position)) continue;
+                        if (st == "放开") stage?.Untether(a);
+                        else stage?.Tether(a, st == "睡觉");
+                    }
                     break;
                 }
                 case CommandKind.Snow:

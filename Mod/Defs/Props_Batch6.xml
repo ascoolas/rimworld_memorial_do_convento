@@ -20,7 +20,7 @@
   <!-- A 集市：摊位 3×2（遮阳布在人物上层，85% 不透明），六色 + MD_Banca（=红） -->
   <ThingDef ParentName="MD_LayeredPropBase">
     <defName>MD_Banca</defName><label>红条纹摊位（片场）</label><description>木柜台摊位，红白条纹遮阳布。</description>
-    <graphicData><texPath>MemorialDirector/Props/Banca/Banca_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Banca/Banca_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize><shadowData><volume>(2.40,0.6,1.40)</volume></shadowData></graphicData>
     <size>(3,2)</size><rotatable>true</rotatable>
     <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
       <li><texPath>MemorialDirector/Props/Banca/Banca_{rot}</texPath><altitude>Building</altitude><drawSize>(3,3)</drawSize></li>
@@ -29,7 +29,7 @@
   </ThingDef>
   <ThingDef ParentName="MD_LayeredPropBase">
     <defName>MD_Banca_Vermelha</defName><label>红条纹摊位（片场）</label><description>木柜台摊位，红白条纹遮阳布。</description>
-    <graphicData><texPath>MemorialDirector/Props/Banca/Banca_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Banca/Banca_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize><shadowData><volume>(2.40,0.6,1.40)</volume></shadowData></graphicData>
     <size>(3,2)</size><rotatable>true</rotatable>
     <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
       <li><texPath>MemorialDirector/Props/Banca/Banca_{rot}</texPath><altitude>Building</altitude><drawSize>(3,3)</drawSize></li>
@@ -38,7 +38,7 @@
   </ThingDef>
   <ThingDef ParentName="MD_LayeredPropBase">
     <defName>MD_Banca_Azul</defName><label>蓝条纹摊位（片场）</label><description>木柜台摊位，蓝白条纹遮阳布。</description>
-    <graphicData><texPath>MemorialDirector/Props/Banca/Banca_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Banca/Banca_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize><shadowData><volume>(2.40,0.6,1.40)</volume></shadowData></graphicData>
     <size>(3,2)</size><rotatable>true</rotatable>
     <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
       <li><texPath>MemorialDirector/Props/Banca/Banca_{rot}</texPath><altitude>Building</altitude><drawSize>(3,3)</drawSize></li>
@@ -47,7 +47,7 @@
   </ThingDef>
   <ThingDef ParentName="MD_LayeredPropBase">
     <defName>MD_Banca_Amarela</defName><label>黄条纹摊位（片场）</label><description>木柜台摊位，黄白条纹遮阳布。</description>
-    <graphicData><texPath>MemorialDirector/Props/Banca/Banca_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Banca/Banca_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize><shadowData><volume>(2.40,0.6,1.40)</volume></shadowData></graphicData>
     <size>(3,2)</size><rotatable>true</rotatable>
     <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
       <li><texPath>MemorialDirector/Props/Banca/Banca_{rot}</texPath><altitude>Building</altitude><drawSize>(3,3)</drawSize></li>
@@ -56,7 +56,7 @@
   </ThingDef>
   <ThingDef ParentName="MD_LayeredPropBase">
     <defName>MD_Banca_Verde</defName><label>绿条纹摊位（片场）</label><description>木柜台摊位，绿白条纹遮阳布。</description>
-    <graphicData><texPath>MemorialDirector/Props/Banca/Banca_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Banca/Banca_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize><shadowData><volume>(2.40,0.6,1.40)</volume></shadowData></graphicData>
     <size>(3,2)</size><rotatable>true</rotatable>
     <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
       <li><texPath>MemorialDirector/Props/Banca/Banca_{rot}</texPath><altitude>Building</altitude><drawSize>(3,3)</drawSize></li>
@@ -65,7 +65,7 @@
   </ThingDef>
   <ThingDef ParentName="MD_LayeredPropBase">
     <defName>MD_Banca_Rosa</defName><label>粉条纹摊位（片场）</label><description>木柜台摊位，粉白条纹遮阳布。</description>
-    <graphicData><texPath>MemorialDirector/Props/Banca/Banca_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Banca/Banca_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize><shadowData><volume>(2.40,0.6,1.40)</volume></shadowData></graphicData>
     <size>(3,2)</size><rotatable>true</rotatable>
     <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
       <li><texPath>MemorialDirector/Props/Banca/Banca_{rot}</texPath><altitude>Building</altitude><drawSize>(3,3)</drawSize></li>
@@ -74,7 +74,7 @@
   </ThingDef>
   <ThingDef ParentName="MD_LayeredPropBase">
     <defName>MD_Banca_Lilas</defName><label>丁香紫条纹摊位（片场）</label><description>木柜台摊位，丁香紫白条纹遮阳布。</description>
-    <graphicData><texPath>MemorialDirector/Props/Banca/Banca_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Banca/Banca_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize><shadowData><volume>(2.40,0.6,1.40)</volume></shadowData></graphicData>
     <size>(3,2)</size><rotatable>true</rotatable>
     <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
       <li><texPath>MemorialDirector/Props/Banca/Banca_{rot}</texPath><altitude>Building</altitude><drawSize>(3,3)</drawSize></li>
@@ -83,59 +83,59 @@
   </ThingDef>
   <ThingDef ParentName="MD_StreetSolidBase">
     <defName>MD_Balcao</defName><label>吧台（片场）</label><description>深色木吧台，台上有酒壶和碗。</description>
-    <graphicData><texPath>MemorialDirector/Props/Balcao/Balcao</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>(3,3)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Balcao/Balcao</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>(3,3)</drawSize><shadowData><volume>(2.40,0.5,0.70)</volume></shadowData></graphicData>
     <size>(3,1)</size><rotatable>true</rotatable>
   </ThingDef>
   <!-- B 广场地标 -->
   <ThingDef ParentName="MD_StreetSolidBase">
     <defName>MD_Chafariz</defName><label>喷泉（片场）</label><description>八角大理石水池，中间石柱向四面喷水。</description>
-    <graphicData><texPath>MemorialDirector/Props/Chafariz</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Chafariz</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize><shadowData><volume>(2.40,0.4,2.10)</volume></shadowData></graphicData>
     <size>(3,3)</size>
   </ThingDef>
   <ThingDef ParentName="MD_StreetSolidBase">
     <defName>MD_Pelourinho</defName><label>刑柱（片场）</label><description>两级石座上的螺旋石柱，顶上铁笼尖顶。</description>
-    <graphicData><texPath>MemorialDirector/Props/Pelourinho</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,2)</drawSize><drawOffset>(0,0,0.5)</drawOffset></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Pelourinho</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,2)</drawSize><drawOffset>(0,0,0.5)</drawOffset><shadowData><volume>(0.80,1.0,0.70)</volume></shadowData></graphicData>
     <size>(1,1)</size>
   </ThingDef>
   <ThingDef ParentName="MD_StreetSolidBase">
     <defName>MD_Cruzeiro</defName><label>石十字架（片场）</label><description>三级方座上的花岗岩十字架。</description>
-    <graphicData><texPath>MemorialDirector/Props/Cruzeiro</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,2)</drawSize><drawOffset>(0,0,0.5)</drawOffset></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Cruzeiro</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,2)</drawSize><drawOffset>(0,0,0.5)</drawOffset><shadowData><volume>(0.80,1.0,0.70)</volume></shadowData></graphicData>
     <size>(1,1)</size>
   </ThingDef>
   <ThingDef ParentName="MD_StreetSolidBase">
     <defName>MD_Poco</defName><label>水井（片场）</label><description>圆形石井口，木架上挂着水桶。</description>
-    <graphicData><texPath>MemorialDirector/Props/Poco</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(2,2)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Poco</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(2,2)</drawSize><shadowData><volume>(1.60,0.6,1.40)</volume></shadowData></graphicData>
     <size>(2,2)</size>
   </ThingDef>
   <!-- C 院子和作坊 -->
   <ThingDef ParentName="MD_StreetSolidBase">
     <defName>MD_Talhas</defName><label>大陶罐（片场）</label><description>两只装酒和橄榄油的大陶瓮。</description>
-    <graphicData><texPath>MemorialDirector/Props/Talhas/Talhas</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>(2,2)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Talhas/Talhas</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>(2,2)</drawSize><shadowData><volume>(1.60,0.55,0.70)</volume></shadowData></graphicData>
     <size>(2,1)</size><rotatable>true</rotatable>
   </ThingDef>
   <ThingDef ParentName="MD_StreetSolidBase">
     <defName>MD_Forno</defName><label>面包烤炉（片场）</label><description>白灰圆顶烤炉，炉口有余火。</description>
-    <graphicData><texPath>MemorialDirector/Props/Forno/Forno</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>(2,2)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Forno/Forno</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>(2,2)</drawSize><shadowData><volume>(1.60,0.6,1.40)</volume></shadowData></graphicData>
     <size>(2,2)</size><rotatable>true</rotatable>
   </ThingDef>
   <ThingDef ParentName="MD_StreetSolidBase">
     <defName>MD_Bigorna</defName><label>铁砧（片场）</label><description>木墩上的铁砧。</description>
-    <graphicData><texPath>MemorialDirector/Props/Bigorna</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Bigorna</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.80,0.3,0.70)</volume></shadowData></graphicData>
     <size>(1,1)</size>
   </ThingDef>
   <ThingDef ParentName="MD_StreetSolidBase">
     <defName>MD_Cortica_Pilha</defName><label>软木皮堆（片场）</label><description>剥下的栓皮栎树皮叠成一垛。</description>
-    <graphicData><texPath>MemorialDirector/Props/Cortica/Cortica_Pilha</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>(2,2)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Cortica/Cortica_Pilha</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>(2,2)</drawSize><shadowData><volume>(1.60,0.35,0.70)</volume></shadowData></graphicData>
     <size>(2,1)</size><rotatable>true</rotatable>
   </ThingDef>
   <ThingDef ParentName="MD_StreetSolidBase">
     <defName>MD_Carroca_Feno</defName><label>干草车（片场）</label><description>装满干草的两轮车，车头朝东。</description>
-    <graphicData><texPath>MemorialDirector/Props/Carroca_Feno</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Carroca_Feno</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize><shadowData><volume>(2.40,0.6,1.40)</volume></shadowData></graphicData>
     <size>(3,2)</size><passability>PassThroughOnly</passability>
   </ThingDef>
   <ThingDef ParentName="MD_LayeredPropBase">
     <defName>MD_Estendal</defName><label>晾衣绳（片场）</label><description>两根木桩一根绳，挂着几件衣服。</description>
-    <graphicData><texPath>MemorialDirector/Props/Estendal/Estendal_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Estendal/Estendal_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize><shadowData><volume>(2.40,0.5,0.70)</volume></shadowData></graphicData>
     <size>(3,1)</size><rotatable>true</rotatable>
     <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
       <li><texPath>MemorialDirector/Props/Estendal/Estendal_{rot}</texPath><altitude>Building</altitude><drawSize>(3,3)</drawSize></li>
@@ -143,7 +143,7 @@
   </ThingDef>
   <ThingDef ParentName="MD_LayeredPropBase">
     <defName>MD_Rede</defName><label>晾着的渔网（片场）</label><description>两根木桩间挂着渔网，下沿挂软木浮子。</description>
-    <graphicData><texPath>MemorialDirector/Props/Rede/Rede_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(2,2)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Rede/Rede_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(2,2)</drawSize><shadowData><volume>(1.60,0.5,1.40)</volume></shadowData></graphicData>
     <size>(2,2)</size><rotatable>true</rotatable>
     <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
       <li><texPath>MemorialDirector/Props/Rede/Rede_{rot}</texPath><altitude>Building</altitude><drawSize>(2,2)</drawSize></li>
@@ -151,7 +151,7 @@
   </ThingDef>
   <ThingDef ParentName="MD_LayeredPropBase">
     <defName>MD_Barco</defName><label>小划船（片场）</label><description>河上的小木划船，桨搭在船舷。可以上船。</description>
-    <graphicData><texPath>MemorialDirector/Props/Barco/Barco_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(4,4)</drawSize></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Barco/Barco_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(4,4)</drawSize><shadowData><volume>(1.60,0.25,2.80)</volume></shadowData></graphicData>
     <size>(2,4)</size><rotatable>true</rotatable>
     <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
       <li><texPath>MemorialDirector/Props/Barco/Barco_{rot}</texPath><altitude>Building</altitude><drawSize>(4,4)</drawSize></li>

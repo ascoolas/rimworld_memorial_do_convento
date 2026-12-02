@@ -201,13 +201,17 @@ namespace MemorialDirector
         // 一个工作结束、游戏要给角色找下一件事做时：演员一律改为“待命”。
         static bool TryFindAndStartJob_Prefix(Pawn ___pawn)
         {
+            // 开拍中没被点名的人：只溜达、站着，不去干活吃饭（不碰布景）
+            if (___pawn != null && ___pawn.RaceProps.Humanlike && ___pawn.Spawned && !___pawn.Downed && Extras.IsExtra(___pawn)
+                && ___pawn.Faction != null && ___pawn.Faction.IsPlayer && !___pawn.InMentalState && !___pawn.Drafted)
+            { Extras.Start(___pawn); return false; }
             return !Stage.TryStartHold(___pawn);
         }
 
         // 游戏会定期检查“有没有更要紧的事”，演员跳过这一检查。
         static bool CheckForJobOverride_Prefix(Pawn ___pawn)
         {
-            return !Stage.IsActor(___pawn);
+            return !Stage.IsActor(___pawn) && !Extras.IsExtra(___pawn);
         }
     }
 }

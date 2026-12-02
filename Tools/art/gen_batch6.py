@@ -9,6 +9,7 @@ from artkit import Canvas, hexc, stripes_h
 OUT = sys.argv[1]
 REVIEW = sys.argv[2] if len(sys.argv) > 2 else None
 G = 128
+SHADE = 9          # 立体感：右下压暗、左上提亮的宽度（像素）
 def P(*p):
     path = os.path.join(OUT, *p); os.makedirs(os.path.dirname(path), exist_ok=True); return path
 
@@ -17,12 +18,13 @@ STONE = ('#8A8A86', '#B0AEA8', '#CFCCC4'); GRANITE = ('#6A6A6E', '#8C8C90', '#AD
 MARBLE = ('#B8B4AC', '#E6E2D8', '#F8F6F0'); WATER = ('#2E5A7A', '#4A80A0', '#9CC8DC')
 CLAY = ('#7A3A22', '#B8643C', '#D88A5A'); LIME = ('#B8B4A8', '#E4E0D4', '#F8F6F0')
 IRON = ('#26262A', '#3E3E44', '#62626A'); HAY = ('#9A7A2A', '#D2AE4A', '#EED27A')
-CREAM = '#E8E0CC'
-FITA = {'Vermelha': '#C0392B', 'Azul': '#6EC1E4', 'Amarela': '#E8C547', 'Verde': '#3BA55C', 'Rosa': '#F4A6C0', 'Lilas': '#B79FD8'}
+CREAM = '#DDD4BE'
+# 遮阳布用低饱和的土色（2026-12-02 Arend：画面要统一柔和，不要五颜六色）；def 名不变
+FITA = {'Vermelha': '#9A5444', 'Azul': '#647C8A', 'Amarela': '#B89A62', 'Verde': '#707A5A', 'Rosa': '#A88078', 'Lilas': '#857888'}
 
 def save_rots(c, base, rots=('south', 'north', 'east')):
     ang = {'south': 0, 'north': 180, 'east': 90}
-    for r in rots: c.finish(rotate=ang[r], path=P(base + f'_{r}.png'))
+    for r in rots: c.finish(rotate=ang[r], path=P(base + f'_{r}.png'), shade=SHADE)
 
 def plank_box(c, box, col=WOOD, horizontal=True, step=22):
     x0, y0, x1, y1 = box
@@ -175,9 +177,9 @@ def estendal():
     c = Canvas(3 * G, 3 * G); y = 1.5 * G - 20
     for x in (14, 3 * G - 26): c.rect((x, y - 8, x + 12, y + 14), WOOD[1])
     c.line([(20, y), (3 * G - 20, y)], '#C8B890', 3)
-    clothes = [(46, 70, '#F2F0E8'), (128, 58, CREAM), (200, 64, '#9CC0DC'), (280, 50, '#B83A2A')]
+    clothes = [(46, 70, '#F2F0E8'), (128, 58, CREAM), (200, 64, '#A8B4B8'), (280, 50, '#9A5444')]
     for x, w, col in clothes:
-        h = 70 if col != '#B83A2A' else 56
+        h = 70 if col != '#9A5444' else 56
         c.poly([(x, y), (x + w, y), (x + w - 4, y + h), (x + 4, y + h)], col)
         c.line([(x + 6, y + 4), (x + 6, y + h - 4)], '#FFFFFF' if col != '#F2F0E8' else '#D8D4CC', 2)
         c.ell((x + 2, y - 5, x + 10, y + 5), WOOD[2]); c.ell((x + w - 10, y - 5, x + w - 2, y + 5), WOOD[2])
@@ -205,7 +207,7 @@ def carroca_feno():
     for k in range(10):                                         # 翘出来的草茎
         x = rnd.randint(40, 270); y = rnd.choice([100, 284]); c.line([(x, y), (x + rnd.randint(-8, 8), y + (-16 if y == 100 else 16))], HAY[2], 2)
     c.ell((70, 120, 190, 190), HAY[2])
-    hay = c.finish(outline=2)
+    hay = c.finish(outline=2, shade=SHADE)
     out = Image.alpha_composite(base, hay)
     out.save(P('Props', 'Carroca_Feno.png'))
     return out
@@ -247,13 +249,13 @@ def main():
         save_rots(t, f'Props/Banca/Banca_Toldo_{name}')
     save_rots(banca_base(), 'Props/Banca/Banca')
     save_rots(balcao(), 'Props/Balcao/Balcao')
-    chafariz().finish(path=P('Props/Chafariz.png'))
-    pelourinho().finish(path=P('Props/Pelourinho.png'))
-    cruzeiro().finish(path=P('Props/Cruzeiro.png'))
-    poco().finish(path=P('Props/Poco.png'))
+    chafariz().finish(shade=SHADE, path=P('Props/Chafariz.png'))
+    pelourinho().finish(shade=SHADE, path=P('Props/Pelourinho.png'))
+    cruzeiro().finish(shade=SHADE, path=P('Props/Cruzeiro.png'))
+    poco().finish(shade=SHADE, path=P('Props/Poco.png'))
     save_rots(talhas(), 'Props/Talhas/Talhas')
     save_rots(forno(), 'Props/Forno/Forno')
-    bigorna().finish(path=P('Props/Bigorna.png'))
+    bigorna().finish(shade=SHADE, path=P('Props/Bigorna.png'))
     save_rots(estendal(), 'Props/Estendal/Estendal')
     save_rots(cortica(), 'Props/Cortica/Cortica_Pilha')
     carroca_feno()

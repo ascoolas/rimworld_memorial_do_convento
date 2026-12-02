@@ -174,7 +174,7 @@
     <defName>MD_Cravo</defName>
     <label>大键琴</label>
     <description>翼形的大键琴，单排键盘，盖子内侧画着风景。</description>
-    <graphicData><texPath>MemorialDirector/Props/Cravo/Cravo_Fechado_north</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Cravo/Cravo_Fechado_north</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(1.60,0.6,2.10)</volume></shadowData></graphicData>
     <size>(2,3)</size>
     <rotatable>true</rotatable>
     <modExtensions>
@@ -230,7 +230,7 @@
     <defName>MD_Pedra_Mae</defName>
     <label>万石之母</label>
     <description>雪白的大理石巨板，七米长。</description>
-    <graphicData><texPath>MemorialDirector/Props/Pedra/Pedra_Mae</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Pedra/Pedra_Mae</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(4.00,0.5,1.40)</volume></shadowData></graphicData>
     <size>(5,2)</size>
     <rotatable>true</rotatable>
     <modExtensions>
@@ -249,7 +249,7 @@
     <defName>MD_CarroIndia</defName>
     <label>印度船平板车</label>
     <description>六个大木轮上的厚木平台，前端像船头。</description>
-    <graphicData><texPath>MemorialDirector/Props/CarroIndia/CarroIndia_east</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/CarroIndia/CarroIndia_east</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(4.80,0.5,2.10)</volume></shadowData></graphicData>
     <size>(6,3)</size>
     <rotatable>true</rotatable>
     <modExtensions>
@@ -274,7 +274,7 @@
     <defName>MD_Canga</defName>
     <label>牛轭</label>
     <description>两头牛并排套的木轭。</description>
-    <graphicData><texPath>MemorialDirector/Props/Canga/Canga</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <graphicData><texPath>MemorialDirector/Props/Canga/Canga</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(1.60,0.25,0.70)</volume></shadowData></graphicData>
     <size>(2,1)</size>
     <rotatable>true</rotatable>
     <modExtensions>
