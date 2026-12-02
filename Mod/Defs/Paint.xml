@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 墙的涂色：<墙 涂色="白" 墙裙="蓝"/>。阿连特茹白墙 + 蓝/黄墙裙。 -->
+  <ColorDef><defName>MD_Paint_White</defName><label>石灰白</label><color>(0.96,0.95,0.91)</color><colorType>Structure</colorType><displayOrder>900</displayOrder></ColorDef>
+  <ColorDef><defName>MD_Paint_Blue</defName><label>墙裙蓝</label><color>(0.20,0.36,0.64)</color><colorType>Structure</colorType><displayOrder>901</displayOrder></ColorDef>
+  <ColorDef><defName>MD_Paint_Yellow</defName><label>墙裙黄</label><color>(0.86,0.68,0.24)</color><colorType>Structure</colorType><displayOrder>902</displayOrder></ColorDef>
+  <ColorDef><defName>MD_Paint_Ochre</defName><label>赭红</label><color>(0.62,0.34,0.20)</color><colorType>Structure</colorType><displayOrder>903</displayOrder></ColorDef>
+  <ColorDef><defName>MD_Paint_Grey</defName><label>灰</label><color>(0.58,0.58,0.56)</color><colorType>Structure</colorType><displayOrder>904</displayOrder></ColorDef>
+</Defs>

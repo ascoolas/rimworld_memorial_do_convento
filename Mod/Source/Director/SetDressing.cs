@@ -71,9 +71,15 @@ namespace MemorialDirector
         public static TerrainDef FindTerrain(string name)
         {
             if (name == null) return null;
-            name = name.Trim();
-            if (terrainAlias.TryGetValue(name, out var d)) name = d;
-            return DefDatabase<TerrainDef>.GetNamedSilentFail(name);
+            // 可以写 A|B：第一个当前游戏里有的生效
+            foreach (var raw in name.Split('|'))
+            {
+                var n = raw.Trim();
+                if (terrainAlias.TryGetValue(n, out var d)) n = d;
+                var def = DefDatabase<TerrainDef>.GetNamedSilentFail(n);
+                if (def != null) return def;
+            }
+            return null;
         }
 
         public static ThingDef FindPlant(string name)

@@ -69,6 +69,8 @@ namespace MemorialDirector
             if (cardByPawn == null) cardByPawn = new Dictionary<string, string>();
             Scribe_Collections.Look(ref groupByPawn, "actorGroups", LookMode.Value, LookMode.Value);
             if (groupByPawn == null) groupByPawn = new Dictionary<string, string>();
+            Scribe_Collections.Look(ref tethers, "tethers", LookMode.Value, LookMode.Value);
+            if (tethers == null) tethers = new Dictionary<string, string>();
         }
 
         public bool Running => runner != null;
@@ -80,6 +82,35 @@ namespace MemorialDirector
 
         /// <summary>有没有人在做姿势/小动作（没有就跳过绘制补丁，省性能）。</summary>
         public bool AnyPerformance;
+
+        // ---------- 拴住的动物（布景里放的鸡猪驴马，随存档保存：ThingID → "x,z"） ----------
+
+        Dictionary<string, string> tethers = new Dictionary<string, string>();
+        public void Tether(Pawn p) { if (p != null) { tethers[p.ThingID] = $"{p.Position.x},{p.Position.z}"; HoldTethered(p, p.Position); } }
+
+        static void HoldTethered(Pawn p, IntVec3 cell)
+        {
+            if (p.jobs == null) return;
+            if (p.CurJobDef == JobDefOf.Wait_MaintainPosture && p.Position == cell) return;
+            p.pather?.StopDead();
+            if (p.Position != cell && cell.InBounds(p.Map) && cell.Standable(p.Map)) { p.Position = cell; p.Drawer?.tweener?.ResetTweenedPosToRoot(); }
+            var job = JobMaker.MakeJob(JobDefOf.Wait_MaintainPosture);
+            job.expiryInterval = 999999;
+            p.jobs.StartJob(job, JobCondition.InterruptForced);
+        }
+
+        void TickTethers()
+        {
+            if (tethers.Count == 0 || Find.TickManager.TicksGame % 30 != 0) return;
+            var map = Find.CurrentMap;
+            if (map == null) return;
+            foreach (var p in map.mapPawns.AllPawnsSpawned)
+            {
+                if (p.Dead || !tethers.TryGetValue(p.ThingID, out var at)) continue;
+                var xz = at.Split(',');
+                if (xz.Length == 2 && int.TryParse(xz[0], out var x) && int.TryParse(xz[1], out var z)) HoldTethered(p, new IntVec3(x, 0, z));
+            }
+        }
 
         // ---------- 群演分组（随存档保存） ----------
 
@@ -251,6 +282,7 @@ namespace MemorialDirector
             Drag.Tick();
             Ride.Tick();
             Held.Tick();
+            TickTethers();
             if (S.holdActors) KeepActorsInLine();
             if (S.freezeNeeds && Find.TickManager.TicksGame % 60 == 0) FreezeNeeds();
             if (actors.Count > 0)

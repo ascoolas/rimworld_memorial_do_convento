@@ -89,6 +89,8 @@ namespace MemorialDirector
                     else if (!at.InBounds(map)) err($"坐标 {c.Get("到")} 在地图外。");
                     if (c.Has("材料") && ActorFactory.PickDef(c.Get("材料")) == null) err($"找不到材料 {c.Get("材料")}。");
                     if (c.Has("面向") && !Commands.TryDirection(c.Get("面向"), out _)) err($"面向 只能写 {Commands.DirectionNames}。");
+                    if (c.Has("种") && SetDressing.FindPlant(c.Get("种")) == null) err($"找不到植物 {c.Get("种")}（可写 {SetDressing.PlantNames}，或英文 defName，可写 A|B）。");
+                    if (c.Has("拴住") && def != null && def.race == null) err("拴住 只对动物有用。");
                     break;
                 }
 
@@ -259,6 +261,7 @@ namespace MemorialDirector
                         Commands.TryDirection(c.Get("面向"), out var arot);
                         GenSpawn.Spawn(animal, at, map, c.Has("面向") ? arot : Rot4.South);
                         if (Commands.IsYesPublic(c.Get("尸体"))) animal.Kill(null);
+                        else if (Commands.IsYesPublic(c.Get("拴住"))) Stage.Instance?.Tether(animal);
                         break;
                     }
                     int count = int.TryParse(c.Get("数量") ?? "", out var cnt) ? Mathf.Max(1, cnt) : 1;
@@ -277,8 +280,20 @@ namespace MemorialDirector
                     thing.stackCount = Mathf.Min(count, def.stackLimit);
                     if (def.category == ThingCategory.Item) thing.SetForbidden(true, false);
                     Commands.TryDirection(c.Get("面向"), out var rot);
+                    if (!c.Has("面向")) rot = Rot4.North;
+                    // 贴墙的东西（墙上火把等）：没写面向、或写的面向贴不上墙时，自动找贴得上墙的方向
+                    if (def.building != null && def.building.isAttachment && GenConstruct.GetWallAttachedTo(at, rot, map) == null)
+                        foreach (var r in new[] { Rot4.North, Rot4.East, Rot4.South, Rot4.West })
+                            if (GenConstruct.GetWallAttachedTo(at, r, map) != null) { rot = r; break; }
                     if (thing.def.CanHaveFaction) thing.SetFaction(Faction.OfPlayer);
-                    GenSpawn.Spawn(thing, at, map, c.Has("面向") ? rot : Rot4.North, WipeMode.Vanish);
+                    GenSpawn.Spawn(thing, at, map, rot, WipeMode.Vanish);
+                    // 种：花盆、花槽里直接种上长成的植物
+                    if (c.Has("种") && SetDressing.FindPlant(c.Get("种")) is ThingDef plantDef && at.GetPlant(map) == null)
+                    {
+                        var plant = (Plant)ThingMaker.MakeThing(plantDef);
+                        plant.Growth = 1f;
+                        GenSpawn.Spawn(plant, at, map);
+                    }
                     var fuel = thing.TryGetComp<CompRefuelable>();
                     if (fuel != null && !Commands.IsNoPublic(c.Get("燃料"))) fuel.Refuel(fuel.Props.fuelCapacity);
                     // 颜色：圣像这类带 CompColorable 的道具可以着色（#RRGGBB）
