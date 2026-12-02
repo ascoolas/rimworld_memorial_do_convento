@@ -203,6 +203,8 @@ namespace MemorialDirector
                     foreach (var part in Split(c.Get("门"))) if (!Commands.TryParseCell(part, out _)) err($"门 里的 {part} 不是坐标。");
                     foreach (var key in new[] { "涂色", "墙裙" })
                         if (c.Has(key) && FindPaint(c.Get(key)) == null) err($"{key} 可以写：{PaintNames}。");
+                    if (c.Has("墙裙边") && c.Get("墙裙边").Split('|', '、', ',').Any(e => !"北南东西".Contains(e.Trim()) || e.Trim().Length != 1))
+                        err("墙裙边 写 北、南、东、西（可写多个，如 北|南）。");
                     break;
             }
         }
@@ -592,6 +594,7 @@ namespace MemorialDirector
             bool onlyLine = rect.Width == 1 || rect.Height == 1;
             var coat = FindPaint(c.Get("涂色"));
             var dado = FindPaint(c.Get("墙裙"));
+            var dadoSides = c.Get("墙裙边") ?? "南";
             foreach (var cell in rect.ClipInsideMap(map))
             {
                 bool edge = onlyLine || cell.x == rect.minX || cell.x == rect.maxX || cell.z == rect.minZ || cell.z == rect.maxZ;
@@ -601,7 +604,10 @@ namespace MemorialDirector
                 if (thing.def.CanHaveFaction) thing.SetFaction(Faction.OfPlayer);
                 GenSpawn.Spawn(thing, cell, map, Rot4.North, WipeMode.Vanish);
                 // 涂色：整圈墙刷色；墙裙：只刷最下面（南边）那一排，镜头从上往下看时就是房子正面的墙脚
-                var paint = !onlyLine && cell.z == rect.minZ && dado != null ? dado : coat;
+                bool dadoEdge = !onlyLine && dado != null &&
+                    ((dadoSides.Contains("南") && cell.z == rect.minZ) || (dadoSides.Contains("北") && cell.z == rect.maxZ) ||
+                     (dadoSides.Contains("东") && cell.x == rect.maxX) || (dadoSides.Contains("西") && cell.x == rect.minX));
+                var paint = dadoEdge ? dado : coat;
                 if (paint != null && def == wallDef && thing is Building b && def.building != null && def.building.paintable) b.ChangePaint(paint);
             }
         }
