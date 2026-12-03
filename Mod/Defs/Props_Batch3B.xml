@@ -25,6 +25,23 @@
     </building>
   </ThingDef>
 
+  <!-- 军医托盘（S05 SH56/SH57）：多层道具，不占格子，摆在凳子上；断手（物品）放上去画在盘子上面，两者不会互相挤掉 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Bandeja</defName>
+    <label>托盘</label>
+    <description>军医的锡镴浅盘。</description>
+    <graphicData><texPath>MemorialDirector/Props/Bandeja</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.75,0.1,0.6)</volume></shadowData></graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <layers>
+          <li><texPath>MemorialDirector/Props/Bandeja</texPath><altitude>BuildingOnTop</altitude><drawSize>(0.95,0.95)</drawSize></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
   <!-- B1 大教堂模型（3×2，正立面朝南）。状态 0 散 / 1 柱子 / 2 立面（默认，S01）/ 3 侧翼 / 4 完整。摆在原版桌子上 -->
   <ThingDef ParentName="MD_LayeredPropBase">
     <defName>MD_BasilicaModel</defName>

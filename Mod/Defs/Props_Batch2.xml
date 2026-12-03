@@ -61,15 +61,6 @@
     <graphicData><texPath>MemorialDirector/Props/Melancia_Fatia</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.5,0.5)</drawSize></graphicData>
   </ThingDef>
 
-  <!-- 军医托盘（S05 SH56a/SH57 放断手）：画在凳子上、断手下面 -->
-  <ThingDef ParentName="MD_ItemBase">
-    <defName>MD_Bandeja</defName>
-    <label>托盘</label>
-    <description>军医的锡镴浅盘。</description>
-    <altitudeLayer>BuildingOnTop</altitudeLayer>
-    <graphicData><texPath>MemorialDirector/Props/Bandeja</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.95,0.95)</drawSize><shadowData><volume>(0.75,0.1,0.6)</volume></shadowData></graphicData>
-  </ThingDef>
-
   <!-- ===== 断手（S06-SH67 梦境、S05-SH57 托盘） ===== -->
   <ThingDef ParentName="MD_ItemBase">
     <defName>MD_MaoEsquerda</defName>

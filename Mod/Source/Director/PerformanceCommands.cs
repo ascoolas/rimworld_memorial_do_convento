@@ -264,6 +264,10 @@ namespace MemorialDirector
                         else if (Commands.IsYesPublic(c.Get("拴住")) || Commands.IsYesPublic(c.Get("睡觉"))) Stage.Instance?.Tether(animal, Commands.IsYesPublic(c.Get("睡觉")));
                         break;
                     }
+                    // 镜头剧本（不是布景）里放自制物件：先清掉前几条 take 留在旁边的同一件（断手、托盘被挤到隔壁格的情况）
+                    if (def.defName.StartsWith("MD_") && def.size.x == 1 && def.size.z == 1 && stage?.runner != null && Recorder.ShotIdOf(stage.runner.script) != null)
+                        foreach (var old in GenRadial.RadialDistinctThingsAround(at, map, 1.5f, true).Where(t => t.def == def && t.Position != at).ToList())
+                            if (!old.Destroyed) old.Destroy(DestroyMode.Vanish);
                     int count = int.TryParse(c.Get("数量") ?? "", out var cnt) ? Mathf.Max(1, cnt) : 1;
                     if (def.category == ThingCategory.Item)
                     {
