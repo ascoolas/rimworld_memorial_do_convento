@@ -8,7 +8,7 @@ using Verse.AI;
 
 namespace MemorialDirector
 {
-    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow, Animals }
+    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow, Animals, Shoot, Heal }
 
     /// <summary>
     /// 所有剧本指令：每个指令都有“检查”（开拍前）和“执行”（到点时）两部分。
@@ -53,6 +53,10 @@ namespace MemorialDirector
             { "粒子", CommandKind.Fleck },
             { "震动", CommandKind.Shake },
             { "攻击", CommandKind.Attack },
+            { "射击", CommandKind.Shoot },
+            { "痊愈", CommandKind.Heal },
+            { "治好", CommandKind.Heal },
+            { "开枪", CommandKind.Shoot },
             { "伤害", CommandKind.Damage },
             { "致死", CommandKind.Kill },
             { "持械", CommandKind.Arm },
@@ -115,6 +119,8 @@ namespace MemorialDirector
             { CommandKind.Fleck, new[] { "类型", "角色", "到", "数量", "大小", "范围" } },
             { CommandKind.Shake, new[] { "强度", "用时" } },
             { CommandKind.Attack, new[] { "角色", "目标", "命中", "伤害类型", "数值", "部位", "致死" } },
+            { CommandKind.Heal, new[] { "角色" } },
+            { CommandKind.Shoot, new[] { "角色", "目标", "对准", "瞄准" } },
             { CommandKind.Damage, new[] { "角色", "类型", "数值", "部位", "致死", "来自" } },
             { CommandKind.Kill, new[] { "角色", "类型", "部位" } },
             { CommandKind.Arm, new[] { "角色", "武器", "材料", "显示", "范围" } },

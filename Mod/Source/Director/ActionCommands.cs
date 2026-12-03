@@ -139,6 +139,12 @@ namespace MemorialDirector
                     Who(); Who("目标");
                     if (c.Has("伤害类型") && FindDamage(c.Get("伤害类型")) == null) err($"找不到伤害类型 {c.Get("伤害类型")}（刺、割、钝、枪伤，或英文 DamageDef）。");
                     break;
+                case CommandKind.Heal: Who(); break;
+                case CommandKind.Shoot:
+                    Who();
+                    if (c.Has("目标")) Who("目标"); else Cell("对准", true);
+                    if (c.Has("瞄准") && Float(c, "瞄准", -1f) < 0f) err("瞄准 写秒数（举枪瞄多久再响，默认 1）。");
+                    break;
                 case CommandKind.Damage:
                     Who();
                     if (FindDamage(c.Get("类型")) == null) err($"找不到伤害类型 {c.Get("类型")}（刺、割、钝、枪伤，或英文 DamageDef）。");
@@ -343,6 +349,40 @@ namespace MemorialDirector
                         if (c.Has("伤害类型")) ApplyDamage(b, FindDamage(c.Get("伤害类型")), Float(c, "数值", 6f), c.Get("部位"), Commands.IsYesPublic(c.Get("致死")), a);
                     }
                     else DefDatabase<SoundDef>.GetNamedSilentFail("Pawn_Melee_Punch_Miss")?.PlayOneShot(new TargetInfo(b.Position, map));
+                    break;
+                }
+                case CommandKind.Heal:
+                {
+                    // 伤口全好（不出血、不疼）；断掉的部位留着，变成长好的旧伤
+                    var p = P(); if (p == null || p.Dead) return;
+                    foreach (var h in p.health.hediffSet.hediffs.ToList())
+                    {
+                        if (h is Hediff_Injury) p.health.RemoveHediff(h);
+                        else if (h is Hediff_MissingPart mp) mp.IsFresh = false;
+                    }
+                    p.Drawer.renderer.SetAllGraphicsDirty();
+                    break;
+                }
+                case CommandKind.Shoot:
+                {
+                    // 真的开一枪：原版的举枪瞄准、枪口火光、枪声、子弹飞出去
+                    var p = P(); if (p == null) return;
+                    var verb = p.equipment?.PrimaryEq?.PrimaryVerb;
+                    if (verb == null || verb.IsMeleeAttack) { Log.Warning($"[导演] {p.LabelShort} 手里没有能开火的枪（先 <持械 武器=\"MD_Mosquete\"/>）。"); return; }
+                    LocalTargetInfo targ;
+                    if (c.Has("目标")) { var b = P("目标"); if (b == null) return; targ = b; }
+                    else if (Commands.TryParseCell(c.Get("对准"), out var tc)) targ = tc;
+                    else return;
+                    var st = stage.GetState(p);
+                    st.ClearFacing();
+                    p.rotationTracker.FaceCell(targ.Cell);
+                    st.faceDir = p.Rotation;
+                    st.showWeapon = true;
+                    p.pather?.StopDead();
+                    if (!verb.TryStartCastOn(targ, false, false, true, false))
+                    { Log.Warning($"[导演] {p.LabelShort} 打不到 {targ.Cell}（太远或挡住了）。"); return; }
+                    if (p.stances?.curStance is Stance_Warmup w)
+                        w.ticksLeft = Mathf.Max(1, Mathf.RoundToInt(Float(c, "瞄准", 1f) * 60f));
                     break;
                 }
                 case CommandKind.Damage:

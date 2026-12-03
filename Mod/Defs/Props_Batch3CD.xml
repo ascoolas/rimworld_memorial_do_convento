@@ -127,6 +127,32 @@
     <description>燧发长枪，深木枪托。</description>
     <equippedAngleOffset>0</equippedAngleOffset>
     <graphicData><texPath>MemorialDirector/Weapons/Mosquete</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1.2,1.2)</drawSize></graphicData>
+    <!-- 能真的开火：<射击 角色="…" 对准="x,z"/>。子弹从头顶飞过（不会误伤路上的人），伤害只有 1 -->
+    <verbs>
+      <li>
+        <verbClass>Verb_Shoot</verbClass>
+        <hasStandardCommand>true</hasStandardCommand>
+        <defaultProjectile>MD_Bullet_Mosquete</defaultProjectile>
+        <warmupTime>1.0</warmupTime>
+        <range>44.9</range>
+        <requireLineOfSight>false</requireLineOfSight>
+        <burstShotCount>1</burstShotCount>
+        <soundCast>Shot_BoltActionRifle</soundCast>
+        <soundCastTail>GunTail_Heavy</soundCastTail>
+        <muzzleFlashScale>12</muzzleFlashScale>
+      </li>
+    </verbs>
+  </ThingDef>
+  <ThingDef ParentName="BaseBullet">
+    <defName>MD_Bullet_Mosquete</defName>
+    <label>铅弹</label>
+    <graphicData><texPath>Things/Projectile/Bullet_Small</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>1</damageAmountBase>
+      <speed>70</speed>
+      <flyOverhead>true</flyOverhead>
+    </projectile>
   </ThingDef>
 
   <!-- 白瓷砖（肉店墙面/地面）：<地形 类型="白瓷砖"/> -->
