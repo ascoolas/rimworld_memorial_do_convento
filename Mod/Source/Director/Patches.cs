@@ -17,6 +17,7 @@ namespace MemorialDirector
         public static void Apply(Harmony h)
         {
             Prefix(h, typeof(Storyteller), "StorytellerTick", nameof(Storyteller_Prefix));
+            Prefix(h, typeof(IncidentWorker), "TryExecute", nameof(Incident_Prefix));
             Prefix(h, typeof(WeatherDecider), "WeatherDeciderTick", nameof(Weather_Prefix));
             Prefix(h, typeof(MentalBreaker), "MentalBreakerTickInterval", nameof(Mental_Prefix));
             Prefix(h, typeof(InspirationHandler), "InspirationHandlerTickInterval", nameof(Mental_Prefix));
@@ -184,6 +185,13 @@ namespace MemorialDirector
         }
 
         static bool Storyteller_Prefix() => !S.silentStoryteller;
+
+        /// <summary>片场开局里一切事件都不发生（机械族、血肉兽、虫巢、坑门……任务和别的来源也拦住）。</summary>
+        static bool Incident_Prefix(ref bool __result)
+        {
+            if (!ScenPart_FilmSet.Active) return true;
+            __result = false; return false;
+        }
 
         static bool Weather_Prefix() => !S.lockWeather;
 

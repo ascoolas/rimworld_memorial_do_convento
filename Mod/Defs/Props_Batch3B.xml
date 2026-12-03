@@ -348,7 +348,7 @@
     <apparel><wornGraphicPath>MemorialDirector/Apparel/Lenco/Lenco_Azul</wornGraphicPath></apparel>
   </ThingDef>
 
-  <!-- B10 渡船（5×12，面向北 = 船头朝上；面向西 = 往西开）。帆 60% 透明盖在人上层。状态 落（默认）/ 张。桨用 MD_Remo -->
+  <!-- B10 渡船（5×12，面向北 = 船头朝上；面向西 = 往西开）。帆 60% 透明盖在人上层，张帆时偏到背风舷（主角坐另一舷）。状态 落（默认）/ 张。桨用 MD_Remo -->
   <ThingDef ParentName="MD_LayeredPropBase">
     <defName>MD_Fragata</defName>
     <label>渡船</label>
@@ -362,7 +362,9 @@
         <stateAliases><li>落=Baixa</li><li>收=Baixa</li><li>张=Alta</li><li>升=Alta</li></stateAliases>
         <layers>
           <li><texPath>MemorialDirector/Props/Fragata/Fragata_{rot}</texPath><altitude>Building</altitude><drawSize>(12,12)</drawSize></li>
-          <li><texPath>MemorialDirector/Props/Fragata/Vela_{state}_{rot}</texPath><altitude>PawnState</altitude><drawSize>(12,12)</drawSize><alpha>0.6</alpha></li>
+          <li><name>帆</name><texPath>MemorialDirector/Props/Fragata/Vela_{state}_{rot}</texPath><altitude>PawnState</altitude><drawSize>(12,12)</drawSize><alpha>0.6</alpha><onlyIn><li>Baixa</li></onlyIn></li>
+          <!-- 张帆：整面帆往背风舷挪 1.1 格，帆杆从桅杆脚出发斜向船尾，不再盖住坐在另一舷的巴尔塔萨和老夫妇 -->
+          <li><name>帆</name><texPath>MemorialDirector/Props/Fragata/Vela_{state}_{rot}</texPath><altitude>PawnState</altitude><drawSize>(12,12)</drawSize><alpha>0.6</alpha><offset>(-1.1,0,0)</offset><onlyIn><li>Alta</li></onlyIn></li>
         </layers>
       </li>
     </modExtensions>

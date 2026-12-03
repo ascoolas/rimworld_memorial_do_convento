@@ -152,6 +152,9 @@ namespace MemorialDirector
         public void SetFacing(Rot4 r) { faceOverride = r; }
         public void SetRock(float degrees) { rockAmp = degrees; }
         public bool Moving => routeTicks > 0;
+        /// <summary>开过（画面位置已离开原格）：上一镜留下的船。</summary>
+        public bool HasTravelled => routeTicks > 0 || travel.sqrMagnitude > 0.0001f;
+        public Building_MDProp Carrier => carrier;
 
         /// <summary>沿折线（地图格子）走过去。speed 格/秒；seconds &gt; 0 时按总用时。</summary>
         public void MoveAlong(List<IntVec3> cells, float speed, float seconds, int ease = 3)

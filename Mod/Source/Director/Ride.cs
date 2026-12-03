@@ -27,10 +27,28 @@ namespace MemorialDirector
         public static Building_MDProp FindProp(Map map, IntVec3 cell)
         {
             if (map == null) return null;
-            var all = map.listerThings.AllThings.OfType<Building_MDProp>().ToList();
+            // 同一格有好几件时，用最新放的那件
+            var all = map.listerThings.AllThings.OfType<Building_MDProp>().OrderByDescending(b => b.thingIDNumber).ToList();
             return all.FirstOrDefault(b => b.DrawPos.ToIntVec3() == cell)
                 ?? all.FirstOrDefault(b => b.VisualRect.Contains(cell))
                 ?? all.FirstOrDefault(b => b.OccupiedRect().Contains(cell));
+        }
+
+        /// <summary>
+        /// 重新放一件多层道具之前，清掉同种的旧件：原格或画面上就在这格的，以及上一镜开走了的（船），
+        /// 连同挂在它们上面的东西（桨）。不清的话旧船会被移动指令拿走，新船留在原地像个分身。
+        /// </summary>
+        public static int ClearOldCopies(Map map, ThingDef def, IntVec3 at)
+        {
+            var all = map.listerThings.AllThings.OfType<Building_MDProp>().ToList();
+            var old = all.Where(b => b.def == def && (b.Position == at || b.DrawPos.ToIntVec3() == at || b.HasTravelled)).ToList();
+            int n = 0;
+            foreach (var b in old)
+            {
+                foreach (var hang in all.Where(x => x.Carrier == b && !x.Destroyed).ToList()) { hang.Destroy(DestroyMode.Vanish); n++; }
+                if (!b.Destroyed) { b.Destroy(DestroyMode.Vanish); n++; }
+            }
+            return n;
         }
 
         public static void Attach(Pawn p, Building_MDProp prop, Vector2 local, Rot4 face, float seconds = 0f)

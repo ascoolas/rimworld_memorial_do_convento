@@ -304,6 +304,7 @@ namespace MemorialDirector
             Ride.Tick();
             Held.Tick();
             TickTethers();
+            if (Find.TickManager.TicksGame % 120 == 7) FilmSet.PurgeAll();
             if (S.holdActors) KeepActorsInLine();
             if (S.freezeNeeds && Find.TickManager.TicksGame % 60 == 0) FreezeNeeds();
             if (actors.Count > 0)

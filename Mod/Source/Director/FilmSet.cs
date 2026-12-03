@@ -22,6 +22,7 @@ namespace MemorialDirector
                 if (!p.IsColonist && p.Faction?.IsPlayer != true) { p.Destroy(DestroyMode.Vanish); removed++; }
             foreach (var t in map.listerThings.AllThings.Where(t => t.def.EverHaulable && !(t is Pawn)).ToList())
                 if (!t.Destroyed) { t.Destroy(DestroyMode.Vanish); removed++; }
+            removed += FilmSet.Purge(map, false);
             Log.Message($"[导演] 片场：地图清理完毕，移走 {removed} 件东西。");
         }
 
@@ -40,6 +41,72 @@ namespace MemorialDirector
 
     public static class FilmSet
     {
+        static readonly System.Text.RegularExpressions.Regex badDef = new System.Text.RegularExpressions.Regex(
+            "Fleshmass|FleshSack|Fleshbeast|PitGate|PitBurrow|^Hive|MechCluster|Monolith|Noctol|Sightstealer|Gorehulk|Devourer|Chimera", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        /// <summary>片场不该有的活物：机械族、异象实体（血肉兽等）、虫族、敌对派系的人。演员和群演不算。</summary>
+        public static bool Unwanted(Pawn p)
+        {
+            if (p == null || p.Destroyed) return false;
+            if (p.Faction != null && p.Faction.IsPlayer && !p.RaceProps.IsAnomalyEntity) return false;
+            if (Stage.IsActor(p)) return false;
+            var r = p.RaceProps;
+            if (r.IsMechanoid || r.IsAnomalyEntity || r.Insect || badDef.IsMatch(p.def.defName)) return true;
+            var f = p.Faction;
+            return f != null && !f.IsPlayer && (f == Faction.OfMechanoids || f == Faction.OfInsects || f == Faction.OfEntities || f.HostileTo(Faction.OfPlayer));
+        }
+
+        static bool UnwantedThing(Thing t)
+        {
+            if (t is Pawn || t.Destroyed) return false;
+            if (t.def.defName.StartsWith("MD_")) return false;
+            var f = t.Faction;
+            if (f != null && !f.IsPlayer && (f == Faction.OfMechanoids || f == Faction.OfInsects || f == Faction.OfEntities)) return true;
+            return f?.IsPlayer != true && badDef.IsMatch(t.def.defName);
+        }
+
+        /// <summary>片场开局的所有地图：清掉机械族、血肉兽、虫巢之类（开局一次，之后每 2 秒查一次）。</summary>
+        public static void PurgeAll()
+        {
+            if (!ScenPart_FilmSet.Active) return;
+            foreach (var m in Find.Maps.ToList()) Purge(m, true);
+        }
+
+        public static int Purge(Map map, bool tell)
+        {
+            if (map == null) return 0;
+            var names = new List<string>();
+            // 箱子、肉囊、冬眠舱里藏着的怪物：先把里面的销毁，免得清场时放出来
+            foreach (var t in map.listerThings.AllThings.ToList())
+            {
+                if (t.Destroyed || t is Pawn || t.Faction?.IsPlayer == true) continue;
+                if (t is IThingHolder holder && !(t is Building_MDProp))
+                {
+                    var owner = holder.GetDirectlyHeldThings();
+                    if (owner == null) continue;
+                    foreach (var inner in owner.ToList())
+                        if (inner is Pawn ip && (Unwanted(ip) || ip.Faction?.IsPlayer != true) && !(ip.RaceProps.Animal && !ip.RaceProps.Insect))
+                        { names.Add(ip.LabelShortCap); owner.Remove(ip); if (!ip.Destroyed) ip.Destroy(DestroyMode.Vanish); }
+                }
+            }
+            foreach (var p in map.mapPawns.AllPawns.ToList())
+                if (Unwanted(p)) { names.Add(p.LabelShortCap); try { p.lord?.RemovePawn(p); } catch { } if (!p.Destroyed) p.Destroy(DestroyMode.Vanish); }
+            foreach (var t in map.listerThings.AllThings.ToList())
+            {
+                if (!UnwantedThing(t)) continue;
+                names.Add(t.LabelShortCap);
+                try { if (t.def.destroyable) t.Destroy(DestroyMode.Vanish); else if (t.Spawned) t.DeSpawn(); }
+                catch (System.Exception e) { Log.Warning($"[导演] 移走 {t.LabelCap} 失败：{e.Message}"); }
+            }
+            if (names.Count > 0)
+            {
+                var summary = string.Join("、", names.GroupBy(n => n).Select(g => g.Count() > 1 ? $"{g.Key}×{g.Count()}" : g.Key));
+                Log.Message($"[导演] 片场：清掉 {names.Count} 个机械族/血肉兽/虫巢之类：{summary}");
+                if (tell) Messages.Message($"片场：清掉了 {summary}。", MessageTypeDefOf.NeutralEvent, false);
+            }
+            return names.Count;
+        }
+
         /// <summary>地热喷泉、虚空巨石这类游戏不让“摧毁”的东西：直接从地图上拿走。返回拿走的数量。</summary>
         public static int RemoveIndestructibles(Map map, CellRect rect)
         {

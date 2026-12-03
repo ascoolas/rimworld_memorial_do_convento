@@ -276,6 +276,8 @@ namespace MemorialDirector
                             break;
                         }
                     }
+                    // 多层道具（船、车……）：先清掉上一镜留下的同一件，免得留下分身
+                    if (def.thingClass != null && typeof(Building_MDProp).IsAssignableFrom(def.thingClass)) Ride.ClearOldCopies(map, def, at);
                     var thing = ThingMaker.MakeThing(def, stuff);
                     thing.stackCount = Mathf.Min(count, def.stackLimit);
                     if (def.category == ThingCategory.Item) thing.SetForbidden(true, false);
