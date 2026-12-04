@@ -139,7 +139,7 @@ namespace MemorialDirector
             { CommandKind.Mount, new[] { "角色", "坐骑", "范围" } },
             { CommandKind.Snow, new[] { "区域", "深度" } },
             { CommandKind.Animals, new[] { "区域", "状态" } },
-            { CommandKind.Scatter, new[] { "区域", "种子", "动" } },
+            { CommandKind.Scatter, new[] { "区域", "种子", "动", "保留" } },
             { CommandKind.Rot, new[] { "区域", "阶段" } },
         };
 

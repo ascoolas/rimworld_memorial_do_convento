@@ -198,7 +198,8 @@ namespace MemorialDirector
                     break;
                 case CommandKind.Scatter:
                     if (!SetDressing.TryParseRect(c.Get("区域"), out _)) err("区域 写 \"x1,z1,x2,z2\"。");
-                    if (c.Has("动") && !new[] { "走", "站" }.Contains(c.Get("动"))) err("动 写 走（默认，跳过去后在附近溜达）或 站（原地站着）。");
+                    if (c.Has("动") && !new[] { "走", "站" }.Contains(c.Get("动"))) err("动 写 站（默认，定格）或 走（跳过去后在附近溜达）。");
+                    if (c.Has("保留") && (Float(c, "保留", -1f) < 0f || Float(c, "保留", -1f) > 1f)) err("保留 写 0 到 1 之间的比例，例如 0.7 = 留下七成。");
                     break;
                 case CommandKind.Rot:
                     if (!SetDressing.TryParseRect(c.Get("区域"), out _)) err("区域 写 \"x1,z1,x2,z2\"。");
@@ -580,7 +581,15 @@ namespace MemorialDirector
                     var people = map.mapPawns.AllPawnsSpawned.Where(x => x.RaceProps.Humanlike && !x.Dead && srect.Contains(x.Position) && Extras.IsExtra(x)).ToList();
                     var taken = new HashSet<IntVec3>(map.mapPawns.AllPawnsSpawned.Where(x => !people.Contains(x)).Select(x => x.Position));
                     var cells = srect.Cells.Where(x => x.Standable(map) && !taken.Contains(x)).OrderBy(_ => rnd.Next()).ToList();
-                    bool stand = c.Get("动") == "站";
+                    bool stand = c.Get("动") != "走";
+                    // 保留：只留下这么多比例的人，其余的“走了”（藏起来，停拍后放回）
+                    people = people.OrderBy(_ => rnd.Next()).ToList();
+                    if (c.Has("保留"))
+                    {
+                        int keep = Mathf.RoundToInt(people.Count * Mathf.Clamp01(Float(c, "保留", 1f)));
+                        foreach (var gone in people.Skip(keep).ToList()) Extras.Hide(gone);
+                        people = people.Take(keep).ToList();
+                    }
                     int k = 0;
                     foreach (var p in people)
                     {

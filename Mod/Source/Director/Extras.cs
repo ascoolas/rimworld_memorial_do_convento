@@ -24,6 +24,7 @@ namespace MemorialDirector
 
         public static void Begin(Script script)
         {
+            RestoreHidden();
             castNames = new HashSet<string>(); castGroups = new HashSet<string>();
             cache.Clear(); home.Clear(); frozen.Clear();
             foreach (var c in script.cues)
@@ -44,7 +45,7 @@ namespace MemorialDirector
             }
         }
 
-        public static void End() { castNames = null; castGroups = null; cache.Clear(); home.Clear(); frozen.Clear(); }
+        public static void End() { RestoreHidden(); castNames = null; castGroups = null; cache.Clear(); home.Clear(); frozen.Clear(); }
 
         /// <summary>开拍中、而且这个人没被剧本点名。</summary>
         public static bool IsExtra(Pawn p)
@@ -95,6 +96,29 @@ namespace MemorialDirector
         }
 
         static readonly HashSet<Pawn> frozen = new HashSet<Pawn>();
+        static readonly List<(Pawn p, Map map, IntVec3 cell, Rot4 rot)> hidden = new List<(Pawn, Map, IntVec3, Rot4)>();
+
+        /// <summary>打散时“过了很多年、人少了”：先藏起来（存进世界，不丢），停拍或下一条剧本开拍时放回原位。</summary>
+        public static void Hide(Pawn p)
+        {
+            if (!p.Spawned) return;
+            hidden.Add((p, p.Map, p.Position, p.Rotation));
+            frozen.Remove(p);
+            p.jobs?.StopAll();
+            p.DeSpawn();
+            if (!Find.WorldPawns.Contains(p)) Find.WorldPawns.PassToWorld(p, RimWorld.Planet.PawnDiscardDecideMode.KeepForever);
+        }
+
+        static void RestoreHidden()
+        {
+            foreach (var (p, map, cell, rot) in hidden)
+            {
+                if (p == null || p.Spawned || p.Dead || map == null || Find.Maps.IndexOf(map) < 0) continue;
+                if (Find.WorldPawns.Contains(p)) Find.WorldPawns.RemovePawn(p);
+                GenSpawn.Spawn(p, cell, map, rot);
+            }
+            hidden.Clear();
+        }
 
         /// <summary>打散后：以新位置为家；stand = 原地站着直到下次打散。</summary>
         public static void Rehome(Pawn p, IntVec3 c, bool stand)
