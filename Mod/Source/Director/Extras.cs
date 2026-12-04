@@ -25,7 +25,7 @@ namespace MemorialDirector
         public static void Begin(Script script)
         {
             castNames = new HashSet<string>(); castGroups = new HashSet<string>();
-            cache.Clear(); home.Clear();
+            cache.Clear(); home.Clear(); frozen.Clear();
             foreach (var c in script.cues)
             {
                 if (c.kind == CommandKind.Crowd && c.Has("组")) castGroups.Add(c.Get("组"));
@@ -44,7 +44,7 @@ namespace MemorialDirector
             }
         }
 
-        public static void End() { castNames = null; castGroups = null; cache.Clear(); home.Clear(); }
+        public static void End() { castNames = null; castGroups = null; cache.Clear(); home.Clear(); frozen.Clear(); }
 
         /// <summary>开拍中、而且这个人没被剧本点名。</summary>
         public static bool IsExtra(Pawn p)
@@ -69,6 +69,12 @@ namespace MemorialDirector
         public static Job NextJob(Pawn p)
         {
             if (!home.TryGetValue(p, out var h)) { h = p.Position; home[p] = h; }
+            if (frozen.Contains(p))
+            {
+                var hold = JobMaker.MakeJob(JobDefOf.Wait);
+                hold.expiryInterval = 600;
+                return hold;
+            }
             var map = p.Map;
             var rnd = new System.Random(p.thingIDNumber * 7919 + Find.TickManager.TicksGame);
             if (rnd.NextDouble() < 0.55)
@@ -86,6 +92,16 @@ namespace MemorialDirector
             var wait = JobMaker.MakeJob(JobDefOf.Wait_Wander);
             wait.expiryInterval = rnd.Next(150, 480);
             return wait;
+        }
+
+        static readonly HashSet<Pawn> frozen = new HashSet<Pawn>();
+
+        /// <summary>打散后：以新位置为家；stand = 原地站着直到下次打散。</summary>
+        public static void Rehome(Pawn p, IntVec3 c, bool stand)
+        {
+            home[p] = c;
+            if (stand) frozen.Add(p); else frozen.Remove(p);
+            Start(p);
         }
 
         public static void Start(Pawn p)

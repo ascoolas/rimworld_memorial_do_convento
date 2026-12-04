@@ -196,6 +196,14 @@ namespace MemorialDirector
                 case CommandKind.Snow:
                     if (!SetDressing.TryParseRect(c.Get("区域"), out _)) err("区域 写 \"x1,z1,x2,z2\"。");
                     break;
+                case CommandKind.Scatter:
+                    if (!SetDressing.TryParseRect(c.Get("区域"), out _)) err("区域 写 \"x1,z1,x2,z2\"。");
+                    if (c.Has("动") && !new[] { "走", "站" }.Contains(c.Get("动"))) err("动 写 走（默认，跳过去后在附近溜达）或 站（原地站着）。");
+                    break;
+                case CommandKind.Rot:
+                    if (!SetDressing.TryParseRect(c.Get("区域"), out _)) err("区域 写 \"x1,z1,x2,z2\"。");
+                    if (!new[] { "新鲜", "腐烂", "白骨" }.Contains(c.Get("阶段") ?? "")) err("阶段 写 新鲜、腐烂 或 白骨。");
+                    break;
                 case CommandKind.Animals:
                     if (!SetDressing.TryParseRect(c.Get("区域"), out _)) err("区域 写 \"x1,z1,x2,z2\"。");
                     if (!new[] { "睡觉", "站着", "拴住", "放开" }.Contains(c.Get("状态") ?? "")) err("状态 写 睡觉、站着（拴住，同义）或 放开。");
@@ -560,6 +568,48 @@ namespace MemorialDirector
                         if (a.RaceProps.Humanlike || a.Dead || !arect.Contains(a.Position)) continue;
                         if (st == "放开") stage?.Untether(a);
                         else stage?.Tether(a, st == "睡觉");
+                    }
+                    break;
+                }
+                case CommandKind.Scatter:
+                {
+                    // 蒙太奇跳切：区域里所有“闲人”（本剧本没点名的人）一下子换到区域里别的空位、换个朝向
+                    if (!SetDressing.TryParseRect(c.Get("区域"), out var srect)) return;
+                    srect = srect.ClipInsideMap(map);
+                    var rnd = new System.Random(c.Has("种子") ? (int)Float(c, "种子", 0) : Find.TickManager.TicksGame);
+                    var people = map.mapPawns.AllPawnsSpawned.Where(x => x.RaceProps.Humanlike && !x.Dead && srect.Contains(x.Position) && Extras.IsExtra(x)).ToList();
+                    var taken = new HashSet<IntVec3>(map.mapPawns.AllPawnsSpawned.Where(x => !people.Contains(x)).Select(x => x.Position));
+                    var cells = srect.Cells.Where(x => x.Standable(map) && !taken.Contains(x)).OrderBy(_ => rnd.Next()).ToList();
+                    bool stand = c.Get("动") == "站";
+                    int k = 0;
+                    foreach (var p in people)
+                    {
+                        // 离原位至少 3 格，跳得明显
+                        int pick = -1;
+                        for (int i = k; i < cells.Count; i++) if (cells[i].DistanceTo(p.Position) >= 3f) { pick = i; break; }
+                        if (pick < 0) break;
+                        var to = cells[pick]; cells.RemoveAt(pick);
+                        p.jobs?.StopAll();
+                        p.pather?.StopDead();
+                        p.Position = to;
+                        p.Notify_Teleported(true, true);
+                        p.Rotation = new Rot4(rnd.Next(4));
+                        Extras.Rehome(p, to, stand);
+                    }
+                    break;
+                }
+                case CommandKind.Rot:
+                {
+                    // 区域里的尸体一下子变成 新鲜 / 腐烂 / 白骨
+                    if (!SetDressing.TryParseRect(c.Get("区域"), out var rrect)) return;
+                    var st = c.Get("阶段");
+                    foreach (var corpse in map.listerThings.ThingsInGroup(ThingRequestGroup.Corpse).OfType<Corpse>().ToList())
+                    {
+                        if (!rrect.Contains(corpse.Position)) continue;
+                        var rot = corpse.GetComp<CompRottable>(); if (rot == null) continue;
+                        var pr = rot.PropsRot;
+                        rot.RotProgress = st == "白骨" ? pr.TicksToDessicated + 60 : st == "腐烂" ? pr.TicksToRotStart + 60 : 0;
+                        corpse.DirtyMapMesh(map);
                     }
                     break;
                 }
