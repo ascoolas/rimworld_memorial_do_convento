@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：王宫卫兵、马车护卫（S04 SH51、S08 SH80）。深蓝外套、黑三角帽白边；长矛由剧本 <持械 武器="MeleeWeapon_Spear"/> 给。 -->
+<群演模板 名="宫廷卫兵" 男性比例="100" 年龄="20-40">
+  <男装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#2A2420"/><服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="#E8E2D2"/><服装 物品="Apparel_Duster" 材料="Cloth"/><服装 物品="MD_Tricornio_Borda" 材料="Cloth" 颜色="#FFFFFF"/></套>
+  </男装>
+  <配色>#2C3A5E #283456</配色>
+  <发色>#1A1612 #2B1E16 #3B2A1E</发色>
+  <肤色>#B9875F #C89A74 #D2A882</肤色>
+</群演模板>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：国王的私生子们（S01 SH06）。7–15 岁的男孩，全都是国王的发型（编发）和同一顶王家蓝帽 MD_ChapeuReal。 -->
+<群演模板 名="私生子" 男性比例="100" 年龄="7-15">
+  <男装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="MD_ChapeuReal" 材料="Cloth"/></套>
+  </男装>
+  <男发型>VHE_BattleBraids</男发型>
+  <配色>#5B4632 #6B5A44 #4A4A40 #7A6A52</配色>
+  <发色>#33210F</发色>
+  <肤色>#F0D0B4 #E0B896 #D2A882</肤色>
+</群演模板>

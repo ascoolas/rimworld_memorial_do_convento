@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：里贝拉鱼市的卖鱼女（S08 SH77）。干净的浅色裙子，戴巴西金首饰 MD_Ouro（剧本里 <换装 穿="MD_Ouro"/>，模板也直接给）。 -->
+<群演模板 名="卖鱼女" 男性比例="0" 年龄="18-55">
+  <女装>
+    <套><服装 物品="Apparel_Robe|Apparel_TribalA" 材料="Cloth"/><服装 物品="MD_Ouro" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Robe|Apparel_TribalA" 材料="Cloth"/><服装 物品="MD_Ouro" 材料="Cloth"/><服装 物品="MD_Lenco" 材料="Cloth"/></套>
+  </女装>
+  <配色>#E4DCC8 #D8CCB0 #E8E0D0 #C8C0A8</配色>
+  <发色>#1A1612 #2B1E16 #3B2A1E</发色>
+  <肤色>#C89A74 #B9875F #D2A882</肤色>
+</群演模板>

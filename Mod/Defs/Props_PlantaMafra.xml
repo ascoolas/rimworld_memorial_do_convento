@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 修道院蓝图 MD_PlantaMafra（SH31 国王之梦；马弗拉工地各集可复用）。原版蓝图那种半透明蓝，40×30 格，正门在南边正中（所在格往南 15 格）。
+       贴图 Tools/art/gen_planta_mafra.py。不占格子，画在建筑上层、人下层，墙和家具上面都能铺。
+       <道具 到="…" 状态="波=1"/> 外墙回廊；波=2 加两座钟楼；波=3 加教堂和穹顶；波=0 全部隐藏（默认）。整体淡出：<道具 透明="0" 用时="2"/> -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_PlantaMafra</defName>
+    <label>修道院蓝图</label>
+    <description>马弗拉修道院的蓝图：外墙、回廊、钟楼、穹顶。</description>
+    <graphicData><texPath>MemorialDirector/Props/PlantaMafra/Planta_Muros</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(40,30)</drawSize></graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <altitudeLayer>Blueprint</altitudeLayer>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaults><li>波=0</li></defaults>
+        <layers>
+          <li><name>外墙</name><texPath>MemorialDirector/Props/PlantaMafra/Planta_Muros</texPath><altitude>Blueprint</altitude><drawSize>(40,30)</drawSize><onlyIn><li>波:1</li><li>波:2</li><li>波:3</li></onlyIn></li>
+          <li><name>钟楼</name><texPath>MemorialDirector/Props/PlantaMafra/Planta_Torres</texPath><altitude>Blueprint</altitude><drawSize>(40,30)</drawSize><onlyIn><li>波:2</li><li>波:3</li></onlyIn></li>
+          <li><name>教堂</name><texPath>MemorialDirector/Props/PlantaMafra/Planta_Cupula</texPath><altitude>Blueprint</altitude><drawSize>(40,30)</drawSize><onlyIn><li>波:3</li></onlyIn></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+</Defs>

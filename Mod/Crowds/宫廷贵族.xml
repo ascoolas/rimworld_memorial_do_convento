@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：宫廷贵族（S01 寝殿角落的两位、SH39 宴桌食客）。王室长袍（Royalty）或披风，深色贵重的颜色。 -->
+<群演模板 名="宫廷贵族" 男性比例="100" 年龄="30-65">
+  <男装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#2A2420"/><服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="#E8E2D2"/><服装 物品="Apparel_RobeRoyal|VFEM2_Apparel_Mantle|Apparel_Duster" 材料="Cloth"/></套>
+  </男装>
+  <配色>#2C3A5E #3E2A4A #2E4A3A #4A3A22</配色>
+  <发色>#D8D4CC #B8B4AC #8A8A84 #2B1E16</发色>
+  <肤色>#E0B896 #D2A882 #F0D0B4</肤色>
+</群演模板>
