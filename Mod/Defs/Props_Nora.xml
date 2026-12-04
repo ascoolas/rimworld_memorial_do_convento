@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 水车 MD_Nora（3×3，M4 阿威罗庄园，E02–E06）。驴拉的畜力水车：井上竖轮挂一串陶斗，中间横齿轮，拉杆朝东伸出约 2.6 格。
+       贴图 Tools/art/gen_nora.py 生成。四周半径 3 格要空着（驴绕圈走）。
+       <道具 到="M4_Nora_1" 状态="轮=转"/> 齿轮和拉杆开始转（约 15 秒一圈，逆时针）；状态="轮=停" 停下（默认）。
+       停着时拉杆的方向：<道具 到="…" 层="轮" 角度="90"/>（0 = 朝东）。 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Nora</defName>
+    <label>水车（片场）</label>
+    <description>驴拉的水车：石台上一口井，竖轮挂着陶斗，横齿轮连着长拉杆。</description>
+    <graphicData><texPath>MemorialDirector/Props/Nora/Nora_Base</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize><shadowData><volume>(2.6,0.5,2.6)</volume></shadowData></graphicData>
+    <size>(3,3)</size>
+    <rotatable>false</rotatable>
+    <passability>Impassable</passability>
+    <fillPercent>0.4</fillPercent>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaults><li>轮=Parada</li></defaults>
+        <stateAliases><li>轮:停=Parada</li><li>轮:转=Gira</li></stateAliases>
+        <layers>
+          <li><name>影子</name><texPath>MemorialDirector/Props/Nora/Nora_Sombra</texPath><altitude>Shadows</altitude><drawSize>(3,3)</drawSize><offset>(0.15,0,-0.15)</offset><alpha>0.35</alpha></li>
+          <li><name>井</name><texPath>MemorialDirector/Props/Nora/Nora_Base</texPath><altitude>Building</altitude><drawSize>(3,3)</drawSize></li>
+          <li><name>轮</name><texPath>MemorialDirector/Props/Nora/Nora_Roda</texPath><altitude>BuildingOnTop</altitude><drawSize>(6,6)</drawSize><onlyIn><li>轮:Parada</li></onlyIn></li>
+          <li><name>轮</name><texPath>MemorialDirector/Props/Nora/Nora_Roda</texPath><altitude>BuildingOnTop</altitude><drawSize>(6,6)</drawSize><onlyIn><li>轮:Gira</li></onlyIn><spin>24</spin></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+</Defs>

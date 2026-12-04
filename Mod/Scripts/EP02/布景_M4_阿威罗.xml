@@ -1,0 +1,946 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+
+  布景剧本：M4 阿威罗公爵庄园  v3（2026-12-04 美术顾问按布景总纲 v1.2 做，由 art/sets/tools/m4_v3.py 生成，别手改，改 py 再生成）
+  200×150，放在 250×250 地图的左下角。用法：新游戏选“修道院纪事·片场”，温带平坦 250×250 → 运行本文件 → 存档 M4_阿威罗。E02–E06 都用。
+  按 E02 调度剧本第四节 M4 + S05c、S06 站位。
+  东段 x111–199：土路 z73–77（从 199,75 进来）、路两边灌渠、成行菜园 z60–70 / z80–90、成行橄榄林 z40–58 / z92–110、
+     水车 M4_Nora_1 (150,68)、M4_Nora_2 (170,84)（MD_Nora 没做好以前退回 MD_Poco），各拴一头驴；两户菜农、羊圈猪圈、干草车。
+  庄园：白围墙 x20–110 z20–130，双扇大门 (110,75)(110,76)；碎石车道、阴凉树（拴驴点 95,70）、院井、马厩、仆人房、柴房、废果园、干喷泉；
+     院里草比别处高（草 + 高草 + 灌木）。
+  空宅 x30–70 z95–125：白墙不开窗、门关着；里面四间旧家具、礼拜间、积灰。
+  仓库 ARM x40–79 z35–65：砂岩“夯土”墙、夯土地，双开门 (79,50)(79,51)。MD_Passarola (58,50) 面向北（阶段“骨架1”由镜头剧本设）；
+     北墙材料堆 x46–67 z62–63（帆布×3、木条×3、铁丝×4、铁片×3、藤条×3）；大木箱 MD_VelvetChest (44,60)；工作台 Table2x2c (52,42)，
+     油灯 MD_Candelabro_Ferro 贴着工作台放在 (51,43)（建筑不能叠在桌上）；西南角 x41–50 z36–45 空着留给以后的铁匠炉、布帘、大键琴。
+  演员走位（路、大门、拴驴、穿院子、仓库门内、工作台前、去木箱）全部留空。
+  需要确认的物件名：MD_Nora|MD_Poco、Plant_Cabbage|Plant_Potato、Plant_TallGrass、Steel|Cloth、Sheep、Goat、Pig。
+-->
+<剧本 名称="布景 M4 阿威罗公爵庄园 v3">
+  <时刻 秒="0" 小时="12"/>
+  <天气 秒="0" 类型="晴"/>
+  <季节 秒="0" 季节="夏"/>
+
+  <!-- ######## 清场 ######## -->
+  <清场 秒="0" 区域="0,0,199,149"/>
+
+  <!-- ######## 地形 ######## -->
+  <地形 区域="0,0,199,149" 类型="Soil"/>
+
+  <!-- ===== 东段：土路、两条灌渠、成行菜园、成行橄榄林、两架水车 ===== -->
+  <地形 区域="111,73,199,77" 类型="PackedDirt"/>
+  <地形 区域="120,71,199,71" 类型="WaterShallow"/>
+  <地形 区域="120,79,199,79" 类型="WaterShallow"/>
+  <地形 区域="120,60,199,70" 类型="Soil"/>
+  <地形 区域="121,60,198,60" 类型="SoilRich"/>
+  <地形 区域="121,62,198,62" 类型="SoilRich"/>
+  <地形 区域="121,64,198,64" 类型="SoilRich"/>
+  <地形 区域="121,66,198,66" 类型="SoilRich"/>
+  <地形 区域="121,68,198,68" 类型="SoilRich"/>
+  <地形 区域="121,70,198,70" 类型="SoilRich"/>
+  <地形 区域="120,60,120,70" 类型="WaterShallow"/>
+  <地形 区域="136,60,136,70" 类型="WaterShallow"/>
+  <地形 区域="184,60,184,70" 类型="WaterShallow"/>
+  <地形 区域="120,80,199,90" 类型="Soil"/>
+  <地形 区域="121,80,198,80" 类型="SoilRich"/>
+  <地形 区域="121,82,198,82" 类型="SoilRich"/>
+  <地形 区域="121,84,198,84" 类型="SoilRich"/>
+  <地形 区域="121,86,198,86" 类型="SoilRich"/>
+  <地形 区域="121,88,198,88" 类型="SoilRich"/>
+  <地形 区域="121,90,198,90" 类型="SoilRich"/>
+  <地形 区域="120,80,120,90" 类型="WaterShallow"/>
+  <地形 区域="136,80,136,90" 类型="WaterShallow"/>
+  <地形 区域="184,80,184,90" 类型="WaterShallow"/>
+  <地形 区域="148,66,152,70" 类型="PackedDirt"/>
+  <地形 区域="168,82,172,86" 类型="PackedDirt"/>
+
+  <!-- ===== 东段：两户菜农的小屋、羊圈、柴堆、干草车 ===== -->
+  <地形 区域="180,20,192,30" 类型="WoodPlankFloor"/>
+  <地形 区域="181,21,191,29" 类型="WoodPlankFloor"/>
+  <地形 区域="180,118,192,128" 类型="WoodPlankFloor"/>
+  <地形 区域="181,119,191,127" 类型="WoodPlankFloor"/>
+  <地形 区域="178,31,194,31" 类型="PackedDirt"/>
+  <地形 区域="178,32,194,32" 类型="PackedDirt"/>
+  <地形 区域="178,117,194,117" 类型="PackedDirt"/>
+
+  <!-- ===== 庄园围墙（白）和双扇大门 (110,75)–(110,76)，门外两棵柏树 ===== -->
+  <地形 区域="111,74,113,77" 类型="FlagstoneLimestone"/>
+
+  <!-- ===== 院子：碎石车道、阴凉树 (95,70)、井、马厩、仆人房、柴房 ===== -->
+  <地形 区域="76,72,109,78" 类型="Gravel"/>
+  <地形 区域="76,46,82,78" 类型="Gravel"/>
+  <地形 区域="47,79,56,94" 类型="Gravel"/>
+  <地形 区域="47,76,76,78" 类型="Gravel"/>
+  <地形 区域="90,66,100,71" 类型="PackedDirt"/>
+  <地形 区域="84,95,108,110" 类型="WoodPlankFloor"/>
+  <地形 区域="85,96,107,109" 类型="WoodPlankFloor"/>
+  <地形 区域="84,110,96,129" 类型="WoodPlankFloor"/>
+  <地形 区域="85,111,95,128" 类型="WoodPlankFloor"/>
+  <地形 区域="96,110,109,129" 类型="WoodPlankFloor"/>
+  <地形 区域="97,111,108,128" 类型="WoodPlankFloor"/>
+  <地形 区域="84,22,96,34" 类型="WoodPlankFloor"/>
+  <地形 区域="85,23,95,33" 类型="WoodPlankFloor"/>
+  <地形 区域="96,22,109,34" 类型="WoodPlankFloor"/>
+  <地形 区域="97,23,108,33" 类型="WoodPlankFloor"/>
+
+  <!-- ===== 废了的果园（成行橙树/橄榄，西侧 x21–38）、空宅前的干喷泉 ===== -->
+  <地形 区域="44,82,59,82" 类型="SoilRich"/>
+  <地形 区域="44,90,59,90" 类型="SoilRich"/>
+
+  <!-- ===== 空宅（公爵的宅子）：白墙不开窗、门关着；里面几间旧家具、积灰 ===== -->
+  <地形 区域="30,95,70,125" 类型="FlagstoneLimestone"/>
+  <地形 区域="30,95,44,110" 类型="WoodPlankFloor"/>
+  <地形 区域="31,96,43,109" 类型="WoodPlankFloor"/>
+  <地形 区域="56,95,70,110" 类型="WoodPlankFloor"/>
+  <地形 区域="57,96,69,109" 类型="WoodPlankFloor"/>
+  <地形 区域="30,110,44,125" 类型="WoodPlankFloor"/>
+  <地形 区域="31,111,43,124" 类型="WoodPlankFloor"/>
+  <地形 区域="56,110,70,125" 类型="WoodPlankFloor"/>
+  <地形 区域="57,111,69,124" 类型="WoodPlankFloor"/>
+
+  <!-- ===== 仓库 ARM：夯土墙、夯土地；大鸟骨架、北墙材料堆、大木箱、工作台和油灯；西南角空着 ===== -->
+  <地形 区域="40,35,79,65" 类型="PackedDirt"/>
+
+  <!-- ===== 庄园外西、南、北：草坡、橡树、野路、干砌石墙 ===== -->
+  <地形 区域="0,10,110,12" 类型="PackedDirt"/>
+
+  <!-- ######## 墙 ######## -->
+
+  <!-- ===== 东段：土路、两条灌渠、成行菜园、成行橄榄林、两架水车 ===== -->
+  <墙 区域="120,59,128,59" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="130,59,134,59" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="136,59,155,59" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="157,59,158,59" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="160,59,166,59" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="168,59,174,59" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="177,59,180,59" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="182,59,186,59" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="188,59,199,59" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="120,91,120,91" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="122,91,128,91" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="130,91,135,91" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="137,91,139,91" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="141,91,155,91" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="157,91,182,91" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="184,91,184,91" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="186,91,199,91" 类型="Wall" 材料="BlocksGranite"/>
+
+  <!-- ===== 东段：两户菜农的小屋、羊圈、柴堆、干草车 ===== -->
+  <墙 区域="180,20,192,30" 类型="Wall" 材料="BlocksLimestone" 门="186,30" 涂色="白"/>
+  <墙 区域="180,118,192,128" 类型="Wall" 材料="BlocksLimestone" 门="186,118" 涂色="白"/>
+  <墙 区域="165,28,169,28" 类型="Fence" 材料="WoodLog"/>
+  <墙 区域="171,28,176,28" 类型="Fence" 材料="WoodLog"/>
+  <墙 区域="165,20,176,20" 类型="Fence" 材料="WoodLog"/>
+  <墙 区域="176,21,176,27" 类型="Fence" 材料="WoodLog"/>
+  <墙 区域="165,21,165,27" 类型="Fence" 材料="WoodLog"/>
+  <墙 区域="165,128,176,128" 类型="Fence" 材料="WoodLog"/>
+  <墙 区域="165,120,169,120" 类型="Fence" 材料="WoodLog"/>
+  <墙 区域="171,120,176,120" 类型="Fence" 材料="WoodLog"/>
+  <墙 区域="176,121,176,127" 类型="Fence" 材料="WoodLog"/>
+  <墙 区域="165,121,165,127" 类型="Fence" 材料="WoodLog"/>
+
+  <!-- ===== 庄园围墙（白）和双扇大门 (110,75)–(110,76)，门外两棵柏树 ===== -->
+  <墙 区域="20,20,110,130" 类型="Wall" 材料="BlocksLimestone" 门="110,75;110,76" 涂色="白"/>
+
+  <!-- ===== 院子：碎石车道、阴凉树 (95,70)、井、马厩、仆人房、柴房 ===== -->
+  <墙 区域="84,95,108,110" 类型="Wall" 材料="BlocksSandstone" 门="96,95"/>
+  <墙 区域="84,110,96,129" 类型="Wall" 材料="BlocksLimestone" 门="90,110" 涂色="白"/>
+  <墙 区域="96,110,109,129" 类型="Wall" 材料="BlocksLimestone" 门="102,110" 涂色="白"/>
+  <墙 区域="84,22,96,34" 类型="Wall" 材料="BlocksSandstone" 门="90,34"/>
+  <墙 区域="96,22,109,34" 类型="Wall" 材料="BlocksLimestone" 门="102,34" 涂色="白"/>
+
+  <!-- ===== 废了的果园（成行橙树/橄榄，西侧 x21–38）、空宅前的干喷泉 ===== -->
+
+  <!-- ===== 空宅（公爵的宅子）：白墙不开窗、门关着；里面几间旧家具、积灰 ===== -->
+  <墙 区域="30,95,70,125" 类型="Wall" 材料="BlocksLimestone" 门="50,95" 涂色="白"/>
+  <墙 区域="30,95,44,110" 类型="Wall" 材料="BlocksLimestone" 门="44,102" 涂色="白"/>
+  <墙 区域="56,95,70,110" 类型="Wall" 材料="BlocksLimestone" 门="56,102" 涂色="白"/>
+  <墙 区域="30,110,44,125" 类型="Wall" 材料="BlocksLimestone" 门="44,117" 涂色="白"/>
+  <墙 区域="56,110,70,125" 类型="Wall" 材料="BlocksLimestone" 门="56,117" 涂色="白"/>
+  <墙 区域="44,116,56,125" 类型="Wall" 材料="BlocksLimestone" 门="50,116" 涂色="白"/>
+
+  <!-- ===== 仓库 ARM：夯土墙、夯土地；大鸟骨架、北墙材料堆、大木箱、工作台和油灯；西南角空着 ===== -->
+  <墙 区域="40,35,79,65" 类型="Wall" 材料="BlocksSandstone" 门="79,50;79,51" 门类型="Door"/>
+
+  <!-- ===== 庄园外西、南、北：草坡、橡树、野路、干砌石墙 ===== -->
+  <墙 区域="0,140,6,140" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="8,140,16,140" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="18,140,28,140" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="30,140,40,140" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="42,140,59,140" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="62,140,71,140" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="73,140,97,140" 类型="Wall" 材料="BlocksGranite"/>
+  <墙 区域="99,140,110,140" 类型="Wall" 材料="BlocksGranite"/>
+
+  <!-- ######## 窗门 ######## -->
+  <放置 物品="MD_Window" 到="182,30" 面向="北"/>
+  <放置 物品="MD_Window" 到="188,30" 面向="北"/>
+  <放置 物品="MD_Window" 到="182,118" 面向="南"/>
+  <放置 物品="MD_Window" 到="188,118" 面向="南"/>
+  <放置 物品="MD_Window" 到="86,95" 面向="南"/>
+  <放置 物品="MD_Window" 到="89,95" 面向="南"/>
+  <放置 物品="MD_Window" 到="93,95" 面向="南"/>
+  <放置 物品="MD_Window" 到="98,95" 面向="南"/>
+  <放置 物品="MD_Window" 到="101,95" 面向="南"/>
+  <放置 物品="MD_Window" 到="105,95" 面向="南"/>
+  <放置 物品="MD_Window" 到="86,110" 面向="南"/>
+  <放置 物品="MD_Window" 到="92,110" 面向="南"/>
+  <放置 物品="MD_Window" 到="98,110" 面向="南"/>
+  <放置 物品="MD_Window" 到="104,110" 面向="南"/>
+  <放置 物品="MD_Window" 到="86,34" 面向="北"/>
+  <放置 物品="MD_Window" 到="92,34" 面向="北"/>
+  <放置 物品="MD_Window" 到="98,34" 面向="北"/>
+  <放置 物品="MD_Window" 到="104,34" 面向="北"/>
+  <放置 物品="MD_Window" 到="107,34" 面向="北"/>
+  <放置 物品="MD_Window" 到="60,65" 面向="北"/>
+  <放置 物品="MD_Window" 到="70,35" 面向="南"/>
+
+  <!-- ######## 家具 ######## -->
+
+  <!-- ===== 东段：土路、两条灌渠、成行菜园、成行橄榄林、两架水车 ===== -->
+  <放置 物品="MD_Nora|MD_Poco" 到="150,68" 面向="北" 材料="WoodLog"/>
+  <放置 物品="MD_Nora|MD_Poco" 到="170,84" 面向="北" 材料="WoodLog"/>
+
+  <!-- ===== 东段：两户菜农的小屋、羊圈、柴堆、干草车 ===== -->
+  <放置 物品="DoubleBed|Bed" 到="185,22" 面向="南" 材料="WoodLog"/>
+  <放置 物品="EndTable" 到="186,21" 材料="WoodLog"/>
+  <放置 物品="Dresser" 到="181,26" 面向="东" 材料="WoodLog"/>
+  <放置 物品="FueledStove|Campfire" 到="191,26" 面向="西" 材料="WoodLog" 燃料="满"/>
+  <放置 物品="Shelf|ShelfSmall" 到="181,24" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Table1x2c" 到="186,25" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="188,25" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="186,24" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="187,24" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="186,26" 面向="南" 材料="WoodLog"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="181,29" 面向="东"/>
+  <放置 物品="PlantPot" 到="181,21" 面向="东" 材料="WoodLog" 种="玫瑰"/>
+  <放置 物品="TorchWallLamp|TorchLamp" 到="181,27" 燃料="满"/>
+  <放置 物品="DoubleBed|Bed" 到="183,126" 面向="北" 材料="WoodLog"/>
+  <放置 物品="EndTable" 到="187,127" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Dresser" 到="191,121" 面向="西" 材料="WoodLog"/>
+  <放置 物品="FueledStove|Campfire" 到="191,125" 面向="西" 材料="WoodLog" 燃料="满"/>
+  <放置 物品="Shelf|ShelfSmall" 到="191,119" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Table1x2c" 到="186,123" 面向="东" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="185,123" 面向="东" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="187,122" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="188,123" 面向="西" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="186,122" 材料="WoodLog"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="181,122" 面向="东"/>
+  <放置 物品="PlantPot" 到="181,127" 面向="东" 材料="WoodLog" 种="萱草"/>
+  <放置 物品="TorchWallLamp|TorchLamp" 到="186,127" 燃料="满"/>
+  <放置 物品="FenceGate|Door" 到="170,28" 材料="WoodLog"/>
+  <放置 物品="FenceGate|Door" 到="170,120" 材料="WoodLog"/>
+  <放置 物品="MD_Carroca_Feno|MD_Carroca" 到="160,33" 面向="北"/>
+  <放置 物品="MD_Carroca" 到="160,115" 面向="北"/>
+  <放置 物品="MD_Estendal" 到="186,34" 面向="北"/>
+  <放置 物品="MD_Estendal" 到="186,113" 面向="北"/>
+
+  <!-- ===== 庄园围墙（白）和双扇大门 (110,75)–(110,76)，门外两棵柏树 ===== -->
+  <放置 物品="TorchWallLamp|TorchLamp" 到="111,71" 燃料="满"/>
+  <放置 物品="TorchWallLamp|TorchLamp" 到="111,79" 燃料="满"/>
+
+  <!-- ===== 院子：碎石车道、阴凉树 (95,70)、井、马厩、仆人房、柴房 ===== -->
+  <放置 物品="MD_Poco" 到="88,86" 面向="北" 材料="BlocksGranite"/>
+  <放置 物品="AnimalSleepingBox|AnimalBed" 到="86,101" 面向="西" 材料="WoodLog"/>
+  <放置 物品="FermentingBarrel" 到="107,107" 面向="西"/>
+  <放置 物品="Bed|Bedroll" 到="91,127" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Campfire" 到="85,115" 面向="东" 燃料="满"/>
+  <放置 物品="Stool" 到="95,117" 面向="西" 材料="WoodLog"/>
+  <放置 物品="MD_Saco_Fechado" 到="85,112" 面向="东"/>
+  <放置 物品="Table2x4c|Table2x2c" 到="102,119" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="104,119" 面向="西" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="103,117" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="102,117" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="101,120" 面向="东" 材料="WoodLog"/>
+  <放置 物品="FueledStove" 到="108,114" 面向="西" 材料="WoodLog" 燃料="满"/>
+  <放置 物品="Shelf" 到="97,113" 面向="东" 材料="WoodLog"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="108,119" 面向="西"/>
+  <放置 物品="TorchWallLamp|TorchLamp" 到="97,120" 燃料="满"/>
+  <放置 物品="Shelf" 到="86,23" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Shelf" 到="90,23" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Shelf" 到="95,29" 面向="西" 材料="WoodLog"/>
+  <放置 物品="FermentingBarrel" 到="85,31" 面向="东"/>
+  <放置 物品="FermentingBarrel" 到="85,24" 面向="东"/>
+  <放置 物品="MD_Saco_Fechado" 到="95,27" 面向="西"/>
+  <放置 物品="MD_Saco_Fechado" 到="95,32" 面向="西"/>
+  <放置 物品="Bed|Bedroll" 到="108,24" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Campfire" 到="108,27" 面向="西" 燃料="满"/>
+  <放置 物品="Stool" 到="105,23" 材料="WoodLog"/>
+  <放置 物品="MD_Saco_Fechado" 到="99,23"/>
+  <放置 物品="MD_Carroca" 到="104,88" 面向="北"/>
+  <放置 物品="MD_Estendal" 到="100,40" 面向="北"/>
+
+  <!-- ===== 废了的果园（成行橙树/橄榄，西侧 x21–38）、空宅前的干喷泉 ===== -->
+  <放置 物品="MD_Chafariz|Column" 到="51,86" 面向="北" 材料="BlocksMarble"/>
+
+  <!-- ===== 空宅（公爵的宅子）：白墙不开窗、门关着；里面几间旧家具、积灰 ===== -->
+  <放置 物品="DoubleBed|Bed" 到="32,105" 面向="西" 材料="WoodLog"/>
+  <放置 物品="EndTable" 到="31,99" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Dresser" 到="33,109" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Bookcase|Shelf" 到="41,96" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="35,109" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Table2x2c|Table1x2c" 到="37,102" 面向="北" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="39,102" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="36,102" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="37,104" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="39,103" 面向="西" 材料="WoodLog"/>
+  <放置 物品="FueledStove|Campfire" 到="33,96" 面向="北" 材料="WoodLog" 燃料="满"/>
+  <放置 物品="PlantPot" 到="36,109" 面向="南" 材料="WoodLog" 种="萱草"/>
+  <放置 物品="MD_Candelabro_Ferro|TorchLamp" 到="40,96" 燃料="满"/>
+  <放置 物品="Table1x2c" 到="63,102" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="64,102" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="62,103" 面向="东" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="63,104" 面向="南" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="63,101" 材料="WoodLog"/>
+  <放置 物品="Bookcase|Shelf" 到="69,101" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Bookcase|Shelf" 到="69,109" 面向="南" 材料="WoodLog"/>
+  <放置 物品="MD_VelvetChest|Dresser" 到="61,96" 面向="北" 材料="WoodLog"/>
+  <放置 物品="TorchWallLamp|TorchLamp" 到="69,97" 燃料="满"/>
+  <放置 物品="DoubleBed|Bed" 到="32,117" 面向="西" 材料="WoodLog"/>
+  <放置 物品="EndTable" 到="31,111" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Dresser" 到="39,124" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Bookcase|Shelf" 到="35,124" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="38,111" 材料="WoodLog"/>
+  <放置 物品="Table2x2c|Table1x2c" 到="37,117" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="39,117" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="39,118" 面向="西" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="36,118" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="37,116" 材料="WoodLog"/>
+  <放置 物品="FueledStove|Campfire" 到="34,111" 面向="北" 材料="WoodLog" 燃料="满"/>
+  <放置 物品="PlantPot" 到="42,111" 材料="WoodLog" 种="萱草"/>
+  <放置 物品="MD_Candelabro_Ferro|TorchLamp" 到="31,121" 面向="东" 燃料="满"/>
+  <放置 物品="Table2x4c|Table2x2c" 到="63,117" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="62,118" 面向="东" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="63,120" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="65,117" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="63,115" 材料="WoodLog"/>
+  <放置 物品="FueledStove" 到="63,124" 面向="南" 材料="WoodLog" 燃料="满"/>
+  <放置 物品="Shelf" 到="68,111" 面向="北" 材料="WoodLog"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="69,114" 面向="西"/>
+  <放置 物品="TorchWallLamp|TorchLamp" 到="59,124" 燃料="满"/>
+  <放置 物品="Altar_Small|Table1x2c" 到="50,123" 面向="南" 材料="BlocksMarble|WoodLog"/>
+  <放置 物品="MD_Santo_A" 到="48,124"/>
+  <放置 物品="MD_Candelabro" 到="52,124"/>
+  <放置 物品="Column" 到="46,100" 材料="BlocksMarble"/>
+  <放置 物品="Column" 到="54,100" 材料="BlocksMarble"/>
+  <放置 物品="Column" 到="46,106" 材料="BlocksMarble"/>
+  <放置 物品="Column" 到="54,106" 材料="BlocksMarble"/>
+  <放置 物品="Column" 到="46,112" 材料="BlocksMarble"/>
+  <放置 物品="Column" 到="54,112" 材料="BlocksMarble"/>
+
+  <!-- ===== 仓库 ARM：夯土墙、夯土地；大鸟骨架、北墙材料堆、大木箱、工作台和油灯；西南角空着 ===== -->
+  <放置 物品="MD_Passarola" 到="58,50" 面向="北"/>
+  <放置 物品="Table2x2c" 到="52,42" 面向="北" 材料="WoodLog"/>
+  <放置 物品="MD_Candelabro_Ferro|TorchLamp" 到="51,43" 燃料="满"/>
+  <放置 物品="MD_VelvetChest" 到="44,60" 面向="北"/>
+  <放置 物品="Shelf" 到="76,62" 面向="西" 材料="WoodLog"/>
+  <放置 物品="HandTailoringBench" 到="66,37" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Table1x2c" 到="72,37" 面向="北" 材料="WoodLog"/>
+  <放置 物品="FermentingBarrel|MD_Talhas" 到="77,37" 面向="北"/>
+  <放置 物品="FermentingBarrel|MD_Talhas" 到="77,39" 面向="北"/>
+  <放置 物品="FermentingBarrel|MD_Talhas" 到="61,37" 面向="北"/>
+
+  <!-- ===== 庄园外西、南、北：草坡、橡树、野路、干砌石墙 ===== -->
+
+  <!-- ######## 物品 ######## -->
+
+  <!-- ===== 东段：土路、两条灌渠、成行菜园、成行橄榄林、两架水车 ===== -->
+  <放置 物品="Filth_AnimalFilth" 到="196,74"/>
+  <放置 物品="Filth_AnimalFilth" 到="135,76"/>
+  <放置 物品="Filth_AnimalFilth" 到="171,77"/>
+  <放置 物品="Filth_Dirt" 到="153,77"/>
+  <放置 物品="Filth_AnimalFilth" 到="162,75"/>
+  <放置 物品="Filth_Dirt" 到="125,73"/>
+  <放置 物品="Filth_AnimalFilth" 到="122,73"/>
+  <放置 物品="Filth_AnimalFilth" 到="129,74"/>
+  <放置 物品="Filth_Dirt" 到="138,75"/>
+  <放置 物品="Filth_Dirt" 到="155,75"/>
+  <放置 物品="Filth_Dirt" 到="119,76"/>
+  <放置 物品="Filth_Dirt" 到="157,74"/>
+  <放置 物品="Filth_AnimalFilth" 到="182,74"/>
+  <放置 物品="Filth_Dirt" 到="169,73"/>
+  <放置 物品="Filth_AnimalFilth" 到="112,74"/>
+  <放置 物品="Filth_AnimalFilth" 到="135,73"/>
+  <放置 物品="Filth_Dirt" 到="158,73"/>
+  <放置 物品="Filth_Dirt" 到="123,77"/>
+  <放置 物品="Filth_Dirt" 到="178,77"/>
+  <放置 物品="Filth_Dirt" 到="117,74"/>
+  <放置 物品="Filth_AnimalFilth" 到="134,77"/>
+  <放置 物品="Filth_Dirt" 到="140,74"/>
+  <放置 物品="Filth_Dirt" 到="122,76"/>
+  <放置 物品="Filth_Dirt" 到="161,75"/>
+  <放置 物品="Filth_Dirt" 到="160,73"/>
+  <放置 物品="Filth_Dirt" 到="178,74"/>
+  <放置 物品="Filth_AnimalFilth" 到="185,77"/>
+  <放置 物品="Filth_Dirt" 到="131,74"/>
+  <放置 物品="Filth_AnimalFilth" 到="149,75"/>
+  <放置 物品="Filth_Dirt" 到="168,77"/>
+  <放置 物品="MD_Canastra" 到="140,66"/>
+  <放置 物品="FermentingBarrel|MD_Talhas" 到="163,64"/>
+  <放置 物品="MD_Canastra" 到="171,66"/>
+  <放置 物品="MD_Canastra" 到="127,68"/>
+  <放置 物品="MD_Canastra" 到="144,69"/>
+  <放置 物品="MD_Saco_Fechado" 到="179,68"/>
+  <放置 物品="FermentingBarrel|MD_Talhas" 到="160,70"/>
+  <放置 物品="MD_Saco_Fechado" 到="182,68"/>
+  <放置 物品="MD_Canastra" 到="152,83"/>
+  <放置 物品="MD_Canastra" 到="189,83"/>
+  <放置 物品="MD_Saco_Fechado" 到="140,80"/>
+  <放置 物品="MD_Saco_Fechado" 到="157,82"/>
+  <放置 物品="MD_Saco_Fechado" 到="121,87"/>
+  <放置 物品="MD_Canastra" 到="129,90"/>
+  <放置 物品="FermentingBarrel|MD_Talhas" 到="155,88"/>
+  <放置 物品="MD_Saco_Fechado" 到="158,88"/>
+
+  <!-- ===== 东段：两户菜农的小屋、羊圈、柴堆、干草车 ===== -->
+  <放置 物品="RawRice" 到="181,23" 数量="15"/>
+  <放置 物品="EggChickenUnfertilized" 到="181,24" 数量="13"/>
+  <放置 物品="MealSimple" 到="186,25" 数量="17"/>
+  <放置 物品="MealSimple" 到="187,25" 数量="17"/>
+  <放置 物品="MD_Alface" 到="191,119"/>
+  <放置 物品="Milk" 到="191,120" 数量="22"/>
+  <放置 物品="MealSimple" 到="186,123" 数量="5"/>
+  <放置 物品="MealSimple" 到="187,123" 数量="16"/>
+  <放置 物品="Filth_AnimalFilth" 到="169,23"/>
+  <放置 物品="Filth_AnimalFilth" 到="172,25"/>
+  <放置 物品="Filth_AnimalFilth" 到="169,125"/>
+  <放置 物品="Filth_AnimalFilth" 到="175,126"/>
+  <放置 物品="Filth_AnimalFilth" 到="167,122"/>
+  <放置 物品="MD_Saco_Fechado" 到="163,15"/>
+  <放置 物品="MD_Saco_Fechado" 到="157,31"/>
+  <放置 物品="WoodLog" 到="190,29" 数量="31"/>
+  <放置 物品="WoodLog" 到="189,36" 数量="34"/>
+  <放置 物品="WoodLog" 到="187,22" 数量="23"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="157,20"/>
+  <放置 物品="WoodLog" 到="166,16" 数量="23"/>
+  <放置 物品="WoodLog" 到="186,129" 数量="25"/>
+  <放置 物品="MD_Saco_Fechado" 到="158,122"/>
+  <放置 物品="WoodLog" 到="158,120" 数量="24"/>
+  <放置 物品="MD_Saco_Fechado" 到="199,130"/>
+  <放置 物品="WoodLog" 到="187,124" 数量="36"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="155,124"/>
+  <放置 物品="WoodLog" 到="161,132" 数量="26"/>
+
+  <!-- ===== 庄园围墙（白）和双扇大门 (110,75)–(110,76)，门外两棵柏树 ===== -->
+
+  <!-- ===== 院子：碎石车道、阴凉树 (95,70)、井、马厩、仆人房、柴房 ===== -->
+  <放置 物品="Hay" 到="104,109" 数量="52"/>
+  <放置 物品="MealSimple" 到="102,118" 数量="19"/>
+  <放置 物品="MealSimple" 到="103,118" 数量="20"/>
+  <放置 物品="MealSimple" 到="102,119" 数量="12"/>
+  <放置 物品="MealSimple" 到="103,119" 数量="13"/>
+  <放置 物品="MealSimple" 到="102,120" 数量="13"/>
+  <放置 物品="MealSimple" 到="103,120" 数量="20"/>
+  <放置 物品="Milk" 到="97,112" 数量="5"/>
+  <放置 物品="RawCorn" 到="86,23" 数量="15"/>
+  <放置 物品="MD_Melancia" 到="87,23"/>
+  <放置 物品="EggChickenUnfertilized" 到="90,23" 数量="9"/>
+  <放置 物品="Cloth" 到="95,29" 数量="13"/>
+  <放置 物品="WoodLog" 到="85,32" 数量="46"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="86,43"/>
+  <放置 物品="MD_Saco_Fechado" 到="90,40"/>
+  <放置 物品="MD_Saco_Fechado" 到="92,44"/>
+  <放置 物品="WoodLog" 到="89,41" 数量="20"/>
+  <放置 物品="MD_Saco_Fechado" 到="91,40"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="96,41"/>
+
+  <!-- ===== 废了的果园（成行橙树/橄榄，西侧 x21–38）、空宅前的干喷泉 ===== -->
+
+  <!-- ===== 空宅（公爵的宅子）：白墙不开窗、门关着；里面几间旧家具、积灰 ===== -->
+  <放置 物品="MealSimple" 到="37,102" 数量="10"/>
+  <放置 物品="MealSimple" 到="38,102" 数量="15"/>
+  <放置 物品="MealSimple" 到="37,117" 数量="16"/>
+  <放置 物品="MealSimple" 到="38,117" 数量="8"/>
+  <放置 物品="MealSimple" 到="37,118" 数量="8"/>
+  <放置 物品="MealSimple" 到="38,118" 数量="3"/>
+  <放置 物品="MealSimple" 到="63,116" 数量="3"/>
+  <放置 物品="MealSimple" 到="64,116" 数量="25"/>
+  <放置 物品="MealSimple" 到="63,117" 数量="23"/>
+  <放置 物品="MealSimple" 到="64,117" 数量="7"/>
+  <放置 物品="MealSimple" 到="63,118" 数量="12"/>
+  <放置 物品="RawCorn" 到="68,111" 数量="9"/>
+  <放置 物品="Filth_Dirt" 到="50,109"/>
+  <放置 物品="Filth_Dirt" 到="51,100"/>
+  <放置 物品="Filth_Dirt" 到="53,114"/>
+  <放置 物品="Filth_Dirt" 到="50,100"/>
+  <放置 物品="Filth_Dirt" 到="37,107"/>
+  <放置 物品="Filth_Dirt" 到="35,104"/>
+  <放置 物品="Filth_Dirt" 到="31,113"/>
+  <放置 物品="Filth_Dirt" 到="59,123"/>
+  <放置 物品="Filth_Dirt" 到="62,115"/>
+  <放置 物品="Filth_Dirt" 到="63,122"/>
+  <放置 物品="Filth_Dirt" 到="53,121"/>
+  <放置 物品="Filth_Dirt" 到="60,121"/>
+  <放置 物品="Filth_Dirt" 到="41,115"/>
+  <放置 物品="Filth_Dirt" 到="50,106"/>
+  <放置 物品="Filth_Dirt" 到="43,120"/>
+  <放置 物品="Filth_Dirt" 到="53,107"/>
+  <放置 物品="Filth_Dirt" 到="31,102"/>
+  <放置 物品="Filth_Dirt" 到="51,101"/>
+  <放置 物品="Filth_Dirt" 到="52,109"/>
+  <放置 物品="Filth_Dirt" 到="49,99"/>
+  <放置 物品="Filth_Dirt" 到="50,99"/>
+  <放置 物品="Filth_Dirt" 到="59,98"/>
+  <放置 物品="Filth_Dirt" 到="60,102"/>
+  <放置 物品="Filth_Dirt" 到="40,119"/>
+  <放置 物品="Filth_Dirt" 到="54,107"/>
+  <放置 物品="Filth_Dirt" 到="31,97"/>
+  <放置 物品="Filth_Dirt" 到="53,101"/>
+  <放置 物品="Filth_Dirt" 到="40,104"/>
+  <放置 物品="Filth_Dirt" 到="58,107"/>
+  <放置 物品="Filth_Dirt" 到="69,98"/>
+  <放置 物品="Filth_Dirt" 到="68,123"/>
+  <放置 物品="Filth_Dirt" 到="36,108"/>
+  <放置 物品="Filth_Dirt" 到="46,108"/>
+  <放置 物品="Filth_Dirt" 到="39,119"/>
+  <放置 物品="Filth_Dirt" 到="48,96"/>
+  <放置 物品="Filth_Dirt" 到="47,117"/>
+  <放置 物品="Filth_Dirt" 到="60,116"/>
+  <放置 物品="Filth_Dirt" 到="61,123"/>
+  <放置 物品="Filth_Dirt" 到="43,97"/>
+  <放置 物品="Filth_Dirt" 到="69,124"/>
+
+  <!-- ===== 仓库 ARM：夯土墙、夯土地；大鸟骨架、北墙材料堆、大木箱、工作台和油灯；西南角空着 ===== -->
+  <放置 物品="MD_Material_Lona" 到="46,62"/>
+  <放置 物品="MD_Material_Lona" 到="47,62"/>
+  <放置 物品="MD_Material_Lona" 到="48,62"/>
+  <放置 物品="MD_Material_Ripa" 到="51,62"/>
+  <放置 物品="MD_Material_Ripa" 到="52,62"/>
+  <放置 物品="MD_Material_Ripa" 到="53,62"/>
+  <放置 物品="MD_Material_Arame" 到="56,62"/>
+  <放置 物品="MD_Material_Arame" 到="57,62"/>
+  <放置 物品="MD_Material_Arame" 到="58,62"/>
+  <放置 物品="MD_Material_Arame" 到="56,63"/>
+  <放置 物品="MD_Material_Chapa" 到="61,62"/>
+  <放置 物品="MD_Material_Chapa" 到="62,62"/>
+  <放置 物品="MD_Material_Chapa" 到="63,62"/>
+  <放置 物品="MD_Material_Vime" 到="65,62"/>
+  <放置 物品="MD_Material_Vime" 到="66,62"/>
+  <放置 物品="MD_Material_Vime" 到="67,62"/>
+  <放置 物品="Cloth" 到="76,62" 数量="30"/>
+  <放置 物品="WoodLog" 到="76,63" 数量="25"/>
+  <放置 物品="Steel|Cloth" 到="72,37" 数量="20"/>
+  <放置 物品="MD_Saco_Fechado" 到="75,44" 数量="20"/>
+  <放置 物品="WoodLog" 到="76,45" 数量="20"/>
+  <放置 物品="WoodLog" 到="64,45" 数量="20"/>
+  <放置 物品="MD_Saco_Fechado" 到="70,60" 数量="20"/>
+  <放置 物品="MD_Saco_Fechado" 到="72,63" 数量="20"/>
+  <放置 物品="Filth_Dirt" 到="71,36"/>
+  <放置 物品="Filth_Dirt" 到="75,48"/>
+  <放置 物品="Filth_Dirt" 到="74,40"/>
+  <放置 物品="Filth_Dirt" 到="57,53"/>
+  <放置 物品="Filth_Dirt" 到="73,64"/>
+  <放置 物品="Filth_Dirt" 到="56,49"/>
+  <放置 物品="Filth_Dirt" 到="49,45"/>
+  <放置 物品="Filth_Dirt" 到="63,43"/>
+  <放置 物品="Filth_Dirt" 到="59,56"/>
+  <放置 物品="Filth_Dirt" 到="61,48"/>
+  <放置 物品="Filth_Dirt" 到="73,51"/>
+  <放置 物品="Filth_Dirt" 到="70,57"/>
+  <放置 物品="Filth_Dirt" 到="67,46"/>
+  <放置 物品="Filth_Dirt" 到="68,62"/>
+  <放置 物品="Filth_Dirt" 到="53,38"/>
+  <放置 物品="Filth_Dirt" 到="41,45"/>
+  <放置 物品="Filth_Dirt" 到="73,52"/>
+  <放置 物品="Filth_Dirt" 到="71,57"/>
+  <放置 物品="Filth_Dirt" 到="45,61"/>
+  <放置 物品="Filth_Dirt" 到="78,45"/>
+  <放置 物品="Filth_Dirt" 到="70,50"/>
+  <放置 物品="Filth_Dirt" 到="75,52"/>
+  <放置 物品="Filth_Dirt" 到="44,55"/>
+  <放置 物品="Filth_Dirt" 到="59,42"/>
+  <放置 物品="Filth_Dirt" 到="57,55"/>
+
+  <!-- ===== 庄园外西、南、北：草坡、橡树、野路、干砌石墙 ===== -->
+
+  <!-- ######## 植物 ######## -->
+
+  <!-- ===== 东段：土路、两条灌渠、成行菜园、成行橄榄林、两架水车 ===== -->
+  <种植 区域="121,60,198,60" 植物="Plant_Cabbage|Plant_Potato" 密度="0.75" 种子="4160"/>
+  <种植 区域="121,62,198,62" 植物="Plant_Cabbage|Plant_Potato" 密度="0.75" 种子="4162"/>
+  <种植 区域="121,64,198,64" 植物="Plant_Cabbage|Plant_Potato" 密度="0.75" 种子="4164"/>
+  <种植 区域="121,66,198,66" 植物="Plant_Cabbage|Plant_Potato" 密度="0.75" 种子="4166"/>
+  <种植 区域="121,68,198,68" 植物="Plant_Cabbage|Plant_Potato" 密度="0.75" 种子="4168"/>
+  <种植 区域="121,70,198,70" 植物="Plant_Cabbage|Plant_Potato" 密度="0.75" 种子="4170"/>
+  <种植 区域="121,80,198,80" 植物="Plant_Cabbage|Plant_Potato" 密度="0.75" 种子="4190"/>
+  <种植 区域="121,82,198,82" 植物="Plant_Cabbage|Plant_Potato" 密度="0.75" 种子="4192"/>
+  <种植 区域="121,84,198,84" 植物="Plant_Cabbage|Plant_Potato" 密度="0.75" 种子="4194"/>
+  <种植 区域="121,86,198,86" 植物="Plant_Cabbage|Plant_Potato" 密度="0.75" 种子="4196"/>
+  <种植 区域="121,88,198,88" 植物="Plant_Cabbage|Plant_Potato" 密度="0.75" 种子="4198"/>
+  <种植 区域="121,90,198,90" 植物="Plant_Cabbage|Plant_Potato" 密度="0.75" 种子="4200"/>
+  <种植 区域="126,41,126,41" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="126041"/>
+  <种植 区域="131,40,131,40" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="131040"/>
+  <种植 区域="140,40,140,40" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="140040"/>
+  <种植 区域="147,41,147,41" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="147041"/>
+  <种植 区域="157,40,157,40" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="157040"/>
+  <种植 区域="161,41,161,41" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="161041"/>
+  <种植 区域="167,40,167,40" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="167040"/>
+  <种植 区域="172,41,172,41" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="172041"/>
+  <种植 区域="190,40,190,40" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="190040"/>
+  <种植 区域="122,44,122,44" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="122044"/>
+  <种植 区域="134,46,134,46" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="134046"/>
+  <种植 区域="138,46,138,46" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="138046"/>
+  <种植 区域="143,46,143,46" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="143046"/>
+  <种植 区域="149,46,149,46" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="149046"/>
+  <种植 区域="153,45,153,45" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="153045"/>
+  <种植 区域="157,46,157,46" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="157046"/>
+  <种植 区域="162,45,162,45" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="162045"/>
+  <种植 区域="169,45,169,45" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="169045"/>
+  <种植 区域="177,44,177,44" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="177044"/>
+  <种植 区域="183,45,183,45" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="183045"/>
+  <种植 区域="187,46,187,46" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="187046"/>
+  <种植 区域="193,45,193,45" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="193045"/>
+  <种植 区域="125,51,125,51" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="125051"/>
+  <种植 区域="131,49,131,49" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="131049"/>
+  <种植 区域="135,50,135,50" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="135050"/>
+  <种植 区域="140,50,140,50" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="140050"/>
+  <种植 区域="146,50,146,50" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="146050"/>
+  <种植 区域="152,50,152,50" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="152050"/>
+  <种植 区域="157,51,157,51" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="157051"/>
+  <种植 区域="160,49,160,49" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="160049"/>
+  <种植 区域="167,49,167,49" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="167049"/>
+  <种植 区域="172,50,172,50" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="172050"/>
+  <种植 区域="182,51,182,51" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="182051"/>
+  <种植 区域="187,51,187,51" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="187051"/>
+  <种植 区域="192,51,192,51" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="192051"/>
+  <种植 区域="195,49,195,49" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="195049"/>
+  <种植 区域="122,55,122,55" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="122055"/>
+  <种植 区域="127,56,127,56" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="127056"/>
+  <种植 区域="132,54,132,54" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="132054"/>
+  <种植 区域="138,55,138,55" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="138055"/>
+  <种植 区域="144,55,144,55" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="144055"/>
+  <种植 区域="149,55,149,55" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="149055"/>
+  <种植 区域="152,54,152,54" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="152054"/>
+  <种植 区域="157,55,157,55" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="157055"/>
+  <种植 区域="162,56,162,56" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="162056"/>
+  <种植 区域="169,56,169,56" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="169056"/>
+  <种植 区域="173,54,173,54" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="173054"/>
+  <种植 区域="187,54,187,54" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="187054"/>
+  <种植 区域="192,55,192,55" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="192055"/>
+  <种植 区域="198,55,198,55" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="198055"/>
+  <种植 区域="126,93,126,93" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="126093"/>
+  <种植 区域="131,93,131,93" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="131093"/>
+  <种植 区域="145,92,145,92" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="145092"/>
+  <种植 区域="151,92,151,92" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="151092"/>
+  <种植 区域="155,92,155,92" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="155092"/>
+  <种植 区域="160,92,160,92" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="160092"/>
+  <种植 区域="165,92,165,92" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="165092"/>
+  <种植 区域="172,93,172,93" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="172093"/>
+  <种植 区域="177,93,177,93" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="177093"/>
+  <种植 区域="180,92,180,92" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="180092"/>
+  <种植 区域="192,92,192,92" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="192092"/>
+  <种植 区域="195,93,195,93" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="195093"/>
+  <种植 区域="129,97,129,97" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="129097"/>
+  <种植 区域="132,96,132,96" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="132096"/>
+  <种植 区域="139,96,139,96" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="139096"/>
+  <种植 区域="144,96,144,96" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="144096"/>
+  <种植 区域="149,98,149,98" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="149098"/>
+  <种植 区域="153,96,153,96" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="153096"/>
+  <种植 区域="157,96,157,96" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="157096"/>
+  <种植 区域="164,97,164,97" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="164097"/>
+  <种植 区域="167,97,167,97" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="167097"/>
+  <种植 区域="174,96,174,96" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="174096"/>
+  <种植 区域="179,98,179,98" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="179098"/>
+  <种植 区域="183,97,183,97" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="183097"/>
+  <种植 区域="187,96,187,96" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="187096"/>
+  <种植 区域="193,96,193,96" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="193096"/>
+  <种植 区域="198,98,198,98" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="198098"/>
+  <种植 区域="122,102,122,102" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="122102"/>
+  <种植 区域="125,103,125,103" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="125103"/>
+  <种植 区域="130,103,130,103" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="130103"/>
+  <种植 区域="140,102,140,102" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="140102"/>
+  <种植 区域="145,101,145,101" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="145101"/>
+  <种植 区域="151,102,151,102" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="151102"/>
+  <种植 区域="157,101,157,101" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="157101"/>
+  <种植 区域="161,103,161,103" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="161103"/>
+  <种植 区域="167,102,167,102" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="167102"/>
+  <种植 区域="170,103,170,103" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="170103"/>
+  <种植 区域="175,101,175,101" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="175101"/>
+  <种植 区域="182,102,182,102" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="182102"/>
+  <种植 区域="187,102,187,102" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="187102"/>
+  <种植 区域="197,103,197,103" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="197103"/>
+  <种植 区域="122,108,122,108" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="122108"/>
+  <种植 区域="127,108,127,108" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="127108"/>
+  <种植 区域="134,106,134,106" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="134106"/>
+  <种植 区域="138,106,138,106" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="138106"/>
+  <种植 区域="142,106,142,106" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="142106"/>
+  <种植 区域="147,108,147,108" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="147108"/>
+  <种植 区域="153,106,153,106" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="153106"/>
+  <种植 区域="158,106,158,106" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="158106"/>
+  <种植 区域="162,108,162,108" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="162108"/>
+  <种植 区域="167,106,167,106" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="167106"/>
+  <种植 区域="174,107,174,107" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="174107"/>
+  <种植 区域="177,107,177,107" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="177107"/>
+  <种植 区域="184,107,184,107" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="184107"/>
+  <种植 区域="188,107,188,107" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="188107"/>
+  <种植 区域="192,108,192,108" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="192108"/>
+  <种植 区域="197,107,197,107" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="197107"/>
+  <种植 区域="111,40,199,58" 植物="Plant_Grass" 密度="0.45" 种子="4142"/>
+  <种植 区域="111,92,199,110" 植物="Plant_Grass" 密度="0.45" 种子="4143"/>
+
+  <!-- ===== 东段：两户菜农的小屋、羊圈、柴堆、干草车 ===== -->
+  <种植 区域="122,3,122,3" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="122003"/>
+  <种植 区域="127,2,127,2" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="127002"/>
+  <种植 区域="131,2,131,2" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="131002"/>
+  <种植 区域="136,3,136,3" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="136003"/>
+  <种植 区域="140,2,140,2" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="140002"/>
+  <种植 区域="146,3,146,3" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="146003"/>
+  <种植 区域="124,8,124,8" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="124008"/>
+  <种植 区域="129,7,129,7" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="129007"/>
+  <种植 区域="132,8,132,8" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="132008"/>
+  <种植 区域="138,8,138,8" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="138008"/>
+  <种植 区域="142,7,142,7" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="142007"/>
+  <种植 区域="147,6,147,6" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="147006"/>
+  <种植 区域="152,6,152,6" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="152006"/>
+  <种植 区域="159,7,159,7" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="159007"/>
+  <种植 区域="122,12,122,12" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="122012"/>
+  <种植 区域="127,13,127,13" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="127013"/>
+  <种植 区域="132,13,132,13" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="132013"/>
+  <种植 区域="136,13,136,13" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="136013"/>
+  <种植 区域="146,12,146,12" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="146012"/>
+  <种植 区域="152,13,152,13" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="152013"/>
+  <种植 区域="156,11,156,11" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="156011"/>
+  <种植 区域="122,18,122,18" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="122018"/>
+  <种植 区域="132,16,132,16" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="132016"/>
+  <种植 区域="137,17,137,17" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="137017"/>
+  <种植 区域="142,17,142,17" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="142017"/>
+  <种植 区域="149,16,149,16" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="149016"/>
+  <种植 区域="153,17,153,17" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="153017"/>
+  <种植 区域="158,18,158,18" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="158018"/>
+  <种植 区域="122,23,122,23" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="122023"/>
+  <种植 区域="126,22,126,22" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="126022"/>
+  <种植 区域="136,21,136,21" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="136021"/>
+  <种植 区域="142,22,142,22" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="142022"/>
+  <种植 区域="147,21,147,21" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="147021"/>
+  <种植 区域="151,22,151,22" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="151022"/>
+  <种植 区域="156,22,156,22" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="156022"/>
+  <种植 区域="122,28,122,28" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="122028"/>
+  <种植 区域="129,28,129,28" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="129028"/>
+  <种植 区域="132,28,132,28" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="132028"/>
+  <种植 区域="143,26,143,26" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="143026"/>
+  <种植 区域="148,26,148,26" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="148026"/>
+  <种植 区域="154,26,154,26" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="154026"/>
+  <种植 区域="157,28,157,28" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="157028"/>
+  <种植 区域="122,32,122,32" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="122032"/>
+  <种植 区域="127,31,127,31" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="127031"/>
+  <种植 区域="132,31,132,31" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="132031"/>
+  <种植 区域="136,32,136,32" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="136032"/>
+  <种植 区域="142,31,142,31" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="142031"/>
+  <种植 区域="145,32,145,32" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="145032"/>
+  <种植 区域="150,33,150,33" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="150033"/>
+  <种植 区域="155,32,155,32" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="155032"/>
+  <种植 区域="125,114,125,114" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="125114"/>
+  <种植 区域="135,114,135,114" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="135114"/>
+  <种植 区域="140,113,140,113" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="140113"/>
+  <种植 区域="145,113,145,113" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="145113"/>
+  <种植 区域="124,117,124,117" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="124117"/>
+  <种植 区域="129,118,129,118" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="129118"/>
+  <种植 区域="133,117,133,117" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="133117"/>
+  <种植 区域="137,118,137,118" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="137118"/>
+  <种植 区域="143,118,143,118" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="143118"/>
+  <种植 区域="147,119,147,119" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="147119"/>
+  <种植 区域="154,117,154,117" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="154117"/>
+  <种植 区域="157,118,157,118" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="157118"/>
+  <种植 区域="121,123,121,123" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="121123"/>
+  <种植 区域="127,122,127,122" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="127122"/>
+  <种植 区域="132,123,132,123" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="132123"/>
+  <种植 区域="137,124,137,124" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="137124"/>
+  <种植 区域="142,123,142,123" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="142123"/>
+  <种植 区域="151,123,151,123" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="151123"/>
+  <种植 区域="155,122,155,122" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="155122"/>
+  <种植 区域="123,128,123,128" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="123128"/>
+  <种植 区域="129,128,129,128" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="129128"/>
+  <种植 区域="134,129,134,129" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="134129"/>
+  <种植 区域="138,127,138,127" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="138127"/>
+  <种植 区域="142,128,142,128" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="142128"/>
+  <种植 区域="149,127,149,127" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="149127"/>
+  <种植 区域="152,129,152,129" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="152129"/>
+  <种植 区域="159,129,159,129" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="159129"/>
+  <种植 区域="121,132,121,132" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="121132"/>
+  <种植 区域="125,134,125,134" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="125134"/>
+  <种植 区域="131,132,131,132" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="131132"/>
+  <种植 区域="141,133,141,133" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="141133"/>
+  <种植 区域="146,132,146,132" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="146132"/>
+  <种植 区域="150,134,150,134" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="150134"/>
+  <种植 区域="157,134,157,134" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="157134"/>
+  <种植 区域="122,139,122,139" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="122139"/>
+  <种植 区域="128,137,128,137" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="128137"/>
+  <种植 区域="132,138,132,138" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="132138"/>
+  <种植 区域="137,137,137,137" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="137137"/>
+  <种植 区域="143,137,143,137" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="143137"/>
+  <种植 区域="148,138,148,138" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="148138"/>
+  <种植 区域="152,139,152,139" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="152139"/>
+  <种植 区域="159,138,159,138" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="159138"/>
+  <种植 区域="122,144,122,144" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="122144"/>
+  <种植 区域="127,143,127,143" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="127143"/>
+  <种植 区域="131,144,131,144" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="131144"/>
+  <种植 区域="135,142,135,142" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="135142"/>
+  <种植 区域="140,143,140,143" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="140143"/>
+  <种植 区域="145,143,145,143" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="145143"/>
+  <种植 区域="150,144,150,144" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="150144"/>
+  <种植 区域="156,143,156,143" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="156143"/>
+  <种植 区域="111,0,199,39" 植物="Plant_Grass" 密度="0.45" 种子="4158"/>
+  <种植 区域="111,111,199,149" 植物="Plant_Grass" 密度="0.45" 种子="4159"/>
+  <种植 区域="196,5,196,5" 植物="Plant_TreeOak|Plant_TreeOlive" 密度="1" 种子="196005"/>
+  <种植 区域="194,44,194,44" 植物="Plant_TreeOak|Plant_TreeOlive" 密度="1" 种子="194044"/>
+  <种植 区域="197,100,197,100" 植物="Plant_TreeOak|Plant_TreeOlive" 密度="1" 种子="197100"/>
+  <种植 区域="195,140,195,140" 植物="Plant_TreeOak|Plant_TreeOlive" 密度="1" 种子="195140"/>
+  <种植 区域="114,140,114,140" 植物="Plant_TreeOak|Plant_TreeOlive" 密度="1" 种子="114140"/>
+  <种植 区域="113,8,113,8" 植物="Plant_TreeOak|Plant_TreeOlive" 密度="1" 种子="113008"/>
+  <种植 区域="111,0,199,149" 植物="Plant_Dandelion|Plant_Grass" 密度="0.03" 种子="4160"/>
+
+  <!-- ===== 庄园围墙（白）和双扇大门 (110,75)–(110,76)，门外两棵柏树 ===== -->
+  <种植 区域="112,71,112,71" 植物="Plant_TreeCypress|Plant_TreePoplar" 密度="1" 种子="112071"/>
+  <种植 区域="112,80,112,80" 植物="Plant_TreeCypress|Plant_TreePoplar" 密度="1" 种子="112080"/>
+
+  <!-- ===== 院子：碎石车道、阴凉树 (95,70)、井、马厩、仆人房、柴房 ===== -->
+  <种植 区域="95,72,95,72" 植物="Plant_TreeOak" 密度="1" 种子="95072"/>
+
+  <!-- ===== 废了的果园（成行橙树/橄榄，西侧 x21–38）、空宅前的干喷泉 ===== -->
+  <种植 区域="24,24,24,24" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="24024"/>
+  <种植 区域="26,23,26,23" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="26023"/>
+  <种植 区域="26,26,26,26" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="26026"/>
+  <种植 区域="29,28,29,28" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="29028"/>
+  <种植 区域="32,26,32,26" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="32026"/>
+  <种植 区域="36,27,36,27" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="36027"/>
+  <种植 区域="24,31,24,31" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="24031"/>
+  <种植 区域="26,32,26,32" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="26032"/>
+  <种植 区域="32,30,32,30" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="32030"/>
+  <种植 区域="34,31,34,31" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="34031"/>
+  <种植 区域="24,34,24,34" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="24034"/>
+  <种植 区域="28,36,28,36" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="28036"/>
+  <种植 区域="34,35,34,35" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="34035"/>
+  <种植 区域="37,34,37,34" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="37034"/>
+  <种植 区域="23,40,23,40" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="23040"/>
+  <种植 区域="26,40,26,40" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="26040"/>
+  <种植 区域="34,38,34,38" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="34038"/>
+  <种植 区域="24,42,24,42" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="24042"/>
+  <种植 区域="30,44,30,44" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="30044"/>
+  <种植 区域="33,44,33,44" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="33044"/>
+  <种植 区域="23,48,23,48" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="23048"/>
+  <种植 区域="26,48,26,48" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="26048"/>
+  <种植 区域="30,46,30,46" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="30046"/>
+  <种植 区域="35,48,35,48" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="35048"/>
+  <种植 区域="26,51,26,51" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="26051"/>
+  <种植 区域="29,52,29,52" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="29052"/>
+  <种植 区域="34,50,34,50" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="34050"/>
+  <种植 区域="36,50,36,50" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="36050"/>
+  <种植 区域="23,54,23,54" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="23054"/>
+  <种植 区域="26,54,26,54" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="26054"/>
+  <种植 区域="36,54,36,54" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="36054"/>
+  <种植 区域="25,60,25,60" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="25060"/>
+  <种植 区域="29,60,29,60" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="29060"/>
+  <种植 区域="32,59,32,59" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="32059"/>
+  <种植 区域="37,58,37,58" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="37058"/>
+  <种植 区域="28,64,28,64" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="28064"/>
+  <种植 区域="31,62,31,62" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="31062"/>
+  <种植 区域="34,63,34,63" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="34063"/>
+  <种植 区域="30,66,30,66" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="30066"/>
+  <种植 区域="32,68,32,68" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="32068"/>
+  <种植 区域="36,66,36,66" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="36066"/>
+  <种植 区域="24,71,24,71" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="24071"/>
+  <种植 区域="26,70,26,70" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="26070"/>
+  <种植 区域="30,71,30,71" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="30071"/>
+  <种植 区域="34,70,34,70" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="34070"/>
+  <种植 区域="24,76,24,76" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="24076"/>
+  <种植 区域="28,75,28,75" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="28075"/>
+  <种植 区域="32,76,32,76" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="32076"/>
+  <种植 区域="24,80,24,80" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="24080"/>
+  <种植 区域="26,79,26,79" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="26079"/>
+  <种植 区域="30,78,30,78" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="30078"/>
+  <种植 区域="35,78,35,78" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="35078"/>
+  <种植 区域="24,84,24,84" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="24084"/>
+  <种植 区域="29,84,29,84" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="29084"/>
+  <种植 区域="34,83,34,83" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="34083"/>
+  <种植 区域="36,84,36,84" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="36084"/>
+  <种植 区域="27,86,27,86" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="27086"/>
+  <种植 区域="31,88,31,88" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="31088"/>
+  <种植 区域="36,87,36,87" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="36087"/>
+  <种植 区域="28,92,28,92" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="28092"/>
+  <种植 区域="34,92,34,92" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="34092"/>
+  <种植 区域="44,82,44,82" 植物="Plant_Rose" 密度="1" 种子="44082"/>
+  <种植 区域="45,90,45,90" 植物="Plant_Rose" 密度="1" 种子="45090"/>
+  <种植 区域="47,82,47,82" 植物="Plant_Rose" 密度="1" 种子="47082"/>
+  <种植 区域="48,90,48,90" 植物="Plant_Rose" 密度="1" 种子="48090"/>
+  <种植 区域="50,82,50,82" 植物="Plant_Rose" 密度="1" 种子="50082"/>
+  <种植 区域="51,90,51,90" 植物="Plant_Rose" 密度="1" 种子="51090"/>
+  <种植 区域="53,82,53,82" 植物="Plant_Rose" 密度="1" 种子="53082"/>
+  <种植 区域="54,90,54,90" 植物="Plant_Rose" 密度="1" 种子="54090"/>
+  <种植 区域="56,82,56,82" 植物="Plant_Rose" 密度="1" 种子="56082"/>
+  <种植 区域="57,90,57,90" 植物="Plant_Rose" 密度="1" 种子="57090"/>
+  <种植 区域="59,82,59,82" 植物="Plant_Rose" 密度="1" 种子="59082"/>
+  <种植 区域="60,90,60,90" 植物="Plant_Rose" 密度="1" 种子="60090"/>
+  <种植 区域="45,80,45,80" 植物="Plant_TreeCypress|Plant_TreePoplar" 密度="1" 种子="45080"/>
+  <种植 区域="58,80,58,80" 植物="Plant_TreeCypress|Plant_TreePoplar" 密度="1" 种子="58080"/>
+  <种植 区域="45,84,45,84" 植物="Plant_TreeCypress|Plant_TreePoplar" 密度="1" 种子="45084"/>
+  <种植 区域="58,84,58,84" 植物="Plant_TreeCypress|Plant_TreePoplar" 密度="1" 种子="58084"/>
+  <种植 区域="45,88,45,88" 植物="Plant_TreeCypress|Plant_TreePoplar" 密度="1" 种子="45088"/>
+  <种植 区域="58,88,58,88" 植物="Plant_TreeCypress|Plant_TreePoplar" 密度="1" 种子="58088"/>
+  <种植 区域="45,92,45,92" 植物="Plant_TreeCypress|Plant_TreePoplar" 密度="1" 种子="45092"/>
+  <种植 区域="58,92,58,92" 植物="Plant_TreeCypress|Plant_TreePoplar" 密度="1" 种子="58092"/>
+
+  <!-- ===== 空宅（公爵的宅子）：白墙不开窗、门关着；里面几间旧家具、积灰 ===== -->
+
+  <!-- ===== 仓库 ARM：夯土墙、夯土地；大鸟骨架、北墙材料堆、大木箱、工作台和油灯；西南角空着 ===== -->
+
+  <!-- ===== 庄园外西、南、北：草坡、橡树、野路、干砌石墙 ===== -->
+  <种植 区域="0,0,110,19" 植物="Plant_Grass" 密度="0.5" 种子="4400"/>
+  <种植 区域="0,131,110,149" 植物="Plant_Grass" 密度="0.5" 种子="4401"/>
+  <种植 区域="0,20,19,130" 植物="Plant_Grass" 密度="0.5" 种子="4402"/>
+  <种植 区域="38,149,38,149" 植物="Plant_TreeOak" 密度="1" 种子="38149"/>
+  <种植 区域="103,8,103,8" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="103008"/>
+  <种植 区域="28,0,28,0" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="28000"/>
+  <种植 区域="100,7,100,7" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="100007"/>
+  <种植 区域="60,1,60,1" 植物="Plant_TreeOak" 密度="1" 种子="60001"/>
+  <种植 区域="82,139,82,139" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="82139"/>
+  <种植 区域="13,145,13,145" 植物="Plant_TreeOlive|Plant_TreeOak" 密度="1" 种子="13145"/>
+  <种植 区域="3,95,3,95" 植物="Plant_TreeOak" 密度="1" 种子="3095"/>
+  <种植 区域="12,55,12,55" 植物="Plant_TreeOak" 密度="1" 种子="12055"/>
+  <种植 区域="21,21,39,129" 植物="Plant_Grass" 密度="0.5" 种子="4210"/>
+  <种植 区域="21,21,39,129" 植物="Plant_TallGrass|Plant_Grass" 密度="0.25" 种子="4220"/>
+  <种植 区域="21,21,39,129" 植物="Plant_Bush|Plant_Grass" 密度="0.03" 种子="4230"/>
+  <种植 区域="40,21,83,34" 植物="Plant_Grass" 密度="0.5" 种子="4211"/>
+  <种植 区域="40,21,83,34" 植物="Plant_TallGrass|Plant_Grass" 密度="0.25" 种子="4221"/>
+  <种植 区域="40,21,83,34" 植物="Plant_Bush|Plant_Grass" 密度="0.03" 种子="4231"/>
+  <种植 区域="40,66,83,94" 植物="Plant_Grass" 密度="0.5" 种子="4212"/>
+  <种植 区域="40,66,83,94" 植物="Plant_TallGrass|Plant_Grass" 密度="0.25" 种子="4222"/>
+  <种植 区域="40,66,83,94" 植物="Plant_Bush|Plant_Grass" 密度="0.03" 种子="4232"/>
+  <种植 区域="71,95,83,129" 植物="Plant_Grass" 密度="0.5" 种子="4213"/>
+  <种植 区域="71,95,83,129" 植物="Plant_TallGrass|Plant_Grass" 密度="0.25" 种子="4223"/>
+  <种植 区域="71,95,83,129" 植物="Plant_Bush|Plant_Grass" 密度="0.03" 种子="4233"/>
+  <种植 区域="30,126,70,129" 植物="Plant_Grass" 密度="0.5" 种子="4214"/>
+  <种植 区域="30,126,70,129" 植物="Plant_TallGrass|Plant_Grass" 密度="0.25" 种子="4224"/>
+  <种植 区域="30,126,70,129" 植物="Plant_Bush|Plant_Grass" 密度="0.03" 种子="4234"/>
+  <种植 区域="84,35,109,94" 植物="Plant_Grass" 密度="0.5" 种子="4215"/>
+  <种植 区域="84,35,109,94" 植物="Plant_TallGrass|Plant_Grass" 密度="0.25" 种子="4225"/>
+  <种植 区域="84,35,109,94" 植物="Plant_Bush|Plant_Grass" 密度="0.03" 种子="4235"/>
+
+  <!-- ######## 动物 ######## -->
+  <放置 物品="Donkey" 到="148,68" 面向="北" 种子="4120" 拴住="是"/>
+  <放置 物品="Donkey" 到="168,84" 面向="北" 种子="4121" 拴住="是"/>
+  <放置 物品="Sheep" 到="173,24" 面向="南" 种子="4152"/>
+  <放置 物品="Sheep" 到="166,24" 面向="北" 种子="4153"/>
+  <放置 物品="Sheep" 到="168,23" 面向="东" 种子="4154"/>
+  <放置 物品="Goat" 到="175,24" 面向="北" 种子="4155"/>
+  <放置 物品="Pig" 到="172,121" 面向="西" 种子="4153"/>
+  <放置 物品="Pig" 到="173,121" 面向="西" 种子="4154"/>
+  <放置 物品="Chicken" 到="174,121" 面向="北" 种子="4155"/>
+  <放置 物品="Chicken" 到="167,121" 面向="东" 种子="4156"/>
+
+  <!-- ######## 锚点 ######## -->
+  <锚点 名="M4_Road_E" 到="199,75"/>
+  <锚点 名="M4_Nora_1" 到="150,68"/>
+  <锚点 名="M4_Nora_2" 到="170,84"/>
+  <锚点 名="M4_QA_Gate" 到="110,75"/>
+  <锚点 名="M4_QA_Sombra" 到="95,70"/>
+  <锚点 名="M4_Yard" 到="70,55"/>
+  <锚点 名="M4_House_Door" 到="50,95"/>
+  <锚点 名="M4_ARM_Door" 到="79,50"/>
+  <锚点 名="M4_ARM_Inside" 到="74,50"/>
+  <锚点 名="M4_ARM_Concha" 到="58,50"/>
+  <锚点 名="M4_ARM_Mesa" 到="52,42"/>
+  <锚点 名="M4_ARM_Arca" 到="44,60"/>
+  <锚点 名="M4_ARM_Mats" 到="57,62"/>
+  <锚点 名="M4_ARM_Forge" 到="45,40"/>
+  <镜头 秒="0.5" 对准="100,75" 缩放="大全景"/>
+  <结束 秒="1"/>
+</剧本>
