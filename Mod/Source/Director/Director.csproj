@@ -1,10 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
+    <GameVersion Condition="'$(GameVersion)' == ''">1.6</GameVersion>
+    <TargetFramework Condition="'$(GameVersion)' == '1.6'">net48</TargetFramework>
+    <TargetFramework Condition="'$(GameVersion)' == '1.7'">net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <AssemblyName>MemorialDirector</AssemblyName>
     <RootNamespace>MemorialDirector</RootNamespace>
-    <OutputPath>../../1.6/Assemblies/</OutputPath>
+    <OutputPath>../../$(GameVersion)/Assemblies/</OutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <DebugType>none</DebugType>
@@ -14,8 +17,13 @@
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <Nullable>disable</Nullable>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(GameVersion)' == '1.6'">
     <PackageReference Include="Krafs.Rimworld.Ref" Version="1.6.4871" ExcludeAssets="runtime" />
     <PackageReference Include="Lib.Harmony" Version="2.4.3" ExcludeAssets="runtime" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(GameVersion)' == '1.7'">
+    <!-- 1.7 改用 Ludeon 自研引擎 Waylith + .NET 10；Harmony Mod 3.0.2 内置 Harmony 3.0.0-rc.5 -->
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5028" ExcludeAssets="runtime" />
+    <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.5" ExcludeAssets="runtime" />
   </ItemGroup>
 </Project>
