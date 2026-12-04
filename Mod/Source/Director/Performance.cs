@@ -40,7 +40,10 @@ namespace MemorialDirector
             st.pose = pose;
             switch (pose)
             {
-                case "lie": st.posture = PawnPosture.LayingOnGroundFaceUp; st.poseOffset = Vector3.zero; break;
+                case "lie":
+                    // 躺在床上：用“在床上”的姿势，游戏会盖上被子、头放在枕头上
+                    st.posture = p.Spawned && p.Position.GetEdifice(p.Map) is Building_Bed ? PawnPosture.LayingInBed : PawnPosture.LayingOnGroundFaceUp;
+                    st.poseOffset = Vector3.zero; break;
                 case "prone": st.posture = PawnPosture.LayingOnGroundNormal; st.poseOffset = Vector3.zero; break;
                 case "side": st.posture = PawnPosture.LayingOnGroundNormal; st.poseOffset = Vector3.zero; break;
                 case "kneel": st.posture = PawnPosture.Standing; st.poseOffset = new Vector3(0f, 0f, -0.15f); break;

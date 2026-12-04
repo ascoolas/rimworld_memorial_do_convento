@@ -151,6 +151,9 @@ namespace MemorialDirector
         {
             var rng = new System.Random(seed);
             var cells = rect.Cells.Where(c => c.InBounds(map) && c.Standable(map) && (keepEmpty == null || !keepEmpty.Contains(c))).ToList();
+            // 床、某些家具是“只能穿过”的格子，不算可站；人数不够时也用上它们（例如区域就是一张床：躺在床上的丈夫）
+            if (cells.Count < count)
+                cells.AddRange(rect.Cells.Where(c => c.InBounds(map) && !cells.Contains(c) && c.Walkable(map) && (keepEmpty == null || !keepEmpty.Contains(c))));
             // 洗牌（固定种子）
             for (int i = cells.Count - 1; i > 0; i--) { int j = rng.Next(i + 1); var t = cells[i]; cells[i] = cells[j]; cells[j] = t; }
             var picked = new List<IntVec3>();
