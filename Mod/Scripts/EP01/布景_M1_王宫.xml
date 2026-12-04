@@ -15,7 +15,7 @@
      K 南面 x71–95 z151–158 是小花园，不放建筑（S03c 国王之梦的修道院蓝图在这里铺开，修士站 (76,152)）。
   室内光一律 MD_Candelabro（可脚本开关）。肉店 x150–161 z110–119 门 (155,110)：白瓷砖地、六扇半扇猪牛、屠宰台。
   四周：广场东北临街楼房和后街、里贝拉往北的街区、王宫西侧王家花园。
-  需要确认的物件名：RoyalBed|DoubleBed（国王的床，Royalty 版）、Bridge|WoodPlankFloor、MD_Azulejo|TileMarble（地形）、MD_Escamas|Filth_Dirt、
+  需要确认的物件名：RoyalBed|DoubleBed（国王的床，Royalty 版）、Bridge|WoodPlankFloor、MD_Azulejo|TileMarble（地形）、MD_Filth_Escamas|Filth_Dirt、
      MD_Pao_Conduto|MealSimple、Meat_Cow|Meat_Pig、MD_Coche|MD_Carroca。
 -->
 <剧本 名称="布景 M1 里斯本王宫与里贝拉 v3">
@@ -3186,7 +3186,7 @@
   <放置 物品="MD_Canastra" 到="29,57"/>
   <放置 物品="Filth_Dirt" 到="36,36"/>
   <放置 物品="Filth_Dirt" 到="48,41"/>
-  <放置 物品="MD_Escamas|Filth_Dirt" 到="47,67"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="47,67"/>
   <放置 物品="Filth_Dirt" 到="49,67"/>
   <放置 物品="Filth_Dirt" 到="62,34"/>
   <放置 物品="Filth_Dirt" 到="69,62"/>
@@ -3198,19 +3198,19 @@
   <放置 物品="Filth_Dirt" 到="40,58"/>
   <放置 物品="Filth_Dirt" 到="28,65"/>
   <放置 物品="Filth_Dirt" 到="49,36"/>
-  <放置 物品="MD_Escamas|Filth_Dirt" 到="46,41"/>
-  <放置 物品="MD_Escamas|Filth_Dirt" 到="26,40"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="46,41"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="26,40"/>
   <放置 物品="Filth_Dirt" 到="62,44"/>
   <放置 物品="Filth_Dirt" 到="51,68"/>
-  <放置 物品="MD_Escamas|Filth_Dirt" 到="36,39"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="36,39"/>
   <放置 物品="Filth_Dirt" 到="52,44"/>
   <放置 物品="Filth_Dirt" 到="26,34"/>
-  <放置 物品="MD_Escamas|Filth_Dirt" 到="51,42"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="51,42"/>
   <放置 物品="Filth_Dirt" 到="68,53"/>
   <放置 物品="Filth_Dirt" 到="37,33"/>
   <放置 物品="Filth_Dirt" 到="29,45"/>
   <放置 物品="Filth_Dirt" 到="61,54"/>
-  <放置 物品="MD_Escamas|Filth_Dirt" 到="25,59"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="25,59"/>
   <放置 物品="Filth_Dirt" 到="65,39"/>
   <放置 物品="Filth_Dirt" 到="31,61"/>
   <放置 物品="Filth_Dirt" 到="40,47"/>
@@ -3218,19 +3218,19 @@
   <放置 物品="Filth_Dirt" 到="55,43"/>
   <放置 物品="Filth_Dirt" 到="57,54"/>
   <放置 物品="Filth_Dirt" 到="28,70"/>
-  <放置 物品="MD_Escamas|Filth_Dirt" 到="57,51"/>
-  <放置 物品="MD_Escamas|Filth_Dirt" 到="25,60"/>
-  <放置 物品="MD_Escamas|Filth_Dirt" 到="45,62"/>
-  <放置 物品="MD_Escamas|Filth_Dirt" 到="43,63"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="57,51"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="25,60"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="45,62"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="43,63"/>
   <放置 物品="Filth_Dirt" 到="45,44"/>
   <放置 物品="Filth_Dirt" 到="43,39"/>
   <放置 物品="Filth_Dirt" 到="35,35"/>
   <放置 物品="Filth_Dirt" 到="40,66"/>
-  <放置 物品="MD_Escamas|Filth_Dirt" 到="28,38"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="28,38"/>
   <放置 物品="Filth_Dirt" 到="30,36"/>
   <放置 物品="Filth_Dirt" 到="39,35"/>
   <放置 物品="Filth_Dirt" 到="56,60"/>
-  <放置 物品="MD_Escamas|Filth_Dirt" 到="57,67"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="57,67"/>
   <放置 物品="Filth_Dirt" 到="53,34"/>
   <放置 物品="Filth_Dirt" 到="45,64"/>
   <放置 物品="Filth_Dirt" 到="26,35"/>
@@ -3239,9 +3239,9 @@
   <放置 物品="Filth_Dirt" 到="32,69"/>
   <放置 物品="Filth_Dirt" 到="45,48"/>
   <放置 物品="Filth_Dirt" 到="63,50"/>
-  <放置 物品="MD_Escamas|Filth_Dirt" 到="64,35"/>
-  <放置 物品="MD_Escamas|Filth_Dirt" 到="31,47"/>
-  <放置 物品="MD_Escamas|Filth_Dirt" 到="50,60"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="64,35"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="31,47"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="50,60"/>
   <放置 物品="Filth_Dirt" 到="34,58"/>
   <放置 物品="Filth_Dirt" 到="54,64"/>
 

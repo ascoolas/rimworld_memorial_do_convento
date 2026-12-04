@@ -14,8 +14,8 @@
   科托维亚空地 x140–190 z165–195（中间 152–180 × 170–190 留给人群和碎尸道具）。
   城堡墙下区（E02 新）：两道花岗岩墙 z196/z199、步道 z197–198、塔楼 x=20/80/120/170（顶上火盆）；坡巷 (80,172)→(100,182) 两侧穷人家；
      斗剑小巷 x84–92 z179–182 留空；布里蒙达的家 BL 按 E02 第四节逐件摆好（炉灶用 vanilla Campfire，导演可换壁炉）。
-  需要确认的物件名：BedrollDouble（没有会退回 Bedroll）、MD_SilverLamp（没做，退回 MD_Candelabro）、Plant_Cabbage/Plant_Potato、
-     Plant_GrassTall、Plant_Dandelion、ChunkLimestone|ChunkGranite、Goat、Cat、MD_Fogueira_Small|Campfire。
+  需要确认的物件名：BedrollDouble（没有会退回 Bedroll）、Plant_Cabbage/Plant_Potato、
+     Plant_Dandelion、ChunkLimestone|ChunkGranite、Goat、Cat、MD_Fogueira_Small|Campfire。
 -->
 <剧本 名称="布景 M3 里斯本街巷 v3">
   <时刻 秒="0" 小时="12"/>
@@ -2435,7 +2435,7 @@
   <放置 物品="Pew|DiningChair" 到="49,185" 面向="西" 材料="WoodLog"/>
   <放置 物品="Pew|DiningChair" 到="52,185" 面向="西" 材料="WoodLog"/>
   <放置 物品="Altar_Small|Table1x2c" 到="25,170" 面向="东" 材料="BlocksMarble|WoodLog"/>
-  <放置 物品="MD_Santo_A" 到="24,172"/>
+  <放置 物品="MD_StAnthony|MD_Santo_A" 到="24,172"/>
   <放置 物品="MD_Candelabro" 到="24,168"/>
   <放置 物品="MD_Candelabro" 到="24,175"/>
   <放置 物品="MD_Genuflexorio|Stool" 到="27,170"/>
@@ -6667,7 +6667,7 @@
   <种植 区域="183,194,183,194" 植物="Plant_TreeOak|Plant_TreeOlive" 密度="1" 种子="183194"/>
   <种植 区域="141,180,141,180" 植物="Plant_TreeOak|Plant_TreeOlive" 密度="1" 种子="141180"/>
   <种植 区域="140,165,190,195" 植物="Plant_Grass" 密度="0.5" 种子="473"/>
-  <种植 区域="140,165,190,195" 植物="Plant_GrassTall|Plant_Grass" 密度="0.12" 种子="474"/>
+  <种植 区域="140,165,190,195" 植物="Plant_TallGrass|Plant_Grass" 密度="0.12" 种子="474"/>
 
   <!-- ===== 背景街区：背靠背两排、中间小巷（fill_block 自动填） ===== -->
 
