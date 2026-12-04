@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：方济各会修士（S04 米格尔修士、偷灯、施汤）。粗褐长袍 + 兜帽，剃发。 -->
+<群演模板 名="方济各会修士" 男性比例="100" 年龄="30-75">
+  <男装>
+    <套><服装 物品="Apparel_Robe|Apparel_TribalA" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Chaperon|Apparel_BowlerHat" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Robe|Apparel_TribalA" 材料="Cloth"/></套>
+  </男装>
+  <配色>#5A4630 #54422E #604A34</配色>
+  <发色>#2B1E16 #55463A #8A8A84 #B8B4AC</发色>
+  <肤色>#C89A74 #B9875F #D2A882</肤色>
+</群演模板>

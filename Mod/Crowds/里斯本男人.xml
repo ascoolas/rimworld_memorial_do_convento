@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  群演模板：18 世纪里斯本平民里的男人（S04 四旬斋太太的情人、丈夫，醉汉）。和“里斯本平民”同样的衣服，只出男人。
+  剧本里这样用：<群演 组="人群" 模板="里斯本平民" 数量="40" 区域="62,56,88,72" 面向="北" 种子="1"/>
+  或按密度铺满：<群演 组="人群" 模板="里斯本平民" 密度="1" 区域="64,74,86,77" 空出="75,77"/>
+  同一模板 + 同一种子，每次生成的人完全一样。
+
+  写法：
+    男性比例：0–100；年龄：最小-最大
+    <男装>/<女装> 里每个 <套> 是一套衣服，每个人随机挑一套；物品可写多个备选，用 | 分开，第一个找得到的生效。
+    <配色>：衣服随机从这些颜色里挑；<发色>、<肤色> 同理。颜色写 #RRGGBB。
+  等美术那边定了 1711 年服装（VFE 中世纪 2 等），把物品名换掉即可。
+-->
+<群演模板 名="里斯本男人" 男性比例="100" 年龄="16-65">
+  <!--
+    18 世纪平民：兜帽（Chaperon）、软帽（Cap）、披肩斗篷（Mantle）来自 VFE 中世纪 2；
+    没装这个 Mod 时自动退回原版衣服（| 后面的备选）。不用头盔、不用毛线帽。
+  -->
+  <男装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Cap|Apparel_BowlerHat" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_CollarShirt" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Chaperon|Apparel_BowlerHat" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Mantle|Apparel_Duster" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Chaperon|Apparel_BowlerHat" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Mantle|Apparel_Duster" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_BasicShirt" 材料="Cloth"/></套>
+  </男装>
+  <女装>
+    <套><服装 物品="Apparel_Robe|Apparel_TribalA" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Chaperon|Apparel_BowlerHat" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Robe|Apparel_TribalA" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Mantle|Apparel_Duster" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Cap|Apparel_BowlerHat" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Mantle|Apparel_Duster" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Chaperon|Apparel_BowlerHat" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Robe|Apparel_TribalA" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Cap|Apparel_BowlerHat" 材料="Cloth"/></套>
+  </女装>
+  <!-- 发型：可选，写 HairDef 名（空格分隔）；不写则随机。想排除现代发型时在这里列出允许的发型。
+  <男发型>Shaved Mop Tied</男发型>
+  <女发型>Long Tied Bob</女发型>
+  -->
+  <!-- 深褐、灰、土黄 -->
+  <配色>#5B4632 #6B5A44 #4A4A40 #3C3A36 #7A6A52 #8C7B5E #50463A #5E3B2E #6E6A5E #8A7A4A #7C6A3A #46403A</配色>
+  <发色>#1A1612 #2B1E16 #3B2A1E #4A3626 #55463A #8A8A84 #B8B4AC</发色>
+  <肤色>#C89A74 #B9875F #A87650 #D2A882 #9B6B47</肤色>
+</群演模板>

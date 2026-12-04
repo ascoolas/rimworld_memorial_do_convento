@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：想当修士的学生（S04 SH36），也用作偷灯的“黑影”。黑长袍，年轻。 -->
+<群演模板 名="学生" 男性比例="100" 年龄="17-22">
+  <男装>
+    <套><服装 物品="Apparel_Robe|Apparel_TribalA" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Chaperon|Apparel_BowlerHat" 材料="Cloth"/></套>
+  </男装>
+  <配色>#1E1E20 #26262A</配色>
+  <发色>#1A1612 #2B1E16</发色>
+  <肤色>#C89A74 #D2A882</肤色>
+</群演模板>

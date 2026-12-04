@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：押送英国女人的黑人巡逻兵（S08 SH81）。手里的棍子由剧本 <持械 武器="Club|WoodenClub"/> 给。 -->
+<群演模板 名="黑人巡逻兵" 男性比例="100" 年龄="20-40">
+  <男装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth"/><服装 物品="Apparel_CollarShirt" 材料="Cloth"/><服装 物品="MD_Tricornio|VFEM2_Apparel_Cap|Apparel_BowlerHat" 材料="Cloth"/></套>
+  </男装>
+  <配色>#3C4A5E #4A4A40 #3C3A36</配色>
+  <发色>#120E0C #1A1612</发色>
+  <肤色>#5A3A28 #4A2E20 #3B2418</肤色>
+</群演模板>

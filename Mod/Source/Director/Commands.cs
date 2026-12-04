@@ -663,9 +663,11 @@ namespace MemorialDirector
             {
                 // 检查时：组要么剧本前面会生成，要么地图上已经有
                 var g = Crowd.GroupName(name);
-                error = Crowd.plannedGroups.Contains(g) || Crowd.Members(map, g).Count > 0 ? null
+                var members = Crowd.Members(map, g);
+                error = Crowd.plannedGroups.Contains(g) || members.Count > 0 ? null
                     : $"没有叫“{g}”的群演组。先用 <群演 组=\"{g}\" …/> 生成。";
-                return null;
+                // 目标、对象 写组时：取组里第一个人（单人组就是这个人）
+                return members.FirstOrDefault();
             }
             var p = FindPawnRaw(name, map, out error);
             if (p == null && error != null && checkingTick >= 0 && name != null

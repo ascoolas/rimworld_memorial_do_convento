@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：游行里的教友会兄弟（S04 SH41）。红斗篷配白袍。 -->
+<群演模板 名="教友会" 男性比例="100" 年龄="25-65">
+  <男装>
+    <套><服装 物品="Apparel_Robe|Apparel_TribalA" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Mantle|Apparel_Duster" 材料="Cloth"/></套>
+  </男装>
+  <配色>#8A3A30 #E6E0D4 #7E342C</配色>
+  <发色>#1A1612 #2B1E16 #55463A #8A8A84</发色>
+  <肤色>#C89A74 #B9875F #D2A882</肤色>
+</群演模板>

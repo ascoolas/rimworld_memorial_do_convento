@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：英国船上下来的金发女人（S07c、S08 SH81）。浅色裙。 -->
+<群演模板 名="英国女人" 男性比例="0" 年龄="18-32">
+  <女装>
+    <套><服装 物品="Apparel_Robe|Apparel_TribalA" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Robe|Apparel_TribalA" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Cap|Apparel_BowlerHat" 材料="Cloth"/></套>
+  </女装>
+  <配色>#D8D0BC #C8D0D4 #D4C8C0 #CCD2C0</配色>
+  <发色>#E2C27A #D8B060 #EAD08E #C89A50</发色>
+  <肤色>#F0D0B4 #EAC6A6 #F4D8C0</肤色>
+</群演模板>
