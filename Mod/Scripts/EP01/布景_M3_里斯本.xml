@@ -1680,7 +1680,7 @@
   <放置 物品="EndTable" 到="1,112" 面向="南" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="5,106" 面向="西" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="1,109" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="5,109" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="5,109" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="3,109" 面向="北" 材料="WoodLog"/>
   <放置 物品="Stool" 到="4,108" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="2,109" 面向="东" 材料="WoodLog"/>
@@ -1733,7 +1733,7 @@
   <放置 物品="EndTable" 到="33,112" 面向="南" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="34,111" 面向="西" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="29,111" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="29,109" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="29,109" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="31,109" 面向="北" 材料="WoodLog"/>
   <放置 物品="Stool" 到="30,110" 面向="东" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="30,109" 面向="东" 材料="WoodLog"/>
@@ -1782,7 +1782,7 @@
   <放置 物品="EndTable" 到="64,112" 面向="南" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="69,108" 面向="西" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="64,107" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="64,110" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="64,110" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="66,109" 面向="北" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="68,110" 面向="西" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="66,108" 材料="WoodLog"/>
@@ -1816,7 +1816,7 @@
   <放置 物品="EndTable" 到="94,112" 面向="南" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="94,109" 面向="西" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="94,106" 面向="西" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="92,112" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="92,112" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="91,109" 面向="北" 材料="WoodLog"/>
   <放置 物品="Stool" 到="92,111" 面向="南" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="93,110" 面向="西" 材料="WoodLog"/>
@@ -1869,7 +1869,7 @@
   <放置 物品="EndTable" 到="130,112" 面向="南" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="128,112" 面向="东" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="128,108" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="132,110" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="132,110" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="130,109" 面向="北" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="131,108" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="130,111" 面向="南" 材料="WoodLog"/>
@@ -1917,7 +1917,7 @@
   <放置 物品="EndTable" 到="165,112" 面向="南" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="165,108" 面向="西" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="160,107" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="165,111" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="165,111" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="162,109" 面向="北" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="162,108" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="161,110" 面向="东" 材料="WoodLog"/>
@@ -1952,7 +1952,7 @@
   <放置 物品="EndTable" 到="184,112" 面向="南" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="181,109" 面向="东" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="181,107" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="181,110" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="181,110" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="184,109" 面向="北" 材料="WoodLog"/>
   <放置 物品="Stool" 到="184,111" 面向="南" 材料="WoodLog"/>
   <放置 物品="Stool" 到="184,108" 材料="WoodLog"/>
@@ -1985,7 +1985,7 @@
   <放置 物品="EndTable" 到="5,87" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="1,92" 面向="东" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="1,89" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="1,93" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="1,93" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="4,90" 面向="北" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="4,89" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="3,91" 面向="东" 材料="WoodLog"/>
@@ -2033,7 +2033,7 @@
   <放置 物品="EndTable" 到="33,87" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="36,92" 面向="西" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="30,92" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="36,91" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="36,91" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="33,90" 面向="北" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="32,90" 面向="东" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="34,89" 材料="WoodLog"/>
@@ -2068,7 +2068,7 @@
   <放置 物品="EndTable" 到="53,87" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="52,89" 面向="东" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="52,91" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="52,87" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="52,87" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="55,90" 面向="北" 材料="WoodLog"/>
   <放置 物品="Stool" 到="55,89" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="57,91" 面向="西" 材料="WoodLog"/>
@@ -2114,7 +2114,7 @@
   <放置 物品="EndTable" 到="87,87" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="88,90" 面向="西" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="83,89" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="83,91" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="83,91" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="85,90" 面向="北" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="85,89" 材料="WoodLog"/>
   <放置 物品="Stool" 到="87,90" 面向="西" 材料="WoodLog"/>
@@ -2162,7 +2162,7 @@
   <放置 物品="EndTable" 到="114,87" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="116,89" 面向="西" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="116,92" 面向="西" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="111,91" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="111,91" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="113,90" 面向="北" 材料="WoodLog"/>
   <放置 物品="Stool" 到="114,89" 材料="WoodLog"/>
   <放置 物品="Stool" 到="115,91" 面向="西" 材料="WoodLog"/>
@@ -2197,7 +2197,7 @@
   <放置 物品="EndTable" 到="140,87" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="143,89" 面向="西" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="137,93" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="143,91" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="143,91" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="140,90" 面向="北" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="139,90" 面向="东" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="142,91" 面向="西" 材料="WoodLog"/>
@@ -2247,7 +2247,7 @@
   <放置 物品="EndTable" 到="168,87" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="170,92" 面向="西" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="170,89" 面向="西" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="165,91" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="165,91" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="167,90" 面向="北" 材料="WoodLog"/>
   <放置 物品="Stool" 到="169,91" 面向="西" 材料="WoodLog"/>
   <放置 物品="Stool" 到="167,89" 材料="WoodLog"/>
@@ -2296,7 +2296,7 @@
   <放置 物品="EndTable" 到="198,87" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="193,93" 面向="东" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="198,92" 面向="西" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="196,87" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="196,87" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="195,90" 面向="北" 材料="WoodLog"/>
   <放置 物品="Stool" 到="196,92" 面向="南" 材料="WoodLog"/>
   <放置 物品="Stool" 到="197,91" 面向="西" 材料="WoodLog"/>

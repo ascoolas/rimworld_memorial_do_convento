@@ -1064,7 +1064,7 @@
   <放置 物品="EndTable" 到="65,85" 面向="南" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="63,82" 面向="东" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="63,85" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="63,79" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="63,79" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="65,81" 面向="北" 材料="WoodLog"/>
   <放置 物品="Stool" 到="67,82" 面向="西" 材料="WoodLog"/>
   <放置 物品="Stool" 到="65,83" 面向="南" 材料="WoodLog"/>
@@ -1203,17 +1203,17 @@
   <放置 物品="MD_Tapecaria|SculptureSmall" 到="71,118" 面向="东" 材料="BlocksMarble"/>
   <放置 物品="SculptureLarge|SculptureSmall" 到="71,116" 面向="东" 材料="BlocksMarble"/>
   <放置 物品="Table2x2c|Table1x2c" 到="77,117" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="79,117" 面向="西" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="77,115" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="77,118" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="78,118" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="78,115" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="76,117" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="76,116" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="79,116" 面向="西" 材料="Gold|WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="79,117" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="77,115" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="77,118" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="78,118" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="78,115" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="76,117" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="76,116" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="79,116" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Bookcase|Shelf" 到="78,123" 面向="南" 材料="Gold|WoodLog"/>
   <放置 物品="Harpsichord|PlantPot" 到="83,111" 面向="北" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="82,123" 面向="南" 材料="Gold|WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="82,123" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="MD_VelvetChest|Dresser" 到="73,111" 面向="北" 材料="Gold|WoodLog"/>
   <放置 物品="PlantPot" 到="71,114" 面向="东" 材料="Gold|WoodLog" 种="萱草"/>
   <放置 物品="MD_Candelabro" 到="72,111"/>
@@ -1234,17 +1234,17 @@
   <放置 物品="MD_Tapecaria|SculptureSmall" 到="130,111" 面向="北" 材料="BlocksMarble"/>
   <放置 物品="SculptureLarge|SculptureSmall" 到="127,111" 面向="北" 材料="BlocksMarble"/>
   <放置 物品="Table2x2c|Table1x2c" 到="132,117" 面向="北" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="134,118" 面向="西" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="133,119" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="131,118" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="131,117" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="132,116" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="133,116" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="134,117" 面向="西" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="132,119" 面向="南" 材料="Gold|WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="134,118" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="133,119" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="131,118" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="131,117" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="132,116" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="133,116" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="134,117" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="132,119" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Bookcase|Shelf" 到="138,113" 面向="西" 材料="Gold|WoodLog"/>
   <放置 物品="Harpsichord|PlantPot" 到="127,114" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="138,123" 面向="西" 材料="Gold|WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="138,123" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="MD_VelvetChest|Dresser" 到="127,120" 面向="东" 材料="Gold|WoodLog"/>
   <放置 物品="PlantPot" 到="137,111" 材料="Gold|WoodLog" 种="萱草"/>
   <放置 物品="MD_Candelabro" 到="127,121" 面向="东"/>
@@ -1256,17 +1256,17 @@
   <放置 物品="Dresser" 到="77,125" 面向="北" 材料="Gold|WoodLog"/>
   <放置 物品="MD_Tapecaria|SculptureSmall" 到="74,125" 面向="北" 材料="BlocksMarble"/>
   <放置 物品="Harpsichord|PlantPot" 到="71,128" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="77,137" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="75,137" 面向="南" 材料="Gold|WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="77,137" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="75,137" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="77,131" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="78,132" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="77,129" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="77,132" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="79,130" 面向="西" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="76,131" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="76,130" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="79,131" 面向="西" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="78,129" 材料="Gold|WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="78,132" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="77,129" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="77,132" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="79,130" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="76,131" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="76,130" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="79,131" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="78,129" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="SculptureSmall|PlantPot" 到="78,137" 面向="南" 材料="BlocksMarble"/>
   <放置 物品="PlantPot" 到="81,137" 面向="南" 材料="Gold|WoodLog" 种="萱草"/>
   <放置 物品="MD_Candelabro" 到="71,129" 面向="东"/>
@@ -1275,30 +1275,30 @@
   <放置 物品="Table2x4c|Table2x2c" 到="73,144" 面向="东" 材料="Gold|WoodLog"/>
   <放置 物品="Table2x4c|Table2x2c" 到="77,144" 面向="东" 材料="Gold|WoodLog"/>
   <放置 物品="Table2x4c|Table2x2c" 到="81,144" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="72,142" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="72,145" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="73,142" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="73,145" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="74,142" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="74,145" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="75,142" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="75,145" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="76,142" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="76,145" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="77,142" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="77,145" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="78,142" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="78,145" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="79,142" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="79,145" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="80,142" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="80,145" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="81,142" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="81,145" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="82,142" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="82,145" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="83,142" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="83,145" 面向="南" 材料="Gold|WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="72,142" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="72,145" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="73,142" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="73,145" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="74,142" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="74,145" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="75,142" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="75,145" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="76,142" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="76,145" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="77,142" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="77,145" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="78,142" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="78,145" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="79,142" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="79,145" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="80,142" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="80,145" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="81,142" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="81,145" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="82,142" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="82,145" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="83,142" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="83,145" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Throne|Armchair" 到="71,143" 面向="东" 材料="Gold|WoodLog"/>
   <放置 物品="MD_Candelabro" 到="71,139"/>
   <放置 物品="MD_Candelabro" 到="84,139"/>
@@ -1349,10 +1349,10 @@
 
   <!-- ===== 觐见厅：王座朝南、两列柱子、贵族座椅 ===== -->
   <放置 物品="Throne|Armchair" 到="117,165" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="113,165" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="114,165" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="120,165" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="121,165" 面向="南" 材料="Gold|WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="113,165" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="114,165" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="120,165" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="121,165" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="SculptureLarge|SculptureSmall" 到="101,165" 面向="北" 材料="BlocksMarble"/>
   <放置 物品="SculptureLarge|SculptureSmall" 到="106,165" 面向="北" 材料="BlocksMarble"/>
   <放置 物品="SculptureLarge|SculptureSmall" 到="128,165" 面向="北" 材料="BlocksMarble"/>
@@ -1402,8 +1402,8 @@
   <放置 物品="Dresser" 到="92,162" 面向="北" 材料="Gold|WoodLog"/>
   <放置 物品="Dresser" 到="92,178" 面向="南" 材料="Gold|WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="87,178" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="79,160" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="89,160" 材料="Gold|WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="79,160" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="89,160" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Harpsichord|PlantPot" 到="90,174" 面向="北" 材料="Gold|WoodLog"/>
   <放置 物品="SculptureSmall" 到="84,178" 材料="BlocksMarble"/>
   <放置 物品="SculptureSmall|PlantPot" 到="75,162" 材料="BlocksMarble"/>
@@ -1434,8 +1434,8 @@
   <放置 物品="MD_Genuflexorio" 到="120,181"/>
   <放置 物品="MD_Genuflexorio" 到="124,181"/>
   <放置 物品="MD_BellCord" 到="125,186"/>
-  <放置 物品="Armchair|DiningChair" 到="117,178" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="118,177" 材料="Gold|WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="117,178" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="118,177" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Bed" 到="130,177" 面向="北" 材料="Gold|WoodLog"/>
   <放置 物品="MD_Confessional" 到="115,178" 面向="北"/>
   <放置 物品="MD_Candelabro" 到="119,186"/>
@@ -1454,23 +1454,23 @@
   <放置 物品="MD_Santo_C" 到="110,188"/>
   <放置 物品="MD_Candelabro" 到="110,174"/>
   <放置 物品="MD_Candelabro" 到="133,174"/>
-  <放置 物品="Armchair|DiningChair" 到="137,175" 面向="西" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="137,186" 面向="西" 材料="Gold|WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="137,175" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="137,186" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="MD_Candelabro" 到="138,178"/>
   <放置 物品="MD_Candelabro" 到="138,184"/>
   <放置 物品="MD_Tapecaria|SculptureSmall" 到="138,170" 面向="西" 材料="BlocksMarble"/>
   <放置 物品="Table2x2c|Table1x2c" 到="132,170" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="133,171" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="131,169" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="132,168" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="133,168" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="132,171" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="134,169" 面向="西" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="134,170" 面向="西" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="131,170" 面向="东" 材料="Gold|WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="133,171" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="131,169" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="132,168" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="133,168" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="132,171" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="134,169" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="134,170" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="131,170" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Bookcase|Shelf" 到="132,172" 面向="南" 材料="Gold|WoodLog"/>
   <放置 物品="Harpsichord|PlantPot" 到="129,168" 面向="北" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="131,168" 材料="Gold|WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="131,168" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="MD_VelvetChest|Dresser" 到="127,168" 面向="北" 材料="Gold|WoodLog"/>
   <放置 物品="PlantPot" 到="126,172" 面向="南" 材料="Gold|WoodLog" 种="玫瑰"/>
   <放置 物品="MD_Candelabro" 到="138,172" 面向="西"/>
@@ -1482,15 +1482,15 @@
   <放置 物品="Dresser" 到="75,181" 面向="北" 材料="Gold|WoodLog"/>
   <放置 物品="MD_Tapecaria|SculptureSmall" 到="91,181" 面向="北" 材料="BlocksMarble"/>
   <放置 物品="Harpsichord|PlantPot" 到="85,181" 面向="北" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="75,185" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="89,181" 材料="Gold|WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="75,185" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="89,181" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="85,184" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="84,184" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="87,183" 面向="西" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="84,183" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="86,185" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="87,184" 面向="西" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="85,185" 面向="南" 材料="Gold|WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="84,184" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="87,183" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="84,183" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="86,185" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="87,184" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="85,185" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="SculptureSmall|PlantPot" 到="83,181" 材料="BlocksMarble"/>
   <放置 物品="PlantPot" 到="93,188" 面向="南" 材料="Gold|WoodLog" 种="玫瑰"/>
   <放置 物品="MD_Candelabro" 到="89,188" 面向="南"/>
@@ -1499,17 +1499,17 @@
   <放置 物品="MD_Tapecaria|SculptureSmall" 到="102,188" 面向="南" 材料="BlocksMarble"/>
   <放置 物品="SculptureLarge|SculptureSmall" 到="105,188" 面向="南" 材料="BlocksMarble"/>
   <放置 物品="Table2x2c|Table1x2c" 到="102,181" 面向="北" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="102,180" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="101,181" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="104,182" 面向="西" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="104,181" 面向="西" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="103,183" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="101,182" 面向="东" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="102,183" 面向="南" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="103,180" 材料="Gold|WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="102,180" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="101,181" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="104,182" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="104,181" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="103,183" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="101,182" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="102,183" 面向="南" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="103,180" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Bookcase|Shelf" 到="97,186" 面向="东" 材料="Gold|WoodLog"/>
   <放置 物品="Harpsichord|PlantPot" 到="108,176" 面向="西" 材料="Gold|WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="108,174" 面向="西" 材料="Gold|WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="108,174" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="MD_VelvetChest|Dresser" 到="97,175" 面向="东" 材料="Gold|WoodLog"/>
   <放置 物品="PlantPot" 到="106,188" 面向="南" 材料="Gold|WoodLog" 种="玫瑰"/>
   <放置 物品="MD_Candelabro" 到="99,188" 面向="南"/>
@@ -1532,7 +1532,7 @@
   <放置 物品="EndTable" 到="143,118" 面向="南" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="149,114" 面向="西" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="149,117" 面向="西" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="141,113" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="141,113" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="145,114" 面向="东" 材料="WoodLog"/>
   <放置 物品="Stool" 到="147,114" 面向="西" 材料="WoodLog"/>
   <放置 物品="DiningChair" 到="146,115" 面向="南" 材料="WoodLog"/>
@@ -1556,7 +1556,7 @@
   <放置 物品="EndTable" 到="168,118" 面向="南" 材料="WoodLog"/>
   <放置 物品="Dresser" 到="173,115" 面向="西" 材料="WoodLog"/>
   <放置 物品="Bookcase|Shelf" 到="168,117" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Armchair|DiningChair" 到="173,114" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="173,114" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
   <放置 物品="Table2x2c|Table1x2c" 到="170,114" 面向="北" 材料="WoodLog"/>
   <放置 物品="Stool" 到="169,114" 面向="东" 材料="WoodLog"/>
   <放置 物品="Stool" 到="172,114" 面向="西" 材料="WoodLog"/>
