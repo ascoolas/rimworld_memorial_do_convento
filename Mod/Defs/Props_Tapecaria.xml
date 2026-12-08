@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 挂毯（3×1，贴墙）：面向 = 背对墙的方向（面向北 = 墙在南边）。贴图 Tools/art/gen_tapecaria.py。不挡路。 -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Tapecaria</defName>
+    <label>挂毯（片场）</label>
+    <description>深红底金边的宫廷挂毯，中间一幅褪色的狩猎图，下沿一排金流苏。</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>MemorialDirector/Props/Tapecaria/Tapecaria</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(3,1)</drawSize>
+      <shadowData><volume>(2.4,0.4,0.3)</volume></shadowData>
+    </graphicData>
+    <size>(3,1)</size>
+    <rotatable>true</rotatable>
+    <altitudeLayer>BuildingOnTop</altitudeLayer>
+    <passability>Standable</passability>
+    <fillPercent>0</fillPercent>
+    <blockLight>false</blockLight>
+    <useHitPoints>false</useHitPoints>
+    <statBases><WorkToBuild>0</WorkToBuild><Beauty>12</Beauty></statBases>
+    <building>
+      <isEdifice>false</isEdifice>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+    </building>
+    <designationCategory IsNull="True"/>
+  </ThingDef>
+</Defs>

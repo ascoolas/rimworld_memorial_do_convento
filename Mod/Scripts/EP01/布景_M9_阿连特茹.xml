@@ -1494,6 +1494,11 @@
   <放置 物品="MealSimple" 到="245,55" 数量="23"/>
   <放置 物品="RawCorn" 到="221,61" 数量="6"/>
   <放置 物品="MealSimple" 到="223,63" 数量="9"/>
+  <放置 物品="Filth_Dirt" 到="229,64"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="231,64"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="229,62"/>
+  <放置 物品="Filth_Ash" 到="231,61"/>
+  <放置 物品="Filth_Dirt" 到="228,64"/>
   <放置 物品="RawRice" 到="233,61" 数量="8"/>
   <放置 物品="MD_Alface" 到="233,62"/>
   <放置 物品="MealSimple" 到="235,63" 数量="23"/>
@@ -1604,6 +1609,14 @@
   <放置 物品="RawCorn" 到="248,41" 数量="15"/>
   <放置 物品="MealSimple" 到="244,40" 数量="11"/>
   <放置 物品="Hay" 到="246,25" 数量="30"/>
+  <放置 物品="Filth_Ash" 到="246,28"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="248,29"/>
+  <放置 物品="Filth_Trash" 到="244,25"/>
+  <放置 物品="Filth_Dirt" 到="243,30"/>
+  <放置 物品="Filth_Dirt" 到="244,26"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="246,27"/>
+  <放置 物品="Filth_Dirt" 到="246,29"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="243,26"/>
   <放置 物品="Filth_AnimalFilth" 到="245,34"/>
   <放置 物品="Filth_AnimalFilth" 到="242,33"/>
   <放置 物品="Filth_AnimalFilth" 到="247,34"/>
@@ -1633,6 +1646,13 @@
   <放置 物品="MD_Alface" 到="155,56"/>
   <放置 物品="MealSimple" 到="154,53" 数量="25"/>
   <放置 物品="MealSimple" 到="154,54" 数量="12"/>
+  <放置 物品="Filth_Dirt" 到="166,53"/>
+  <放置 物品="Filth_Dirt" 到="167,53"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="167,55"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="153,42"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="155,38"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="154,41"/>
+  <放置 物品="Filth_Dirt" 到="152,38"/>
   <放置 物品="RawCorn" 到="162,41" 数量="23"/>
   <放置 物品="MealSimple" 到="161,40" 数量="4"/>
   <放置 物品="Milk" 到="168,37" 数量="25"/>
@@ -1767,6 +1787,12 @@
   <放置 物品="MD_Alface" 到="16,40"/>
   <放置 物品="MealSimple" 到="13,40" 数量="18"/>
   <放置 物品="MealSimple" 到="14,40" 数量="15"/>
+  <放置 物品="Filth_Dirt" 到="21,40"/>
+  <放置 物品="Filth_Ash" 到="21,38"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="24,41"/>
+  <放置 物品="Filth_Dirt" 到="20,40"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="25,42"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="20,41"/>
   <放置 物品="Meat_Pig" 到="31,40" 数量="16"/>
   <放置 物品="Meat_Pig" 到="32,40" 数量="17"/>
   <放置 物品="Cloth" 到="38,38" 数量="19"/>

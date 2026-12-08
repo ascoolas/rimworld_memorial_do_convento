@@ -502,7 +502,9 @@
   <放置 物品="Stool" 到="84,114" 面向="西" 材料="WoodLog"/>
   <放置 物品="FueledStove|Campfire" 到="91,112" 面向="西" 材料="WoodLog" 燃料="满"/>
   <放置 物品="PlantPot" 到="73,114" 面向="东" 材料="WoodLog" 种="萱草"/>
-  <放置 物品="MD_Candelabro_Ferro|TorchLamp" 到="73,111" 面向="东" 燃料="满"/>
+  <放置 物品="SculptureSmall|PlantPot" 到="73,111" 面向="东" 材料="BlocksMarble"/>
+  <放置 物品="MD_Candelabro_Ferro|TorchLamp" 到="91,114" 面向="西" 燃料="满"/>
+  <放置 物品="MD_Candelabro|TorchLamp" 到="91,116" 面向="西" 燃料="满"/>
   <放置 物品="Shelf" 到="106,116" 面向="南" 材料="WoodLog"/>
   <放置 物品="Shelf" 到="98,116" 面向="南" 材料="WoodLog"/>
   <放置 物品="Shelf" 到="110,115" 面向="西" 材料="WoodLog"/>
@@ -757,6 +759,16 @@
   <放置 物品="Cloth" 到="110,116" 数量="24"/>
   <放置 物品="WoodLog" 到="110,111" 数量="34"/>
   <放置 物品="Hay" 到="104,108" 数量="45"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="110,108"/>
+  <放置 物品="Filth_Dirt" 到="108,106"/>
+  <放置 物品="Filth_Ash" 到="107,105"/>
+  <放置 物品="Filth_Ash" 到="101,104"/>
+  <放置 物品="Filth_Trash" 到="109,104"/>
+  <放置 物品="Filth_Dirt" 到="104,105"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="108,105"/>
+  <放置 物品="Filth_Dirt" 到="104,104"/>
+  <放置 物品="Filth_Dirt" 到="104,106"/>
+  <放置 物品="Filth_AnimalFilth" 到="106,105"/>
 
   <!-- ===== 东南：橄榄林（成行）；两侧：草坡、橡树、干砌石墙 ===== -->
 
