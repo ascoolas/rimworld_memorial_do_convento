@@ -43,8 +43,7 @@ namespace MemorialDirector
                     if (!SetDressing.TryParseRect(c.Get("区域"), out var rect)) err("区域 写 \"x1,z1,x2,z2\"。");
                     else if (!rect.InBounds(map)) err($"区域 {c.Get("区域")} 超出地图。");
                     if (c.Has("面向") && !Commands.TryDirection(c.Get("面向"), out _)) err($"面向 只能写 {Commands.DirectionNames}。");
-                    foreach (var part in (c.Get("空出") ?? "").Split(new[] { ';', '；', ' ' }, StringSplitOptions.RemoveEmptyEntries))
-                        if (!Commands.TryParseCell(part, out _)) err($"空出 里的 {part} 不是坐标或锚点名（多个用 ; 隔开）。");
+                    KeepEmptyCells(c.Get("空出"), bad => err($"空出 里的 {bad} 不是坐标、锚点名或区域 x1,z1,x2,z2（多个用 ; 隔开）。"));
                     break;
                 }
 
@@ -165,14 +164,12 @@ namespace MemorialDirector
                     if (dense)
                     {
                         float.TryParse(c.Get("密度"), NumberStyles.Float, CultureInfo.InvariantCulture, out var den);
-                        int cells = rect.ClipInsideMap(map).Cells.Count(x => x.Standable(map)) - (c.Get("空出") ?? "").Split(new[] { ';', '；', ' ' }, StringSplitOptions.RemoveEmptyEntries).Length;
+                        int cells = rect.ClipInsideMap(map).Cells.Count(x => x.Standable(map)) - KeepEmptyCells(c.Get("空出"), null).Count;
                         n = Mathf.Clamp(Mathf.RoundToInt(cells * den), 1, 400);
                     }
                     else n = int.Parse(c.Get("数量"));
                     Commands.TryDirection(c.Get("面向"), out var face);
-                    var keepEmpty = new HashSet<IntVec3>();
-                    foreach (var part in (c.Get("空出") ?? "").Split(new[] { ';', '；', ' ' }, StringSplitOptions.RemoveEmptyEntries))
-                        if (Commands.TryParseCell(part, out var e)) keepEmpty.Add(e);
+                    var keepEmpty = KeepEmptyCells(c.Get("空出"), null);
                     Crowd.Spawn(map, c.Get("组"), t, n, rect, seed, c.Has("面向") ? face : Rot4.Invalid, spacing, Commands.IsYesPublic(c.Get("追加")), keepEmpty);
                     break;
                 }
@@ -333,6 +330,20 @@ namespace MemorialDirector
                     break;
                 }
             }
+        }
+
+        // 空出：单格 "x,z"、锚点名，或整块区域 "x1,z1,x2,z2"；多个用 ; 隔开
+        static HashSet<IntVec3> KeepEmptyCells(string spec, Action<string> bad)
+        {
+            var set = new HashSet<IntVec3>();
+            foreach (var part in (spec ?? "").Split(new[] { ';', '；', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (part.Split(',', '，').Length == 4 && SetDressing.TryParseRect(part, out var r))
+                    foreach (var x in r.Cells) set.Add(x);
+                else if (Commands.TryParseCell(part, out var e)) set.Add(e);
+                else bad?.Invoke(part);
+            }
+            return set;
         }
     }
 }
