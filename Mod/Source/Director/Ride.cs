@@ -78,7 +78,11 @@ namespace MemorialDirector
             var map = p.Map;
             var cell = to ?? p.Position;
             if (!cell.Standable(map)) CellFinder.TryFindRandomCellNear(cell, map, 4, c => c.Standable(map), out cell);
+            p.pather?.StopDead();
             if (cell.IsValid && cell.InBounds(map)) p.Position = cell;
+            // 坐着时格子是一格一格硬改的，寻路器还记着上船前的位置（例如登场的广场）：
+            // 不重置的话，下船后一走路，人会先“嗖”地画回那个旧位置（SH76 老夫妇、巴尔塔萨飞出画面）
+            p.Notify_Teleported(false, true);
             p.Drawer?.tweener?.ResetTweenedPosToRoot();
         }
 
