@@ -243,6 +243,7 @@ namespace MemorialDirector
             Drag.Clear();
             Ride.Clear();
             Held.Clear();
+            TempProps.Clear(map);
             runner = new ScriptRunner(script, map, this);
             Extras.Begin(script);
             if (S.hideOverlays) Find.Selector.ClearSelection(); // 选择框和选中信息栏都不出现在画面里
@@ -261,7 +262,7 @@ namespace MemorialDirector
                 Recorder.Abort();
                 if (runner == null) { camera.Reset(); return; }
             }
-            if (byUser) Extras.End();
+            if (byUser) { Extras.End(); TempProps.Clear(Find.CurrentMap); }
             if (runner == null) return;
             var name = runner.script.name;
             runner = null;

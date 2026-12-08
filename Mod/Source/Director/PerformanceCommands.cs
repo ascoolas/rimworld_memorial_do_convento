@@ -293,6 +293,8 @@ namespace MemorialDirector
                             if (GenConstruct.GetWallAttachedTo(at, r, map) != null) { rot = r; break; }
                     if (thing.def.CanHaveFaction) thing.SetFaction(Faction.OfPlayer);
                     GenSpawn.Spawn(thing, at, map, rot, WipeMode.Vanish);
+                    bool shotScript = stage?.runner != null && Recorder.ShotIdOf(stage.runner.script) != null;
+                    if (shotScript && !Commands.IsNoPublic(c.Get("临时") ?? "是")) TempProps.Add(thing);
                     // 种：花盆、花槽里直接种上长成的植物
                     if (c.Has("种") && SetDressing.FindPlant(c.Get("种")) is ThingDef plantDef && at.GetPlant(map) == null)
                     {

@@ -63,6 +63,8 @@ namespace MemorialDirector
     /// </summary>
     public class Building_MDProp : Building
     {
+        /// <summary>镜头剧本放的（不是布景）：下一条剧本开拍或停拍时收走。</summary>
+        public bool scriptOnly;
         Dictionary<string, string> slots = new Dictionary<string, string>();
         Dictionary<string, float> layerAngle = new Dictionary<string, float>();
         Dictionary<string, Vector3> layerOffset = new Dictionary<string, Vector3>();
@@ -102,6 +104,7 @@ namespace MemorialDirector
             Scribe_Collections.Look(ref layerOffset, "layerOffset", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref layerAlpha, "layerAlpha", LookMode.Value, LookMode.Value);
             Scribe_Values.Look(ref tilt, "tilt");
+            Scribe_Values.Look(ref scriptOnly, "scriptOnly");
             Scribe_Values.Look(ref scale, "scale", 1f); Scribe_Values.Look(ref scaleTo, "scaleTo", 1f); Scribe_Values.Look(ref scaleFrom, "scaleFrom", 1f);
             Scribe_Values.Look(ref alpha, "alpha", 1f); Scribe_Values.Look(ref alphaTo, "alphaTo", 1f); Scribe_Values.Look(ref alphaFrom, "alphaFrom", 1f);
             Scribe_Values.Look(ref tweenStart, "tweenStart"); Scribe_Values.Look(ref tweenTicks, "tweenTicks");
