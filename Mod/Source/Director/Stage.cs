@@ -303,6 +303,7 @@ namespace MemorialDirector
             Effects.Tick();
             Drag.Tick();
             Ride.Tick();
+            TorchLights.Tick(Find.CurrentMap);
             Held.Tick();
             TickTethers();
             if (Find.TickManager.TicksGame % 120 == 7) FilmSet.PurgeAll();

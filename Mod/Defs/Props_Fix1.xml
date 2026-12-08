@@ -27,4 +27,11 @@
     <description>看不见的淡蓝晨光光源。</description>
     <comps><li Class="CompProperties_Glower"><glowRadius>14</glowRadius><glowColor>(170,185,220,0)</glowColor></li></comps>
   </ThingDef>
+  <!-- 火把光：拿着 MD_Tocha（<持械>）的人身上自动带一团暖光，跟着人走（导演自动放，不用写进剧本） -->
+  <ThingDef ParentName="MD_LuarBase">
+    <defName>MD_Luz_Tocha</defName>
+    <label>火把光（片场）</label>
+    <description>看不见的暖黄光源，跟着拿火把的人走。</description>
+    <comps><li Class="CompProperties_Glower"><glowRadius>7</glowRadius><glowColor>(255,170,80,0)</glowColor></li></comps>
+  </ThingDef>
 </Defs>
