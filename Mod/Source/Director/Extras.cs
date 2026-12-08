@@ -26,7 +26,7 @@ namespace MemorialDirector
         {
             RestoreHidden();
             castNames = new HashSet<string>(); castGroups = new HashSet<string>();
-            cache.Clear(); home.Clear(); frozen.Clear();
+            cache.Clear(); home.Clear(); frozen.Clear(); allStill = false; stillRect = null;
             foreach (var c in script.cues)
             {
                 if (c.kind == CommandKind.Crowd && c.Has("组")) castGroups.Add(c.Get("组"));
@@ -45,7 +45,7 @@ namespace MemorialDirector
             }
         }
 
-        public static void End() { RestoreHidden(); castNames = null; castGroups = null; cache.Clear(); home.Clear(); frozen.Clear(); }
+        public static void End() { RestoreHidden(); castNames = null; castGroups = null; cache.Clear(); home.Clear(); frozen.Clear(); allStill = false; stillRect = null; }
 
         /// <summary>开拍中、而且这个人没被剧本点名。</summary>
         public static bool IsExtra(Pawn p)
@@ -70,7 +70,7 @@ namespace MemorialDirector
         public static Job NextJob(Pawn p)
         {
             if (!home.TryGetValue(p, out var h)) { h = p.Position; home[p] = h; }
-            if (frozen.Contains(p))
+            if (Still(p))
             {
                 var hold = JobMaker.MakeJob(JobDefOf.Wait);
                 hold.expiryInterval = 600;
@@ -96,6 +96,30 @@ namespace MemorialDirector
         }
 
         static readonly HashSet<Pawn> frozen = new HashSet<Pawn>();
+        static bool allStill;
+        static CellRect? stillRect;
+
+        /// <summary>
+        /// <闲人 状态="…">：这条戏里没点名的人怎么办。
+        /// 走动（默认）：附近溜达；定格：原地站着不动、不开门、不出声；离场：先藏起来（停拍后放回原位）。写了 区域 就只管区域里的人。
+        /// </summary>
+        public static void SetMode(Map map, string mode, CellRect? rect)
+        {
+            if (castNames == null || map == null) return;
+            var people = map.mapPawns.AllPawnsSpawned.Where(x => x.RaceProps.Humanlike && !x.Dead && IsExtra(x) && (rect == null || rect.Value.Contains(x.Position))).ToList();
+            if (mode == "离场") { foreach (var p in people) Hide(p); return; }
+            if (mode == "定格")
+            {
+                if (rect == null) { allStill = true; stillRect = null; }
+                else if (!allStill) stillRect = rect;
+                foreach (var p in people) { frozen.Add(p); p.pather?.StopDead(); Start(p); }
+                return;
+            }
+            allStill = false; stillRect = null;
+            foreach (var p in people) { frozen.Remove(p); Start(p); }
+        }
+
+        static bool Still(Pawn p) => frozen.Contains(p) || allStill || (stillRect != null && stillRect.Value.Contains(p.Position));
         static readonly List<(Pawn p, Map map, IntVec3 cell, Rot4 rot)> hidden = new List<(Pawn, Map, IntVec3, Rot4)>();
 
         /// <summary>打散时“过了很多年、人少了”：先藏起来（存进世界，不丢），停拍或下一条剧本开拍时放回原位。</summary>

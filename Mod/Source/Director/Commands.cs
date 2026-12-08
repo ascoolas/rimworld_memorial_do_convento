@@ -8,7 +8,7 @@ using Verse.AI;
 
 namespace MemorialDirector
 {
-    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow, Animals, Shoot, Heal, Scatter, Rot }
+    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow, Animals, Shoot, Heal, Scatter, Rot, Orbit, Idle }
 
     /// <summary>
     /// 所有剧本指令：每个指令都有“检查”（开拍前）和“执行”（到点时）两部分。
@@ -72,7 +72,7 @@ namespace MemorialDirector
             { "移动道具", CommandKind.MoveProp },
             { "上道具", CommandKind.Board }, { "上船", CommandKind.Board }, { "上车", CommandKind.Board },
             { "下道具", CommandKind.Alight }, { "下船", CommandKind.Alight }, { "下车", CommandKind.Alight },
-            { "抬高", CommandKind.Raise }, { "骑", CommandKind.Mount }, { "积雪", CommandKind.Snow }, { "动物", CommandKind.Animals }, { "打散", CommandKind.Scatter }, { "跳位", CommandKind.Scatter }, { "腐烂", CommandKind.Rot }, { "骑马", CommandKind.Mount }, { "下马", CommandKind.Alight }, { "高跷", CommandKind.Raise },
+            { "抬高", CommandKind.Raise }, { "骑", CommandKind.Mount }, { "积雪", CommandKind.Snow }, { "动物", CommandKind.Animals }, { "打散", CommandKind.Scatter }, { "跳位", CommandKind.Scatter }, { "腐烂", CommandKind.Rot }, { "绕", CommandKind.Orbit }, { "绕圈", CommandKind.Orbit }, { "闲人", CommandKind.Idle }, { "骑马", CommandKind.Mount }, { "下马", CommandKind.Alight }, { "高跷", CommandKind.Raise },
         };
 
         static readonly Dictionary<string, string> prosthetics = new Dictionary<string, string>
@@ -141,6 +141,8 @@ namespace MemorialDirector
             { CommandKind.Animals, new[] { "区域", "状态" } },
             { CommandKind.Scatter, new[] { "区域", "种子", "动", "保留" } },
             { CommandKind.Rot, new[] { "区域", "阶段" } },
+            { CommandKind.Orbit, new[] { "角色", "目标", "半径", "周期", "方向", "停" } },
+            { CommandKind.Idle, new[] { "状态", "区域" } },
         };
 
         /// <summary>当前检查/执行用的地图（坐标里写锚点名时用）。</summary>
@@ -226,7 +228,7 @@ namespace MemorialDirector
                     else if (TryParseCell(c.Get("到"), out var cell))
                     {
                         if (!cell.InBounds(map)) Err($"坐标 {c.Get("到")} 在地图外。地图大小是 {map.Size.x}×{map.Size.z}。");
-                        else if (!cell.Standable(map)) Err($"坐标 {c.Get("到")} 站不了人（有墙、树或其它障碍）。");
+                        else if (!CanStand(cell, map)) Err($"坐标 {c.Get("到")} 站不了人（有墙、树或其它障碍）。");
                     }
                     else CheckSpot(c.Get("到"), map, Err, allowDirection: false);
                     if (c.Has("步态") && !gaits.ContainsKey(c.Get("步态")))
@@ -256,7 +258,7 @@ namespace MemorialDirector
                     if (!c.Has("到")) { Err("缺少 到=\"x,z\"。"); break; }
                     if (!TryParseCell(c.Get("到"), out var at)) Err("登场的 到 只能写坐标 x,z。");
                     else if (!at.InBounds(map)) Err($"坐标 {c.Get("到")} 在地图外。");
-                    else if (!at.Standable(map)) Err($"坐标 {c.Get("到")} 站不了人。");
+                    else if (!CanStand(at, map)) Err($"坐标 {c.Get("到")} 站不了人。");
                     if (c.Has("面向") && !directions.ContainsKey(c.Get("面向"))) Err("登场的 面向 只能写 北/南/东/西。");
                     break;
                 }
@@ -618,6 +620,9 @@ namespace MemorialDirector
         // ======================= 工具 =======================
 
         /// <summary>坐标“x,z”，或锚点名（“名字”“名字+dx,dz”）。</summary>
+        /// <summary>能站人，或者是床（躺上去的人登场、走到床上）。</summary>
+        public static bool CanStand(IntVec3 c, Map map) => c.InBounds(map) && (c.Standable(map) || c.GetEdifice(map) is Building_Bed);
+
         public static bool TryParseCell(string text, out IntVec3 cell)
         {
             if (TryParseNumbers(text, out cell)) return true;

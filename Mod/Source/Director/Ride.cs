@@ -15,7 +15,7 @@ namespace MemorialDirector
     /// </summary>
     public static class Ride
     {
-        class Seat { public Pawn mount; public Building_MDProp prop; public Vector2 local; public Rot4 face; public Vector3 from; public int start, ticks; }
+        class Seat { public Pawn around; public float radius, period, angle0; public bool ccw; public Pawn mount; public Building_MDProp prop; public Vector2 local; public Rot4 face; public Vector3 from; public int start, ticks; }
 
         static readonly Dictionary<Pawn, Seat> seats = new Dictionary<Pawn, Seat>();
         static readonly Dictionary<Pawn, float> raised = new Dictionary<Pawn, float>();
@@ -94,7 +94,24 @@ namespace MemorialDirector
             Place(rider, seats[rider]);
         }
 
-        static bool Valid(Seat s) => s.mount != null ? s.mount.Spawned && !s.mount.Dead : s.prop != null && s.prop.Spawned;
+        /// <summary>绕圈：人一直绕着目标转（亲王踩着高跷绕王后），目标走到哪圈跟到哪。</summary>
+        public static void Orbit(Pawn p, Pawn target, float radius, float period, bool ccw)
+        {
+            if (p == null || target == null || p == target) return;
+            var d = p.DrawPos - target.DrawPos;
+            float a0 = d.sqrMagnitude < 0.01f ? -Mathf.PI / 2f : Mathf.Atan2(d.z, d.x);
+            seats[p] = new Seat { around = target, radius = Mathf.Max(0.5f, radius), period = Mathf.Max(0.5f, period), ccw = ccw, angle0 = a0,
+                                  from = p.DrawPos, start = Find.TickManager.TicksGame, ticks = 30 };
+            p.pather?.StopDead();
+            Stage.TryStartHold(p);
+            Place(p, seats[p]);
+        }
+
+        public static void StopOrbit(Pawn p) { if (p != null && seats.TryGetValue(p, out var s) && s.around != null) Detach(p, null); }
+
+        static float OrbitAngle(Seat s) => s.angle0 + (s.ccw ? 1f : -1f) * 2f * Mathf.PI * (Find.TickManager.TicksGame - s.start) / (s.period * 60f);
+
+        static bool Valid(Seat s) => s.around != null ? s.around.Spawned && !s.around.Dead : s.mount != null ? s.mount.Spawned && !s.mount.Dead : s.prop != null && s.prop.Spawned;
 
         /// <summary>补丁：Pawn.Swimming —— 坐在船上的人在水面格子上也不算游泳（不画成游泳姿势）。</summary>
         public static bool Swimming_Prefix(Pawn __instance, ref bool __result)
@@ -113,6 +130,11 @@ namespace MemorialDirector
 
         static Vector3 SeatPos(Seat s)
         {
+            if (s.around != null)
+            {
+                float a = OrbitAngle(s); var c = s.around.DrawPos;
+                return new Vector3(c.x + Mathf.Cos(a) * s.radius, c.y, c.z + Mathf.Sin(a) * s.radius);
+            }
             if (s.mount != null) { var m = s.mount.DrawPos; m.z += 0.3f; return m; }   // 坐在马背上
             return s.prop.SeatWorld(s.local);
         }
@@ -122,6 +144,17 @@ namespace MemorialDirector
             if (!p.Spawned || !Valid(s)) return;
             var cell = SeatPos(s).ToIntVec3();
             if (cell.InBounds(p.Map) && p.Position != cell) p.Position = cell;   // 格子跟上（镜头跟随、光照用）
+            if (s.around != null)
+            {
+                // 朝着绕圈前进的方向
+                float a = OrbitAngle(s); float tx = -Mathf.Sin(a), tz = Mathf.Cos(a);
+                if (!s.ccw) { tx = -tx; tz = -tz; }
+                var rot = Mathf.Abs(tx) > Mathf.Abs(tz) ? (tx > 0 ? Rot4.East : Rot4.West) : (tz > 0 ? Rot4.North : Rot4.South);
+                p.Rotation = rot;
+                var stg0 = Stage.Instance;
+                if (stg0 != null && Stage.IsActor(p)) { var so = stg0.GetState(p); so.ClearFacing(); so.faceDir = rot; }
+                return;
+            }
             if (s.mount != null)
             {
                 p.Rotation = s.mount.Rotation;

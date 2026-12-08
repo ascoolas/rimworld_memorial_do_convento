@@ -130,7 +130,7 @@ namespace MemorialDirector
                     break;
                 case CommandKind.Fleck:
                     if (FindFleck(c.Get("类型")) == null) err($"找不到粒子“{c.Get("类型")}”。可以写：{string.Join("、", fleckAlias.Keys)}，或 FleckDef 英文名。");
-                    if (c.Has("角色")) Who(); else Cell("到", true);
+                    if (c.Has("角色")) Who(); else if (!Commands.TryParseFloatPair(c.Get("到"), out _, out _)) Cell("到", true);
                     break;
                 case CommandKind.Shake:
                     if (!c.Has("强度")) err("缺少 强度（0.5 轻，2 重）。");
@@ -195,6 +195,20 @@ namespace MemorialDirector
                 case CommandKind.Mount: Who(); Who("坐骑"); break;
                 case CommandKind.Snow:
                     if (!SetDressing.TryParseRect(c.Get("区域"), out _)) err("区域 写 \"x1,z1,x2,z2\"。");
+                    break;
+                case CommandKind.Orbit:
+                    Who();
+                    if (!Commands.IsYesPublic(c.Get("停") ?? "否"))
+                    {
+                        Who("目标");
+                        if (c.Has("半径") && Float(c, "半径", -1f) <= 0f) err("半径 写格数，例如 3。");
+                        if (c.Has("周期") && Float(c, "周期", -1f) <= 0f) err("周期 写转一圈要几秒，例如 4。");
+                        if (c.Has("方向") && !new[] { "顺", "逆", "顺时针", "逆时针" }.Contains(c.Get("方向"))) err("方向 写 顺 或 逆。");
+                    }
+                    break;
+                case CommandKind.Idle:
+                    if (!new[] { "走动", "定格", "离场" }.Contains(c.Get("状态") ?? "")) err("状态 写 走动、定格 或 离场。");
+                    if (c.Has("区域") && !SetDressing.TryParseRect(c.Get("区域"), out _)) err("区域 写 \"x1,z1,x2,z2\"。");
                     break;
                 case CommandKind.Scatter:
                     if (!SetDressing.TryParseRect(c.Get("区域"), out _)) err("区域 写 \"x1,z1,x2,z2\"。");
@@ -309,6 +323,7 @@ namespace MemorialDirector
                     var def = FindFleck(c.Get("类型")); if (def == null) return;
                     Vector3 pos;
                     if (c.Has("角色")) { var p = P(); if (p == null) return; pos = p.DrawPos + new Vector3(0, 0, 0.6f); }
+                    else if (Commands.TryParseFloatPair(c.Get("到"), out var fx, out var fz)) pos = new Vector3(fx + 0.5f, 0f, fz + 0.5f);
                     else if (Commands.TryParseCell(c.Get("到"), out var cell)) pos = cell.ToVector3Shifted();
                     else return;
                     int n = Mathf.Clamp(Int(c, "数量", 1), 1, 200);
@@ -570,6 +585,22 @@ namespace MemorialDirector
                         if (st == "放开") stage?.Untether(a);
                         else stage?.Tether(a, st == "睡觉");
                     }
+                    break;
+                }
+                case CommandKind.Orbit:
+                {
+                    var p = P(); if (p == null) return;
+                    if (Commands.IsYesPublic(c.Get("停") ?? "否")) { Ride.StopOrbit(p); return; }
+                    var t = P("目标"); if (t == null) return;
+                    bool ccw = c.Get("方向") == "逆" || c.Get("方向") == "逆时针";
+                    Ride.Orbit(p, t, Float(c, "半径", 3f), Float(c, "周期", 4f), ccw);
+                    break;
+                }
+                case CommandKind.Idle:
+                {
+                    CellRect? r = null;
+                    if (c.Has("区域") && SetDressing.TryParseRect(c.Get("区域"), out var ir)) r = ir.ClipInsideMap(map);
+                    Extras.SetMode(map, c.Get("状态"), r);
                     break;
                 }
                 case CommandKind.Scatter:
