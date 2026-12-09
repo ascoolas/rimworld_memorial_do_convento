@@ -143,6 +143,7 @@ namespace MemorialDirector
             { "耸肩", "shrug" },
             { "环顾", "lookaround" },
             { "吃", "eat" },
+            { "抬臂", "liftarms" }, { "两臂微抬", "liftarms" },
             { "停止", "stop" },
         };
 
@@ -178,6 +179,7 @@ namespace MemorialDirector
                 case "shrug": dur = 30; break;
                 case "lookaround": dur = 240; break;
                 case "eat": dur = 180; break;
+                case "liftarms": dur = 60; break;
                 default: dur = 0; break; // 抬头、低头：一直保持
             }
             if (seconds > 0f) dur = Mathf.RoundToInt(seconds * 60f);
@@ -229,6 +231,7 @@ namespace MemorialDirector
                     case "interact": o += a.dir * (0.1f * Mathf.Abs(Mathf.Sin(4f * Mathf.PI * u))); break;
                     case "lunge": o += a.dir * (0.35f * bell); break;
                     case "shrug": o.z += 0.04f * bell; break;
+                    case "liftarms": o.z += 0.08f * Mathf.Clamp01(Mathf.Min(u * 4f, (1f - u) * 4f)); break;
                     case "eat": o.z -= 0.03f * Mathf.Abs(Mathf.Sin(6f * Mathf.PI * u)); break;
                 }
             }

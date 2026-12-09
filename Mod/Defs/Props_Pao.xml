@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 第五批 §2：面包与面包布包（全剧母题，E02 起每集）。贴图由 Tools/art/gen_pao.py 生成。 -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Pao</defName>
+    <label>圆面包</label>
+    <description>葡萄牙乡村圆面包，扁圆，顶上一道裂口。1 个、2–3 个、一篮。</description>
+    <graphicData><texPath>MemorialDirector/Props/Food/Pao</texPath><graphicClass>Graphic_StackCount</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+    <stackLimit>6</stackLimit>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Pao_Naco</defName>
+    <label>一块面包</label>
+    <description>掰下来的一块面包，布里蒙达每天早上闭着眼睛吃的那一块。</description>
+    <graphicData><texPath>MemorialDirector/Props/Food/Pao_Naco</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.45,0.45)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Pano_Pao</defName>
+    <label>面包布包</label>
+    <description>折好的白麻布包着面包，布角露出一点面包。醒来前就放在枕边。</description>
+    <graphicData><texPath>MemorialDirector/Props/Food/Pano_Pao</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+  </ThingDef>
+</Defs>

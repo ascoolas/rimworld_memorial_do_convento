@@ -242,6 +242,7 @@ namespace MemorialDirector
             Effects.Clear();
             Drag.Clear();
             Ride.Clear();
+            E02.Clear(); Stake.Clear();
             Held.Clear();
             TempProps.Clear(map);
             runner = new ScriptRunner(script, map, this);
@@ -303,6 +304,8 @@ namespace MemorialDirector
             Effects.Tick();
             Drag.Tick();
             Ride.Tick();
+            Stake.Tick();
+            E02.Tick(Find.CurrentMap);
             TorchLights.Tick(Find.CurrentMap);
             Held.Tick();
             TickTethers();
@@ -334,6 +337,7 @@ namespace MemorialDirector
                 Traverse.Create(Find.CameraDriver).Field("velocity").SetValue(Vector3.zero);
             camera.Update();
             Ride.Draw();
+            E02.Draw();
 
             bool hide = Busy && S.hideCursor;
             if (hide) Cursor.visible = false;

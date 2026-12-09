@@ -14,7 +14,7 @@ namespace MemorialDirector
     /// </summary>
     public static class Extras
     {
-        static readonly string[] castKeys = { "角色", "对象", "目标", "坐骑", "尸体", "来自", "面向", "到", "去", "对准" };
+        static readonly string[] castKeys = { "角色", "对象", "目标", "坐骑", "尸体", "来自", "面向", "到", "去", "对准", "队列", "反应" };
         static HashSet<string> castNames;          // null = 没在拍
         static HashSet<string> castGroups;
         static readonly Dictionary<Pawn, bool> cache = new Dictionary<Pawn, bool>();
@@ -34,7 +34,7 @@ namespace MemorialDirector
                 {
                     var v = c.Get(k);
                     if (string.IsNullOrEmpty(v)) continue;
-                    foreach (var part in v.Split('|', '、'))
+                    foreach (var part in v.Split('|', '、', ';', '；'))
                     {
                         var n = part.Trim();
                         if (n.Length == 0) continue;

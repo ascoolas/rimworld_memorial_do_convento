@@ -20,7 +20,7 @@ namespace MemorialDirector
         static readonly Dictionary<string, string> damageAlias = new Dictionary<string, string>
         {
             { "刺", "Stab" }, { "捅", "Stab" }, { "割", "Cut" }, { "砍", "Cut" }, { "钝", "Blunt" }, { "拳", "Blunt" }, { "打", "Blunt" },
-            { "枪", "Bullet" }, { "枪伤", "Bullet" }, { "烧", "Burn" }, { "咬", "Bite" }, { "抓", "Scratch" },
+            { "枪", "Bullet" }, { "枪伤", "Bullet" }, { "烧", "Burn" }, { "烧死", "Burn" }, { "火", "Burn" }, { "咬", "Bite" }, { "抓", "Scratch" },
         };
 
         static readonly Dictionary<string, string> fleckAlias = new Dictionary<string, string>
@@ -131,6 +131,8 @@ namespace MemorialDirector
                 case CommandKind.Fleck:
                     if (FindFleck(c.Get("类型")) == null) err($"找不到粒子“{c.Get("类型")}”。可以写：{string.Join("、", fleckAlias.Keys)}，或 FleckDef 英文名。");
                     if (c.Has("角色")) Who(); else if (!Commands.TryParseFloatPair(c.Get("到"), out _, out _)) Cell("到", true);
+                    if (c.Has("间隔") && Float(c, "间隔", -1f) < 0.05f) err("间隔 写几秒冒一次，例如 0.8。");
+                    if (c.Has("用时") && !c.Has("间隔")) err("持续粒子要写 间隔（几秒冒一次）和 用时（冒多久，不写就到这条剧本结束）。");
                     break;
                 case CommandKind.Shake:
                     if (!c.Has("强度")) err("缺少 强度（0.5 轻，2 重）。");
@@ -151,7 +153,7 @@ namespace MemorialDirector
                     break;
                 case CommandKind.Kill:
                     Who();
-                    if (c.Has("类型") && FindDamage(c.Get("类型")) == null) err($"找不到伤害类型 {c.Get("类型")}。");
+                    if (c.Has("类型") && !IsChoke(c.Get("类型")) && FindDamage(c.Get("类型")) == null) err($"找不到伤害类型 {c.Get("类型")}（窒息、烧死、刺、割、钝、枪伤，或英文 DamageDef）。");
                     break;
                 case CommandKind.Arm:
                     Who();
@@ -163,7 +165,11 @@ namespace MemorialDirector
                     if (c.Has("穿")) Item("穿", true);
                     break;
                 case CommandKind.Door: Cell("到", true); if (!c.Has("状态")) err("缺少 状态：开 或 关。"); break;
-                case CommandKind.Light: Cell("到", true); if (!c.Has("状态")) err("缺少 状态：开 或 关。"); break;
+                case CommandKind.Light:
+                    Cell("到", true);
+                    if (!c.Has("状态") && !c.Has("亮度")) err("缺少 状态（开 / 关）或 亮度（0 = 灭，1 = 正常）。");
+                    if (c.Has("亮度") && (Float(c, "亮度", -1f) < 0f || Float(c, "亮度", -1f) > 3f)) err("亮度 写 0 到 3 的数字：0 = 灭，1 = 正常，大于 1 更亮。");
+                    break;
                 case CommandKind.Drag:
                     Who();
                     if (!c.Has("尸体")) err("缺少 尸体（死者的名字或卡名）。");
@@ -200,11 +206,14 @@ namespace MemorialDirector
                     Who();
                     if (!Commands.IsYesPublic(c.Get("停") ?? "否"))
                     {
-                        Who("目标");
+                        if (!(Commands.TryParseFloatPair(c.Get("目标"), out _, out _) || Commands.TryParseCell(c.Get("目标"), out _))) Who("目标");
                         if (c.Has("半径") && Float(c, "半径", -1f) <= 0f) err("半径 写格数，例如 3。");
                         if (c.Has("周期") && Float(c, "周期", -1f) <= 0f) err("周期 写转一圈要几秒，例如 4。");
                         if (c.Has("方向") && !new[] { "顺", "逆", "顺时针", "逆时针" }.Contains(c.Get("方向"))) err("方向 写 顺 或 逆。");
                     }
+                    break;
+                case CommandKind.Throw: case CommandKind.Prints: case CommandKind.Dance: case CommandKind.Bind: case CommandKind.Procession:
+                    E02Commands.Check(c, map, err);
                     break;
                 case CommandKind.Idle:
                     if (!new[] { "走动", "定格", "离场" }.Contains(c.Get("状态") ?? "")) err("状态 写 走动、定格 或 离场。");
@@ -241,6 +250,8 @@ namespace MemorialDirector
                     break;
             }
         }
+
+        public static bool IsChoke(string t) { t = t?.Trim(); return t == "窒息" || t == "绞" || t == "绞死" || t == "勒死"; }
 
         static IEnumerable<string> Split(string s) => (s ?? "").Split(new[] { ';', '；', ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
@@ -321,6 +332,14 @@ namespace MemorialDirector
                 case CommandKind.Fleck:
                 {
                     var def = FindFleck(c.Get("类型")); if (def == null) return;
+                    if (c.Has("间隔"))
+                    {
+                        // 持续粒子：现在冒一次，之后每隔 间隔 秒再冒，直到 用时 到（不写用时就到剧本结束）
+                        var once = c.CloneWith("间隔", "");
+                        Execute(once, map, stage);
+                        E02.StartRepeat(once, map, stage, Float(c, "间隔", 1f), Commands.SecondsOf(c, "用时"));
+                        break;
+                    }
                     Vector3 pos;
                     if (c.Has("角色")) { var p = P(); if (p == null) return; pos = p.DrawPos + new Vector3(0, 0, 0.6f); }
                     else if (Commands.TryParseFloatPair(c.Get("到"), out var fx, out var fz)) pos = new Vector3(fx + 0.5f, 0f, fz + 0.5f);
@@ -418,6 +437,7 @@ namespace MemorialDirector
                 case CommandKind.Kill:
                 {
                     var p = P(); if (p == null) return;
+                    if (IsChoke(c.Get("类型"))) { Stake.bound.Remove(p); p.Kill(null); break; }   // 绞死、窒息：不出血
                     var def = FindDamage(c.Get("类型")) ?? DamageDefOf.Cut;
                     ApplyDamage(p, def, 999f, c.Get("部位") ?? "Heart", true, null);
                     break;
@@ -469,6 +489,12 @@ namespace MemorialDirector
                 case CommandKind.Light:
                 {
                     if (!Commands.TryParseCell(c.Get("到"), out var cell)) return;
+                    if (c.Has("亮度"))
+                    {
+                        float b = Float(c, "亮度", 1f);
+                        foreach (var t in cell.GetThingList(map).ToList()) E02.SetBrightness(t, b, Commands.SecondsOf(c, "渐变"));
+                        break;
+                    }
                     bool on = c.Get("状态")?.Trim() == "开";
                     foreach (var t in cell.GetThingList(map).ToList())
                     {
@@ -591,11 +617,16 @@ namespace MemorialDirector
                 {
                     var p = P(); if (p == null) return;
                     if (Commands.IsYesPublic(c.Get("停") ?? "否")) { Ride.StopOrbit(p); return; }
-                    var t = P("目标"); if (t == null) return;
                     bool ccw = c.Get("方向") == "逆" || c.Get("方向") == "逆时针";
+                    if (Commands.TryParseFloatPair(c.Get("目标"), out var ox, out var oz)) { Ride.OrbitPoint(p, new Vector3(ox + 0.5f, 0f, oz + 0.5f), Float(c, "半径", 3f), Float(c, "周期", 4f), ccw); break; }
+                    if (Commands.FindPawn(c.Get("目标"), map, out _) == null && Commands.TryParseCell(c.Get("目标"), out var oc)) { Ride.OrbitPoint(p, oc.ToVector3Shifted(), Float(c, "半径", 3f), Float(c, "周期", 4f), ccw); break; }
+                    var t = P("目标"); if (t == null) return;
                     Ride.Orbit(p, t, Float(c, "半径", 3f), Float(c, "周期", 4f), ccw);
                     break;
                 }
+                case CommandKind.Throw: case CommandKind.Prints: case CommandKind.Dance: case CommandKind.Bind: case CommandKind.Procession:
+                    E02Commands.Execute(c, map, stage);
+                    break;
                 case CommandKind.Idle:
                 {
                     CellRect? r = null;
@@ -687,6 +718,7 @@ namespace MemorialDirector
                     string st = c.Has("阶段") && Building_Pyre.stageAlias.TryGetValue(c.Get("阶段").Trim().ToLowerInvariant(), out var s1) ? s1 : (c.Has("阶段") && Building_Pyre.stageAlias.TryGetValue(c.Get("阶段").Trim(), out var s2) ? s2 : null);
                     bool? burnt = c.Has("柱") ? c.Get("柱").Contains("黑") || c.Get("柱").Contains("烧") : (bool?)null;
                     pyre.Set(st, burnt);
+                    if (st == "Cinzas") Stake.BurnCorpses(pyre);
                     break;
                 }
             }

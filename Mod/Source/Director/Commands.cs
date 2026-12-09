@@ -8,7 +8,7 @@ using Verse.AI;
 
 namespace MemorialDirector
 {
-    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow, Animals, Shoot, Heal, Scatter, Rot, Orbit, Idle }
+    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow, Animals, Shoot, Heal, Scatter, Rot, Orbit, Idle, Throw, Prints, Dance, Bind, Procession }
 
     /// <summary>
     /// 所有剧本指令：每个指令都有“检查”（开拍前）和“执行”（到点时）两部分。
@@ -72,7 +72,7 @@ namespace MemorialDirector
             { "移动道具", CommandKind.MoveProp },
             { "上道具", CommandKind.Board }, { "上船", CommandKind.Board }, { "上车", CommandKind.Board },
             { "下道具", CommandKind.Alight }, { "下船", CommandKind.Alight }, { "下车", CommandKind.Alight },
-            { "抬高", CommandKind.Raise }, { "骑", CommandKind.Mount }, { "积雪", CommandKind.Snow }, { "动物", CommandKind.Animals }, { "打散", CommandKind.Scatter }, { "跳位", CommandKind.Scatter }, { "腐烂", CommandKind.Rot }, { "绕", CommandKind.Orbit }, { "绕圈", CommandKind.Orbit }, { "闲人", CommandKind.Idle }, { "骑马", CommandKind.Mount }, { "下马", CommandKind.Alight }, { "高跷", CommandKind.Raise },
+            { "抬高", CommandKind.Raise }, { "骑", CommandKind.Mount }, { "积雪", CommandKind.Snow }, { "动物", CommandKind.Animals }, { "打散", CommandKind.Scatter }, { "跳位", CommandKind.Scatter }, { "腐烂", CommandKind.Rot }, { "绕", CommandKind.Orbit }, { "绕圈", CommandKind.Orbit }, { "闲人", CommandKind.Idle }, { "扔", CommandKind.Throw }, { "扔出", CommandKind.Throw }, { "脚印", CommandKind.Prints }, { "跳舞", CommandKind.Dance }, { "绑", CommandKind.Bind }, { "绑上", CommandKind.Bind }, { "游行", CommandKind.Procession }, { "骑马", CommandKind.Mount }, { "下马", CommandKind.Alight }, { "高跷", CommandKind.Raise },
         };
 
         static readonly Dictionary<string, string> prosthetics = new Dictionary<string, string>
@@ -91,7 +91,7 @@ namespace MemorialDirector
             { CommandKind.Walk, new[] { "角色", "到", "偏移", "步态", "面向", "到达", "速度", "范围" } },
             { CommandKind.Face, new[] { "角色", "目标", "范围" } },
             { CommandKind.Weather, new[] { "类型", "渐变" } },
-            { CommandKind.Hour, new[] { "小时" } },
+            { CommandKind.Hour, new[] { "小时", "用时" } },
             { CommandKind.End, new string[0] },
             { CommandKind.Enter, new[] { "角色", "到", "面向", "名牌" } },
             { CommandKind.Exit, new[] { "角色" } },
@@ -116,7 +116,7 @@ namespace MemorialDirector
             { CommandKind.Drop, new[] { "角色", "到", "范围" } },
             { CommandKind.Eat, new[] { "角色", "用时", "效果", "范围" } },
             { CommandKind.Effect, new[] { "类型", "角色", "到", "用时" } },
-            { CommandKind.Fleck, new[] { "类型", "角色", "到", "数量", "大小", "范围" } },
+            { CommandKind.Fleck, new[] { "类型", "角色", "到", "数量", "大小", "范围", "间隔", "用时" } },
             { CommandKind.Shake, new[] { "强度", "用时" } },
             { CommandKind.Attack, new[] { "角色", "目标", "命中", "伤害类型", "数值", "部位", "致死" } },
             { CommandKind.Heal, new[] { "角色" } },
@@ -126,7 +126,7 @@ namespace MemorialDirector
             { CommandKind.Arm, new[] { "角色", "武器", "材料", "显示", "范围" } },
             { CommandKind.Apparel, new[] { "角色", "穿", "脱", "材料", "颜色", "范围" } },
             { CommandKind.Door, new[] { "到", "状态" } },
-            { CommandKind.Light, new[] { "到", "状态", "渐变" } },
+            { CommandKind.Light, new[] { "到", "状态", "渐变", "亮度" } },
             { CommandKind.Drag, new[] { "角色", "尸体" } },
             { CommandKind.Release, new[] { "角色" } },
             { CommandKind.Wall, new[] { "区域", "类型", "材料", "门", "门类型", "涂色", "墙裙", "墙裙边" } },
@@ -143,6 +143,11 @@ namespace MemorialDirector
             { CommandKind.Rot, new[] { "区域", "阶段" } },
             { CommandKind.Orbit, new[] { "角色", "目标", "半径", "周期", "方向", "停" } },
             { CommandKind.Idle, new[] { "状态", "区域" } },
+            { CommandKind.Throw, new[] { "角色", "物品", "材料", "到", "目标", "用时", "高度", "留下", "范围" } },
+            { CommandKind.Prints, new[] { "角色", "类型", "用时", "范围" } },
+            { CommandKind.Dance, new[] { "角色", "用时", "范围" } },
+            { CommandKind.Bind, new[] { "角色", "到", "松开" } },
+            { CommandKind.Procession, new[] { "名", "队列", "路线", "速度", "间距", "列", "起点", "反应", "停" } },
         };
 
         /// <summary>当前检查/执行用的地图（坐标里写锚点名时用）。</summary>
@@ -403,6 +408,7 @@ namespace MemorialDirector
                 {
                     var p = FindPawn(c.Get("角色"), map, out _);
                     if (p == null) return;
+                    Procession.NoteFaceCue(p);
                     var st = stage.GetState(p);
                     SetFacing(st, c.Get("目标"), map);
                     if (!p.pather.Moving) FaceNow(p, st);
@@ -430,6 +436,7 @@ namespace MemorialDirector
                 case CommandKind.Hour:
                 {
                     float target = float.Parse(c.Get("小时"), CultureInfo.InvariantCulture);
+                    if (Seconds(c, "用时") > 0f) { E02.StartLapse(map, target, Seconds(c, "用时")); break; }   // 在镜头时长内匀速快进
                     float now = GenLocalDate.HourFloat(map);
                     float diff = target - now;
                     if (diff < 0f) diff += 24f;
