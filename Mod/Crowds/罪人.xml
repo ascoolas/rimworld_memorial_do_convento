@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：火刑判决游行的罪人（SH11–36，约 40 人，男女各半）。按剧本比例：黄色红十字（Aspa）约七成、逆火（FogoRevolto）约三成；灰色的 Samarra 只给演员卡上的两个灰袍女人。手里的 MD_Cirio 由剧本给 美术指导 2026-12-09（E02）。 -->
+<群演模板 名="罪人" 男性比例="50" 年龄="18-65">
+  <男装>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#B8AE98"/><服装 物品="MD_Sambenito_Aspa" 材料="Cloth"/><服装 物品="MD_Carocha_Aspa" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#B8AE98"/><服装 物品="MD_Sambenito_Aspa" 材料="Cloth"/><服装 物品="MD_Carocha_Aspa" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#B8AE98"/><服装 物品="MD_Sambenito_Aspa" 材料="Cloth"/><服装 物品="MD_Carocha_Aspa" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#B8AE98"/><服装 物品="MD_Sambenito_Aspa" 材料="Cloth"/><服装 物品="MD_Carocha_Aspa" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#B8AE98"/><服装 物品="MD_Sambenito_Aspa" 材料="Cloth"/><服装 物品="MD_Carocha_Aspa" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#B8AE98"/><服装 物品="MD_Sambenito_Aspa" 材料="Cloth"/><服装 物品="MD_Carocha_Aspa" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#B8AE98"/><服装 物品="MD_Sambenito_Aspa" 材料="Cloth"/><服装 物品="MD_Carocha_Aspa" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#B8AE98"/><服装 物品="MD_Sambenito_FogoRevolto" 材料="Cloth"/><服装 物品="MD_Carocha_FogoRevolto" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#B8AE98"/><服装 物品="MD_Sambenito_FogoRevolto" 材料="Cloth"/><服装 物品="MD_Carocha_FogoRevolto" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#B8AE98"/><服装 物品="MD_Sambenito_FogoRevolto" 材料="Cloth"/><服装 物品="MD_Carocha_FogoRevolto" 材料="Cloth"/></套>
+  </男装>
+  <女装>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="MD_Sambenito_Aspa" 材料="Cloth"/><服装 物品="MD_Carocha_Aspa" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="MD_Sambenito_Aspa" 材料="Cloth"/><服装 物品="MD_Carocha_Aspa" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="MD_Sambenito_Aspa" 材料="Cloth"/><服装 物品="MD_Carocha_Aspa" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="MD_Sambenito_Aspa" 材料="Cloth"/><服装 物品="MD_Carocha_Aspa" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="MD_Sambenito_Aspa" 材料="Cloth"/><服装 物品="MD_Carocha_Aspa" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="MD_Sambenito_Aspa" 材料="Cloth"/><服装 物品="MD_Carocha_Aspa" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="MD_Sambenito_Aspa" 材料="Cloth"/><服装 物品="MD_Carocha_Aspa" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="MD_Sambenito_FogoRevolto" 材料="Cloth"/><服装 物品="MD_Carocha_FogoRevolto" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="MD_Sambenito_FogoRevolto" 材料="Cloth"/><服装 物品="MD_Carocha_FogoRevolto" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="MD_Sambenito_FogoRevolto" 材料="Cloth"/><服装 物品="MD_Carocha_FogoRevolto" 材料="Cloth"/></套>
+  </女装>
+  <配色>#D8D0BC</配色>
+  <发色>#1A1612 #2B1E16 #3B2A1E #55463A #8A8A84</发色>
+  <肤色>#C89A74 #B9875F #D2A882 #A87650</肤色>
+</群演模板>

@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- SH31 被活活烧死的那位（50 岁）。灰色 Samarra + 尖帽，头发花白散乱 美术指导 2026-12-09（E02）。初稿：在游戏里调好后“存为演员卡”锁定。 -->
+<演员 名="灰袍女人B" 昵称="灰袍女人B" 性别="女" 年龄="50" 种子="1711203">
+  <外貌 体型="Thin" 头型="Female_AverageNormal" 发型="Wavy" 发色="0.5,0.47,0.43" 肤色="0.9,0.76,0.62" 胡子="NoBeard" />
+  <服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="0.85,0.82,0.74" />
+  <服装 物品="MD_Sambenito_Samarra" 材料="Cloth" />
+  <服装 物品="MD_Carocha_Samarra" 材料="Cloth" />
+</演员>

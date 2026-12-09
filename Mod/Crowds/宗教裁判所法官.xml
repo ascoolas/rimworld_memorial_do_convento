@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：宗教裁判所法官（SH11–36：Estaus 宫前、判决台下坐成一排、游行队列）。黑袍、白领、黑四角帽（第七批 MD_Barrete，没做好前退回黑兜帽/礼帽） 美术指导 2026-12-09（E02）。 -->
+<群演模板 名="宗教裁判所法官" 男性比例="100" 年龄="45-75">
+  <男装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#16161A"/><服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="#E8E2D2"/><服装 物品="Apparel_Robe" 材料="Cloth" 颜色="#16161A"/><服装 物品="MD_Barrete|VFEM2_Apparel_Chaperon|Apparel_BowlerHat" 材料="Cloth" 颜色="#16161A"/></套>
+  </男装>
+  <配色>#16161A #1A1A1E</配色>
+  <发色>#55463A #8A8A84 #B8B4AC #2B1E16</发色>
+  <肤色>#D2A882 #E0B896 #C89A74</肤色>
+</群演模板>

@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  布景 M1 v3.2 增量（E02 新区），由 布景_M1_王宫与里贝拉_v3.xml 自动截取，别手改。
+  用法：读取已有的 M1_王宫 存档 → 运行本文件 → 另存为 M1_王宫_E02（旧存档保留）。
+  只清掉并重建两块：雷莫拉雷斯河岸/女奴东家/马厩 x0–23 z30–69，码头仓库所在石岸 x38–69 z30–38；锚点全部重写一遍（新旧都在）。
+  不想用增量的话，新游戏跑完整的 布景_M1_王宫与里贝拉_v3.xml 也一样。
+-->
+<剧本 名称="布景 M1 v3.2 增量（E02）">
+  <清场 秒="0" 区域="0,30,23,69"/>
+  <清场 秒="0" 区域="38,30,69,38"/>
+  <地形 区域="0,30,23,69" 类型="PackedDirt"/>
+  <地形 区域="38,30,69,38" 类型="PackedDirt"/>
+  <地形 区域="0,30,23,35" 类型="FlagstoneLimestone"/>
+  <地形 区域="38,30,69,35" 类型="FlagstoneLimestone"/>
+  <地形 区域="50,32,59,38" 类型="WoodPlankFloor"/>
+  <地形 区域="51,33,58,37" 类型="WoodPlankFloor"/>
+  <地形 区域="38,37,69,38" 类型="FlagstoneLimestone"/>
+  <地形 区域="0,30,19,33" 类型="Sand"/>
+  <地形 区域="0,34,19,45" 类型="Gravel|PackedDirt"/>
+  <地形 区域="0,46,9,52" 类型="WoodPlankFloor"/>
+  <地形 区域="1,47,8,51" 类型="WoodPlankFloor"/>
+  <地形 区域="11,46,16,52" 类型="WoodPlankFloor"/>
+  <地形 区域="12,47,15,51" 类型="WoodPlankFloor"/>
+  <地形 区域="0,55,9,69" 类型="WoodPlankFloor"/>
+  <地形 区域="1,56,8,68" 类型="WoodPlankFloor"/>
+  <地形 区域="10,55,23,68" 类型="PackedDirt|WoodPlankFloor"/>
+  <地形 区域="11,56,22,67" 类型="PackedDirt|WoodPlankFloor"/>
+  <地形 区域="10,50,23,54" 类型="PackedDirt"/>
+  <墙 区域="50,32,59,38" 类型="Wall" 材料="BlocksLimestone" 门="55,32" 涂色="白"/>
+  <墙 区域="0,46,9,52" 类型="Wall" 材料="BlocksLimestone" 门="5,46" 涂色="白"/>
+  <墙 区域="11,46,16,52" 类型="Wall" 材料="BlocksMarble" 门="13,46" 涂色="白"/>
+  <墙 区域="0,55,9,69" 类型="Wall" 材料="BlocksMarble" 门="5,55" 涂色="白"/>
+  <墙 区域="10,55,23,68" 类型="Wall" 材料="BlocksLimestone" 门="17,55"/>
+  <放置 物品="MD_Window" 到="52,32" 面向="南"/>
+  <放置 物品="MD_Window" 到="57,32" 面向="南"/>
+  <放置 物品="MD_Window" 到="59,34" 面向="东"/>
+  <放置 物品="MD_Window" 到="2,46" 面向="南"/>
+  <放置 物品="MD_Window" 到="7,46" 面向="南"/>
+  <放置 物品="MD_Window" 到="2,55" 面向="南"/>
+  <放置 物品="MD_Window" 到="7,55" 面向="南"/>
+  <放置 物品="MD_Window" 到="9,57" 面向="东"/>
+  <放置 物品="MD_Window" 到="9,60" 面向="东"/>
+  <放置 物品="MD_Window" 到="9,64" 面向="东"/>
+  <放置 物品="MD_Window" 到="12,55" 面向="南"/>
+  <放置 物品="MD_Window" 到="15,55" 面向="南"/>
+  <放置 物品="MD_Window" 到="19,55" 面向="南"/>
+  <放置 物品="Column" 到="44,30" 材料="BlocksGranite"/>
+  <放置 物品="Column" 到="52,30" 材料="BlocksGranite"/>
+  <放置 物品="Column" 到="60,30" 材料="BlocksGranite"/>
+  <放置 物品="Column" 到="68,30" 材料="BlocksGranite"/>
+  <放置 物品="Shelf" 到="52,37" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Shelf" 到="58,37" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Shelf" 到="51,34" 面向="东" 材料="WoodLog"/>
+  <放置 物品="FermentingBarrel" 到="51,35" 面向="东"/>
+  <放置 物品="FermentingBarrel" 到="58,36" 面向="西"/>
+  <放置 物品="MD_Saco_Fechado" 到="58,34" 面向="西"/>
+  <放置 物品="MD_Saco_Fechado" 到="54,37" 面向="南"/>
+  <放置 物品="MD_Pedra_Assento|Stool" 到="40,31" 面向="东" 材料="BlocksGranite"/>
+  <放置 物品="MD_Rede" 到="64,33" 面向="北"/>
+  <放置 物品="Brazier|TorchLamp" 到="46,35" 燃料="满"/>
+  <放置 物品="Brazier|TorchLamp" 到="62,35" 燃料="满"/>
+  <放置 物品="MD_Pedra_Assento|Stool" 到="8,33" 面向="东" 材料="BlocksGranite"/>
+  <放置 物品="MD_Barco" 到="1,41" 面向="北"/>
+  <放置 物品="MD_Barco" 到="12,41" 面向="北"/>
+  <放置 物品="Plant_Bush|Plant_Grass" 到="0,44"/>
+  <放置 物品="Plant_Bush|Plant_Grass" 到="2,45"/>
+  <放置 物品="Plant_Bush|Plant_Grass" 到="18,45"/>
+  <放置 物品="Plant_Bush|Plant_Grass" 到="19,43"/>
+  <放置 物品="Plant_Bush|Plant_Grass" 到="9,44"/>
+  <放置 物品="DoubleBed|Bed" 到="7,50" 面向="北" 材料="WoodLog"/>
+  <放置 物品="EndTable" 到="2,51" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Dresser" 到="1,50" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Bookcase|Shelf" 到="1,48" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="8,49" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Table2x2c|Table1x2c" 到="4,50" 面向="东" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="5,51" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="3,49" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="6,49" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="4,48" 材料="WoodLog"/>
+  <放置 物品="PlantPot" 到="3,51" 面向="南" 材料="WoodLog" 种="玫瑰"/>
+  <放置 物品="SculptureSmall|PlantPot" 到="8,47" 面向="西" 材料="BlocksMarble"/>
+  <放置 物品="MD_Candelabro_Ferro|TorchLamp" 到="4,51" 面向="南" 燃料="满"/>
+  <放置 物品="MD_Candelabro|TorchLamp" 到="1,51" 面向="南" 燃料="满"/>
+  <放置 物品="Campfire" 到="12,49" 面向="东" 燃料="满"/>
+  <放置 物品="Stool" 到="12,47" 面向="东" 材料="WoodLog"/>
+  <放置 物品="MD_Saco_Fechado" 到="15,49" 面向="西"/>
+  <放置 物品="MD_Balcao|Table2x2c" 到="1,65" 面向="东" 材料="WoodLog"/>
+  <放置 物品="FermentingBarrel" 到="2,68" 面向="南"/>
+  <放置 物品="FermentingBarrel" 到="6,68" 面向="南"/>
+  <放置 物品="FermentingBarrel" 到="5,68" 面向="南"/>
+  <放置 物品="Shelf|ShelfSmall" 到="8,56" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Table2x2c" 到="4,62" 面向="北" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="4,64" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="5,61" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="6,62" 面向="西" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="3,62" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Table1x2c" 到="3,63" 面向="北" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="2,63" 面向="东" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="3,65" 面向="南" 材料="WoodLog"/>
+  <放置 物品="FueledStove" 到="1,61" 面向="东" 材料="WoodLog" 燃料="满"/>
+  <放置 物品="TorchWallLamp|TorchLamp" 到="8,68" 燃料="满"/>
+  <放置 物品="TorchWallLamp|TorchLamp" 到="1,68" 燃料="满"/>
+  <放置 物品="AnimalSleepingBox|AnimalBed" 到="12,66" 面向="西" 材料="WoodLog"/>
+  <放置 物品="FermentingBarrel" 到="11,67" 面向="东"/>
+  <放置 物品="Fence" 到="15,62" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="19,62" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="15,63" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="19,63" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="15,64" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="19,64" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="15,65" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="19,65" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="15,66" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="19,66" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="15,67" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="19,67" 材料="WoodLog"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="11,58" 面向="北"/>
+  <放置 物品="MD_Alface" 到="51,37"/>
+  <放置 物品="MD_Alface" 到="52,37"/>
+  <放置 物品="RawPotatoes" 到="57,37" 数量="19"/>
+  <放置 物品="Cloth" 到="51,33" 数量="22"/>
+  <放置 物品="WoodLog" 到="56,37" 数量="30"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="61,33"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="66,35"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="49,31"/>
+  <放置 物品="WoodLog" 到="49,34" 数量="20"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="48,35"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="57,35"/>
+  <放置 物品="WoodLog" 到="65,32" 数量="18"/>
+  <放置 物品="WoodLog" 到="54,35" 数量="20"/>
+  <放置 物品="WoodLog" 到="66,32" 数量="21"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="60,35"/>
+  <放置 物品="WoodLog" 到="62,31" 数量="12"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="69,33"/>
+  <放置 物品="Filth_Dirt" 到="62,34"/>
+  <放置 物品="Filth_Dirt" 到="60,37"/>
+  <放置 物品="Filth_Dirt" 到="49,36"/>
+  <放置 物品="Filth_Dirt" 到="39,35"/>
+  <放置 物品="Filth_Dirt" 到="53,34"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="64,35"/>
+  <放置 物品="Hay" 到="14,31" 数量="31"/>
+  <放置 物品="Hay" 到="16,32" 数量="25"/>
+  <放置 物品="WoodLog" 到="22,32" 数量="30"/>
+  <放置 物品="MD_Saco_Fechado" 到="23,33"/>
+  <放置 物品="MD_Saco_Fechado" 到="11,43"/>
+  <放置 物品="WoodLog" 到="10,45" 数量="8"/>
+  <放置 物品="WoodLog" 到="9,45" 数量="6"/>
+  <放置 物品="MD_Canastra" 到="10,42"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="16,45"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="0,45"/>
+  <放置 物品="MD_Canastra" 到="14,44"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="10,34"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="18,30"/>
+  <放置 物品="MD_Filth_Dejeto|Filth_Vomit" 到="0,35"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="12,31"/>
+  <放置 物品="Filth_Dirt" 到="9,31"/>
+  <放置 物品="Filth_Dirt" 到="18,33"/>
+  <放置 物品="MD_Filth_Dejeto|Filth_Vomit" 到="2,30"/>
+  <放置 物品="MD_Filth_Dejeto|Filth_Vomit" 到="14,35"/>
+  <放置 物品="MD_Filth_Dejeto|Filth_Vomit" 到="5,34"/>
+  <放置 物品="Filth_Dirt" 到="15,36"/>
+  <放置 物品="Filth_Dirt" 到="15,30"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="8,34"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="2,30"/>
+  <放置 物品="MD_Filth_Dejeto|Filth_Vomit" 到="18,35"/>
+  <放置 物品="MealSimple" 到="4,49" 数量="17"/>
+  <放置 物品="MealSimple" 到="5,49" 数量="23"/>
+  <放置 物品="MealSimple" 到="4,50" 数量="13"/>
+  <放置 物品="MealSimple" 到="5,50" 数量="24"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="14,48"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="14,49"/>
+  <放置 物品="Filth_AnimalFilth" 到="13,48"/>
+  <放置 物品="Filth_Dirt" 到="13,47"/>
+  <放置 物品="Beer" 到="1,64" 数量="7"/>
+  <放置 物品="Beer" 到="8,56" 数量="14"/>
+  <放置 物品="MealSimple" 到="4,62" 数量="11"/>
+  <放置 物品="MealSimple" 到="5,62" 数量="17"/>
+  <放置 物品="Beer" 到="3,63" 数量="11"/>
+  <放置 物品="Beer" 到="3,64" 数量="23"/>
+  <放置 物品="Hay" 到="16,67" 数量="39"/>
+  <放置 物品="Filth_Dirt" 到="19,56"/>
+  <放置 物品="Filth_Dirt" 到="20,65"/>
+  <放置 物品="Filth_Dirt" 到="19,57"/>
+  <放置 物品="Filth_Ash" 到="22,65"/>
+  <放置 物品="Filth_Ash" 到="21,59"/>
+  <放置 物品="Filth_Dirt" 到="21,67"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="19,58"/>
+  <放置 物品="Filth_Trash" 到="22,64"/>
+  <放置 物品="Filth_AnimalFilth" 到="15,65"/>
+  <放置 物品="Filth_AnimalFilth" 到="11,57"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="15,63"/>
+  <放置 物品="Filth_Ash" 到="20,63"/>
+  <放置 物品="Filth_Dirt" 到="19,64"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="15,57"/>
+  <放置 物品="Filth_Ash" 到="17,58"/>
+  <放置 物品="Filth_AnimalFilth" 到="22,58"/>
+  <放置 物品="Filth_Dirt" 到="11,66"/>
+  <放置 物品="Filth_AnimalFilth" 到="15,60"/>
+  <放置 物品="Filth_AnimalFilth" 到="19,60"/>
+  <放置 物品="Filth_Dirt" 到="16,62"/>
+  <放置 物品="Filth_Dirt" 到="16,60"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="21,56"/>
+  <放置 物品="Filth_Dirt" 到="22,67"/>
+  <放置 物品="Filth_Trash" 到="14,62"/>
+  <放置 物品="Filth_Trash" 到="14,67"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="11,64"/>
+  <放置 物品="Filth_Dirt" 到="20,67"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="12,57"/>
+  <放置 物品="Hay" 到="12,63" 数量="25"/>
+  <放置 物品="Hay" 到="21,63" 数量="21"/>
+  <放置 物品="Hay" 到="14,57" 数量="18"/>
+  <放置 物品="MD_Saco_Aberto" 到="20,57"/>
+  <放置 物品="Hay" 到="19,53" 数量="25"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="17,54"/>
+  <放置 物品="Filth_AnimalFilth" 到="19,52"/>
+  <放置 物品="Filth_Ash" 到="23,53"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="17,50"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="20,53"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="5,47"/>
+  <放置 物品="Filth_AnimalFilth" 到="68,30"/>
+  <放置 物品="Filth_Trash" 到="11,61"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="15,66"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="48,36"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="47,35"/>
+  <放置 物品="Filth_Trash" 到="1,60"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="19,44"/>
+  <放置 物品="Filth_Dirt" 到="8,36"/>
+  <放置 物品="Filth_AnimalFilth" 到="6,54"/>
+  <放置 物品="Filth_Trash" 到="21,35"/>
+  <放置 物品="Filth_Dirt" 到="15,33"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="67,37"/>
+  <放置 物品="Filth_Dirt" 到="8,48"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="47,33"/>
+  <放置 物品="Filth_Dirt" 到="21,47"/>
+  <放置 物品="Filth_Trash" 到="20,67"/>
+  <放置 物品="Filth_Dirt" 到="3,63"/>
+  <放置 物品="Filth_Dirt" 到="14,32"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="41,30"/>
+  <放置 物品="Filth_Trash" 到="40,35"/>
+  <放置 物品="Filth_Trash" 到="39,30"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="4,53"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="6,51"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="8,44"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="1,49"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="10,44"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="6,45"/>
+  <放置 物品="Filth_Dirt" 到="12,36"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="42,34"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="6,65"/>
+  <放置 物品="Filth_Trash" 到="65,36"/>
+  <放置 物品="Filth_Trash" 到="10,30"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="22,61"/>
+  <放置 物品="Filth_AnimalFilth" 到="1,54"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="68,37"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="18,53"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="17,67"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="5,35"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="9,44"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="3,31"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="65,35"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="61,36"/>
+  <放置 物品="Filth_Trash" 到="7,50"/>
+  <放置 物品="Filth_Dirt" 到="40,32"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="9,34"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="1,32"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="14,33"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="17,60"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="6,38"/>
+  <放置 物品="Filth_Trash" 到="8,47"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="47,36"/>
+  <放置 物品="Filth_AnimalFilth" 到="16,69"/>
+  <放置 物品="Filth_Dirt" 到="13,56"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="55,31"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="5,68"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="22,33"/>
+  <放置 物品="Filth_Dirt" 到="22,66"/>
+  <放置 物品="Filth_Trash" 到="6,67"/>
+  <放置 物品="Filth_Trash" 到="13,64"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="7,31"/>
+  <放置 物品="Filth_AnimalFilth" 到="5,33"/>
+  <放置 物品="Filth_Trash" 到="44,38"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="12,48"/>
+  <放置 物品="Filth_Trash" 到="8,53"/>
+  <放置 物品="Filth_Dirt" 到="10,41"/>
+  <放置 物品="Filth_AnimalFilth" 到="12,38"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="52,36"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="13,66"/>
+  <放置 物品="Donkey" 到="17,60" 面向="南" 种子="3221" 拴住="是"/>
+  <放置 物品="Horse|Donkey" 到="13,64" 面向="东" 种子="3222" 拴住="是"/>
+  <放置 物品="Donkey" 到="21,64" 面向="西" 种子="3223" 拴住="是"/>
+  <锚点 名="M1_Ribeira_Landing" 到="35,31"/>
+  <锚点 名="M1_Ferry_Berth" 到="35,25"/>
+  <锚点 名="M1_Navio" 到="15,22"/>
+  <锚点 名="M1_FishMarket" 到="45,55"/>
+  <锚点 名="M1_Tavern" 到="60,75"/>
+  <锚点 名="M1_Diamond" 到="64,75"/>
+  <锚点 名="M1_Square_Center" 到="130,70"/>
+  <锚点 名="M1_PalaceGate" 到="105,110"/>
+  <锚点 名="M1_Butcher_Door" 到="155,110"/>
+  <锚点 名="M1_Butcher_In" 到="155,114"/>
+  <锚点 名="M1_Columns" 到="130,31"/>
+  <锚点 名="K_Door" 到="95,170"/>
+  <锚点 名="K_ModelTable_S" 到="84,168"/>
+  <锚点 名="K_Model" 到="84,170"/>
+  <锚点 名="K_VelvetChest" 到="80,170"/>
+  <锚点 名="K_CupolaChest" 到="82,173"/>
+  <锚点 名="K_Dress" 到="88,165"/>
+  <锚点 名="K_Bed" 到="76,176"/>
+  <锚点 名="K_Dresser" 到="92,162"/>
+  <锚点 名="G_Center" 到="110,170"/>
+  <锚点 名="Q_DoorKing" 到="112,173"/>
+  <锚点 名="Q_DoorLadies" 到="134,181"/>
+  <锚点 名="Q_Bed" 到="122,184"/>
+  <锚点 名="Q_Kneel_Q" 到="120,181"/>
+  <锚点 名="Q_Kneel_K" 到="124,181"/>
+  <锚点 名="Q_BellCord" 到="125,186"/>
+  <锚点 名="Q_Chair" 到="117,178"/>
+  <锚点 名="Q_Marquesa" 到="118,177"/>
+  <锚点 名="Q_Daybed" 到="130,177"/>
+  <锚点 名="Q_Confessional" 到="115,178"/>
+  <锚点 名="M1_Throne" 到="117,165"/>
+  <锚点 名="K_Mafra_Door" 到="76,152"/>
+  <锚点 名="M1_Banquete" 到="77,144"/>
+  <锚点 名="M1_Grain_Ship_W" 到="40,12"/>
+  <锚点 名="M1_Grain_Ship_E" 到="80,12"/>
+  <锚点 名="M1_Armazem_Fogo" 到="55,35"/>
+  <锚点 名="M1_Armazem_Door" 到="55,32"/>
+  <锚点 名="M1_Quay_Seat" 到="40,31"/>
+  <锚点 名="M1_Remolares" 到="10,35"/>
+  <锚点 名="M1_Remolares_Stone" 到="8,33"/>
+  <锚点 名="M1_Remolares_Pot" 到="6,30"/>
+  <锚点 名="M1_Slaves_Start" 到="5,45"/>
+  <锚点 名="M1_Hay_Berth" 到="20,27"/>
+  <锚点 名="M1_Hay_Plank" 到="20,30"/>
+  <锚点 名="M1_Procissao_E" 到="40,37"/>
+  <锚点 名="M1_Procissao_W" 到="0,37"/>
+  <锚点 名="M1_Cavalarica_Door" 到="17,55"/>
+  <锚点 名="M1_Cavalarica_Mule" 到="17,60"/>
+  <锚点 名="M1_Elvas" 到="126,85"/>
+  <锚点 名="M1_Priest_Stop" 到="120,90"/>
+  <结束 秒="1"/>
+</剧本>

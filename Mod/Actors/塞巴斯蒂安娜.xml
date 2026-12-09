@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- 布里蒙达的母亲（SH23 游行中被勒嘴、SH28 母女最后一眼）。要一眼看出是母女：脸型、发型和布里蒙达一样（Female_AveragePointy + Victoria），蜂蜜色头发掺灰、更瘦、肤色晒得更暗。勒嘴布 MD_Mordaca 由剧本 <换装> 加 美术指导 2026-12-09（E02）。初稿：在游戏里调好后“存为演员卡”锁定。 -->
+<演员 名="塞巴斯蒂安娜" 姓="马利亚·德·热苏斯" 昵称="塞巴斯蒂安娜" 性别="女" 年龄="45" 种子="1711201">
+  <外貌 体型="Thin" 头型="Female_AveragePointy" 发型="Victoria" 发色="0.68,0.57,0.42" 肤色="0.95,0.84,0.7" 胡子="NoBeard" />
+  <服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="0.85,0.82,0.74" />
+  <服装 物品="MD_Sambenito_Aspa" 材料="Cloth" />
+  <服装 物品="MD_Carocha_Aspa" 材料="Cloth" />
+</演员>

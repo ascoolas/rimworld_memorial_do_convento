@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- SH02、SH13、SH31 两个被判火刑的女人之一（35 岁，SH31 先绞死再烧）。灰色 Samarra + 尖帽 美术指导 2026-12-09（E02）。初稿：在游戏里调好后“存为演员卡”锁定。 -->
+<演员 名="灰袍女人A" 昵称="灰袍女人A" 性别="女" 年龄="35" 种子="1711202">
+  <外貌 体型="Female" 头型="Female_NarrowNormal" 发型="VHE_Long" 发色="0.16,0.11,0.08" 肤色="0.93,0.8,0.66" 胡子="NoBeard" />
+  <服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="0.85,0.82,0.74" />
+  <服装 物品="MD_Sambenito_Samarra" 材料="Cloth" />
+  <服装 物品="MD_Carocha_Samarra" 材料="Cloth" />
+</演员>

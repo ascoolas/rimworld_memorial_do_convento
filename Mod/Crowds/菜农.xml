@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：瓦尔韦德城郊的菜农（SH75，×3，用桶浇水）。本色粗布衣、裤腿挽起，男的戴布帽、女的包头巾；被太阳晒黑 美术指导 2026-12-09（E02）。 -->
+<群演模板 名="菜农" 男性比例="60" 年龄="20-60">
+  <男装>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#5A4A38"/><服装 物品="VFEM2_Apparel_Cap|Apparel_BowlerHat" 材料="Cloth" 颜色="#6A5A44"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#5A4A38"/></套>
+  </男装>
+  <女装>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#4A3E30"/><服装 物品="MD_Lenco" 材料="Cloth"/></套>
+  </女装>
+  <配色>#C8BCA0 #B8AC90 #A89C80</配色>
+  <发色>#1A1612 #2B1E16 #3B2A1E #4A3626</发色>
+  <肤色>#B9875F #A87650 #9B6B47 #C89A74</肤色>
+</群演模板>

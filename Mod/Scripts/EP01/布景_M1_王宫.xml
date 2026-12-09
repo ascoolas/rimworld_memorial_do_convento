@@ -15,7 +15,11 @@
      K 南面 x71–95 z151–158 是小花园，不放建筑（S03c 国王之梦的修道院蓝图在这里铺开，修士站 (76,152)）。
   室内光一律 MD_Candelabro（可脚本开关）。肉店 x150–161 z110–119 门 (155,110)：白瓷砖地、六扇半扇猪牛、屠宰台。
   四周：广场东北临街楼房和后街、里贝拉往北的街区、王宫西侧王家花园。
-  需要确认的物件名：RoyalBed|DoubleBed（国王的床，Royalty 版）、Bridge|WoodPlankFloor、MD_Azulejo|TileMarble（地形）、MD_Filth_Escamas|Filth_Dirt、
+  v3.2（E02）：雷莫拉雷斯河岸 x0–20 z30–45（沙滩、石头 M1_Remolares_Stone 8,33、卸稻草船泊 20,27 搭板到 20,30、女奴倒便桶 6,30，女奴东家门 5,46）；
+     科波·桑托马厩 x10–23 z55–68 门 M1_Cavalarica_Door (17,55)，驴拴在 (17,60)；会冒火的码头仓库 x50–59 z32–38（门 55,32，火放 M1_Armazem_Fogo 55,35）；
+     码头边石头 M1_Quay_Seat (40,31)；圣体队伍路线 z35–38 x0–41 留空（中线 z=37）；运粮船位 (40,12)(80,12) 与河面舰队由镜头剧本放。
+     已有 M1_王宫 存档时，可只跑“布景_M1_v3.2_增量.xml”（清掉并重建改动的两块），存成 M1_王宫_E02。
+  需要确认的物件名：MD_Pedra_Assento|Stool（第七批新道具，没做好前用花岗岩凳子）、MD_Filth_Dejeto|Filth_Vomit、Gravel|PackedDirt、Horse|Donkey、MD_Carroca_Feno|Cart、RoyalBed|DoubleBed（国王的床，Royalty 版）、Bridge|WoodPlankFloor、MD_Azulejo|TileMarble（地形）、MD_Filth_Escamas|Filth_Dirt、
      MD_Pao_Conduto|MealSimple、Meat_Cow|Meat_Pig、MD_Coche|MD_Carroca。
 -->
 <剧本 名称="布景 M1 里斯本王宫与里贝拉 v3">
@@ -35,22 +39,28 @@
   <!-- ===== 里贝拉码头：石岸 z30–35、系缆柱、靠岸的小船、晾网、货堆 ===== -->
   <地形 区域="0,30,69,35" 类型="FlagstoneLimestone"/>
   <地形 区域="30,26,40,29" 类型="Bridge|WoodPlankFloor"/>
+  <地形 区域="50,32,59,38" 类型="WoodPlankFloor"/>
+  <地形 区域="51,33,58,37" 类型="WoodPlankFloor"/>
 
   <!-- ===== 鱼市 x 24–68, z 38–66：一排排摊位（砖红、赭黄），筐、鱼、鱼鳞 ===== -->
   <地形 区域="24,37,69,69" 类型="FlagstoneLimestone"/>
 
-  <!-- ===== 码头西段仓库、修船棚（x 0–23） ===== -->
-  <地形 区域="0,39,19,69" 类型="PackedDirt"/>
-  <地形 区域="0,39,10,50" 类型="WoodPlankFloor"/>
-  <地形 区域="1,40,9,49" 类型="WoodPlankFloor"/>
-  <地形 区域="0,50,10,61" 类型="WoodPlankFloor"/>
-  <地形 区域="1,51,9,60" 类型="WoodPlankFloor"/>
-  <地形 区域="0,61,10,69" 类型="WoodPlankFloor"/>
-  <地形 区域="1,62,9,68" 类型="WoodPlankFloor"/>
-  <地形 区域="11,39,19,50" 类型="WoodPlankFloor"/>
-  <地形 区域="12,40,18,49" 类型="WoodPlankFloor"/>
-  <地形 区域="11,50,19,61" 类型="WoodPlankFloor"/>
-  <地形 区域="12,51,18,60" 类型="WoodPlankFloor"/>
+  <!-- ===== v3.2 雷莫拉雷斯河岸 x0–20 z30–45：沙滩、拉上岸的船、可坐的石头、卸稻草的搭板、倒便桶的水边 ===== -->
+  <地形 区域="0,30,19,33" 类型="Sand"/>
+  <地形 区域="0,34,19,45" 类型="Gravel|PackedDirt"/>
+
+  <!-- ===== v3.2 女奴的东家（门 5,46 朝南：女奴从这里出来走到 (5,45)→(6,30)）、两户穷人家、马厩前空地 ===== -->
+  <地形 区域="0,46,9,52" 类型="WoodPlankFloor"/>
+  <地形 区域="1,47,8,51" 类型="WoodPlankFloor"/>
+  <地形 区域="11,46,16,52" 类型="WoodPlankFloor"/>
+  <地形 区域="12,47,15,51" 类型="WoodPlankFloor"/>
+  <地形 区域="0,55,9,69" 类型="WoodPlankFloor"/>
+  <地形 区域="1,56,8,68" 类型="WoodPlankFloor"/>
+
+  <!-- ===== v3.2 科波·桑托马厩 x10–23 z55–68：门 M1_Cavalarica_Door (17,55) 朝南，里面拴一头驴（SH73 演骡子） ===== -->
+  <地形 区域="10,55,23,68" 类型="PackedDirt|WoodPlankFloor"/>
+  <地形 区域="11,56,22,67" 类型="PackedDirt|WoodPlankFloor"/>
+  <地形 区域="10,50,23,54" 类型="PackedDirt"/>
 
   <!-- ===== 酒馆 (60,75) 和钻石店 (64,75)：门朝南开在横街上；两旁店铺一排 ===== -->
   <地形 区域="37,70,69,75" 类型="FlagstoneLimestone"/>
@@ -532,15 +542,19 @@
   <!-- ===== 特茹河：深水 z0–20，浅水 z21–29 ===== -->
 
   <!-- ===== 里贝拉码头：石岸 z30–35、系缆柱、靠岸的小船、晾网、货堆 ===== -->
+  <墙 区域="50,32,59,38" 类型="Wall" 材料="BlocksLimestone" 门="55,32" 涂色="白"/>
 
   <!-- ===== 鱼市 x 24–68, z 38–66：一排排摊位（砖红、赭黄），筐、鱼、鱼鳞 ===== -->
 
-  <!-- ===== 码头西段仓库、修船棚（x 0–23） ===== -->
-  <墙 区域="0,39,10,50" 类型="Wall" 材料="BlocksMarble" 门="10,44" 涂色="白"/>
-  <墙 区域="0,50,10,61" 类型="Wall" 材料="BlocksLimestone" 门="10,55" 涂色="白"/>
-  <墙 区域="0,61,10,69" 类型="Wall" 材料="BlocksLimestone" 门="10,65" 涂色="白"/>
-  <墙 区域="11,39,19,50" 类型="Wall" 材料="BlocksMarble" 门="15,50" 涂色="白"/>
-  <墙 区域="11,50,19,61" 类型="Wall" 材料="BlocksMarble" 门="19,55" 涂色="白"/>
+  <!-- ===== v3.2 雷莫拉雷斯河岸 x0–20 z30–45：沙滩、拉上岸的船、可坐的石头、卸稻草的搭板、倒便桶的水边 ===== -->
+
+  <!-- ===== v3.2 女奴的东家（门 5,46 朝南：女奴从这里出来走到 (5,45)→(6,30)）、两户穷人家、马厩前空地 ===== -->
+  <墙 区域="0,46,9,52" 类型="Wall" 材料="BlocksLimestone" 门="5,46" 涂色="白"/>
+  <墙 区域="11,46,16,52" 类型="Wall" 材料="BlocksMarble" 门="13,46" 涂色="白"/>
+  <墙 区域="0,55,9,69" 类型="Wall" 材料="BlocksMarble" 门="5,55" 涂色="白"/>
+
+  <!-- ===== v3.2 科波·桑托马厩 x10–23 z55–68：门 M1_Cavalarica_Door (17,55) 朝南，里面拴一头驴（SH73 演骡子） ===== -->
+  <墙 区域="10,55,23,68" 类型="Wall" 材料="BlocksLimestone" 门="17,55"/>
 
   <!-- ===== 酒馆 (60,75) 和钻石店 (64,75)：门朝南开在横街上；两旁店铺一排 ===== -->
   <墙 区域="52,76,62,86" 类型="Wall" 材料="BlocksMarble" 门="60,76" 涂色="白"/>
@@ -783,16 +797,19 @@
   <墙 区域="64,87,69,91" 类型="Wall" 材料="BlocksMarble" 门="68,91" 涂色="白"/>
 
   <!-- ######## 窗门 ######## -->
-  <放置 物品="MD_Window" 到="10,41" 面向="东"/>
-  <放置 物品="MD_Window" 到="10,46" 面向="东"/>
-  <放置 物品="MD_Window" 到="10,52" 面向="东"/>
-  <放置 物品="MD_Window" 到="10,57" 面向="东"/>
-  <放置 物品="MD_Window" 到="10,63" 面向="东"/>
-  <放置 物品="MD_Window" 到="10,67" 面向="东"/>
-  <放置 物品="MD_Window" 到="13,50" 面向="北"/>
-  <放置 物品="MD_Window" 到="17,50" 面向="北"/>
-  <放置 物品="MD_Window" 到="19,52" 面向="东"/>
-  <放置 物品="MD_Window" 到="19,57" 面向="东"/>
+  <放置 物品="MD_Window" 到="52,32" 面向="南"/>
+  <放置 物品="MD_Window" 到="57,32" 面向="南"/>
+  <放置 物品="MD_Window" 到="59,34" 面向="东"/>
+  <放置 物品="MD_Window" 到="2,46" 面向="南"/>
+  <放置 物品="MD_Window" 到="7,46" 面向="南"/>
+  <放置 物品="MD_Window" 到="2,55" 面向="南"/>
+  <放置 物品="MD_Window" 到="7,55" 面向="南"/>
+  <放置 物品="MD_Window" 到="9,57" 面向="东"/>
+  <放置 物品="MD_Window" 到="9,60" 面向="东"/>
+  <放置 物品="MD_Window" 到="9,64" 面向="东"/>
+  <放置 物品="MD_Window" 到="12,55" 面向="南"/>
+  <放置 物品="MD_Window" 到="15,55" 面向="南"/>
+  <放置 物品="MD_Window" 到="19,55" 面向="南"/>
   <放置 物品="MD_Window" 到="54,76" 面向="南"/>
   <放置 物品="MD_Window" 到="58,76" 面向="南"/>
   <放置 物品="MD_Window" 到="66,76" 面向="南"/>
@@ -960,8 +977,14 @@
   <放置 物品="MD_Barco" 到="55,23" 面向="北"/>
   <放置 物品="MD_Barco" 到="62,25" 面向="北"/>
   <放置 物品="MD_Barco" 到="66,22" 面向="北"/>
-  <放置 物品="MD_Rede" 到="42,32" 面向="北"/>
-  <放置 物品="MD_Rede" 到="58,32" 面向="北"/>
+  <放置 物品="Shelf" 到="52,37" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Shelf" 到="58,37" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Shelf" 到="51,34" 面向="东" 材料="WoodLog"/>
+  <放置 物品="FermentingBarrel" 到="51,35" 面向="东"/>
+  <放置 物品="FermentingBarrel" 到="58,36" 面向="西"/>
+  <放置 物品="MD_Saco_Fechado" 到="58,34" 面向="西"/>
+  <放置 物品="MD_Saco_Fechado" 到="54,37" 面向="南"/>
+  <放置 物品="MD_Pedra_Assento|Stool" 到="40,31" 面向="东" 材料="BlocksGranite"/>
   <放置 物品="MD_Rede" 到="64,33" 面向="北"/>
   <放置 物品="Brazier|TorchLamp" 到="46,35" 燃料="满"/>
   <放置 物品="Brazier|TorchLamp" 到="62,35" 燃料="满"/>
@@ -996,51 +1019,67 @@
   <放置 物品="MD_Banca_Vermelha" 到="61,61" 面向="北"/>
   <放置 物品="MD_Banca_Amarela" 到="66,61" 面向="北"/>
 
-  <!-- ===== 码头西段仓库、修船棚（x 0–23） ===== -->
-  <放置 物品="Shelf" 到="1,46" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Shelf" 到="1,41" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Shelf" 到="8,40" 面向="北" 材料="WoodLog"/>
-  <放置 物品="FermentingBarrel" 到="1,43" 面向="东"/>
-  <放置 物品="FermentingBarrel" 到="1,47" 面向="东"/>
-  <放置 物品="MD_Saco_Fechado" 到="2,40"/>
-  <放置 物品="MD_Saco_Fechado" 到="7,40"/>
-  <放置 物品="Shelf" 到="1,52" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Shelf" 到="1,55" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Shelf" 到="8,60" 面向="南" 材料="WoodLog"/>
-  <放置 物品="FermentingBarrel" 到="1,60" 面向="南"/>
-  <放置 物品="FermentingBarrel" 到="4,60" 面向="南"/>
-  <放置 物品="MD_Saco_Fechado" 到="1,57" 面向="东"/>
-  <放置 物品="MD_Saco_Fechado" 到="1,56" 面向="东"/>
-  <放置 物品="MD_Balcao|Table2x2c" 到="8,62" 面向="北" 材料="WoodLog"/>
-  <放置 物品="FermentingBarrel" 到="1,65" 面向="东"/>
-  <放置 物品="FermentingBarrel" 到="1,68" 面向="东"/>
-  <放置 物品="FermentingBarrel" 到="1,63" 面向="东"/>
-  <放置 物品="Shelf|ShelfSmall" 到="3,62" 面向="北" 材料="WoodLog"/>
-  <放置 物品="Table2x2c" 到="5,65" 面向="东" 材料="WoodLog"/>
-  <放置 物品="DiningChair" 到="5,66" 面向="南" 材料="WoodLog"/>
-  <放置 物品="Stool" 到="7,65" 面向="西" 材料="WoodLog"/>
-  <放置 物品="Stool" 到="6,63" 材料="WoodLog"/>
-  <放置 物品="DiningChair" 到="4,65" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Table1x2c" 到="6,66" 面向="东" 材料="WoodLog"/>
-  <放置 物品="Stool" 到="6,67" 面向="南" 材料="WoodLog"/>
-  <放置 物品="Stool" 到="8,66" 面向="西" 材料="WoodLog"/>
-  <放置 物品="DiningChair" 到="7,67" 面向="南" 材料="WoodLog"/>
-  <放置 物品="FueledStove" 到="7,68" 面向="南" 材料="WoodLog" 燃料="满"/>
-  <放置 物品="TorchWallLamp|TorchLamp" 到="5,62" 燃料="满"/>
-  <放置 物品="TorchWallLamp|TorchLamp" 到="1,64" 燃料="满"/>
-  <放置 物品="Shelf" 到="12,40" 面向="北" 材料="WoodLog"/>
-  <放置 物品="Shelf" 到="15,40" 面向="北" 材料="WoodLog"/>
-  <放置 物品="Shelf" 到="12,48" 面向="东" 材料="WoodLog"/>
-  <放置 物品="FermentingBarrel" 到="12,49" 面向="东"/>
-  <放置 物品="FermentingBarrel" 到="18,44" 面向="西"/>
-  <放置 物品="MD_Saco_Fechado" 到="18,45" 面向="西"/>
-  <放置 物品="MD_Saco_Fechado" 到="17,40"/>
-  <放置 物品="Bed|Bedroll" 到="13,58" 面向="西" 材料="WoodLog"/>
-  <放置 物品="Campfire" 到="13,60" 面向="南" 燃料="满"/>
-  <放置 物品="Stool" 到="12,57" 面向="东" 材料="WoodLog"/>
-  <放置 物品="MD_Saco_Fechado" 到="14,60" 面向="南"/>
-  <放置 物品="MD_Barco" 到="21,44" 面向="北"/>
-  <放置 物品="MD_Barco" 到="21,58" 面向="北"/>
+  <!-- ===== v3.2 雷莫拉雷斯河岸 x0–20 z30–45：沙滩、拉上岸的船、可坐的石头、卸稻草的搭板、倒便桶的水边 ===== -->
+  <放置 物品="MD_Pedra_Assento|Stool" 到="8,33" 面向="东" 材料="BlocksGranite"/>
+  <放置 物品="MD_Barco" 到="1,41" 面向="北"/>
+  <放置 物品="MD_Barco" 到="12,41" 面向="北"/>
+  <放置 物品="Plant_Bush|Plant_Grass" 到="0,44"/>
+  <放置 物品="Plant_Bush|Plant_Grass" 到="2,45"/>
+  <放置 物品="Plant_Bush|Plant_Grass" 到="18,45"/>
+  <放置 物品="Plant_Bush|Plant_Grass" 到="19,43"/>
+  <放置 物品="Plant_Bush|Plant_Grass" 到="9,44"/>
+
+  <!-- ===== v3.2 女奴的东家（门 5,46 朝南：女奴从这里出来走到 (5,45)→(6,30)）、两户穷人家、马厩前空地 ===== -->
+  <放置 物品="DoubleBed|Bed" 到="7,50" 面向="北" 材料="WoodLog"/>
+  <放置 物品="EndTable" 到="2,51" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Dresser" 到="1,50" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Bookcase|Shelf" 到="1,48" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="8,49" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Table2x2c|Table1x2c" 到="4,50" 面向="东" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="5,51" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="3,49" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="6,49" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="4,48" 材料="WoodLog"/>
+  <放置 物品="PlantPot" 到="3,51" 面向="南" 材料="WoodLog" 种="玫瑰"/>
+  <放置 物品="SculptureSmall|PlantPot" 到="8,47" 面向="西" 材料="BlocksMarble"/>
+  <放置 物品="MD_Candelabro_Ferro|TorchLamp" 到="4,51" 面向="南" 燃料="满"/>
+  <放置 物品="MD_Candelabro|TorchLamp" 到="1,51" 面向="南" 燃料="满"/>
+  <放置 物品="Campfire" 到="12,49" 面向="东" 燃料="满"/>
+  <放置 物品="Stool" 到="12,47" 面向="东" 材料="WoodLog"/>
+  <放置 物品="MD_Saco_Fechado" 到="15,49" 面向="西"/>
+  <放置 物品="MD_Balcao|Table2x2c" 到="1,65" 面向="东" 材料="WoodLog"/>
+  <放置 物品="FermentingBarrel" 到="2,68" 面向="南"/>
+  <放置 物品="FermentingBarrel" 到="6,68" 面向="南"/>
+  <放置 物品="FermentingBarrel" 到="5,68" 面向="南"/>
+  <放置 物品="Shelf|ShelfSmall" 到="8,56" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Table2x2c" 到="4,62" 面向="北" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="4,64" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="5,61" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="6,62" 面向="西" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="3,62" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Table1x2c" 到="3,63" 面向="北" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="2,63" 面向="东" 材料="WoodLog"/>
+  <放置 物品="DiningChair" 到="3,65" 面向="南" 材料="WoodLog"/>
+  <放置 物品="FueledStove" 到="1,61" 面向="东" 材料="WoodLog" 燃料="满"/>
+  <放置 物品="TorchWallLamp|TorchLamp" 到="8,68" 燃料="满"/>
+  <放置 物品="TorchWallLamp|TorchLamp" 到="1,68" 燃料="满"/>
+
+  <!-- ===== v3.2 科波·桑托马厩 x10–23 z55–68：门 M1_Cavalarica_Door (17,55) 朝南，里面拴一头驴（SH73 演骡子） ===== -->
+  <放置 物品="AnimalSleepingBox|AnimalBed" 到="12,66" 面向="西" 材料="WoodLog"/>
+  <放置 物品="FermentingBarrel" 到="11,67" 面向="东"/>
+  <放置 物品="Fence" 到="15,62" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="19,62" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="15,63" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="19,63" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="15,64" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="19,64" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="15,65" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="19,65" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="15,66" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="19,66" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="15,67" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="19,67" 材料="WoodLog"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="11,58" 面向="北"/>
 
   <!-- ===== 酒馆 (60,75) 和钻石店 (64,75)：门朝南开在横街上；两旁店铺一排 ===== -->
   <放置 物品="MD_Balcao|Table2x2c" 到="61,81" 面向="西" 材料="WoodLog"/>
@@ -3173,6 +3212,11 @@
   <!-- ===== 特茹河：深水 z0–20，浅水 z21–29 ===== -->
 
   <!-- ===== 里贝拉码头：石岸 z30–35、系缆柱、靠岸的小船、晾网、货堆 ===== -->
+  <放置 物品="MD_Alface" 到="51,37"/>
+  <放置 物品="MD_Alface" 到="52,37"/>
+  <放置 物品="RawPotatoes" 到="57,37" 数量="19"/>
+  <放置 物品="Cloth" 到="51,33" 数量="22"/>
+  <放置 物品="WoodLog" 到="56,37" 数量="30"/>
   <放置 物品="MD_Talhas|FermentingBarrel" 到="61,33"/>
   <放置 物品="MD_Talhas|FermentingBarrel" 到="66,35"/>
   <放置 物品="MD_Talhas|FermentingBarrel" 到="49,31"/>
@@ -3180,11 +3224,11 @@
   <放置 物品="MD_Talhas|FermentingBarrel" 到="48,35"/>
   <放置 物品="MD_Talhas|FermentingBarrel" 到="57,35"/>
   <放置 物品="WoodLog" 到="65,32" 数量="18"/>
-  <放置 物品="WoodLog" 到="41,35" 数量="20"/>
-  <放置 物品="WoodLog" 到="54,35" 数量="21"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="66,32"/>
-  <放置 物品="WoodLog" 到="60,35" 数量="12"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="55,33"/>
+  <放置 物品="WoodLog" 到="54,35" 数量="20"/>
+  <放置 物品="WoodLog" 到="66,32" 数量="21"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="60,35"/>
+  <放置 物品="WoodLog" 到="62,31" 数量="12"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="69,33"/>
 
   <!-- ===== 鱼市 x 24–68, z 38–66：一排排摊位（砖红、赭黄），筐、鱼、鱼鳞 ===== -->
   <放置 物品="MD_Sardinhas" 到="26,39" 数量="9"/>
@@ -3386,52 +3430,89 @@
   <放置 物品="Filth_Dirt" 到="34,58"/>
   <放置 物品="Filth_Dirt" 到="54,64"/>
 
-  <!-- ===== 码头西段仓库、修船棚（x 0–23） ===== -->
-  <放置 物品="RawRice" 到="1,45" 数量="5"/>
-  <放置 物品="Milk" 到="1,40" 数量="18"/>
-  <放置 物品="Cloth" 到="8,40" 数量="3"/>
-  <放置 物品="WoodLog" 到="4,40" 数量="56"/>
-  <放置 物品="MD_Melancia" 到="1,51"/>
-  <放置 物品="MD_Alface" 到="1,54"/>
-  <放置 物品="Cloth" 到="7,60" 数量="18"/>
-  <放置 物品="Cloth" 到="8,60" 数量="14"/>
-  <放置 物品="WoodLog" 到="4,51" 数量="43"/>
-  <放置 物品="Beer" 到="7,62" 数量="12"/>
-  <放置 物品="Beer" 到="8,62" 数量="25"/>
-  <放置 物品="Beer" 到="9,62" 数量="23"/>
-  <放置 物品="Beer" 到="3,62" 数量="22"/>
-  <放置 物品="MealSimple" 到="5,64" 数量="20"/>
-  <放置 物品="MealSimple" 到="6,64" 数量="16"/>
-  <放置 物品="MealSimple" 到="5,65" 数量="7"/>
-  <放置 物品="MealSimple" 到="6,65" 数量="16"/>
-  <放置 物品="Beer" 到="6,66" 数量="6"/>
-  <放置 物品="Beer" 到="7,66" 数量="5"/>
-  <放置 物品="Milk" 到="12,40" 数量="3"/>
-  <放置 物品="MD_Melancia" 到="13,40"/>
-  <放置 物品="RawRice" 到="15,40" 数量="3"/>
-  <放置 物品="RawPotatoes" 到="16,40" 数量="12"/>
-  <放置 物品="Cloth" 到="12,47" 数量="18"/>
-  <放置 物品="Cloth" 到="12,48" 数量="18"/>
-  <放置 物品="WoodLog" 到="12,45" 数量="51"/>
-  <放置 物品="Filth_Trash" 到="17,59"/>
-  <放置 物品="Filth_Ash" 到="15,54"/>
-  <放置 物品="Filth_AnimalFilth" 到="16,57"/>
-  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="15,59"/>
-  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="16,54"/>
-  <放置 物品="Filth_Trash" 到="13,58"/>
-  <放置 物品="Filth_Trash" 到="16,53"/>
-  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="13,57"/>
-  <放置 物品="Filth_Ash" 到="14,58"/>
-  <放置 物品="Filth_Dirt" 到="13,54"/>
+  <!-- ===== v3.2 雷莫拉雷斯河岸 x0–20 z30–45：沙滩、拉上岸的船、可坐的石头、卸稻草的搭板、倒便桶的水边 ===== -->
+  <放置 物品="Hay" 到="14,31" 数量="31"/>
+  <放置 物品="Hay" 到="16,32" 数量="25"/>
+  <放置 物品="WoodLog" 到="22,32" 数量="30"/>
+  <放置 物品="MD_Saco_Fechado" 到="23,33"/>
+  <放置 物品="MD_Saco_Fechado" 到="11,43"/>
+  <放置 物品="WoodLog" 到="10,45" 数量="8"/>
+  <放置 物品="WoodLog" 到="9,45" 数量="6"/>
+  <放置 物品="MD_Canastra" 到="10,42"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="16,45"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="0,45"/>
+  <放置 物品="MD_Canastra" 到="14,44"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="10,34"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="18,30"/>
+  <放置 物品="MD_Filth_Dejeto|Filth_Vomit" 到="0,35"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="12,31"/>
+  <放置 物品="Filth_Dirt" 到="9,31"/>
+  <放置 物品="Filth_Dirt" 到="18,33"/>
+  <放置 物品="MD_Filth_Dejeto|Filth_Vomit" 到="2,30"/>
+  <放置 物品="MD_Filth_Dejeto|Filth_Vomit" 到="14,35"/>
+  <放置 物品="MD_Filth_Dejeto|Filth_Vomit" 到="5,34"/>
+  <放置 物品="Filth_Dirt" 到="15,36"/>
+  <放置 物品="Filth_Dirt" 到="15,30"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="8,34"/>
+  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="2,30"/>
+  <放置 物品="MD_Filth_Dejeto|Filth_Vomit" 到="18,35"/>
+
+  <!-- ===== v3.2 女奴的东家（门 5,46 朝南：女奴从这里出来走到 (5,45)→(6,30)）、两户穷人家、马厩前空地 ===== -->
+  <放置 物品="MealSimple" 到="4,49" 数量="17"/>
+  <放置 物品="MealSimple" 到="5,49" 数量="23"/>
+  <放置 物品="MealSimple" 到="4,50" 数量="13"/>
+  <放置 物品="MealSimple" 到="5,50" 数量="24"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="14,48"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="14,49"/>
+  <放置 物品="Filth_AnimalFilth" 到="13,48"/>
+  <放置 物品="Filth_Dirt" 到="13,47"/>
+  <放置 物品="Beer" 到="1,64" 数量="7"/>
+  <放置 物品="Beer" 到="8,56" 数量="14"/>
+  <放置 物品="MealSimple" 到="4,62" 数量="11"/>
+  <放置 物品="MealSimple" 到="5,62" 数量="17"/>
+  <放置 物品="Beer" 到="3,63" 数量="11"/>
+  <放置 物品="Beer" 到="3,64" 数量="23"/>
+
+  <!-- ===== v3.2 科波·桑托马厩 x10–23 z55–68：门 M1_Cavalarica_Door (17,55) 朝南，里面拴一头驴（SH73 演骡子） ===== -->
+  <放置 物品="Hay" 到="16,67" 数量="39"/>
+  <放置 物品="Filth_Dirt" 到="19,56"/>
+  <放置 物品="Filth_Dirt" 到="20,65"/>
+  <放置 物品="Filth_Dirt" 到="19,57"/>
+  <放置 物品="Filth_Ash" 到="22,65"/>
+  <放置 物品="Filth_Ash" 到="21,59"/>
+  <放置 物品="Filth_Dirt" 到="21,67"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="19,58"/>
+  <放置 物品="Filth_Trash" 到="22,64"/>
+  <放置 物品="Filth_AnimalFilth" 到="15,65"/>
+  <放置 物品="Filth_AnimalFilth" 到="11,57"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="15,63"/>
+  <放置 物品="Filth_Ash" 到="20,63"/>
+  <放置 物品="Filth_Dirt" 到="19,64"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="15,57"/>
+  <放置 物品="Filth_Ash" 到="17,58"/>
+  <放置 物品="Filth_AnimalFilth" 到="22,58"/>
+  <放置 物品="Filth_Dirt" 到="11,66"/>
+  <放置 物品="Filth_AnimalFilth" 到="15,60"/>
+  <放置 物品="Filth_AnimalFilth" 到="19,60"/>
+  <放置 物品="Filth_Dirt" 到="16,62"/>
   <放置 物品="Filth_Dirt" 到="16,60"/>
-  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="15,55"/>
-  <放置 物品="Filth_Dirt" 到="16,56"/>
-  <放置 物品="Filth_Ash" 到="13,52"/>
-  <放置 物品="WoodLog" 到="20,64" 数量="29"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="12,63"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="11,66"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="11,63"/>
-  <放置 物品="WoodLog" 到="23,63" 数量="20"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="21,56"/>
+  <放置 物品="Filth_Dirt" 到="22,67"/>
+  <放置 物品="Filth_Trash" 到="14,62"/>
+  <放置 物品="Filth_Trash" 到="14,67"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="11,64"/>
+  <放置 物品="Filth_Dirt" 到="20,67"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="12,57"/>
+  <放置 物品="Hay" 到="12,63" 数量="25"/>
+  <放置 物品="Hay" 到="21,63" 数量="21"/>
+  <放置 物品="Hay" 到="14,57" 数量="18"/>
+  <放置 物品="MD_Saco_Aberto" 到="20,57"/>
+  <放置 物品="Hay" 到="19,53" 数量="25"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="17,54"/>
+  <放置 物品="Filth_AnimalFilth" 到="19,52"/>
+  <放置 物品="Filth_Ash" 到="23,53"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="17,50"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="20,53"/>
 
   <!-- ===== 酒馆 (60,75) 和钻石店 (64,75)：门朝南开在横街上；两旁店铺一排 ===== -->
   <放置 物品="Beer" 到="60,80" 数量="23"/>
@@ -3521,11 +3602,14 @@
   <放置 物品="MD_Pao_Conduto" 到="177,42" 数量="10"/>
   <放置 物品="MD_Pao_Conduto" 到="177,43" 数量="7"/>
   <放置 物品="MD_Canastra" 到="178,44"/>
-  <放置 物品="Filth_Dirt" 到="112,95"/>
-  <放置 物品="Filth_Dirt" 到="119,99"/>
-  <放置 物品="Filth_Dirt" 到="141,32"/>
-  <放置 物品="Filth_Dirt" 到="169,30"/>
-  <放置 物品="Filth_Dirt" 到="185,68"/>
+  <放置 物品="Filth_Dirt" 到="124,42"/>
+  <放置 物品="Filth_AnimalFilth" 到="163,100"/>
+  <放置 物品="Filth_AnimalFilth" 到="193,90"/>
+  <放置 物品="Filth_Dirt" 到="110,54"/>
+  <放置 物品="Filth_AnimalFilth" 到="108,65"/>
+  <放置 物品="Filth_Dirt" 到="137,79"/>
+  <放置 物品="Filth_AnimalFilth" 到="70,45"/>
+  <放置 物品="Filth_AnimalFilth" 到="185,68"/>
   <放置 物品="Filth_AnimalFilth" 到="134,77"/>
   <放置 物品="Filth_Dirt" 到="71,69"/>
   <放置 物品="Filth_AnimalFilth" 到="184,53"/>
@@ -3608,9 +3692,6 @@
   <放置 物品="Filth_Dirt" 到="177,44"/>
   <放置 物品="Filth_AnimalFilth" 到="87,92"/>
   <放置 物品="Filth_Dirt" 到="97,83"/>
-  <放置 物品="Filth_AnimalFilth" 到="152,96"/>
-  <放置 物品="Filth_Dirt" 到="197,96"/>
-  <放置 物品="Filth_Dirt" 到="73,47"/>
 
   <!-- ===== 王宫：白色外墙、南立面每 3 格一扇窗、正门 (105,110) ===== -->
 
@@ -4393,6 +4474,7 @@
   <放置 物品="Filth_AnimalFilth" 到="44,51"/>
   <放置 物品="Filth_Trash" 到="56,63"/>
   <放置 物品="Filth_AnimalFilth" 到="68,30"/>
+  <放置 物品="Filth_Trash" 到="11,61"/>
   <放置 物品="Filth_Vomit|Filth_Dirt" 到="28,41"/>
   <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="15,66"/>
   <放置 物品="Filth_Trash" 到="37,49"/>
@@ -4405,8 +4487,8 @@
   <放置 物品="Filth_Dirt" 到="18,78"/>
   <放置 物品="Filth_Trash" 到="1,60"/>
   <放置 物品="Filth_AnimalFilth" 到="50,45"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="19,44"/>
   <放置 物品="Filth_AnimalFilth" 到="59,45"/>
-  <放置 物品="Filth_Trash" 到="18,55"/>
   <放置 物品="Filth_AnimalFilth" 到="37,48"/>
   <放置 物品="Filth_Dirt" 到="8,36"/>
   <放置 物品="Filth_AnimalFilth" 到="6,54"/>
@@ -4459,7 +4541,6 @@
   <放置 物品="Filth_Dirt" 到="61,77"/>
   <放置 物品="Filth_Trash" 到="39,30"/>
   <放置 物品="Filth_Dirt" 到="26,77"/>
-  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="7,52"/>
   <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="4,53"/>
   <放置 物品="Filth_AnimalFilth" 到="26,66"/>
   <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="6,51"/>
@@ -4471,6 +4552,7 @@
   <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="1,49"/>
   <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="51,63"/>
   <放置 物品="Filth_Vomit|Filth_Dirt" 到="24,71"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="10,44"/>
   <放置 物品="Filth_Trash" 到="61,64"/>
   <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="6,45"/>
   <放置 物品="Filth_Vomit|Filth_Dirt" 到="28,82"/>
@@ -4480,7 +4562,6 @@
   <放置 物品="Filth_Dirt" 到="36,65"/>
   <放置 物品="Filth_Dirt" 到="12,36"/>
   <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="42,34"/>
-  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="3,52"/>
   <放置 物品="Filth_Vomit|Filth_Dirt" 到="6,65"/>
   <放置 物品="Filth_Dirt" 到="38,72"/>
   <放置 物品="Filth_Trash" 到="65,36"/>
@@ -4516,11 +4597,10 @@
   <放置 物品="Filth_Dirt" 到="11,72"/>
   <放置 物品="Filth_Dirt" 到="42,53"/>
   <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="65,35"/>
-  <放置 物品="Filth_Trash" 到="16,46"/>
   <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="65,72"/>
   <放置 物品="Filth_Vomit|Filth_Dirt" 到="27,67"/>
   <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="61,36"/>
-  <放置 物品="Filth_Trash" 到="50,38"/>
+  <放置 物品="Filth_Trash" 到="7,50"/>
   <放置 物品="Filth_Dirt" 到="40,32"/>
   <放置 物品="Filth_Trash" 到="60,47"/>
   <放置 物品="Filth_AnimalFilth" 到="41,54"/>
@@ -4552,7 +4632,6 @@
   <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="35,69"/>
   <放置 物品="Filth_AnimalFilth" 到="67,82"/>
   <放置 物品="Filth_AnimalFilth" 到="63,45"/>
-  <放置 物品="Filth_Trash" 到="5,55"/>
   <放置 物品="Filth_Trash" 到="61,84"/>
   <放置 物品="Filth_AnimalFilth" 到="10,88"/>
   <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="38,46"/>
@@ -4568,7 +4647,6 @@
   <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="55,31"/>
   <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="5,68"/>
   <放置 物品="Filth_Trash" 到="51,73"/>
-  <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="17,68"/>
   <放置 物品="Filth_AnimalFilth" 到="41,84"/>
   <放置 物品="Filth_AnimalFilth" 到="8,72"/>
   <放置 物品="Filth_Vomit|Filth_Dirt" 到="62,62"/>
@@ -4599,6 +4677,7 @@
   <放置 物品="Filth_Vomit|Filth_Dirt" 到="64,51"/>
   <放置 物品="Filth_Dirt" 到="57,43"/>
   <放置 物品="Filth_Trash" 到="8,53"/>
+  <放置 物品="Filth_Dirt" 到="10,41"/>
   <放置 物品="MD_Filth_Escamas|Filth_Dirt" 到="7,72"/>
   <放置 物品="Filth_AnimalFilth" 到="12,38"/>
   <放置 物品="Filth_AnimalFilth" 到="50,51"/>
@@ -5035,7 +5114,11 @@
 
   <!-- ===== 鱼市 x 24–68, z 38–66：一排排摊位（砖红、赭黄），筐、鱼、鱼鳞 ===== -->
 
-  <!-- ===== 码头西段仓库、修船棚（x 0–23） ===== -->
+  <!-- ===== v3.2 雷莫拉雷斯河岸 x0–20 z30–45：沙滩、拉上岸的船、可坐的石头、卸稻草的搭板、倒便桶的水边 ===== -->
+
+  <!-- ===== v3.2 女奴的东家（门 5,46 朝南：女奴从这里出来走到 (5,45)→(6,30)）、两户穷人家、马厩前空地 ===== -->
+
+  <!-- ===== v3.2 科波·桑托马厩 x10–23 z55–68：门 M1_Cavalarica_Door (17,55) 朝南，里面拴一头驴（SH73 演骡子） ===== -->
 
   <!-- ===== 酒馆 (60,75) 和钻石店 (64,75)：门朝南开在横街上；两旁店铺一排 ===== -->
 
@@ -5184,6 +5267,9 @@
   <种植 区域="51,123,69,199" 植物="Plant_Grass" 密度="0.5" 种子="1922"/>
 
   <!-- ######## 动物 ######## -->
+  <放置 物品="Donkey" 到="17,60" 面向="南" 种子="3221" 拴住="是"/>
+  <放置 物品="Horse|Donkey" 到="13,64" 面向="东" 种子="3222" 拴住="是"/>
+  <放置 物品="Donkey" 到="21,64" 面向="西" 种子="3223" 拴住="是"/>
   <放置 物品="Donkey" 到="78,86" 面向="东" 种子="1420" 拴住="是"/>
   <放置 物品="Donkey" 到="188,56" 面向="东" 种子="1421" 拴住="是"/>
   <放置 物品="Chicken" 到="82,40" 面向="东" 种子="1422" 拴住="是"/>
@@ -5224,6 +5310,23 @@
   <锚点 名="M1_Throne" 到="117,165"/>
   <锚点 名="K_Mafra_Door" 到="76,152"/>
   <锚点 名="M1_Banquete" 到="77,144"/>
+  <锚点 名="M1_Grain_Ship_W" 到="40,12"/>
+  <锚点 名="M1_Grain_Ship_E" 到="80,12"/>
+  <锚点 名="M1_Armazem_Fogo" 到="55,35"/>
+  <锚点 名="M1_Armazem_Door" 到="55,32"/>
+  <锚点 名="M1_Quay_Seat" 到="40,31"/>
+  <锚点 名="M1_Remolares" 到="10,35"/>
+  <锚点 名="M1_Remolares_Stone" 到="8,33"/>
+  <锚点 名="M1_Remolares_Pot" 到="6,30"/>
+  <锚点 名="M1_Slaves_Start" 到="5,45"/>
+  <锚点 名="M1_Hay_Berth" 到="20,27"/>
+  <锚点 名="M1_Hay_Plank" 到="20,30"/>
+  <锚点 名="M1_Procissao_E" 到="40,37"/>
+  <锚点 名="M1_Procissao_W" 到="0,37"/>
+  <锚点 名="M1_Cavalarica_Door" 到="17,55"/>
+  <锚点 名="M1_Cavalarica_Mule" 到="17,60"/>
+  <锚点 名="M1_Elvas" 到="126,85"/>
+  <锚点 名="M1_Priest_Stop" 到="120,90"/>
   <镜头 秒="0.5" 对准="100,100" 缩放="大全景"/>
   <结束 秒="1"/>
 </剧本>
