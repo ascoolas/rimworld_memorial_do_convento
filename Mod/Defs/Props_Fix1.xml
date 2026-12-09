@@ -34,4 +34,11 @@
     <description>看不见的暖黄光源，跟着拿火把的人走。</description>
     <comps><li Class="CompProperties_Glower"><glowRadius>7</glowRadius><glowColor>(255,170,80,0)</glowColor></li></comps>
   </ThingDef>
+  <!-- 斜阳：门口、窗口照进来的金色傍晚光（E02 仓库 ARM 门口） -->
+  <ThingDef ParentName="MD_LuarBase">
+    <defName>MD_Sol_Poente</defName>
+    <label>斜阳（片场补光）</label>
+    <description>看不见的金色傍晚光源，放在门口里面一格。</description>
+    <comps><li Class="CompProperties_Glower"><glowRadius>9</glowRadius><glowColor>(255,185,105,0)</glowColor></li></comps>
+  </ThingDef>
 </Defs>

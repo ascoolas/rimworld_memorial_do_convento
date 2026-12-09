@@ -119,7 +119,7 @@ namespace MemorialDirector
             if (map == null) return;
             foreach (var p in map.mapPawns.AllPawnsSpawned)
             {
-                if (p.Dead || !tethers.TryGetValue(p.ThingID, out var at)) continue;
+                if (p.Dead || Ride.IsRiding(p) || !tethers.TryGetValue(p.ThingID, out var at)) continue;   // 被剧本牵去绕圈的不拉回
                 var xz = at.Split(',');
                 if (xz.Length >= 2 && int.TryParse(xz[0], out var x) && int.TryParse(xz[1], out var z)) HoldTethered(p, new IntVec3(x, 0, z), xz.Length > 2 && xz[2] == "睡");
             }

@@ -699,6 +699,14 @@ namespace MemorialDirector
             name = name?.Trim();
             if (string.IsNullOrEmpty(name)) { error = "角色名是空的。"; return null; }
 
+            // “@x,z”：站在这一格（或旁边一格）的人或动物，布景里放的没名字的驴、马用它
+            if (name.StartsWith("@") || name.StartsWith("＠"))
+            {
+                if (!TryParseCell(name.Substring(1), out var at)) { error = $"“{name}”：@ 后面写坐标，例如 @148,68。"; return null; }
+                var near = map.mapPawns.AllPawnsSpawned.Where(p => p.Position.DistanceTo(at) <= 1.5f).OrderBy(p => p.Position.DistanceToSquared(at)).FirstOrDefault();
+                if (near == null) error = $"{name.Substring(1)} 一带没有人或动物。";
+                return near;
+            }
             // 先按卡名找（例如“巴尔塔萨-39”），再按名字找
             var stage = Stage.Instance;
             var byId = map.mapPawns.AllPawnsSpawned.FirstOrDefault(p => p.ThingID == name);
