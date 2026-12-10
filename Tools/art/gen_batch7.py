@@ -15,19 +15,20 @@ def keep(name, img): made[name] = img; return img
 
 # ---------- 1. 血十字（不描黑边，内缘暗红，手指抹出来的笔画） ----------
 def cruz():
-    c = Canvas(128, 128)
-    def stroke(pts, w, col):
-        for i in range(len(pts) - 1):
-            (x0, y0), (x1, y1) = pts[i], pts[i + 1]
-            for t in range(0, 11):
-                f = t / 10; x = x0 + (x1 - x0) * f; y = y0 + (y1 - y0) * f
-                ww = w * (1.15 - 0.35 * math.sin(math.pi * f))    # 两头粗、中间细
-                c.ell((x - ww / 2, y - ww / 2, x + ww / 2, y + ww / 2), col)
-    V = [(64, 41), (63.5, 64), (64.5, 86)]; H = [(46, 58), (64, 57.5), (82, 59)]
-    stroke(V, 13, '#4A0E0E'); stroke(H, 12, '#4A0E0E')
-    stroke(V, 9, '#7E1A1A'); stroke(H, 8, '#7E1A1A')
-    c.ell((60, 62, 67, 72), '#A83030')                       # 中段抹薄的一小块
-    c.line([(64.5, 86), (65.5, 92), (65, 95)], '#7E1A1A', 2)  # 细尾
+    c = Canvas(128, 128); r = random.Random(51)
+    def smear(x0, y0, x1, y1, w0, w1, col):
+        # 手指抹的一笔：起笔粗、收笔细，边缘随机毛糙，端头不圆
+        n = 24
+        for i in range(n + 1):
+            f = i / n; x = x0 + (x1 - x0) * f; y = y0 + (y1 - y0) * f
+            w = (w0 + (w1 - w0) * f) * r.uniform(0.8, 1.15)
+            dx, dy = (y1 - y0), -(x1 - x0); L = math.hypot(dx, dy); dx, dy = dx / L * w / 2, dy / L * w / 2
+            ex, ey = (x1 - x0) / L * 1.6, (y1 - y0) / L * 1.6
+            c.poly([(x - dx - ex, y - dy - ey), (x + dx - ex, y + dy - ey), (x + dx + ex, y + dy + ey), (x - dx + ex, y - dy + ey)], col)
+    smear(64, 34, 63, 90, 11, 6, '#4A0E0E'); smear(50, 56, 79, 58, 9, 6, '#4A0E0E')     # 内缘（稍宽）
+    smear(64, 35, 63, 89, 8, 4, '#7E1A1A'); smear(51, 56, 78, 58, 7, 4, '#7E1A1A')     # 竖长横短
+    c.poly([(61, 60), (66, 61), (65, 70), (61, 68)], '#A83030')                         # 中段抹薄
+    c.line([(63, 89), (64.5, 95), (64, 100)], '#7E1A1A', 1.5)                          # 只有下端拖细尾
     keep('Cruz_Sangue', c.finish(outline=0, path=P('Flecks', 'Cruz_Sangue.png')))
 
 # ---------- 2. 勒嘴布（头部件，嘴的位置 south y≈84） ----------
@@ -112,12 +113,15 @@ def dejeto(k, seed):
         a = i / 14 * 2 * math.pi; rr = r.uniform(20, 34)
         pts.append((64 + math.cos(a) * rr * 1.2, 66 + math.sin(a) * rr * 0.8))
     c.poly(pts, '#3E2A1A')
-    c.ell((50, 56, 78, 76), '#2A1C10')
+    for _ in range(3):                                  # 深处：几块不规则暗斑，不放中间
+        a0 = r.uniform(0, 6.28); cx, cy = 64 + math.cos(a0) * 18, 66 + math.sin(a0) * 12
+        c.poly([(cx + r.uniform(-7, 7), cy + r.uniform(-5, 5)) for _ in range(5)], '#2A1C10')
     for _ in range(2):                                  # 往河里（画面下方）流的细痕：短、斜、越往下越细
         x = r.uniform(50, 78); dx = r.uniform(-8, 8); L = r.uniform(8, 14)
         c.poly([(x - 4, 80), (x + 4, 80), (x + dx + 1, 80 + L), (x + dx - 1, 80 + L)], '#3E2A1A')
-    for _ in range(2):
-        x, y = r.uniform(48, 78), r.uniform(56, 74); c.ell((x, y, x + 4, y + 3), '#6A5038')
+    for _ in range(r.choice((2, 3))):                   # 湿亮点：不规则小斑，散在边缘附近
+        a0 = r.uniform(0, 6.28); cx, cy = 64 + math.cos(a0) * 24, 66 + math.sin(a0) * 16
+        c.poly([(cx, cy), (cx + r.uniform(2, 5), cy + r.uniform(-1, 2)), (cx + r.uniform(0, 3), cy + r.uniform(2, 4))], '#6A5038')
     img = c.finish(outline=0)
     a = img.getchannel('A').point(lambda v: int(v * 0.9)); img.putalpha(a)
     img.save(P('Filth', 'Dejeto', f'Dejeto_{k}.png')); keep('Dejeto_' + k, img)
