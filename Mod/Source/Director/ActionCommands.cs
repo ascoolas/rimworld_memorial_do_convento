@@ -621,7 +621,16 @@ namespace MemorialDirector
                     var p = P(); if (p == null) return;
                     if (Commands.IsYesPublic(c.Get("停") ?? "否")) { Ride.StopOrbit(p); return; }
                     bool ccw = c.Get("方向") == "逆" || c.Get("方向") == "逆时针";
-                    if (Commands.TryParseFloatPair(c.Get("目标"), out var ox, out var oz)) { Ride.OrbitPoint(p, new Vector3(ox + 0.5f, 0f, oz + 0.5f), Float(c, "半径", 3f), Float(c, "周期", 4f), ccw); break; }
+                    if (Commands.TryParseFloatPair(c.Get("目标"), out var ox, out var oz))
+                    {
+                        Ride.OrbitPoint(p, new Vector3(ox + 0.5f, 0f, oz + 0.5f), Float(c, "半径", 3f), Float(c, "周期", 4f), ccw);
+                        // 绕的是水车/磨这类会转的道具：拉杆跟着这头牲口转
+                        var oc0 = new IntVec3(Mathf.FloorToInt(ox), 0, Mathf.FloorToInt(oz));
+                        if (oc0.InBounds(map))
+                            foreach (var th in oc0.GetThingList(map).OfType<Building_MDProp>().ToList())
+                                if (th.HasSpinLayer) th.driver = p;
+                        break;
+                    }
                     if (Commands.FindPawn(c.Get("目标"), map, out _) == null && Commands.TryParseCell(c.Get("目标"), out var oc)) { Ride.OrbitPoint(p, oc.ToVector3Shifted(), Float(c, "半径", 3f), Float(c, "周期", 4f), ccw); break; }
                     var t = P("目标"); if (t == null) return;
                     Ride.Orbit(p, t, Float(c, "半径", 3f), Float(c, "周期", 4f), ccw);

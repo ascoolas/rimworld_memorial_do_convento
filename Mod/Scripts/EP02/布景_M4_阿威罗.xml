@@ -10,7 +10,8 @@
      院里草比别处高（草 + 高草 + 灌木）。
   空宅 x30–70 z95–125：白墙不开窗、门关着；里面四间旧家具、礼拜间、积灰。
   仓库 ARM x40–79 z35–65：砂岩“夯土”墙、夯土地，双开门 (79,50)(79,51)。MD_Passarola (58,50) 面向北（阶段“骨架1”由镜头剧本设）；
-     北墙材料堆 x46–67 z62–63（帆布×3、木条×3、铁丝×4、铁片×3、藤条×3）；大木箱 MD_VelvetChest (44,60)；工作台 Table2x2c (52,42)，
+     材料堆满（2026-12-10 加密）：北墙 x46–74 z61–64 四排分类码放，西墙 x41–43 z47–58，骨架西侧料架 x46–50 z48–57，
+     东北角 x73–77 z55–60，南墙 x53–65 z36–37，东南 x68–77 z41–42；大木箱 MD_VelvetChest (44,60)；工作台 Table2x2c (52,42)，
      油灯 MD_Candelabro_Ferro 贴着工作台放在 (51,43)（建筑不能叠在桌上）；西南角 x41–50 z36–45 空着留给以后的铁匠炉、布帘、大键琴。
   演员走位（路、大门、拴驴、穿院子、仓库门内、工作台前、去木箱）全部留空。
   需要确认的物件名：MD_Nora|MD_Poco、Plant_Cabbage|Plant_Potato、Plant_TallGrass、Steel|Cloth、Sheep、Goat、Pig。
@@ -682,6 +683,253 @@
   <放置 物品="Filth_Dirt" 到="44,55"/>
   <放置 物品="Filth_Dirt" 到="59,42"/>
   <放置 物品="Filth_Dirt" 到="57,55"/>
+  <放置 物品="MD_Material_Lona" 到="46,61"/>
+  <放置 物品="MD_Material_Lona" 到="46,63"/>
+  <放置 物品="MD_Material_Lona" 到="46,64"/>
+  <放置 物品="MD_Material_Lona" 到="47,61"/>
+  <放置 物品="MD_Material_Lona" 到="47,63"/>
+  <放置 物品="MD_Material_Lona" 到="47,64"/>
+  <放置 物品="MD_Material_Lona" 到="48,61"/>
+  <放置 物品="MD_Material_Lona" 到="48,63"/>
+  <放置 物品="MD_Material_Lona" 到="48,64"/>
+  <放置 物品="MD_Material_Lona" 到="49,61"/>
+  <放置 物品="MD_Material_Lona" 到="49,62"/>
+  <放置 物品="MD_Material_Lona" 到="49,63"/>
+  <放置 物品="MD_Material_Lona" 到="49,64"/>
+  <放置 物品="MD_Material_Lona" 到="50,61"/>
+  <放置 物品="MD_Material_Lona" 到="50,62"/>
+  <放置 物品="MD_Material_Lona" 到="50,63"/>
+  <放置 物品="MD_Material_Lona" 到="50,64"/>
+  <放置 物品="MD_Material_Ripa" 到="51,61"/>
+  <放置 物品="MD_Material_Ripa" 到="51,63"/>
+  <放置 物品="MD_Material_Ripa" 到="51,64"/>
+  <放置 物品="MD_Material_Ripa" 到="52,61"/>
+  <放置 物品="MD_Material_Ripa" 到="52,63"/>
+  <放置 物品="MD_Material_Ripa" 到="52,64"/>
+  <放置 物品="MD_Material_Ripa" 到="53,61"/>
+  <放置 物品="MD_Material_Ripa" 到="53,63"/>
+  <放置 物品="MD_Material_Ripa" 到="53,64"/>
+  <放置 物品="MD_Material_Ripa" 到="54,61"/>
+  <放置 物品="MD_Material_Ripa" 到="54,62"/>
+  <放置 物品="MD_Material_Ripa" 到="54,63"/>
+  <放置 物品="MD_Material_Ripa" 到="54,64"/>
+  <放置 物品="Cloth" 到="55,61" 数量="75"/>
+  <放置 物品="Cloth" 到="55,62" 数量="75"/>
+  <放置 物品="Cloth" 到="55,63" 数量="75"/>
+  <放置 物品="Cloth" 到="55,64" 数量="75"/>
+  <放置 物品="Cloth" 到="56,61" 数量="75"/>
+  <放置 物品="Cloth" 到="56,64" 数量="75"/>
+  <放置 物品="MD_Material_Arame" 到="57,61"/>
+  <放置 物品="MD_Material_Arame" 到="57,63"/>
+  <放置 物品="MD_Material_Arame" 到="57,64"/>
+  <放置 物品="MD_Material_Arame" 到="58,61"/>
+  <放置 物品="MD_Material_Arame" 到="58,63"/>
+  <放置 物品="MD_Material_Arame" 到="58,64"/>
+  <放置 物品="MD_Material_Arame" 到="59,61"/>
+  <放置 物品="MD_Material_Arame" 到="59,62"/>
+  <放置 物品="MD_Material_Arame" 到="59,63"/>
+  <放置 物品="MD_Material_Arame" 到="59,64"/>
+  <放置 物品="MD_Material_Arame" 到="60,61"/>
+  <放置 物品="MD_Material_Arame" 到="60,62"/>
+  <放置 物品="MD_Material_Arame" 到="60,63"/>
+  <放置 物品="MD_Material_Arame" 到="60,64"/>
+  <放置 物品="MD_Material_Chapa" 到="61,61"/>
+  <放置 物品="MD_Material_Chapa" 到="61,63"/>
+  <放置 物品="MD_Material_Chapa" 到="61,64"/>
+  <放置 物品="MD_Material_Chapa" 到="62,61"/>
+  <放置 物品="MD_Material_Chapa" 到="62,63"/>
+  <放置 物品="MD_Material_Chapa" 到="62,64"/>
+  <放置 物品="MD_Material_Chapa" 到="63,61"/>
+  <放置 物品="MD_Material_Chapa" 到="63,63"/>
+  <放置 物品="MD_Material_Chapa" 到="63,64"/>
+  <放置 物品="MD_Material_Chapa" 到="64,61"/>
+  <放置 物品="MD_Material_Chapa" 到="64,62"/>
+  <放置 物品="MD_Material_Chapa" 到="64,63"/>
+  <放置 物品="MD_Material_Chapa" 到="64,64"/>
+  <放置 物品="MD_Material_Vime" 到="65,61"/>
+  <放置 物品="MD_Material_Vime" 到="65,63"/>
+  <放置 物品="MD_Material_Vime" 到="65,64"/>
+  <放置 物品="MD_Material_Vime" 到="66,61"/>
+  <放置 物品="MD_Material_Vime" 到="66,63"/>
+  <放置 物品="MD_Material_Vime" 到="66,64"/>
+  <放置 物品="MD_Material_Vime" 到="67,61"/>
+  <放置 物品="MD_Material_Vime" 到="67,63"/>
+  <放置 物品="MD_Material_Vime" 到="67,64"/>
+  <放置 物品="MD_Material_Vime" 到="68,61"/>
+  <放置 物品="MD_Material_Vime" 到="68,62"/>
+  <放置 物品="MD_Material_Vime" 到="68,63"/>
+  <放置 物品="MD_Material_Vime" 到="68,64"/>
+  <放置 物品="WoodLog" 到="69,61" 数量="75"/>
+  <放置 物品="WoodLog" 到="69,62" 数量="75"/>
+  <放置 物品="WoodLog" 到="69,63" 数量="75"/>
+  <放置 物品="WoodLog" 到="69,64" 数量="75"/>
+  <放置 物品="WoodLog" 到="70,61" 数量="75"/>
+  <放置 物品="WoodLog" 到="70,62" 数量="75"/>
+  <放置 物品="WoodLog" 到="70,63" 数量="75"/>
+  <放置 物品="WoodLog" 到="70,64" 数量="75"/>
+  <放置 物品="WoodLog" 到="71,61" 数量="75"/>
+  <放置 物品="WoodLog" 到="71,62" 数量="75"/>
+  <放置 物品="WoodLog" 到="71,63" 数量="75"/>
+  <放置 物品="WoodLog" 到="71,64" 数量="75"/>
+  <放置 物品="MD_Saco_Fechado" 到="72,61"/>
+  <放置 物品="MD_Saco_Fechado" 到="72,62"/>
+  <放置 物品="MD_Saco_Fechado" 到="72,64"/>
+  <放置 物品="MD_Saco_Fechado" 到="73,61"/>
+  <放置 物品="MD_Saco_Fechado" 到="73,62"/>
+  <放置 物品="MD_Saco_Fechado" 到="73,63"/>
+  <放置 物品="MD_Saco_Fechado" 到="73,64"/>
+  <放置 物品="MD_Saco_Fechado" 到="74,61"/>
+  <放置 物品="MD_Saco_Fechado" 到="74,62"/>
+  <放置 物品="MD_Saco_Fechado" 到="74,63"/>
+  <放置 物品="MD_Saco_Fechado" 到="74,64"/>
+  <放置 物品="MD_Material_Ripa" 到="41,47"/>
+  <放置 物品="MD_Material_Ripa" 到="42,47"/>
+  <放置 物品="WoodLog" 到="43,47" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,48"/>
+  <放置 物品="MD_Material_Ripa" 到="42,48"/>
+  <放置 物品="WoodLog" 到="43,48" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,49"/>
+  <放置 物品="MD_Material_Ripa" 到="42,49"/>
+  <放置 物品="WoodLog" 到="43,49" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,50"/>
+  <放置 物品="MD_Material_Ripa" 到="42,50"/>
+  <放置 物品="WoodLog" 到="43,50" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,51"/>
+  <放置 物品="MD_Material_Ripa" 到="42,51"/>
+  <放置 物品="WoodLog" 到="43,51" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,52"/>
+  <放置 物品="MD_Material_Ripa" 到="42,52"/>
+  <放置 物品="WoodLog" 到="43,52" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,53"/>
+  <放置 物品="MD_Material_Ripa" 到="42,53"/>
+  <放置 物品="WoodLog" 到="43,53" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,54"/>
+  <放置 物品="MD_Material_Ripa" 到="42,54"/>
+  <放置 物品="WoodLog" 到="43,54" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,55"/>
+  <放置 物品="MD_Material_Ripa" 到="42,55"/>
+  <放置 物品="WoodLog" 到="43,55" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,56"/>
+  <放置 物品="MD_Material_Ripa" 到="42,56"/>
+  <放置 物品="WoodLog" 到="43,56" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,57"/>
+  <放置 物品="MD_Material_Ripa" 到="42,57"/>
+  <放置 物品="WoodLog" 到="43,57" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,58"/>
+  <放置 物品="MD_Material_Ripa" 到="42,58"/>
+  <放置 物品="WoodLog" 到="43,58" 数量="75"/>
+  <放置 物品="MD_Material_Lona" 到="46,48"/>
+  <放置 物品="MD_Material_Lona" 到="47,48"/>
+  <放置 物品="MD_Material_Arame" 到="49,48"/>
+  <放置 物品="MD_Material_Arame" 到="50,48"/>
+  <放置 物品="MD_Material_Lona" 到="46,49"/>
+  <放置 物品="MD_Material_Lona" 到="47,49"/>
+  <放置 物品="MD_Material_Arame" 到="49,49"/>
+  <放置 物品="MD_Material_Arame" 到="50,49"/>
+  <放置 物品="MD_Material_Lona" 到="46,50"/>
+  <放置 物品="MD_Material_Lona" 到="47,50"/>
+  <放置 物品="MD_Material_Arame" 到="49,50"/>
+  <放置 物品="MD_Material_Arame" 到="50,50"/>
+  <放置 物品="MD_Material_Lona" 到="46,51"/>
+  <放置 物品="MD_Material_Lona" 到="47,51"/>
+  <放置 物品="MD_Material_Arame" 到="49,51"/>
+  <放置 物品="MD_Material_Arame" 到="50,51"/>
+  <放置 物品="MD_Material_Lona" 到="46,52"/>
+  <放置 物品="MD_Material_Lona" 到="47,52"/>
+  <放置 物品="MD_Material_Arame" 到="49,52"/>
+  <放置 物品="MD_Material_Arame" 到="50,52"/>
+  <放置 物品="MD_Material_Vime" 到="46,53"/>
+  <放置 物品="MD_Material_Vime" 到="47,53"/>
+  <放置 物品="MD_Material_Chapa" 到="49,53"/>
+  <放置 物品="MD_Material_Chapa" 到="50,53"/>
+  <放置 物品="MD_Material_Vime" 到="46,54"/>
+  <放置 物品="MD_Material_Vime" 到="47,54"/>
+  <放置 物品="MD_Material_Chapa" 到="49,54"/>
+  <放置 物品="MD_Material_Chapa" 到="50,54"/>
+  <放置 物品="MD_Material_Vime" 到="46,55"/>
+  <放置 物品="MD_Material_Vime" 到="47,55"/>
+  <放置 物品="MD_Material_Chapa" 到="49,55"/>
+  <放置 物品="MD_Material_Chapa" 到="50,55"/>
+  <放置 物品="MD_Material_Vime" 到="46,56"/>
+  <放置 物品="MD_Material_Vime" 到="47,56"/>
+  <放置 物品="MD_Material_Chapa" 到="49,56"/>
+  <放置 物品="MD_Material_Chapa" 到="50,56"/>
+  <放置 物品="MD_Material_Vime" 到="46,57"/>
+  <放置 物品="MD_Material_Vime" 到="47,57"/>
+  <放置 物品="MD_Material_Chapa" 到="49,57"/>
+  <放置 物品="MD_Material_Chapa" 到="50,57"/>
+  <放置 物品="MD_Saco_Fechado" 到="73,55"/>
+  <放置 物品="MD_Material_Lona" 到="74,55"/>
+  <放置 物品="MD_Saco_Fechado" 到="75,55"/>
+  <放置 物品="MD_Saco_Fechado" 到="76,55"/>
+  <放置 物品="MD_Material_Lona" 到="77,55"/>
+  <放置 物品="MD_Material_Lona" 到="73,56"/>
+  <放置 物品="MD_Saco_Fechado" 到="74,56"/>
+  <放置 物品="MD_Saco_Fechado" 到="75,56"/>
+  <放置 物品="MD_Material_Lona" 到="76,56"/>
+  <放置 物品="MD_Saco_Fechado" 到="77,56"/>
+  <放置 物品="MD_Saco_Fechado" 到="73,57"/>
+  <放置 物品="MD_Saco_Fechado" 到="74,57"/>
+  <放置 物品="MD_Material_Lona" 到="75,57"/>
+  <放置 物品="MD_Saco_Fechado" 到="76,57"/>
+  <放置 物品="MD_Saco_Fechado" 到="77,57"/>
+  <放置 物品="MD_Saco_Fechado" 到="73,58"/>
+  <放置 物品="MD_Material_Lona" 到="74,58"/>
+  <放置 物品="MD_Saco_Fechado" 到="75,58"/>
+  <放置 物品="MD_Saco_Fechado" 到="76,58"/>
+  <放置 物品="MD_Material_Lona" 到="77,58"/>
+  <放置 物品="MD_Material_Lona" 到="73,59"/>
+  <放置 物品="MD_Saco_Fechado" 到="74,59"/>
+  <放置 物品="MD_Saco_Fechado" 到="75,59"/>
+  <放置 物品="MD_Material_Lona" 到="76,59"/>
+  <放置 物品="MD_Saco_Fechado" 到="77,59"/>
+  <放置 物品="MD_Saco_Fechado" 到="73,60"/>
+  <放置 物品="MD_Saco_Fechado" 到="74,60"/>
+  <放置 物品="MD_Material_Lona" 到="75,60"/>
+  <放置 物品="MD_Saco_Fechado" 到="76,60"/>
+  <放置 物品="MD_Saco_Fechado" 到="77,60"/>
+  <放置 物品="WoodLog" 到="53,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="53,37"/>
+  <放置 物品="WoodLog" 到="54,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="54,37"/>
+  <放置 物品="WoodLog" 到="55,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="55,37"/>
+  <放置 物品="WoodLog" 到="56,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="56,37"/>
+  <放置 物品="WoodLog" 到="57,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="57,37"/>
+  <放置 物品="WoodLog" 到="58,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="58,37"/>
+  <放置 物品="WoodLog" 到="59,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="59,37"/>
+  <放置 物品="WoodLog" 到="60,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="60,37"/>
+  <放置 物品="WoodLog" 到="62,36" 数量="75"/>
+  <放置 物品="WoodLog" 到="63,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="63,37"/>
+  <放置 物品="WoodLog" 到="64,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="64,37"/>
+  <放置 物品="WoodLog" 到="65,36" 数量="75"/>
+  <放置 物品="MD_Saco_Fechado" 到="68,41"/>
+  <放置 物品="MD_Material_Ripa" 到="68,42"/>
+  <放置 物品="MD_Saco_Fechado" 到="69,41"/>
+  <放置 物品="MD_Material_Vime" 到="69,42"/>
+  <放置 物品="MD_Saco_Fechado" 到="70,41"/>
+  <放置 物品="MD_Material_Vime" 到="70,42"/>
+  <放置 物品="MD_Material_Vime" 到="71,41"/>
+  <放置 物品="MD_Material_Vime" 到="71,42"/>
+  <放置 物品="MD_Saco_Fechado" 到="72,41"/>
+  <放置 物品="MD_Material_Ripa" 到="72,42"/>
+  <放置 物品="MD_Material_Vime" 到="73,41"/>
+  <放置 物品="MD_Saco_Fechado" 到="73,42"/>
+  <放置 物品="MD_Material_Ripa" 到="74,41"/>
+  <放置 物品="MD_Material_Vime" 到="74,42"/>
+  <放置 物品="MD_Saco_Fechado" 到="75,41"/>
+  <放置 物品="MD_Saco_Fechado" 到="75,42"/>
+  <放置 物品="MD_Saco_Fechado" 到="76,41"/>
+  <放置 物品="MD_Material_Vime" 到="76,42"/>
+  <放置 物品="MD_Material_Vime" 到="77,41"/>
+  <放置 物品="MD_Saco_Fechado" 到="77,42"/>
 
   <!-- ===== 庄园外西、南、北：草坡、橡树、野路、干砌石墙 ===== -->
 

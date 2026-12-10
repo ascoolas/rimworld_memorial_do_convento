@@ -67,6 +67,9 @@ namespace MemorialDirector
         public bool scriptOnly;
         Dictionary<string, string> slots = new Dictionary<string, string>();
         Dictionary<string, float> layerAngle = new Dictionary<string, float>();
+        /// <summary>拉磨的牲口：&lt;绕&gt; 绕着这个道具走时，会转的层（spin）直接指向它（拉杆拴在驴身上，方向、快慢都跟驴一致）。不存档。</summary>
+        [Unsaved] public Pawn driver;
+        public bool HasSpinLayer => Ext?.layers?.Any(l => l.spin != 0f) ?? false;
         Dictionary<string, Vector3> layerOffset = new Dictionary<string, Vector3>();
         Dictionary<string, float> layerAlpha = new Dictionary<string, float>();
         float tilt;
@@ -312,7 +315,16 @@ namespace MemorialDirector
                     pos = pivotWorld + aq * (-p);
                     q = aq * q;
                 }
-                if (l.spin != 0f) q = Quaternion.AngleAxis(now * l.spin % 360f, Vector3.up) * q;
+                if (l.spin != 0f)
+                {
+                    float spinAng = now * l.spin % 360f;
+                    if (driver != null && driver.Spawned && Ride.IsRiding(driver))
+                    {
+                        var dv = driver.DrawPos - DrawPos;   // 拉杆贴图 0 度朝东；AngleAxis 正角是顺时针
+                        if (dv.sqrMagnitude > 0.01f) spinAng = -Mathf.Atan2(dv.z, dv.x) * Mathf.Rad2Deg;
+                    }
+                    q = Quaternion.AngleAxis(spinAng, Vector3.up) * q;
+                }
                 pos.y = l.altitude.AltitudeFor();
                 var m = Matrix4x4.TRS(pos, q, new Vector3(size.x, 1f, size.y));
                 Graphics.DrawMesh(mirror ? MeshPool.plane10Flip : MeshPool.plane10, m, g.MatSingle, 0);

@@ -70,7 +70,7 @@ namespace MemorialDirector
             { "说话", "Chitchat" }, { "聊天", "Chitchat" },
             { "深谈", "DeepTalk" },
             { "怒", "Insult" }, { "骂", "Insult" }, { "侮辱", "Insult" },
-            { "安慰", "KindWords" }, { "好话", "KindWords" },
+            { "安慰", "KindWords" }, { "好话", "KindWords" }, { "微笑", "KindWords" }, { "美言", "KindWords" },
             { "轻蔑", "Slight" },
             { "爱", "RomanceAttempt" }, { "示爱", "RomanceAttempt" },
             { "求婚", "MarriageProposal" },
