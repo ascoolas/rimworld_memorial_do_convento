@@ -29,6 +29,8 @@ namespace MemorialDirector
             Prefix(h, typeof(CameraDriver), "CameraDriverOnGUI", nameof(CameraInput_Prefix));
             Postfix(h, typeof(CameraDriver), "CalculateCurInputDollyVect", nameof(CameraDolly_Postfix));
             Prefix(h, typeof(PawnUIOverlay), "DrawPawnGUIOverlay", nameof(PawnLabel_Prefix));
+            // 片场里布景物品不画“禁用”红叉（物品仍然保持禁用，免得群演、牲口去搬、去吃布景里的道具）
+            Postfix(h, typeof(CompForbiddable), "UpdateOverlayHandle", nameof(ForbiddenOverlay_Postfix));
             // 表演：姿势/小动作的绘制偏移；导演指定速度时的每格用时
             try
             {
@@ -214,6 +216,14 @@ namespace MemorialDirector
                 && ___pawn.Faction != null && ___pawn.Faction.IsPlayer && !___pawn.InMentalState && !___pawn.Drafted)
             { Extras.Start(___pawn); return false; }
             return !Stage.TryStartHold(___pawn);
+        }
+
+        static void ForbiddenOverlay_Postfix(CompForbiddable __instance, ref OverlayHandle? ___overlayHandle)
+        {
+            if (!ScenPart_FilmSet.Active) return;
+            var t = __instance.parent;
+            if (t == null || !t.Spawned || ___overlayHandle == null) return;
+            t.Map.overlayDrawer.Disable(t, ref ___overlayHandle);
         }
 
         // 游戏会定期检查“有没有更要紧的事”，演员跳过这一检查。

@@ -245,6 +245,7 @@ namespace MemorialDirector
             E02.Clear(); Stake.Clear(); Performance.ClearBubbles();
             Held.Clear();
             TempProps.Clear(map);
+            SetDressing.FixUpright(map);
             runner = new ScriptRunner(script, map, this);
             Extras.Begin(script);
             if (S.hideOverlays) Find.Selector.ClearSelection(); // 选择框和选中信息栏都不出现在画面里

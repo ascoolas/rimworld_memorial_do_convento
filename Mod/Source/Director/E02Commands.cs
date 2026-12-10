@@ -62,7 +62,8 @@ namespace MemorialDirector
                     if (!Commands.IsYesPublic(c.Get("松开")))
                     {
                         if (!Commands.TryParseCell(c.Get("到"), out var cell)) err("到 写火刑柱（柴堆）所在的任一格或锚点名。");
-                        else if (!cell.InBounds(map) || !cell.GetThingList(map).Any(t => t is Building_Pyre)) err($"{c.Get("到")} 上没有火刑柱 MD_Pyre。");
+                        else if (!cell.InBounds(map)) err($"{c.Get("到")} 在地图外。");
+                        // 柱子常常是同一个剧本开头 <放置> 的，检查时还不在地图上，所以这里不查；开拍时找不到柱子会在日志里说
                     }
                     break;
                 case CommandKind.Procession:
@@ -127,7 +128,8 @@ namespace MemorialDirector
                     var p = P(); if (p == null) return;
                     if (Commands.IsYesPublic(c.Get("松开"))) { Stake.Release(p); break; }
                     if (!Commands.TryParseCell(c.Get("到"), out var cell)) return;
-                    var pyre = cell.GetThingList(map).OfType<Building_Pyre>().FirstOrDefault();
+                    var pyre = cell.InBounds(map) ? cell.GetThingList(map).OfType<Building_Pyre>().FirstOrDefault() : null;
+                    if (pyre == null) { Log.Warning($"[导演] <绑>：{c.Get("到")} 上没有火刑柱 MD_Pyre（要先 <放置 物品=\"MD_Pyre\">）。"); return; }
                     Stake.Bind(p, pyre);
                     break;
                 }

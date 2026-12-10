@@ -14,8 +14,11 @@ namespace MemorialDirector
 
         List<string> files = new List<string>();
         Vector2 scroll;
+        static string curEp;                                   // 当前选的那一集（EP01、EP02……；"其他" = 根目录）
+        static string filter = "";
+        static readonly HashSet<string> collapsed = new HashSet<string>();
 
-        public override Vector2 RequestedTabSize => new Vector2(620f, 520f);
+        public override Vector2 RequestedTabSize => new Vector2(760f, 700f);
 
         public override void PreOpen()
         {
@@ -75,25 +78,7 @@ namespace MemorialDirector
             }
             l.Gap(6f);
 
-            l.Label($"剧本（{files.Count} 个）：");
-            var listRect = l.GetRect(inRect.height - l.CurHeight - 70f);
-            var view = new Rect(0f, 0f, listRect.width - 16f, files.Count * 28f);
-            Widgets.BeginScrollView(listRect, ref scroll, view);
-            for (int i = 0; i < files.Count; i++)
-            {
-                var f = files[i];
-                var rr = new Rect(0f, i * 28f, view.width, 26f);
-                bool selected = f == S.lastScript;
-                if (selected) Widgets.DrawHighlightSelected(rr);
-                else if (Mouse.IsOver(rr)) Widgets.DrawHighlight(rr);
-                Widgets.Label(rr.ContractedBy(4f, 2f), Relative(f));
-                if (Widgets.ButtonInvisible(rr))
-                {
-                    S.lastScript = f;
-                    S.Write();
-                }
-            }
-            Widgets.EndScrollView();
+            DrawScriptBrowser(l, inRect);
             l.Gap(6f);
 
             bool hasSel = files.Contains(S.lastScript);
@@ -108,6 +93,125 @@ namespace MemorialDirector
             }
 
             l.End();
+        }
+
+        // ---------------- 剧本浏览：按集分页、按场分组、可搜索 ----------------
+
+        static string[] Parts(string rel) => rel.Split('/', '\\');
+        static string EpOf(string rel) { var ps = Parts(rel); return ps.Length > 1 ? ps[0] : "其他"; }
+        static string GroupOf(string rel)
+        {
+            var ps = Parts(rel);
+            if (ps.Length <= 1) return "其他";
+            if (ps.Length == 2) return "布景与试拍";
+            return ps[1];
+        }
+        static string Pretty(string rel)
+        {
+            var name = Path.GetFileNameWithoutExtension(rel);
+            // E02-S04-SH70_钩子与船 → SH70　钩子与船
+            var m = System.Text.RegularExpressions.Regex.Match(name, @"^E\d+-S\d+-(SH\w+?)_(.+)$");
+            if (m.Success) return m.Groups[1].Value + "　" + m.Groups[2].Value.Replace('_', ' ');
+            return name.Replace('_', ' ');
+        }
+        static string EpLabel(string ep)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(ep, @"^EP0*(\d+)$");
+            return m.Success ? $"第 {m.Groups[1].Value} 集" : ep;
+        }
+
+        void DrawScriptBrowser(Listing_Standard l, Rect inRect)
+        {
+            var rels = files.Select(f => (f, rel: Relative(f))).Where(x => !Parts(x.rel).Contains("_归档")).ToList();
+            var eps = rels.Select(x => EpOf(x.rel)).Distinct().OrderBy(e => e == "其他" ? "~" : e).ToList();
+            if (curEp == null || !eps.Contains(curEp))
+                curEp = S.lastScript != null && rels.Any(x => x.f == S.lastScript) ? EpOf(Relative(S.lastScript)) : eps.LastOrDefault(e => e != "其他") ?? eps.FirstOrDefault();
+
+            // 分集按钮
+            var tabs = l.GetRect(32f);
+            float tw = Mathf.Min(120f, (tabs.width - (eps.Count - 1) * 4f) / Mathf.Max(1, eps.Count));
+            for (int i = 0; i < eps.Count; i++)
+            {
+                var r = new Rect(tabs.x + i * (tw + 4f), tabs.y, tw, 30f);
+                int n = rels.Count(x => EpOf(x.rel) == eps[i]);
+                bool on = eps[i] == curEp;
+                if (on) Widgets.DrawBoxSolid(r, new Color(0.85f, 0.65f, 0.3f, 0.35f));
+                if (Widgets.ButtonText(r, $"{EpLabel(eps[i])}（{n}）", drawBackground: !on)) { curEp = eps[i]; scroll = Vector2.zero; }
+            }
+            l.Gap(4f);
+
+            // 搜索
+            var sr = l.GetRect(28f);
+            Widgets.Label(new Rect(sr.x, sr.y + 3f, 40f, 24f), "搜索");
+            filter = Widgets.TextField(new Rect(sr.x + 44f, sr.y, sr.width - 44f - 70f, 26f), filter ?? "");
+            if (Widgets.ButtonText(new Rect(sr.xMax - 64f, sr.y, 64f, 26f), "清空")) filter = "";
+            l.Gap(4f);
+
+            var shown = rels.Where(x => EpOf(x.rel) == curEp).ToList();
+            bool searching = !string.IsNullOrWhiteSpace(filter);
+            if (searching)
+            {
+                var q = filter.Trim();
+                shown = rels.Where(x => x.rel.IndexOf(q, System.StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+            }
+            var groups = shown.GroupBy(x => searching ? EpLabel(EpOf(x.rel)) + " · " + GroupOf(x.rel) : GroupOf(x.rel))
+                              .OrderBy(g => g.Key.Contains("布景与试拍") ? "0" : g.Key).ToList();
+
+            // 先量高度
+            const float rowH = 26f, headH = 28f;
+            float h = 0f;
+            foreach (var g in groups) { h += headH; if (searching || !collapsed.Contains(curEp + "/" + g.Key)) h += g.Count() * rowH; h += 4f; }
+
+            var listRect = l.GetRect(inRect.height - l.CurHeight - 100f);
+            Widgets.DrawMenuSection(listRect);
+            var inner = listRect.ContractedBy(4f);
+            var view = new Rect(0f, 0f, inner.width - 16f, Mathf.Max(h, inner.height));
+            Widgets.BeginScrollView(inner, ref scroll, view);
+            float y = 0f;
+            foreach (var g in groups)
+            {
+                string key = curEp + "/" + g.Key;
+                bool open = searching || !collapsed.Contains(key);
+                var hr = new Rect(0f, y, view.width, headH - 2f);
+                Widgets.DrawBoxSolid(hr, new Color(1f, 1f, 1f, 0.06f));
+                if (Mouse.IsOver(hr)) Widgets.DrawHighlight(hr);
+                Text.Anchor = TextAnchor.MiddleLeft;
+                GUI.color = new Color(0.95f, 0.82f, 0.55f);
+                Widgets.Label(new Rect(hr.x + 6f, hr.y, hr.width - 12f, hr.height), $"{(open ? "▼" : "▶")}  {SceneLabel(g.Key)}    （{g.Count()}）");
+                GUI.color = Color.white;
+                Text.Anchor = TextAnchor.UpperLeft;
+                if (!searching && Widgets.ButtonInvisible(hr)) { if (open) collapsed.Add(key); else collapsed.Remove(key); }
+                y += headH;
+                if (open)
+                {
+                    foreach (var x in g.OrderBy(x => x.rel))
+                    {
+                        var rr = new Rect(14f, y, view.width - 14f, rowH - 2f);
+                        bool selected = x.f == S.lastScript;
+                        if (selected) Widgets.DrawHighlightSelected(rr);
+                        else if (Mouse.IsOver(rr)) Widgets.DrawHighlight(rr);
+                        Text.Anchor = TextAnchor.MiddleLeft;
+                        Widgets.Label(new Rect(rr.x + 6f, rr.y, rr.width - 12f, rr.height), Pretty(x.rel));
+                        Text.Anchor = TextAnchor.UpperLeft;
+                        TooltipHandler.TipRegion(rr, x.rel);
+                        if (Widgets.ButtonInvisible(rr)) { S.lastScript = x.f; S.Write(); }
+                        y += rowH;
+                    }
+                }
+                y += 4f;
+            }
+            Widgets.EndScrollView();
+
+            // 选中的是哪条
+            var sel = S.lastScript != null && files.Contains(S.lastScript) ? Relative(S.lastScript) : null;
+            l.Label(sel != null ? $"已选：{sel}" : "还没选剧本。");
+        }
+
+        static string SceneLabel(string key)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(key, @"^S0*(\d+)$");
+            if (!m.Success) return key;
+            return m.Groups[1].Value == "0" ? "S00 冷开场" : $"第 {m.Groups[1].Value} 场（{key}）";
         }
 
         static void CheckScript(string path)

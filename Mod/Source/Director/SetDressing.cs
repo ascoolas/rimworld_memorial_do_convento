@@ -12,6 +12,36 @@ namespace MemorialDirector
     /// </summary>
     public static class SetDressing
     {
+        /// <summary>只有一张图（不分朝向）的 1×1 摆设：转了就会画成倒着、横着（例如烛台朝南会头朝下）。这些一律朝北摆。
+        /// 窗、桨、贴墙的东西、分朝向的图（椅子等）照常按 面向 转。</summary>
+        public static bool KeepUpright(ThingDef def)
+        {
+            if (def == null || def.building == null || def.building.isAttachment) return false;
+            if (def.size.x != 1 || def.size.z != 1) return false;
+            var gc = def.graphicData?.graphicClass;
+            if (gc == null || typeof(Graphic_Multi).IsAssignableFrom(gc)) return false;
+            if (def.graphicData.drawRotated == false) return false;
+            var n = def.defName;
+            if (n.Contains("Window") || n.Contains("Janela") || n.Contains("Remo") || n.Contains("Door") || n.Contains("Porta")) return false;
+            return true;
+        }
+
+        /// <summary>已经存了档的布景：把转歪了的摆设扶正（每次开拍前跑一次，很快）。</summary>
+        public static int FixUpright(Map map)
+        {
+            if (map == null) return 0;
+            int n = 0;
+            foreach (var b in map.listerThings.ThingsInGroup(ThingRequestGroup.BuildingArtificial).ToList())
+            {
+                if (b.Rotation == Rot4.North || !KeepUpright(b.def)) continue;
+                b.Rotation = Rot4.North;
+                map.mapDrawer.MapMeshDirty(b.Position, MapMeshFlagDefOf.Things | MapMeshFlagDefOf.Buildings);
+                n++;
+            }
+            if (n > 0) Log.Message($"[导演] 扶正了 {n} 件转歪的摆设（烛台、雕像等）。");
+            return n;
+        }
+
         static readonly Dictionary<string, string> terrainAlias = new Dictionary<string, string>
         {
             { "土路", "PackedDirt" },
