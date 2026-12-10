@@ -19,6 +19,12 @@ recolor('Lagrima',(105,165,225),'Lagrima')
 recolor('Nota_1',(120,85,60),'Nota')
 recolor('Ira',(214,60,44),'Ira')
 recolor('Cruz_Bencao',(222,184,92),'Cruz')
+def fit(out):   # 图太小的裁掉空白放大到 112 px
+    im=Image.open(OUT+out+'.png'); bb=im.getbbox(); im=im.crop(bb)
+    k=112/max(im.size); im=im.resize((max(1,int(im.width*k)),max(1,int(im.height*k))),Image.LANCZOS)
+    c=Image.new('RGBA',(128,128),(0,0,0,0)); c.alpha_composite(im,((128-im.width)//2,(128-im.height)//2)); c.save(OUT+out+'.png')
+recolor('Urro',(214,70,52),'Urro'); fit('Urro')
+
 Image.open(SRC+'Vela_Coracao.png').convert('RGBA').save(OUT+'Vela_Coracao.png')
 F='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 def glyph(txt,fill,out,size=104,dy=0):

@@ -212,6 +212,9 @@ namespace MemorialDirector
             catch (System.Exception e) { Log.WarningOnce("[导演] 篝火更新光照失败：" + e.Message, 771301); }
         }
 
+        public static Graphic FireGraphic(float size) => Fire(size);
+        public static Graphic[] Frames(Graphic_Collection col) => subGraphicsRef(col);
+
         static Graphic Fire(float size)
         {
             if (firePath == null)

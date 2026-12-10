@@ -180,6 +180,14 @@
     <label>火刑柱（片场）</label>
     <description>火刑柱和柴堆。柴堆分几档，由导演控制。</description>
     <thingClass>MemorialDirector.Building_Pyre</thingClass>
+    <tickerType>Normal</tickerType>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>14</glowRadius>
+        <glowColor>(255,140,60,0)</glowColor>
+      </li>
+    </comps>
     <graphicData>
       <texPath>MemorialDirector/Props/Stake_Novo</texPath>
       <graphicClass>Graphic_Single</graphicClass>

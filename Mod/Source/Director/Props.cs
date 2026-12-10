@@ -49,9 +49,123 @@ namespace MemorialDirector
 
         public void Set(string newStage, bool? newBurnt)
         {
+            string old = stage;
             if (newStage != null) stage = newStage;
             if (newBurnt.HasValue) burnt = newBurnt.Value;
             if (Spawned) DirtyMapMesh(Map);
+            // 镜头一开始就设的火（刚放下的柴堆）：直接是这个火势，不用从小烧起来
+            if (Spawned && Find.TickManager.TicksGame - spawnTick < 10) { fire = FireTarget(); ApplyGlow(true); }
+            if (stage == "Cinzas" && old != "Cinzas" && Spawned)
+            {
+                ashTick = Find.TickManager.TicksGame;
+                // 灰堆四周撒一圈黑灰，烧完的样子更清楚
+                foreach (var c in this.OccupiedRect().ExpandedBy(1))
+                    if (c.InBounds(Map) && Rand.Chance(0.55f) && c.GetFirstThing(Map, ThingDefOf.Filth_Ash) == null)
+                    {
+                        var ash = ThingMaker.MakeThing(ThingDefOf.Filth_Ash);
+                        GenSpawn.Spawn(ash, c, Map);
+                        if (Stage.Instance != null && Stage.Instance.Busy) TempProps.Add(ash);   // 镜头里撒的灰，停拍收走
+                    }
+                for (int i = 0; i < 6; i++) FleckMaker.ThrowSmoke(DrawPos + new Vector3(Rand.Range(-1f, 1f), 0, Rand.Range(-0.5f, 1.5f)), Map, 2f);
+            }
+        }
+
+        // ================= 火：b 档中火、c 档大火、灰堆余烬 =================
+        int ashTick = -99999, spawnTick;
+        float fire;          // 0–1，当前火势
+        CompGlower glower;
+        float lastGlow = -1f;
+
+        float FireTarget()
+        {
+            switch (stage)
+            {
+                case "b": return 0.6f;
+                case "c": return 1f;
+                case "Cinzas":
+                    float t = (Find.TickManager.TicksGame - ashTick) / 60f;
+                    return t < 0f ? 0f : Mathf.Lerp(0.22f, 0f, Mathf.Clamp01(t / 40f));   // 余烬 40 秒内慢慢熄
+                default: return 0f;
+            }
+        }
+
+        public override void SpawnSetup(Map map, bool respawningAfterLoad)
+        {
+            base.SpawnSetup(map, respawningAfterLoad);
+            glower = GetComp<CompGlower>();
+            spawnTick = Find.TickManager.TicksGame;
+            fire = FireTarget();
+            ApplyGlow(true);
+        }
+
+        protected override void Tick()
+        {
+            base.Tick();
+            if (!Spawned) return;
+            float target = FireTarget();
+            if (fire != target) fire = Mathf.MoveTowards(fire, target, target > fire ? 1f / 75f : 1f / 120f);   // 1.2 秒烧旺，2 秒回落
+            if (this.IsHashIntervalTick(10)) ApplyGlow(false);
+            if (fire < 0.03f) return;
+            var c = DrawPos;
+            if (this.IsHashIntervalTick(9)) FleckMaker.ThrowFireGlow(c + new Vector3(Rand.Range(-0.6f, 0.6f), 0, Rand.Range(0f, 1.2f)), Map, 2.2f + 2.5f * fire);
+            if (Rand.Chance(0.35f * fire)) FleckMaker.ThrowMicroSparks(c + new Vector3(Rand.Range(-1.2f, 1.2f), 0, Rand.Range(-0.3f, 2f)), Map);
+            if (this.IsHashIntervalTick(stage == "Cinzas" ? 40 : 16)) FleckMaker.ThrowSmoke(c + new Vector3(Rand.Range(-0.5f, 0.5f), 0, 1.2f + 1.5f * fire), Map, 1.2f + 2f * fire);
+        }
+
+        void ApplyGlow(bool force)
+        {
+            if (glower == null || Map == null) return;
+            float b = fire;
+            if (!force && Mathf.Abs(b - lastGlow) < 0.04f) return;
+            lastGlow = b;
+            glower.GlowRadius = Mathf.Clamp(glower.Props.glowRadius * Mathf.Sqrt(Mathf.Max(b, 0.01f)), 1f, 30f);
+            var bc = glower.Props.glowColor;
+            float k = Mathf.Clamp(0.4f + 0.8f * b, 0f, 1.3f);
+            glower.GlowColor = new ColorInt(Mathf.Min(255, Mathf.RoundToInt(bc.r * k)), Mathf.Min(255, Mathf.RoundToInt(bc.g * k)), Mathf.Min(255, Mathf.RoundToInt(bc.b * k)), 0);
+            try
+            {
+                Map.glowGrid.DeRegisterGlower(glower);
+                if (b > 0.03f) Map.glowGrid.RegisterGlower(glower);
+            }
+            catch (System.Exception e) { Log.WarningOnce("[导演] 火刑柱更新光照失败：" + e.Message, 771302); }
+        }
+
+        // 火苗：后排（人后面）和前排（盖住人的腿和身子）；c 档中间一团最大，能把人整个吞进去
+        static readonly Vector3[] backFlames = { new Vector3(-0.95f, 0, 0.35f), new Vector3(0.95f, 0, 0.4f), new Vector3(0f, 0, 0.75f), new Vector3(-0.4f, 0, 1.05f), new Vector3(0.45f, 0, 1.0f) };
+        static readonly float[] backSizes = { 2.0f, 2.1f, 2.6f, 1.8f, 1.9f };
+        static readonly Vector3[] frontFlames = { new Vector3(-0.7f, 0, -0.55f), new Vector3(0.7f, 0, -0.5f), new Vector3(0f, 0, -0.1f), new Vector3(-1.2f, 0, -0.9f), new Vector3(1.2f, 0, -0.85f), new Vector3(0f, 0, -0.8f) };
+        static readonly float[] frontSizes = { 1.9f, 1.9f, 2.9f, 1.4f, 1.4f, 1.6f };
+
+        protected override void DrawAt(Vector3 drawLoc, bool flip = false)
+        {
+            // 柴堆、柱子都在 Print 里画；这里只画火
+            if (fire < 0.03f) return;
+            var c = DrawPos;
+            bool embers = stage == "Cinzas";
+            float back = AltitudeLayer.Building.AltitudeFor() + 0.05f;
+            float front = AltitudeLayer.PawnState.AltitudeFor();
+            int nb = embers ? 2 : (fire > 0.8f ? backFlames.Length : 3);
+            int nf = embers ? 2 : (fire > 0.8f ? frontFlames.Length : 3);
+            for (int i = 0; i < nb; i++) DrawFlame(c + backFlames[i] * (embers ? 0.5f : 1f), back + i * 0.001f, backSizes[i] * Size(), i);
+            for (int i = 0; i < nf; i++)
+            {
+                var off = frontFlames[i];
+                if (embers) off = new Vector3(off.x * 0.6f, 0, -0.2f);
+                DrawFlame(c + off, front + i * 0.001f, frontSizes[i] * Size() * (i == 2 ? Mathf.Lerp(0.55f, 1f, fire) : 1f), i + 7);
+            }
+        }
+
+        float Size() => stage == "Cinzas" ? 0.35f + fire : 0.35f + 0.75f * fire;
+
+        void DrawFlame(Vector3 pos, float y, float size, int k)
+        {
+            pos.y = y;
+            pos.x += 0.06f * Mathf.Sin((Find.TickManager.TicksGame + k * 37) * 0.07f);
+            var g = Building_Fogueira.FireGraphic(size);
+            var frames = g is Graphic_Collection col ? Building_Fogueira.Frames(col) : null;
+            if (frames == null || frames.Length == 0) { g.Draw(pos, Rot4.North, this); return; }
+            int frame = (Find.TickManager.TicksGame / 12 + k * 3 + thingIDNumber) % frames.Length;
+            frames[frame].Draw(pos, Rot4.North, this);
         }
 
         static Graphic G(string path, Vector2 size)

@@ -341,6 +341,9 @@ namespace MemorialDirector
                         break;
                     }
                     Vector3 pos;
+                    // 挂在人头上的“心情”粒子（祈祷、心、嘘、嚎叫……）一律改成原版头顶气泡
+                    if (c.Has("角色") && Performance.FleckAsBubble(c.Get("类型")) is string bt)
+                    { var bp = P(); if (bp != null) Performance.Bubble(bp, bt, null); break; }
                     if (c.Has("角色")) { var p = P(); if (p == null) return; pos = p.DrawPos + new Vector3(0, 0, 0.6f); }
                     else if (Commands.TryParseFloatPair(c.Get("到"), out var fx, out var fz)) pos = new Vector3(fx + 0.5f, 0f, fz + 0.5f);
                     else if (Commands.TryParseCell(c.Get("到"), out var cell)) pos = cell.ToVector3Shifted();

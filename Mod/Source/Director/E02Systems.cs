@@ -436,12 +436,9 @@ namespace MemorialDirector
         /// <summary>剧本里对游行中的人下了 &lt;面向&gt;：暂时让剧本说了算。</summary>
         public static void NoteFaceCue(Pawn p) { if (p != null && byPawn.ContainsKey(p)) lastFaceCue[p] = Find.TickManager.TicksGame; }
 
-        static FleckDef boo, howl;
         static void React(Run r)
         {
             if (r.watchers.Count == 0) return;
-            boo = boo ?? ActionCommands.FindFleck("嘘声");
-            howl = howl ?? ActionCommands.FindFleck("嚎叫");
             var stage = Stage.Instance;
             foreach (var w in r.watchers)
             {
@@ -458,10 +455,7 @@ namespace MemorialDirector
                 if (stage != null && Stage.IsActor(w)) { var st = stage.GetState(w); st.ClearFacing(); st.faceDir = rot; }
                 w.Rotation = rot;
                 if (Rand.Chance(0.04f))
-                {
-                    var def = Rand.Chance(0.6f) ? boo : howl;
-                    if (def != null) PropFlecks.ForPawn(w, def, 1, 1f);
-                }
+                    Performance.Bubble(w, Rand.Chance(0.6f) ? "骂" : "嚎叫", near);   // 原版头顶气泡：辱骂 / 尖叫
             }
         }
     }

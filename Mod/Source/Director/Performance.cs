@@ -76,6 +76,7 @@ namespace MemorialDirector
             { "求婚", "MarriageProposal" },
             { "分手", "Breakup" },
             { "笑", "Chitchat" },
+            { "嘘声", "Insult" }, { "嘘", "Insult" },
         };
 
         // 自制内容的气泡：和原版一样用思考气泡 Mote_ThoughtGood（白底圆泡、跟着人头顶），只把里面的图换成我们的（Textures/MemorialDirector/Bubbles，Tools/art/gen_bubbles.py 生成）
@@ -92,7 +93,17 @@ namespace MemorialDirector
             { "心形蜡烛", "MemorialDirector/Bubbles/Vela_Coracao" }, { "想念", "MemorialDirector/Bubbles/Vela_Coracao" },
             { "十字", "MemorialDirector/Bubbles/Cruz" }, { "虔诚", "MemorialDirector/Bubbles/Cruz" },
             { "怒火", "MemorialDirector/Bubbles/Ira" }, { "生气", "MemorialDirector/Bubbles/Ira" },
+            { "嚎叫", "MemorialDirector/Bubbles/Urro" }, { "尖叫", "MemorialDirector/Bubbles/Urro" },
         };
+
+        // <粒子 角色=…> 的这些类型 → 气泡类型（嘘声 = 原版辱骂对话气泡）
+        static readonly Dictionary<string, string> fleckToBubble = new Dictionary<string, string>
+        {
+            { "祈祷", "祈祷" }, { "合掌", "祈祷" }, { "心", "心" }, { "爱心", "心" }, { "心形蜡烛", "心形蜡烛" }, { "想念", "心形蜡烛" },
+            { "十字", "十字" }, { "祝福", "十字" }, { "怒火", "怒火" }, { "生气", "怒火" }, { "嘘声", "骂" }, { "嘘", "骂" },
+            { "嚎叫", "嚎叫" }, { "尖叫", "嚎叫" }, { "音符", "唱" }, { "唱", "唱" }, { "泪", "哭" }, { "眼泪", "哭" },
+        };
+        public static string FleckAsBubble(string type) => type != null && fleckToBubble.TryGetValue(type.Trim(), out var b) ? b : null;
 
         public static string BubbleNames => string.Join("、", bubbleDefs.Keys.Concat(iconBubbles.Keys).Distinct());
 
