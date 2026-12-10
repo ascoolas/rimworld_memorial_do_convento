@@ -35,6 +35,7 @@ namespace MemorialDirector
             { "臭虫", "MD_Percevejo" }, { "念珠", "MD_Rosario" }, { "香气", "MD_Aroma" }, { "心形蜡烛", "MD_Vela_Coracao" },
             { "海豚", "MD_Golfinho" }, { "水光", "MD_Brilho_Agua" }, { "波光", "MD_Brilho_Agua" }, { "缆绳", "MD_Cabo" },
             { "十字", "MD_Cruz_Bencao" }, { "祝福", "MD_Cruz_Bencao" }, { "滴水", "MD_Gota" }, { "水滴", "MD_Gota" }, { "铃铛", "MD_Sino" },
+            { "血十字", "MD_Cruz_Sangue" }, { "海鸥", "MD_Gaivota_a" }, { "嗝", "MD_Arroto" }, { "打嗝", "MD_Arroto" },
             { "意志", "MD_Vontade" }, { "密云", "MD_Vontade" }, { "意志拖尾", "MD_Vontade_Rasto" },
         };
 
@@ -179,7 +180,7 @@ namespace MemorialDirector
                 case CommandKind.Release: Who(); break;
                 case CommandKind.PropState:
                     Cell("到", true);
-                    if (!c.Has("状态") && !c.Has("缩放") && !c.Has("透明") && !c.Has("摆动") && !c.Has("倾斜") && !c.Has("层")) err("写 状态、缩放、透明、摆动、倾斜 或 层 里的至少一个。");
+                    if (!c.Has("状态") && !c.Has("缩放") && !c.Has("透明") && !c.Has("摆动") && !c.Has("倾斜") && !c.Has("层") && !c.Has("高度")) err("写 状态、缩放、透明、摆动、倾斜、层 或 高度 里的至少一个。");
                     if (c.Has("层") && !c.Has("角度") && !c.Has("偏移") && !c.Has("透明") && !c.Has("颜色")) err("写了 层，还要写 角度、偏移、透明 或 颜色。");
                     break;
                 case CommandKind.MoveProp:
@@ -554,6 +555,7 @@ namespace MemorialDirector
                     else if (c.Has("缩放") || c.Has("透明"))
                         prop.Tween(c.Has("缩放") ? Float(c, "缩放", 1f) : (float?)null, c.Has("透明") ? Float(c, "透明", 1f) : (float?)null, Commands.SecondsOf(c, "用时"));
                     if (c.Has("摆动")) prop.Swing(Float(c, "摆动", 0f), c.Get("持续")?.Trim() == "是");
+                    if (c.Has("高度")) prop.Lift(Float(c, "高度", 0f), Commands.SecondsOf(c, "用时"));
                     break;
                 }
                 case CommandKind.MoveProp:

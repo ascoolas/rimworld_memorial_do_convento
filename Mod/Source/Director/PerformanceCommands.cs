@@ -291,7 +291,7 @@ namespace MemorialDirector
                     if (def.building != null && def.building.isAttachment && GenConstruct.GetWallAttachedTo(at, rot, map) == null)
                         foreach (var r in new[] { Rot4.North, Rot4.East, Rot4.South, Rot4.West })
                             if (GenConstruct.GetWallAttachedTo(at, r, map) != null) { rot = r; break; }
-                    if (SetDressing.KeepUpright(def)) rot = Rot4.North;   // 烛台、雕像、花盆……一律正着摆，不跟着 面向 转
+                    if (SetDressing.KeepUpright(def) || (def.category == ThingCategory.Building && !def.rotatable)) rot = Rot4.North;   // 烛台、雕像、花盆……一律正着摆，不跟着 面向 转
                     if (thing.def.CanHaveFaction) thing.SetFaction(Faction.OfPlayer);
                     GenSpawn.Spawn(thing, at, map, rot, WipeMode.Vanish);
                     bool shotScript = stage?.runner != null && Recorder.ShotIdOf(stage.runner.script) != null;

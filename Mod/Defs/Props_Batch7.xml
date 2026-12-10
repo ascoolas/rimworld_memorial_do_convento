@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    第七批：E02 新道具、粒子、头部件（规格 /mnt/project-files/art/贴图规格_第七批_E02.md；贴图 Tools/art/gen_batch7.py）。
+    钥匙、苍蝇、驴眼罩没做（A 批已拍完，规格里是可选）。
+  -->
+
+  <!-- ===== 粒子 ===== -->
+  <!-- 血十字：<粒子 类型="血十字" 角色="巴尔塔萨"/> 画在胸口，0.2 秒浮现、停 2.4 秒、0.6 秒淡去 -->
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Cruz_Sangue</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Cruz_Sangue</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType></graphicData>
+    <fadeInTime>0.2</fadeInTime>
+    <solidTime>2.4</solidTime>
+    <fadeOutTime>0.6</fadeOutTime>
+  </FleckDef>
+  <!-- 海鸥：<粒子 类型="海鸥" 到="40,13" 间隔="0.5" 用时="…"/> 一直站着，约 3 秒张一下翅 -->
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Gaivota_a</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Gaivota_a</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType></graphicData>
+    <fadeInTime>0</fadeInTime>
+    <solidTime>0.55</solidTime>
+    <fadeOutTime>0.02</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Gaivota_b</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Gaivota_b</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType></graphicData>
+    <fadeInTime>0</fadeInTime>
+    <solidTime>0.5</solidTime>
+    <fadeOutTime>0.02</fadeOutTime>
+  </FleckDef>
+  <!-- 嗝：<粒子 类型="嗝" 角色="若昂五世"/> 从嘴边斜着往上飘，1.2 秒淡出 -->
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Arroto</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Arroto</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType></graphicData>
+    <fadeInTime>0.05</fadeInTime>
+    <solidTime>0.3</solidTime>
+    <fadeOutTime>0.9</fadeOutTime>
+  </FleckDef>
+
+  <!-- ===== 头部件 ===== -->
+  <!-- 勒嘴布：Overhead 层但只占嘴（Teeth），和纸尖帽（UpperHead/FullHead 之外）可以同时戴。<换装 角色="…" 穿="MD_Mordaca"/> -->
+  <ThingDef ParentName="MD_HeadclothBase">
+    <defName>MD_Mordaca</defName>
+    <label>勒嘴布</label>
+    <description>一条粗麻布带勒过嘴，嘴里塞着布团，脑后打结。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Mordaca/Mordaca_south</texPath></graphicData>
+    <apparel>
+      <bodyPartGroups Inherit="False"><li>Teeth</li></bodyPartGroups>
+      <wornGraphicPath>MemorialDirector/Apparel/Mordaca/Mordaca</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+  <!-- 四角帽（法官、主教座堂神父、大学教士），黑 -->
+  <ThingDef ParentName="MD_HeadclothBase">
+    <defName>MD_Barrete</defName>
+    <label>四角帽</label>
+    <description>黑色方形硬帽，顶上几道竖起的弧棱，正中一个小绒球。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Barrete/Barrete_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Barrete/Barrete</wornGraphicPath></apparel>
+  </ThingDef>
+
+  <!-- ===== 河边坐的石头 2×1（横着，不转向）：人可以站上去，<姿势 类型="坐"/> 坐在石头上 ===== -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Pedra_Assento</defName>
+    <label>河边的石头</label>
+    <description>一块长条河石，顶面被人坐平了。</description>
+    <graphicData><texPath>MemorialDirector/Props/Pedra_Assento</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(2,1)</drawSize><shadowData><volume>(1.7,0.25,0.6)</volume></shadowData></graphicData>
+    <size>(2,1)</size>
+    <rotatable>false</rotatable>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>Standable</passability>
+    <pathCost>10</pathCost>
+    <fillPercent>0.2</fillPercent>
+    <useHitPoints>false</useHitPoints>
+    <statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building>
+      <isSittable>true</isSittable>
+      <isEdifice>false</isEdifice>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+    </building>
+  </ThingDef>
+
+  <!-- ===== 纸气球：<放置 物品="MD_Balao" 到="…"/>，<道具 到="…" 高度="2.5" 用时="5"/> 慢慢升起（影子留在地上，越高越淡越大） ===== -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Balao</defName>
+    <label>纸气球（片场）</label>
+    <description>梨形的纸气球，底下吊着一只烧着火的小铁碗。</description>
+    <graphicData><texPath>MemorialDirector/Props/Balao</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1.5)</drawSize></graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <comps><li Class="CompProperties_Glower"><glowRadius>3</glowRadius><glowColor>(240,160,64,0)</glowColor></li></comps>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <layers>
+          <li><name>影子</name><texPath>MemorialDirector/Flecks/Balao_Sombra</texPath><altitude>Shadows</altitude><drawSize>(1,1)</drawSize><offset>(0,0,-0.45)</offset><liftShadow>true</liftShadow></li>
+          <li><name>球</name><texPath>MemorialDirector/Props/Balao</texPath><altitude>MoteOverhead</altitude><drawSize>(1,1.5)</drawSize><offset>(0,0,0.3)</offset><lift>1</lift></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- ===== 深褐污物（SH68 倒便桶） ===== -->
+  <ThingDef ParentName="BaseFilth">
+    <defName>MD_Filth_Dejeto</defName>
+    <label>污物</label>
+    <graphicData><texPath>MemorialDirector/Filth/Dejeto</texPath><graphicClass>Graphic_Random</graphicClass><drawSize>(0.85,0.85)</drawSize></graphicData>
+  </ThingDef>
+</Defs>

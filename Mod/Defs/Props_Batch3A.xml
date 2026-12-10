@@ -191,7 +191,7 @@
     </statBases>
     <thingCategories><li>Headgear</li></thingCategories>
     <apparel>
-      <bodyPartGroups><li>FullHead</li></bodyPartGroups>
+      <bodyPartGroups><li>UpperHead</li></bodyPartGroups>   <!-- 2026-12-10：UpperHead，好和勒嘴布（嘴）同时戴 -->
       <layers><li>Overhead</li></layers>
       <careIfWornByCorpse>false</careIfWornByCorpse>
       <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>

@@ -55,6 +55,10 @@ namespace MemorialDirector
         public bool rotateWithThing;
         /// <summary>自转（度/秒），例如圆球里的意志暗云。</summary>
         public float spin;
+        /// <summary>升空：&lt;道具 高度="…"/&gt; 时这层在画面上往上抬 高度×lift 格（纸气球 1）。</summary>
+        public float lift;
+        /// <summary>离地影子：越高越淡、越大（纸气球的影子）。</summary>
+        public bool liftShadow;
     }
 
     /// <summary>
@@ -239,6 +243,23 @@ namespace MemorialDirector
         }
 
         /// <summary>摆动：loop=false 时慢慢停下（铃绳、吊链），true 时一直摆（划桨）；degrees=0 停。</summary>
+        // 升空（不存档：镜头里现做）
+        float liftFrom, liftTo; int liftStart, liftTicks;
+        public void Lift(float to, float seconds)
+        {
+            liftFrom = Height; liftTo = Mathf.Max(0f, to);
+            liftStart = Find.TickManager.TicksGame; liftTicks = Mathf.RoundToInt(seconds * 60f);
+        }
+        public float Height
+        {
+            get
+            {
+                if (liftTicks <= 0) return liftTo;
+                float t = Mathf.Clamp01((Find.TickManager.TicksGame - liftStart) / (float)liftTicks);
+                return Mathf.Lerp(liftFrom, liftTo, t * t * (3f - 2f * t));
+            }
+        }
+
         public void Swing(float degrees, bool loop) { swingAmp = degrees; swingLoop = loop; swingStart = Find.TickManager.TicksGame; }
 
         void Update()
@@ -304,6 +325,12 @@ namespace MemorialDirector
                 if (l.name != null && layerOffset.TryGetValue(l.name, out var lo)) off += lo;
                 var pos = center + whole * (off * scale);
                 var size = l.drawSize * scale;
+                if (l.lift != 0f || l.liftShadow)
+                {
+                    float h = Height;
+                    if (l.lift != 0f) pos.z += (h + (h > 0.05f ? 0.05f * Mathf.Sin(now * 1.7f) : 0f)) * l.lift;   // 飘着：轻轻上下浮
+                    if (l.liftShadow) { a *= 1f / (1f + h * 0.45f); size *= 1f + h * 0.12f; }
+                }
                 Quaternion q = l.rotateWithThing ? whole : Quaternion.AngleAxis(tilt + rock, Vector3.up);
                 float ang = (l.name != null && layerAngle.TryGetValue(l.name, out var lang) ? lang : 0f) + (l.swings ? swing : 0f);
                 if (ang != 0f)

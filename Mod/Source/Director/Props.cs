@@ -202,6 +202,7 @@ namespace MemorialDirector
     public static class PropFlecks
     {
         public static bool Handles(FleckDef def) => def != null && def.defName.StartsWith("MD_");
+        static int gull;
 
         public static void Throw(FleckDef def, Vector3 at, Map map, float size)
         {
@@ -235,6 +236,19 @@ namespace MemorialDirector
                 case "MD_Percevejo":
                     d.scale = 0.12f * size; d.velocityAngle = Rand.Range(0f, 360f); d.velocitySpeed = 0.12f;
                     d.rotation = d.velocityAngle;
+                    break;
+                case "MD_Cruz_Sangue":
+                    d.scale = 1f * size; d.velocitySpeed = 0f;
+                    break;
+                case "MD_Arroto":
+                    d.scale = 0.55f * size; d.velocityAngle = 20f; d.velocitySpeed = 0.25f;
+                    break;
+                case "MD_Gaivota_a":
+                case "MD_Gaivota_b":
+                    // 桅顶的海鸥：收翅站着，每 6 次（约 3 秒）张一下翅。剧本用 间隔="0.5"
+                    gull = (gull + 1) % 6;
+                    if (gull == 5 && DefDatabase<FleckDef>.GetNamedSilentFail("MD_Gaivota_b") is FleckDef gb) d = FleckMaker.GetDataStatic(at, map, gb, 0.45f * size);
+                    d.scale = 0.45f * size; d.velocitySpeed = 0f;
                     break;
                 case "MD_Rosario":
                     d.rotationRate = 90f;
@@ -273,6 +287,8 @@ namespace MemorialDirector
                 Vector3 at = def.defName == "MD_Lagrima"
                     ? p.DrawPos + new Vector3(Rand.Sign * 0.12f, 0, 0.25f)
                     : def.defName == "MD_Vontade" ? p.DrawPos + new Vector3(0, 0, 0.05f)
+                    : def.defName == "MD_Cruz_Sangue" ? p.DrawPos + new Vector3(0, 0, 0.12f)
+                    : def.defName == "MD_Arroto" ? p.DrawPos + new Vector3(0.12f, 0, 0.45f)
                     : p.DrawPos + new Vector3(Rand.Range(-0.25f, 0.25f), 0, 0.7f + i * 0.05f);
                 Throw(def, at, p.Map, size);
             }
