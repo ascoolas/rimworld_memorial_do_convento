@@ -78,40 +78,86 @@ namespace MemorialDirector
             { "笑", "Chitchat" },
         };
 
-        // 这些气泡改用自制粒子（第二批贴图）：祈祷 = 合掌上浮，哭 = 掉泪，唱 = 音符；怒 = 原版气泡再加一团怒火
-        static readonly Dictionary<string, (string fleck, int count)> fleckBubbles = new Dictionary<string, (string, int)>
+        // 自制内容的气泡：和原版一样用思考气泡 Mote_ThoughtGood（白底圆泡、跟着人头顶），只把里面的图换成我们的（Textures/MemorialDirector/Bubbles，Tools/art/gen_bubbles.py 生成）
+        static readonly Dictionary<string, string> iconBubbles = new Dictionary<string, string>
         {
-            { "祈祷", ("合掌", 1) }, { "哭", ("泪", 3) }, { "唱", ("音符", 3) }, { "唱歌", ("音符", 3) }, { "音乐", ("音符", 3) },
+            { "祈祷", "MemorialDirector/Bubbles/Prece" }, { "合掌", "MemorialDirector/Bubbles/Prece" },
+            { "哭", "MemorialDirector/Bubbles/Lagrima" }, { "泪", "MemorialDirector/Bubbles/Lagrima" },
+            { "唱", "MemorialDirector/Bubbles/Nota" }, { "唱歌", "MemorialDirector/Bubbles/Nota" }, { "音乐", "MemorialDirector/Bubbles/Nota" },
+            { "?", "MemorialDirector/Bubbles/Pergunta" }, { "？", "MemorialDirector/Bubbles/Pergunta" },
+            { "!", "MemorialDirector/Bubbles/Exclama" }, { "！", "MemorialDirector/Bubbles/Exclama" }, { "!!", "MemorialDirector/Bubbles/Exclama" },
+            { "?!", "MemorialDirector/Bubbles/Interrobang" }, { "？！", "MemorialDirector/Bubbles/Interrobang" },
+            { "…", "MemorialDirector/Bubbles/Reticencias" }, { "...", "MemorialDirector/Bubbles/Reticencias" }, { "无语", "MemorialDirector/Bubbles/Reticencias" },
+            { "心", "Things/Mote/Heart" }, { "爱心", "Things/Mote/Heart" },
+            { "心形蜡烛", "MemorialDirector/Bubbles/Vela_Coracao" }, { "想念", "MemorialDirector/Bubbles/Vela_Coracao" },
+            { "十字", "MemorialDirector/Bubbles/Cruz" }, { "虔诚", "MemorialDirector/Bubbles/Cruz" },
+            { "怒火", "MemorialDirector/Bubbles/Ira" }, { "生气", "MemorialDirector/Bubbles/Ira" },
         };
 
-        static readonly HashSet<string> textBubbles = new HashSet<string> { "!", "?", "！", "？", "…", "...", "!!", "?!" };
-
-        public static string BubbleNames => string.Join("、", bubbleDefs.Keys.Concat(fleckBubbles.Keys)) + "、! ? …（文字）";
+        public static string BubbleNames => string.Join("、", bubbleDefs.Keys.Concat(iconBubbles.Keys).Distinct());
 
         public static bool BubbleKnown(string type)
         {
             type = type?.Trim() ?? "";
-            return bubbleDefs.ContainsKey(type) || fleckBubbles.ContainsKey(type) || textBubbles.Contains(type) || DefDatabase<InteractionDef>.GetNamedSilentFail(type) != null;
+            return bubbleDefs.ContainsKey(type) || iconBubbles.ContainsKey(type) || DefDatabase<InteractionDef>.GetNamedSilentFail(type) != null;
         }
 
-        public static void Bubble(Pawn p, string type, Pawn recipient)
+        /// <summary>原版头顶气泡。说话类 = 原版对话气泡 Mote_Speech（带互动图标）；其余 = 原版思考气泡里放我们的图。
+        /// seconds &gt; 0：这段时间里气泡一直挂在头上（消失了马上补一个），方便看清谁在说话。</summary>
+        public static void Bubble(Pawn p, string type, Pawn recipient, float seconds = 0f)
         {
             if (p == null || !p.Spawned) return;
             type = type.Trim();
-            if (textBubbles.Contains(type))
+            var run = new BubbleRun { p = p, to = recipient, end = Find.TickManager.TicksGame + Mathf.RoundToInt(Mathf.Max(0f, seconds) * 60f) };
+            if (iconBubbles.TryGetValue(type, out var path))
             {
-                MoteMaker.ThrowText(p.DrawPos + new Vector3(0f, 0f, 0.6f), p.Map, type.Replace('！', '!').Replace('？', '?'), 2.5f);
-                return;
+                run.iconPath = path;
+                run.icon = ContentFinder<Texture2D>.Get(path, false);
+                run.def = ThingDefOf.Mote_ThoughtGood;
             }
-            if (fleckBubbles.TryGetValue(type, out var fb))
+            else
             {
-                for (int i = 0; i < fb.count; i++) PropFlecks.ForPawn(p, ActionCommands.FindFleck(fb.fleck), 1, 1f);
-                return;
+                var defName = bubbleDefs.TryGetValue(type, out var dn) ? dn : type;
+                var idef = DefDatabase<InteractionDef>.GetNamedSilentFail(defName) ?? InteractionDefOf.Chitchat;
+                run.def = idef.interactionMote ?? ThingDefOf.Mote_Speech;
+                run.icon = idef.GetSymbol(p.Faction, p.Ideo);
+                run.color = idef.GetSymbolColor(p.Faction);
             }
-            if (type == "怒" || type == "骂") PropFlecks.ForPawn(p, ActionCommands.FindFleck("怒火"), 1, 1f);
-            var defName = bubbleDefs.TryGetValue(type, out var dn) ? dn : type;
-            var idef = DefDatabase<InteractionDef>.GetNamedSilentFail(defName) ?? InteractionDefOf.Chitchat;
-            MoteMaker.MakeInteractionBubble(p, recipient, idef.interactionMote ?? ThingDefOf.Mote_Speech, idef.GetSymbol(p.Faction, p.Ideo), idef.GetSymbolColor(p.Faction));
+            if (run.icon == null || run.def == null) return;
+            // 同一个人头上只留一个气泡
+            for (int i = bubbleRuns.Count - 1; i >= 0; i--)
+                if (bubbleRuns[i].p == p) { var old = bubbleRuns[i].mote; if (old != null && !old.Destroyed) old.Destroy(); bubbleRuns.RemoveAt(i); }
+            SpawnBubble(run);
+            if (seconds > 0f) bubbleRuns.Add(run);
+        }
+
+        class BubbleRun { public Pawn p, to; public ThingDef def; public Texture2D icon; public string iconPath; public Color? color; public int end; public MoteBubble mote; }
+        static readonly List<BubbleRun> bubbleRuns = new List<BubbleRun>();
+
+        static void SpawnBubble(BubbleRun r)
+        {
+            if (r.p == null || !r.p.Spawned) return;
+            if (r.iconPath != null) { r.mote = MoteMaker.MakeThoughtBubble(r.p, r.iconPath, r.end > Find.TickManager.TicksGame); return; }
+            var m = (MoteBubble)ThingMaker.MakeThing(r.def);
+            m.SetupMoteBubble(r.icon, r.to, r.color);
+            m.Attach(r.p);
+            GenSpawn.Spawn(m, r.p.Position, r.p.Map);
+            r.mote = m;
+        }
+
+        public static void ClearBubbles() => bubbleRuns.Clear();
+
+        public static void TickBubbles()
+        {
+            if (bubbleRuns.Count == 0) return;
+            int now = Find.TickManager.TicksGame;
+            for (int i = bubbleRuns.Count - 1; i >= 0; i--)
+            {
+                var r = bubbleRuns[i];
+                if (now >= r.end || r.p == null || !r.p.Spawned || r.p.Dead) { bubbleRuns.RemoveAt(i); continue; }
+                if (r.mote == null || r.mote.Destroyed) SpawnBubble(r);
+                else r.mote.Maintain();
+            }
         }
 
         // ---------------- 小动作 ----------------

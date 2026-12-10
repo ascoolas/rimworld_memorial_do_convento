@@ -67,6 +67,7 @@ namespace MemorialDirector
                 case CommandKind.Bubble:
                     RequireWho(c, map, err);
                     if (!Performance.BubbleKnown(c.Get("类型"))) err($"类型 可以写：{Performance.BubbleNames}。");
+                    if (c.Has("用时") && !float.TryParse(c.Get("用时"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out _)) err("用时 写秒数：气泡在头上挂多久（例如这句台词的长度）。");
                     break;
 
                 case CommandKind.Anim:
@@ -210,7 +211,9 @@ namespace MemorialDirector
                     var p = Commands.FindPawn(c.Get("角色"), map, out _);
                     if (p == null) return;
                     var to = c.Has("对象") ? Commands.FindPawn(c.Get("对象"), map, out _) : null;
-                    Performance.Bubble(p, c.Get("类型"), to);
+                    float secs = 0f;
+                    if (c.Has("用时")) float.TryParse(c.Get("用时"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out secs);
+                    Performance.Bubble(p, c.Get("类型"), to, secs);
                     break;
                 }
 
