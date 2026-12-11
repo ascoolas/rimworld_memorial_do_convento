@@ -4,6 +4,7 @@ using System.Linq;
 using RimWorld;
 using Verse;
 using Verse.AI;
+using UnityEngine;
 
 namespace MemorialDirector
 {
@@ -26,7 +27,7 @@ namespace MemorialDirector
         {
             RestoreHidden();
             castNames = new HashSet<string>(); castGroups = new HashSet<string>();
-            cache.Clear(); home.Clear(); frozen.Clear(); allStill = false; stillRect = null;
+            cache.Clear(); home.Clear(); frozen.Clear(); leaving.Clear(); allStill = false; stillRect = null;
             foreach (var c in script.cues)
             {
                 if (c.kind == CommandKind.Crowd && c.Has("组")) castGroups.Add(c.Get("组"));
@@ -78,12 +79,33 @@ namespace MemorialDirector
             }
             var map = p.Map;
             var rnd = new System.Random(p.thingIDNumber * 7919 + Find.TickManager.TicksGame);
+            // 2026-12-11 Arend：路人只能是路人。在画面里（或贴着画面边）就往离镜头远的方向走出去，越远越好；
+            // 不在画面里就只在画面外溜达，不再走进来 → 每个闲人最多短暂入镜一次，不会来回闯镜头、长时间和主角同框。
+            var view = View(map, 2);
+            if (view.Contains(p.Position))
+            {
+                var away = AwayCell(p, map, rnd);
+                if (away.IsValid)
+                {
+                    var go = JobMaker.MakeJob(JobDefOf.GotoWander, away);
+                    go.locomotionUrgency = LocomotionUrgency.Walk;
+                    leaving.Add(p);
+                    return go;
+                }
+                leaving.Add(p);   // 实在找不到出路（四面墙的屋里）：原地站着，别每半秒重试
+                var stay = JobMaker.MakeJob(JobDefOf.Wait);
+                stay.expiryInterval = 600;
+                return stay;
+            }
+            leaving.Remove(p);
+            var keepOut = View(map, 4);
             if (rnd.NextDouble() < 0.55)
             {
                 for (int i = 0; i < 12; i++)
                 {
                     var c = h + new IntVec3(rnd.Next(-5, 6), 0, rnd.Next(-5, 6));
                     if (c == p.Position || !c.InBounds(map) || !c.Standable(map) || c.GetFirstPawn(map) != null) continue;
+                    if (keepOut.Contains(c)) continue;
                     if (!p.CanReach(c, PathEndMode.OnCell, Danger.None)) continue;
                     var go = JobMaker.MakeJob(JobDefOf.GotoWander, c);
                     go.locomotionUrgency = LocomotionUrgency.Walk;
@@ -93,6 +115,53 @@ namespace MemorialDirector
             var wait = JobMaker.MakeJob(JobDefOf.Wait_Wander);
             wait.expiryInterval = rnd.Next(150, 480);
             return wait;
+        }
+
+        static readonly HashSet<Pawn> leaving = new HashSet<Pawn>();
+
+        /// <summary>镜头看得到的格子（往外扩 pad 格）。</summary>
+        static CellRect View(Map map, int pad)
+        {
+            var r = Find.CameraDriver.CurrentViewRect;
+            return r.ExpandedBy(pad).ClipInsideMap(map);
+        }
+
+        /// <summary>从镜头中心朝这个人的方向一直往外，找画面外够远、走得到的格子。</summary>
+        static IntVec3 AwayCell(Pawn p, Map map, System.Random rnd)
+        {
+            var view = Find.CameraDriver.CurrentViewRect;
+            var ctr = view.CenterVector3;
+            var d = p.DrawPos - ctr; d.y = 0f;
+            if (d.sqrMagnitude < 0.01f) d = new Vector3((float)rnd.NextDouble() - 0.5f, 0, (float)rnd.NextDouble() - 0.5f);
+            d.Normalize();
+            float reach = Mathf.Max(view.Width, view.Height) * 0.5f + 12f;
+            for (int k = 0; k < 24; k++)
+            {
+                // 先试正对外的方向，再左右偏开
+                float ang = (k / 2) * 12f * (k % 2 == 0 ? 1f : -1f);
+                var dir = Quaternion.AngleAxis(ang, Vector3.up) * d;
+                for (float dist = reach + 10f; dist >= reach - 4f; dist -= 4f)
+                {
+                    var c = (ctr + dir * dist).ToIntVec3();
+                    if (!c.InBounds(map) || !c.Standable(map) || view.ExpandedBy(3).Contains(c)) continue;
+                    if (!p.CanReach(c, PathEndMode.OnCell, Danger.None)) continue;
+                    return c;
+                }
+            }
+            return IntVec3.Invalid;
+        }
+
+        /// <summary>每半秒查一次：画面里站着发呆/在画面里溜达的闲人，马上改成往画面外走。</summary>
+        public static void Tick(Map map)
+        {
+            if (castNames == null || map == null || Find.TickManager.TicksGame % 30 != 0) return;
+            var view = View(map, 1);
+            foreach (var p in map.mapPawns.AllPawnsSpawned)
+            {
+                if (!p.RaceProps.Humanlike || p.Dead || p.Downed || leaving.Contains(p) || !view.Contains(p.Position)) continue;
+                if (!IsExtra(p) || Still(p) || p.InMentalState || p.Faction == null || !p.Faction.IsPlayer) continue;
+                Start(p);
+            }
         }
 
         static readonly HashSet<Pawn> frozen = new HashSet<Pawn>();

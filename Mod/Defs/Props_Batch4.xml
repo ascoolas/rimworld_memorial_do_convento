@@ -102,7 +102,7 @@
     <tickerType>Never</tickerType>
     <useHitPoints>false</useHitPoints>
     <graphicData><graphicClass>Graphic_Single</graphicClass></graphicData>
-    <statBases><Mass>0.5</Mass><MarketValue>3</MarketValue><EquipDelay>1</EquipDelay></statBases>
+    <statBases><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability><Mass>0.5</Mass><MarketValue>3</MarketValue><EquipDelay>1</EquipDelay></statBases>
     <thingCategories><li>Apparel</li></thingCategories>
     <apparel>
       <bodyPartGroups><li>Torso</li><li>Shoulders</li></bodyPartGroups>
@@ -113,6 +113,7 @@
     </apparel>
     <tradeability>None</tradeability>
     <generateCommonality>0</generateCommonality>
+    <smeltable>false</smeltable>   <!-- 片场道具：不坏、不烧、不回炉（免得开游戏报配置错） -->
   </ThingDef>
   <ThingDef ParentName="MD_SambenitoBase">
     <defName>MD_Sambenito_Aspa</defName>
@@ -127,6 +128,8 @@
     <description>和悔罪服配套的纸糊高尖帽。</description>
     <graphicData><texPath>MemorialDirector/Apparel/Carocha/Carocha_Aspa_south</texPath></graphicData>
     <apparel><wornGraphicPath>MemorialDirector/Apparel/Carocha/Carocha_Aspa</wornGraphicPath></apparel>
+    <statBases><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability></statBases>
+    <smeltable>false</smeltable>   <!-- 片场道具：不坏、不烧、不回炉（免得开游戏报配置错） -->
   </ThingDef>
   <ThingDef ParentName="MD_SambenitoBase">
     <defName>MD_Sambenito_FogoRevolto</defName>
@@ -161,6 +164,8 @@
     <label>大蜡烛</label>
     <description>火刑游行里犯人手里拿的长蜡烛。</description>
     <graphicData><texPath>MemorialDirector/Weapons/Cirio</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,1.2)</drawSize></graphicData>
+    <statBases><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability></statBases>
+    <smeltable>false</smeltable>   <!-- 片场道具：不坏、不烧、不回炉（免得开游戏报配置错） -->
   </ThingDef>
   <ThingDef ParentName="MD_EstandarteBase">
     <defName>MD_Cirio_Verde</defName>

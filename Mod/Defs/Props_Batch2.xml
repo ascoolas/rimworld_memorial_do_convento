@@ -40,6 +40,7 @@
   <!-- ===== 铜币：1 枚 = a，2–19 = b，满 20 = c（一小堆）。更多就再放一堆 ===== -->
   <ThingDef ParentName="MD_ItemBase">
     <defName>MD_Moeda</defName>
+    <drawGUIOverlay>true</drawGUIOverlay>
     <label>铜币</label>
     <description>几个 réis 的小铜钱。</description>
     <graphicData><texPath>MemorialDirector/Props/Moeda</texPath><graphicClass>Graphic_StackCount</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
@@ -49,6 +50,7 @@
   <!-- ===== 西瓜：1 个 = a，2–5 = b，满 6 = c（一堆）；切块拿在手里吃 ===== -->
   <ThingDef ParentName="MD_ItemBase">
     <defName>MD_Melancia</defName>
+    <drawGUIOverlay>true</drawGUIOverlay>
     <label>西瓜</label>
     <description>罗西奥广场上卖的西瓜。</description>
     <graphicData><texPath>MemorialDirector/Props/Melancia</texPath><graphicClass>Graphic_StackCount</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
@@ -115,7 +117,7 @@
     <tickerType>Never</tickerType>
     <useHitPoints>false</useHitPoints>
     <graphicData><graphicClass>Graphic_Single</graphicClass><drawSize>(0.7,0.7)</drawSize></graphicData>
-    <statBases>
+    <statBases><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability>
       <Mass>1</Mass>
       <MarketValue>5</MarketValue>
       <EquipDelay>1</EquipDelay>
@@ -131,6 +133,7 @@
     </apparel>
     <tradeability>None</tradeability>
     <generateCommonality>0</generateCommonality>
+    <smeltable>false</smeltable>   <!-- 片场道具：不坏、不烧、不回炉（免得开游戏报配置错） -->
   </ThingDef>
   <ThingDef ParentName="MD_AlforgeBase">
     <defName>MD_Alforge_Cheio</defName>

@@ -164,7 +164,8 @@ namespace MemorialDirector
         static void Place(Pawn p, Seat s)
         {
             if (!p.Spawned || !Valid(s)) return;
-            var cell = SeatPos(s).ToIntVec3();
+            // 骑着：格子就是坐骑的格子（不按画面位置算，免得人和坐骑一会儿同格一会儿不同格，触发原版“同格错开”来回抖）
+            var cell = s.mount != null ? s.mount.Position : SeatPos(s).ToIntVec3();
             if (cell.InBounds(p.Map) && p.Position != cell) p.Position = cell;   // 格子跟上（镜头跟随、光照用）
             if (s.orbit)
             {
@@ -187,6 +188,15 @@ namespace MemorialDirector
             if (Stage.IsActor(p)) return;                     // 演员的朝向交给待命工作（之后还能 <面向>）
             var face = s.face.IsValid ? s.face : s.prop.Facing;
             if (p.Rotation != face) p.Rotation = face;
+        }
+
+        /// <summary>补丁：PawnCollisionTweenerUtility.PawnCollisionPosOffsetFor。骑手和坐骑不做原版的同格错开（骑驴走路时会剧烈抖动）。</summary>
+        public static bool CollisionOffset_Prefix(Pawn pawn, ref Vector3 __result)
+        {
+            if (seats.Count == 0 || pawn == null) return true;
+            if (seats.TryGetValue(pawn, out var s0) && s0.mount != null) { __result = Vector3.zero; return false; }
+            foreach (var s in seats.Values) if (s.mount == pawn) { __result = Vector3.zero; return false; }
+            return true;
         }
 
         public static void Tick()

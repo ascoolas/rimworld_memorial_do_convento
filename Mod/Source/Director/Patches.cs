@@ -42,6 +42,12 @@ namespace MemorialDirector
             catch (Exception e) { Log.Error("[导演] 安装补丁 Pawn_DrawTracker.DrawPos 失败：" + e); }
             try
             {
+                h.Patch(AccessTools.Method(typeof(PawnCollisionTweenerUtility), "PawnCollisionPosOffsetFor"),
+                    prefix: new HarmonyMethod(typeof(Ride), nameof(Ride.CollisionOffset_Prefix)));
+            }
+            catch (Exception e) { Log.Warning("[导演] 安装补丁 PawnCollisionPosOffsetFor 失败：" + e.Message); }
+            try
+            {
                 var cost = AccessTools.Method(typeof(Pawn_PathFollower), "CostToMoveIntoCell", new[] { typeof(Pawn), typeof(IntVec3) });
                 if (cost == null) Log.Warning("[导演] 找不到 Pawn_PathFollower.CostToMoveIntoCell，“到达/速度”不起作用。");
                 else h.Patch(cost, postfix: new HarmonyMethod(typeof(Performance), nameof(Performance.Cost_Postfix)));

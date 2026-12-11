@@ -87,6 +87,8 @@
     <description>蓝色三角帽，金边。</description>
     <graphicData><texPath>MemorialDirector/Apparel/ChapeuReal/ChapeuReal_south</texPath></graphicData>
     <apparel><wornGraphicPath>MemorialDirector/Apparel/ChapeuReal/ChapeuReal</wornGraphicPath></apparel>
+    <statBases><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability></statBases>
+    <smeltable>false</smeltable>   <!-- 片场道具：不坏、不烧、不回炉（免得开游戏报配置错） -->
   </ThingDef>
   <!-- 士兵三角帽（S05 赫雷斯两军、骑兵）：Tricornio 浅灰底由颜色着色（黑毡帽写 颜色="#1F1F21"）；Tricornio_Borda 黑帽白边（葡军），颜色写白 -->
   <ThingDef ParentName="MD_HeadclothBase">
@@ -111,6 +113,8 @@
     <description>金项链和粗金手镯。</description>
     <graphicData><texPath>MemorialDirector/Apparel/Ouro/Ouro_south</texPath></graphicData>
     <apparel><wornGraphicPath>MemorialDirector/Apparel/Ouro/Ouro</wornGraphicPath></apparel>
+    <statBases><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability></statBases>
+    <smeltable>false</smeltable>   <!-- 片场道具：不坏、不烧、不回炉（免得开游戏报配置错） -->
   </ThingDef>
 
   <!-- 火把（举着；火光另用 <粒子 类型="火光"/>）、火枪（只看样子） -->
@@ -120,6 +124,8 @@
     <description>木柄，顶端缠布。</description>
     <equippedAngleOffset>0</equippedAngleOffset>
     <graphicData><texPath>MemorialDirector/Weapons/Tocha</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+    <statBases><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability></statBases>
+    <smeltable>false</smeltable>   <!-- 片场道具：不坏、不烧、不回炉（免得开游戏报配置错） -->
   </ThingDef>
   <ThingDef ParentName="MD_EstandarteBase">
     <defName>MD_Mosquete</defName>

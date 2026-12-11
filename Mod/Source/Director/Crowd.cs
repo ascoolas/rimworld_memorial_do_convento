@@ -180,6 +180,7 @@ namespace MemorialDirector
             int offset = 0;
             if (append) offset = Members(map, group).Count;
             else Dismiss(map, group);
+            if (stage?.runner != null && Recorder.ShotIdOf(stage.runner.script) != null) shotGroups.Add(group);
             var cells = PickCells(map, rect, count, seed, spacing, keepEmpty);
             for (int i = 0; i < cells.Count; i++)
             {
@@ -195,6 +196,7 @@ namespace MemorialDirector
         {
             var stage = Stage.Instance;
             if (append) { } else Dismiss(map, group);
+            if (stage?.runner != null && Recorder.ShotIdOf(stage.runner.script) != null) shotGroups.Add(group);
             var kind = DefDatabase<PawnKindDef>.AllDefs.FirstOrDefault(k => k.race == race);
             if (kind == null) { Log.Warning("[导演] 找不到动物 " + race?.defName); return; }
             var cells = PickCells(map, rect, count, seed, spacing);
@@ -220,6 +222,31 @@ namespace MemorialDirector
             if (name == "马" || name == "战马") name = "Horse";
             var d = DefDatabase<ThingDef>.GetNamedSilentFail(name);
             return d != null && d.race != null && d.race.Animal ? d : null;
+        }
+
+        // 镜头剧本生成的群演组：下一条镜头开拍时，新剧本没用到的就清走（贼、路人不跟到下一镜）
+        public static readonly HashSet<string> shotGroups = new HashSet<string>();
+
+        public static void CleanupShotGroups(Map map, Script next)
+        {
+            var keep = new HashSet<string>();
+            if (Recorder.ShotIdOf(next) == null) return; // 布景、测试剧本不清
+            foreach (var cue in next.cues)
+                foreach (var kv in cue.attrs)
+                {
+                    var v = kv.Value ?? "";
+                    if (kv.Key == "组") keep.Add(v.Trim());
+                    int i = 0;
+                    while ((i = v.IndexOf("组:", i)) >= 0)
+                    {
+                        int j = i + 2; int k = j;
+                        while (k < v.Length && v[k] != ',' && v[k] != ';' && v[k] != ' ' && v[k] != '"') k++;
+                        keep.Add(v.Substring(j, k - j).Trim());
+                        i = k;
+                    }
+                }
+            foreach (var g in shotGroups.ToList())
+                if (!keep.Contains(g)) { Dismiss(map, g); shotGroups.Remove(g); }
         }
 
         public static void Dismiss(Map map, string group)

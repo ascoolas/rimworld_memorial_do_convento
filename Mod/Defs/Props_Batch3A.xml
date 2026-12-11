@@ -152,7 +152,7 @@
     <tradeability>None</tradeability>
     <useHitPoints>false</useHitPoints>
     <equippedAngleOffset>-53</equippedAngleOffset>
-    <statBases>
+    <statBases><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability>
       <Mass>3</Mass>
       <MarketValue>20</MarketValue>
     </statBases>
@@ -164,6 +164,7 @@
         <cooldownTime>2</cooldownTime>
       </li>
     </tools>
+    <smeltable>false</smeltable>   <!-- 片场道具：不坏、不烧、不回炉（免得开游戏报配置错） -->
   </ThingDef>
   <ThingDef ParentName="MD_EstandarteBase">
     <defName>MD_Estandarte_Virgem</defName>
@@ -184,7 +185,7 @@
     <tickerType>Never</tickerType>
     <useHitPoints>false</useHitPoints>
     <graphicData><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
-    <statBases>
+    <statBases><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability>
       <Mass>0.2</Mass>
       <MarketValue>5</MarketValue>
       <EquipDelay>1</EquipDelay>
@@ -199,6 +200,7 @@
     </apparel>
     <tradeability>None</tradeability>
     <generateCommonality>0</generateCommonality>
+    <smeltable>false</smeltable>   <!-- 片场道具：不坏、不烧、不回炉（免得开游戏报配置错） -->
   </ThingDef>
   <ThingDef ParentName="MD_CapiroteBase">
     <defName>MD_Capirote</defName>

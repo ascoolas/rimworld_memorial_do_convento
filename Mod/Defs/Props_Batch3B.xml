@@ -242,8 +242,9 @@
     <techLevel>Medieval</techLevel>
     <tradeability>None</tradeability>
     <useHitPoints>false</useHitPoints>
-    <statBases><Mass>0.5</Mass><MarketValue>5</MarketValue></statBases>
+    <statBases><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability><Mass>0.5</Mass><MarketValue>5</MarketValue></statBases>
     <tools><li><label>鞭梢</label><capacities><li>Blunt</li></capacities><power>2</power><cooldownTime>1.5</cooldownTime></li></tools>
+    <smeltable>false</smeltable>   <!-- 片场道具：不坏、不烧、不回炉（免得开游戏报配置错） -->
   </ThingDef>
   <ThingDef ParentName="MD_ChicoteBase">
     <defName>MD_Chicote</defName>
@@ -294,7 +295,7 @@
     <tickerType>Never</tickerType>
     <useHitPoints>false</useHitPoints>
     <graphicData><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
-    <statBases><Mass>0.2</Mass><MarketValue>3</MarketValue><EquipDelay>1</EquipDelay></statBases>
+    <statBases><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability><Mass>0.2</Mass><MarketValue>3</MarketValue><EquipDelay>1</EquipDelay></statBases>
     <thingCategories><li>Headgear</li></thingCategories>
     <apparel>
       <bodyPartGroups><li>UpperHead</li></bodyPartGroups>
@@ -305,6 +306,7 @@
     </apparel>
     <tradeability>None</tradeability>
     <generateCommonality>0</generateCommonality>
+    <smeltable>false</smeltable>   <!-- 片场道具：不坏、不烧、不回炉（免得开游戏报配置错） -->
   </ThingDef>
   <ThingDef Name="MD_MantoBase" ParentName="MD_HeadclothBase" Abstract="True">
     <apparel><bodyPartGroups Inherit="False"><li>FullHead</li></bodyPartGroups></apparel>

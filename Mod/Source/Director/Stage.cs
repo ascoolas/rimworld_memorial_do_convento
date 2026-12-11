@@ -238,6 +238,7 @@ namespace MemorialDirector
             if (errors.Count > 0) return false;
 
             StopScript(false);
+            Crowd.CleanupShotGroups(map, script);
             actors.Clear();
             Lighting.Clear();
             Effects.Clear();
@@ -312,7 +313,7 @@ namespace MemorialDirector
             Drag.Tick();
             Ride.Tick();
             Stake.Tick();
-            E02.Tick(Find.CurrentMap); Performance.TickBubbles();
+            E02.Tick(Find.CurrentMap); Performance.TickBubbles(); Extras.Tick(Find.CurrentMap);
             TorchLights.Tick(Find.CurrentMap);
             Held.Tick();
             TickTethers();

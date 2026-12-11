@@ -49,6 +49,8 @@
       <bodyPartGroups Inherit="False"><li>Teeth</li></bodyPartGroups>
       <wornGraphicPath>MemorialDirector/Apparel/Mordaca/Mordaca</wornGraphicPath>
     </apparel>
+    <statBases><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability></statBases>
+    <smeltable>false</smeltable>   <!-- 片场道具：不坏、不烧、不回炉（免得开游戏报配置错） -->
   </ThingDef>
   <!-- 四角帽（法官、主教座堂神父、大学教士），黑 -->
   <ThingDef ParentName="MD_HeadclothBase">
