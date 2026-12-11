@@ -192,9 +192,31 @@ namespace MemorialDirector
                 if (brightness == target) perTick = 0f;
                 if (brightness == target || this.IsHashIntervalTick(6)) ApplyGlow();
             }
+            // 火堆上不放东西：有人把麻袋等物品放进火里（或火放在了物品上），挪到旁边最近的空地
+            if (Spawned && this.IsHashIntervalTick(10)) ClearItemsOnFire();
             // 平时偶尔飘几颗火星
             if (Spawned && this.IsHashIntervalTick(45) && brightness > 0.2f)
                 FleckMaker.ThrowMicroSparks(DrawPos + new Vector3(Rand.Range(-0.8f, 0.8f), 0, Rand.Range(-0.3f, 0.8f)), Map);
+        }
+
+        void ClearItemsOnFire()
+        {
+            var rect = this.OccupiedRect();
+            foreach (var cell in rect)
+                foreach (var t in cell.GetThingList(Map).ToList())
+                {
+                    if (t.def.category != ThingCategory.Item || t.ParentHolder is Pawn_CarryTracker) continue;
+                    var dest = IntVec3.Invalid;
+                    for (int i = 1; i < GenRadial.NumCellsInRadius(6f); i++)
+                    {
+                        var c = Position + GenRadial.RadialPattern[i];
+                        if (rect.Contains(c) || !c.InBounds(Map) || !c.Standable(Map)) continue;
+                        if (c.GetThingList(Map).Any(x => x.def.category == ThingCategory.Item)) continue;
+                        dest = c; break;
+                    }
+                    if (!dest.IsValid) continue;
+                    t.Position = dest;
+                }
         }
 
         void ApplyGlow()
