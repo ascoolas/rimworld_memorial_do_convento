@@ -148,10 +148,12 @@ namespace MemorialDirector
         static void SpawnBubble(BubbleRun r)
         {
             if (r.p == null || !r.p.Spawned) return;
-            if (r.iconPath != null) { r.mote = MoteMaker.MakeThoughtBubble(r.p, r.iconPath, r.end > Find.TickManager.TicksGame); return; }
+            // 思考气泡和对话气泡都自己生成（原版 MakeThoughtBubble 在挂住模式下不出图）；写了 用时 就把停留时间拉长到整段，不再反复重弹
             var m = (MoteBubble)ThingMaker.MakeThing(r.def);
-            m.SetupMoteBubble(r.icon, r.to, r.color);
+            m.SetupMoteBubble(r.icon, r.iconPath != null ? null : r.to, r.color);
             m.Attach(r.p);
+            int left = r.end - Find.TickManager.TicksGame;
+            if (left > 0) m.solidTimeOverride = left / 60f;
             GenSpawn.Spawn(m, r.p.Position, r.p.Map);
             r.mote = m;
         }

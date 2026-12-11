@@ -287,7 +287,7 @@ namespace MemorialDirector
                 Vector3 at = def.defName == "MD_Lagrima"
                     ? p.DrawPos + new Vector3(Rand.Sign * 0.12f, 0, 0.25f)
                     : def.defName == "MD_Vontade" ? p.DrawPos + new Vector3(0, 0, 0.05f)
-                    : def.defName == "MD_Cruz_Sangue" ? p.DrawPos + new Vector3(0, 0, -0.3f)
+                    : def.defName == "MD_Cruz_Sangue" ? p.DrawPos + new Vector3(0, 0, 0.17f)   // SH51 两人躺着、头朝画面下方：胸口在脸的上方约 0.2 格
                     : def.defName == "MD_Arroto" ? p.DrawPos + new Vector3(0.12f, 0, 0.45f)
                     : p.DrawPos + new Vector3(Rand.Range(-0.25f, 0.25f), 0, 0.7f + i * 0.05f);
                 Throw(def, at, p.Map, size);
