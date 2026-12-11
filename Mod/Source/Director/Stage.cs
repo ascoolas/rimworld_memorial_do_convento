@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
@@ -246,6 +247,9 @@ namespace MemorialDirector
             Held.Clear();
             TempProps.Clear(map);
             SetDressing.FixUpright(map);
+            // 上一镜/拍摄间隙里有人精神崩溃（红名、乱跑）：开拍前一律恢复正常
+            foreach (var mp in map.mapPawns.AllPawnsSpawned.ToList())
+                if (mp.InMentalState) { mp.MentalState.RecoverFromState(); mp.jobs?.StopAll(); }
             runner = new ScriptRunner(script, map, this);
             Extras.Begin(script);
             if (S.hideOverlays) Find.Selector.ClearSelection(); // 选择框和选中信息栏都不出现在画面里
