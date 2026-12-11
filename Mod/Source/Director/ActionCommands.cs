@@ -120,7 +120,11 @@ namespace MemorialDirector
             }
             switch (c.kind)
             {
-                case CommandKind.Hold: Who(); Item("物品", true); break;
+                case CommandKind.Hold:
+                    Who(); Item("物品", true);
+                    if (c.Has("物品") && ActorFactory.PickDef(c.Get("物品")) is ThingDef hd && hd.category != ThingCategory.Item)
+                        err($"{c.Get("物品")} 是建筑/布景，不能拿在手里（会让人报错卡住），请换成小物件。");
+                    break;
                 case CommandKind.Give: Who(); Who("对象"); break;
                 case CommandKind.Stow: Who(); break;
                 case CommandKind.Drop: Who(); Cell("到", false); break;
