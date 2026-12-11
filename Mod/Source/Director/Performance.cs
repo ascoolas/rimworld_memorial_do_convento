@@ -149,10 +149,17 @@ namespace MemorialDirector
         {
             if (r.p == null || !r.p.Spawned) return;
             // 思考气泡和对话气泡都自己生成（原版 MakeThoughtBubble 在挂住模式下不出图）；写了 用时 就把停留时间拉长到整段，不再反复重弹
-            var m = (MoteBubble)ThingMaker.MakeThing(r.def);
-            m.SetupMoteBubble(r.icon, r.iconPath != null ? null : r.to, r.color);
-            m.Attach(r.p);
             int left = r.end - Find.TickManager.TicksGame;
+            if (r.iconPath != null)
+            {
+                // 思考气泡：用原版 MakeThoughtBubble（白底，和原版一模一样）；挂住模式不出图，所以不挂住，改拉长停留时间
+                r.mote = MoteMaker.MakeThoughtBubble(r.p, r.iconPath, false);
+                if (r.mote != null && left > 0) r.mote.solidTimeOverride = left / 60f;
+                return;
+            }
+            var m = (MoteBubble)ThingMaker.MakeThing(r.def);
+            m.SetupMoteBubble(r.icon, r.to, r.color);
+            m.Attach(r.p);
             if (left > 0) m.solidTimeOverride = left / 60f;
             GenSpawn.Spawn(m, r.p.Position, r.p.Map);
             r.mote = m;
@@ -169,7 +176,6 @@ namespace MemorialDirector
                 var r = bubbleRuns[i];
                 if (now >= r.end || r.p == null || !r.p.Spawned || r.p.Dead) { bubbleRuns.RemoveAt(i); continue; }
                 if (r.mote == null || r.mote.Destroyed) SpawnBubble(r);
-                else r.mote.Maintain();
             }
         }
 

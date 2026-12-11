@@ -268,6 +268,8 @@ namespace MemorialDirector
                     var p = P(); if (p == null) return;
                     var item = MakeItem(c.Get("物品"), c.Get("材料"), Int(c, "数量", 1));
                     if (item == null) return;
+                    if (c.Has("颜色") && ColorUtility.TryParseHtmlString(c.Get("颜色").StartsWith("#") ? c.Get("颜色") : "#" + c.Get("颜色"), out var hc)
+                        && item is ThingWithComps twc && twc.TryGetComp<CompColorable>() != null) twc.SetColor(hc, false);   // 拿着的头纱、布也能染色
                     p.carryTracker.DestroyCarriedThing();
                     p.carryTracker.innerContainer.TryAdd(item);
                     Held.Set(p, item);

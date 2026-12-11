@@ -176,3 +176,19 @@ if REVIEW:
         x += im.width + 12
     sheet.save(os.path.join(REVIEW, '第七批_预览_v1.png'))
 print('done', len(made))
+
+# ---------- 补：御床床单上的血迹（SH08 放血）。4×4 格贴图 512px，血在床左沿中部（王后右臂那边） ----------
+def sangue_cama():
+    c = Canvas(512, 512); r = random.Random(808)
+    pts = []
+    for i in range(16):
+        a = i / 16 * 2 * math.pi; rr = r.uniform(16, 26)
+        pts.append((104 + math.cos(a) * rr * 1.3, 290 + math.sin(a) * rr))
+    c.poly(pts, '#8E1C1C')
+    c.ell((92, 280, 116, 300), '#6E1212')
+    for (x, y, s) in [(80, 262, 7), (132, 312, 5), (122, 262, 4), (76, 318, 6)]:
+        c.ell((x - s, y - s, x + s, y + s), '#8E1C1C')
+    img = c.finish(outline=0)
+    a = img.getchannel('A').point(lambda v: int(v * 0.92)); img.putalpha(a)
+    img.save(P('Props', 'RoyalBed', 'Sangue_A.png'))
+sangue_cama()

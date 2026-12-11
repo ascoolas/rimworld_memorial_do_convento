@@ -247,6 +247,8 @@ namespace MemorialDirector
             Held.Clear();
             TempProps.Clear(map);
             SetDressing.FixUpright(map);
+            // 上一镜留下的血迹槽（御床床单上的血）每镜开头清掉，要的镜头自己再设
+            foreach (var mp in map.listerThings.AllThings.OfType<Building_MDProp>().ToList()) mp.ClearSlot("血");
             // 上一镜/拍摄间隙里有人精神崩溃（红名、乱跑）：开拍前一律恢复正常
             foreach (var mp in map.mapPawns.AllPawnsSpawned.ToList())
                 if (mp.InMentalState) { mp.MentalState.RecoverFromState(); mp.jobs?.StopAll(); }

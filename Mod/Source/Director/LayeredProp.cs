@@ -144,6 +144,9 @@ namespace MemorialDirector
             }
         }
 
+        /// <summary>去掉一个槽（例如床单上的血），没设过就什么都不做。</summary>
+        public void ClearSlot(string slot) { if (slots != null) slots.Remove(slot); }
+
         public void SetLayer(string name, float? angle, Vector3? offset, float? layerA)
         {
             if (angle.HasValue) layerAngle[name] = angle.Value;

@@ -110,7 +110,7 @@ namespace MemorialDirector
             { CommandKind.Place, new[] { "物品", "到", "面向", "材料", "燃料", "数量", "尸体", "种子", "颜色", "拴住", "种", "睡觉", "临时" } },
             { CommandKind.FireLight, new[] { "目标", "亮度", "渐变", "火星" } },
             { CommandKind.Ambient, new[] { "亮度", "渐变" } },
-            { CommandKind.Hold, new[] { "角色", "物品", "材料", "数量", "范围" } },
+            { CommandKind.Hold, new[] { "角色", "物品", "材料", "数量", "范围", "颜色" } },
             { CommandKind.Give, new[] { "角色", "对象" } },
             { CommandKind.Stow, new[] { "角色", "范围" } },
             { CommandKind.Drop, new[] { "角色", "到", "范围" } },

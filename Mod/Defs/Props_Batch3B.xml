@@ -116,6 +116,7 @@
         <layers>
           <li><texPath>MemorialDirector/Props/RoyalBed/RoyalBed_Base</texPath><altitude>Building</altitude><drawSize>(4,4)</drawSize></li>
           <li><texPath>MemorialDirector/Props/RoyalBed/Colcha_{state}</texPath><altitude>PawnUnused</altitude><drawSize>(4,4)</drawSize></li>
+          <li><name>血</name><texPath>MemorialDirector/Props/RoyalBed/Sangue_{血}</texPath><altitude>PawnState</altitude><drawSize>(4,4)</drawSize></li>   <!-- 床单上的血：状态="血=A"，"血=" 去掉 -->
           <li><texPath>MemorialDirector/Props/RoyalBed/RoyalBed_Dossel</texPath><altitude>PawnState</altitude><drawSize>(4,4)</drawSize></li>
         </layers>
       </li>
