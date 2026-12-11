@@ -40,4 +40,17 @@ glyph('?!',(226,72,52,255),'Interrobang',size=84)
 im=Image.new('RGBA',(128,128),(0,0,0,0)); d=ImageDraw.Draw(im)
 for cx in (28,64,100): d.ellipse((cx-14,64-14,cx+14,64+14),fill=(96,88,84,255),outline=(34,30,30,255),width=6)
 im.save(OUT+'Reticencias.png')
+# 哭（2026-12-11 Arend：单个水滴太抽象 → 哭脸：闭眼、八字眉、撇嘴，两道眼泪流下来）
+S=4; im=Image.new('RGBA',(128*S,128*S),(0,0,0,0)); d=ImageDraw.Draw(im)
+def E(b,**k): d.ellipse([v*S for v in b],**k)
+def L(pts,w,c): d.line([(x*S,y*S) for x,y in pts],fill=c,width=w*S,joint='curve')
+INK=(34,30,30,255); SKIN=(244,206,150,255); TEAR=(105,165,225,255)
+E((14,10,114,110),fill=SKIN,outline=INK,width=6*S)
+d.arc([36*S,34*S,58*S,52*S],20,160,fill=INK,width=5*S); d.arc([70*S,34*S,92*S,52*S],20,160,fill=INK,width=5*S)   # 闭着的眼（往下弯）
+L([(32,34),(52,28)],5,INK); L([(76,28),(96,34)],5,INK)                                                      # 八字眉
+d.arc([46*S,78*S,82*S,104*S],200,340,fill=INK,width=5*S)                                                    # 撇嘴
+for x in (44,84):                                                                                            # 两道泪
+    d.polygon([((x-6)*S,52*S),((x+6)*S,52*S),((x+9)*S,92*S),(x*S,104*S),((x-9)*S,92*S)],fill=TEAR,outline=INK)
+    L([(x-9,92),(x-6,52)],3,INK); L([(x+9,92),(x+6,52)],3,INK)
+im.resize((128,128),Image.LANCZOS).save(OUT+'Choro.png')
 print(sorted(os.listdir(OUT)))

@@ -83,7 +83,7 @@ namespace MemorialDirector
         static readonly Dictionary<string, string> iconBubbles = new Dictionary<string, string>
         {
             { "祈祷", "MemorialDirector/Bubbles/Prece" }, { "合掌", "MemorialDirector/Bubbles/Prece" },
-            { "哭", "MemorialDirector/Bubbles/Lagrima" }, { "泪", "MemorialDirector/Bubbles/Lagrima" },
+            { "哭", "MemorialDirector/Bubbles/Choro" }, { "泪", "MemorialDirector/Bubbles/Choro" },
             { "唱", "MemorialDirector/Bubbles/Nota" }, { "唱歌", "MemorialDirector/Bubbles/Nota" }, { "音乐", "MemorialDirector/Bubbles/Nota" },
             { "?", "MemorialDirector/Bubbles/Pergunta" }, { "？", "MemorialDirector/Bubbles/Pergunta" },
             { "!", "MemorialDirector/Bubbles/Exclama" }, { "！", "MemorialDirector/Bubbles/Exclama" }, { "!!", "MemorialDirector/Bubbles/Exclama" },

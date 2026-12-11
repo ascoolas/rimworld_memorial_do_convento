@@ -333,6 +333,14 @@ namespace MemorialDirector
                 case CommandKind.Fleck:
                 {
                     var def = FindFleck(c.Get("类型")); if (def == null) return;
+                    // 挂在人身上、会变成气泡的持续粒子（泪、祈祷……）：不再每隔几秒重冒（会闪），改成一个气泡一直挂到 用时 结束
+                    if (c.Has("间隔") && c.Has("角色") && Performance.FleckAsBubble(c.Get("类型")) is string hold)
+                    {
+                        var hp = P(); if (hp == null) return;
+                        float secs = c.Has("用时") ? Commands.SecondsOf(c, "用时") : 600f;
+                        Performance.Bubble(hp, hold, null, secs);
+                        break;
+                    }
                     if (c.Has("间隔"))
                     {
                         // 持续粒子：现在冒一次，之后每隔 间隔 秒再冒，直到 用时 到（不写用时就到剧本结束）
