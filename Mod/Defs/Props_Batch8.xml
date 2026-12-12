@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    第八批 A 组（E03 M3 批）：规格 /mnt/project-files/art/贴图规格_第八批_E03.md；贴图 Tools/art/gen_batch8.py。
+    透视图层（A1）是美术定稿，在 Textures/MemorialDirector/Overlays/Olho/，不在这里定义。
+  -->
+
+  <!-- 床头面包小袋：放在床头墙根那一格（<放置 物品="MD_Saco_Pao" 到="97,185"/>），也能 <拿>、<给>、<放下> -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Saco_Pao</defName>
+    <label>面包小袋</label>
+    <description>本色麻布小袋，口用细绳收紧，袋底鼓出一个圆面包。布里蒙达每天早上闭着眼从里面摸面包。</description>
+    <graphicData><texPath>MemorialDirector/Props/Saco_Pao</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.7,0.7)</drawSize></graphicData>
+  </ThingDef>
+
+  <!-- 金币：1 枚 = a，2–19 = b，满 20 = c（一小堆）。SH46 挖出来 <拿 物品="MD_Moeda_Ouro"/> -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Moeda_Ouro</defName>
+    <drawGUIOverlay>true</drawGUIOverlay>
+    <label>金币</label>
+    <description>一枚金币，面上一个小十字。</description>
+    <graphicData><texPath>MemorialDirector/Props/Moeda_Ouro</texPath><graphicClass>Graphic_StackCount</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+    <stackLimit>20</stackLimit>
+  </ThingDef>
+
+  <!-- ===== 粒子 ===== -->
+  <!-- 脓滴：<粒子 类型="脓滴" 角色="年轻人" 间隔="0.8" 用时="…"/> 从下腹往下落 0.2 格 -->
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Gota_Pus</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Gota_Pus</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><drawSize>(0.22,0.22)</drawSize></graphicData>
+    <altitudeLayer>MetaOverlays</altitudeLayer>
+    <fadeInTime>0.05</fadeInTime><solidTime>0.55</solidTime><fadeOutTime>0.2</fadeOutTime>
+  </FleckDef>
+  <!-- 眼睛绿光：<粒子 类型="绿光" 角色="布里蒙达"/> 眼睛高度一小团，0.3 秒亮起即灭 -->
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Olho_Verde</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Olho_Verde</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>MoteGlow</shaderType><drawSize>(0.4,0.4)</drawSize></graphicData>
+    <fadeInTime>0.06</fadeInTime><solidTime>0.08</solidTime><fadeOutTime>0.18</fadeOutTime>
+  </FleckDef>
+  <!-- 黄影子：<粒子 类型="黄影子" 角色="布里蒙达"/> 一次撒 8 个小虫影，在她周围 2 格内往随机方向慢爬 2 秒 -->
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Sombra_Amarela</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Sombra_Amarela</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><drawSize>(0.35,0.35)</drawSize></graphicData>
+    <altitudeLayer>MetaOverlays</altitudeLayer>
+    <fadeInTime>0.25</fadeInTime><solidTime>1.9</solidTime><fadeOutTime>0.4</fadeOutTime>
+  </FleckDef>
+</Defs>

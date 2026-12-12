@@ -94,6 +94,8 @@ namespace MemorialDirector
             { "十字", "MemorialDirector/Bubbles/Cruz" }, { "虔诚", "MemorialDirector/Bubbles/Cruz" },
             { "怒火", "MemorialDirector/Bubbles/Ira" }, { "生气", "MemorialDirector/Bubbles/Ira" },
             { "嚎叫", "MemorialDirector/Bubbles/Urro" }, { "尖叫", "MemorialDirector/Bubbles/Urro" },
+            { "男孩", "MemorialDirector/Bubbles/Menino" }, { "女孩", "MemorialDirector/Bubbles/Menina" }, { "婴儿", "MemorialDirector/Bubbles/Bebe" },
+            { "太阳", "MemorialDirector/Bubbles/Sol" }, { "痛", "MemorialDirector/Bubbles/Dor" }, { "疼", "MemorialDirector/Bubbles/Dor" },
         };
 
         // <粒子 角色=…> 的这些类型 → 气泡类型（嘘声 = 原版辱骂对话气泡）
@@ -209,6 +211,7 @@ namespace MemorialDirector
             { "环顾", "lookaround" },
             { "吃", "eat" },
             { "抬臂", "liftarms" }, { "两臂微抬", "liftarms" },
+            { "捶胸", "beatchest" }, { "打耳光", "beatchest" }, { "摸索", "grope" }, { "摸", "grope" }, { "捂脸", "coverface" }, { "捂眼", "coverface" }, { "挡眼", "coverface" }, { "挖", "dig" },
             { "停止", "stop" },
         };
 
@@ -245,6 +248,10 @@ namespace MemorialDirector
                 case "lookaround": dur = 240; break;
                 case "eat": dur = 180; break;
                 case "liftarms": dur = 60; break;
+                case "beatchest": dur = 180; break;
+                case "grope": dur = 150; break;
+                case "coverface": dur = 180; break;
+                case "dig": dur = 120; break;
                 default: dur = 0; break; // 抬头、低头：一直保持
             }
             if (seconds > 0f) dur = Mathf.RoundToInt(seconds * 60f);
@@ -298,6 +305,10 @@ namespace MemorialDirector
                     case "shrug": o.z += 0.04f * bell; break;
                     case "liftarms": o.z += 0.08f * Mathf.Clamp01(Mathf.Min(u * 4f, (1f - u) * 4f)); break;
                     case "eat": o.z -= 0.03f * Mathf.Abs(Mathf.Sin(6f * Mathf.PI * u)); break;
+                    case "beatchest": o.z -= 0.035f * Mathf.Abs(Mathf.Sin(9f * Mathf.PI * u)); o.x += 0.012f * Mathf.Sin(9f * Mathf.PI * u); break;   // 一下一下捶胸（约 1.5 下/秒）
+                    case "grope": o += a.dir * (0.12f * bell); o.x += 0.14f * Mathf.Sin(3f * Mathf.PI * u); o.z -= 0.03f * bell; break;            // 闭眼左右摸三下
+                    case "coverface": { float h = Mathf.Clamp01(Mathf.Min(u * 6f, (1f - u) * 6f)); o.z -= 0.06f * h; o.x += 0.01f * Mathf.Sin(t * 1.3f) * h; break; }   // 低头缩着、微微发抖
+                    case "dig": o += a.dir * (0.12f * Mathf.Abs(Mathf.Sin(5f * Mathf.PI * u))); o.z -= 0.08f * Mathf.Clamp01(Mathf.Min(u * 5f, (1f - u) * 5f)); break;   // 蹲下一下一下往地里戳
                 }
             }
             return o;

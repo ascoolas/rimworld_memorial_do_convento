@@ -244,7 +244,7 @@ namespace MemorialDirector
             Effects.Clear();
             Drag.Clear();
             Ride.Clear();
-            E02.Clear(); Stake.Clear(); Performance.ClearBubbles(); Xray.Clear();
+            E02.Clear(); Stake.Clear(); Performance.ClearBubbles(); Xray.Clear(); Tail.Clear();
             Held.Clear();
             TempProps.Clear(map);
             SetDressing.FixUpright(map);
@@ -313,7 +313,7 @@ namespace MemorialDirector
             Drag.Tick();
             Ride.Tick();
             Stake.Tick();
-            E02.Tick(Find.CurrentMap); Performance.TickBubbles(); Extras.Tick(Find.CurrentMap);
+            E02.Tick(Find.CurrentMap); Performance.TickBubbles(); Extras.Tick(Find.CurrentMap); Tail.Tick(this);
             TorchLights.Tick(Find.CurrentMap);
             Held.Tick();
             TickTethers();

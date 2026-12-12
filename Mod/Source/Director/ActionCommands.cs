@@ -36,6 +36,7 @@ namespace MemorialDirector
             { "海豚", "MD_Golfinho" }, { "水光", "MD_Brilho_Agua" }, { "波光", "MD_Brilho_Agua" }, { "缆绳", "MD_Cabo" },
             { "十字", "MD_Cruz_Bencao" }, { "祝福", "MD_Cruz_Bencao" }, { "滴水", "MD_Gota" }, { "水滴", "MD_Gota" }, { "铃铛", "MD_Sino" },
             { "血十字", "MD_Cruz_Sangue" }, { "海鸥", "MD_Gaivota_a" }, { "嗝", "MD_Arroto" }, { "打嗝", "MD_Arroto" },
+            { "绿光", "MD_Olho_Verde" }, { "眼睛绿光", "MD_Olho_Verde" }, { "脓滴", "MD_Gota_Pus" }, { "滴脓", "MD_Gota_Pus" }, { "黄影子", "MD_Sombra_Amarela" }, { "虫影", "MD_Sombra_Amarela" },
             { "意志", "MD_Vontade" }, { "密云", "MD_Vontade" }, { "意志拖尾", "MD_Vontade_Rasto" },
         };
 
@@ -223,6 +224,13 @@ namespace MemorialDirector
                 case CommandKind.Xray:
                     E03Commands.Check(c, map, err);
                     break;
+                case CommandKind.Tail:
+                    if (!Commands.IsYesPublic(c.Get("停") ?? "否"))
+                    {
+                        if (!c.Has("目标")) err("尾随 要写 目标（走在谁身后）。");
+                        else { Commands.FindPawn(c.Get("目标"), map, out var te); if (te != null) err(te); }
+                    }
+                    break;
                 case CommandKind.Idle:
                     if (!new[] { "走动", "定格", "离场" }.Contains(c.Get("状态") ?? "")) err("状态 写 走动、定格 或 离场。");
                     if (c.Has("区域") && !SetDressing.TryParseRect(c.Get("区域"), out _)) err("区域 写 \"x1,z1,x2,z2\"。");
@@ -372,6 +380,40 @@ namespace MemorialDirector
                     {
                         if (c.Has("角色")) { for (int i = 0; i < n; i++) PropFlecks.ForPawn(P(), FindFleck(c.Get("类型")), 1, size); }
                         else for (int i = 0; i < n; i++) PropFlecks.Throw(FindFleck(c.Get("类型")), pos + (n == 1 ? Vector3.zero : new Vector3(Rand.Range(-0.5f, 0.5f), 0, Rand.Range(-0.5f, 0.5f))), map, size);
+                        break;
+                    }
+                    // 第八批：眼里一闪绿光（眼睛高度）、脓滴（下腹往下落）、黄影子（一次撒一把小虫影，各自往随机方向慢爬）
+                    if (def.defName == "MD_Olho_Verde" || def.defName == "MD_Gota_Pus" || def.defName == "MD_Sombra_Amarela")
+                    {
+                        Pawn who = c.Has("角色") ? P() : null;
+                        Vector3 basePos = who != null ? who.DrawPos : pos;
+                        if (def.defName == "MD_Olho_Verde")
+                        {
+                            var fd = FleckMaker.GetDataStatic(basePos + new Vector3(0f, 0f, who != null ? 0.30f : 0f), map, def, size);
+                            map.flecks.CreateFleck(fd);
+                        }
+                        else if (def.defName == "MD_Gota_Pus")
+                        {
+                            for (int i = 0; i < n; i++)
+                            {
+                                var fd = FleckMaker.GetDataStatic(basePos + new Vector3(Rand.Range(-0.08f, 0.08f), 0f, who != null ? -0.18f : 0f), map, def, size);
+                                fd.velocityAngle = 180f; fd.velocitySpeed = 0.25f;
+                                map.flecks.CreateFleck(fd);
+                            }
+                        }
+                        else
+                        {
+                            int k = c.Has("数量") ? n : 8;
+                            const float rad = 2.2f;
+                            for (int i = 0; i < k; i++)
+                            {
+                                var at = basePos + new Vector3(Rand.Range(-rad, rad), 0f, Rand.Range(-rad * 0.7f, rad * 0.7f));
+                                var fd = FleckMaker.GetDataStatic(at, map, def, size * Rand.Range(0.85f, 1.15f));
+                                fd.velocityAngle = Rand.Range(0f, 360f); fd.velocitySpeed = Rand.Range(0.18f, 0.32f);
+                                fd.rotation = fd.velocityAngle; fd.rotationRate = Rand.Range(-25f, 25f);
+                                map.flecks.CreateFleck(fd);
+                            }
+                        }
                         break;
                     }
                     for (int i = 0; i < n; i++)
@@ -661,6 +703,15 @@ namespace MemorialDirector
                 case CommandKind.Xray:
                     E03Commands.Execute(c, map, stage);
                     break;
+                case CommandKind.Tail:
+                {
+                    var p = Commands.FindPawn(c.Get("角色"), map, out _); if (p == null) return;
+                    if (Commands.IsYesPublic(c.Get("停") ?? "否")) { Tail.Stop(p); break; }
+                    var lead = Commands.FindPawn(c.Get("目标"), map, out _); if (lead == null) return;
+                    int d = int.TryParse(c.Get("距离") ?? "2", out var dd) ? dd : 2;
+                    Tail.Start(p, lead, d);
+                    break;
+                }
                 case CommandKind.Idle:
                 {
                     CellRect? r = null;
