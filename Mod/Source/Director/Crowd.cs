@@ -247,6 +247,19 @@ namespace MemorialDirector
                 }
             foreach (var g in shotGroups.ToList())
                 if (!keep.Contains(g)) { Dismiss(map, g); shotGroups.Remove(g); }
+            // 上一镜留下的点名演员（坐车走了的亲王、游行里的西蒙……）：新镜头剧本里提都没提的，开拍前请下场
+            var stage = Stage.Instance;
+            if (stage == null) return;
+            var text = string.Join("\n", next.cues.SelectMany(cue => cue.attrs.Values));
+            foreach (var p in map.mapPawns.AllPawnsSpawned.ToList())
+            {
+                if (p.Dead || !p.RaceProps.Humanlike || stage.GroupOf(p) != null) continue;
+                var card = stage.CardOf(p);
+                if (card == null) continue;
+                var names = new List<string> { card, card.Split('-')[0], p.LabelShort, p.Name?.ToStringShort };
+                if (names.Any(n => !string.IsNullOrWhiteSpace(n) && text.Contains(n.Trim()))) continue;
+                ActorFactory.Remove(p);
+            }
         }
 
         public static void Dismiss(Map map, string group)

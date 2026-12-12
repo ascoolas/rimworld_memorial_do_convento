@@ -190,11 +190,11 @@ namespace MemorialDirector
             if (p.Rotation != face) p.Rotation = face;
         }
 
-        /// <summary>补丁：PawnCollisionTweenerUtility.PawnCollisionPosOffsetFor。骑手和坐骑不做原版的同格错开（骑驴走路时会剧烈抖动）。</summary>
+        /// <summary>补丁：PawnCollisionTweenerUtility.PawnCollisionPosOffsetFor。骑手、坐骑、坐在道具上的人和马不做原版的同格错开（移动时会剧烈抖动）。</summary>
         public static bool CollisionOffset_Prefix(Pawn pawn, ref Vector3 __result)
         {
             if (seats.Count == 0 || pawn == null) return true;
-            if (seats.TryGetValue(pawn, out var s0) && s0.mount != null) { __result = Vector3.zero; return false; }
+            if (seats.ContainsKey(pawn)) { __result = Vector3.zero; return false; }   // 坐车、上道具、骑马的人和挂在车前的马
             foreach (var s in seats.Values) if (s.mount == pawn) { __result = Vector3.zero; return false; }
             return true;
         }

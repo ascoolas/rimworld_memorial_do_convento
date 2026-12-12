@@ -105,7 +105,7 @@ namespace MemorialDirector
                 {
                     var c = h + new IntVec3(rnd.Next(-5, 6), 0, rnd.Next(-5, 6));
                     if (c == p.Position || !c.InBounds(map) || !c.Standable(map) || c.GetFirstPawn(map) != null) continue;
-                    if (keepOut.Contains(c)) continue;
+                    if (keepOut.Contains(c) || Procession.InCorridor(c)) continue;
                     if (!p.CanReach(c, PathEndMode.OnCell, Danger.None)) continue;
                     var go = JobMaker.MakeJob(JobDefOf.GotoWander, c);
                     go.locomotionUrgency = LocomotionUrgency.Walk;

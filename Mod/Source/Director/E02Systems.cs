@@ -272,7 +272,49 @@ namespace MemorialDirector
         static readonly Dictionary<Pawn, Run> byPawn = new Dictionary<Pawn, Run>();
         static readonly Dictionary<Pawn, Member> memberOf = new Dictionary<Pawn, Member>();
 
-        public static void Clear() { runs.Clear(); byPawn.Clear(); memberOf.Clear(); lastFaceCue.Clear(); }
+        public static void Clear() { runs.Clear(); byPawn.Clear(); memberOf.Clear(); lastFaceCue.Clear(); corridor.Clear(); }
+
+        // 游行路线两侧的通道：开走前把站在里面的围观者挪开，闲人溜达也不进来
+        static readonly HashSet<IntVec3> corridor = new HashSet<IntVec3>();
+        public static bool InCorridor(IntVec3 c) => corridor.Count > 0 && corridor.Contains(c);
+
+        static void ClearCorridor(Map map, Run r, int cols)
+        {
+            float half = cols / 2f + 1.0f;
+            var cells = new HashSet<IntVec3>();
+            for (int i = 1; i < r.pts.Count; i++)
+            {
+                var a = r.pts[i - 1]; var b = r.pts[i];
+                var lo = new IntVec3(Mathf.FloorToInt(Mathf.Min(a.x, b.x) - half - 1), 0, Mathf.FloorToInt(Mathf.Min(a.z, b.z) - half - 1));
+                var hi = new IntVec3(Mathf.CeilToInt(Mathf.Max(a.x, b.x) + half + 1), 0, Mathf.CeilToInt(Mathf.Max(a.z, b.z) + half + 1));
+                foreach (var c in CellRect.FromLimits(lo, hi))
+                {
+                    if (!c.InBounds(map)) continue;
+                    var v = c.ToVector3Shifted(); var ab = b - a; ab.y = 0f;
+                    float t = ab.sqrMagnitude < 0.001f ? 0f : Mathf.Clamp01(Vector3.Dot(v - a, ab) / ab.sqrMagnitude);
+                    var d = v - (a + ab * t); d.y = 0f;
+                    if (d.magnitude <= half) cells.Add(c);
+                }
+            }
+            foreach (var c in cells) corridor.Add(c);
+            var members = new HashSet<Pawn>(r.members.Select(m => m.p));
+            foreach (var p in map.mapPawns.AllPawnsSpawned.ToList())
+            {
+                if (members.Contains(p) || !cells.Contains(p.Position) || byPawn.ContainsKey(p) || Ride.IsRiding(p)) continue;
+                IntVec3 dest = IntVec3.Invalid;
+                for (int i = 1; i < GenRadial.NumCellsInRadius(12f); i++)
+                {
+                    var c = p.Position + GenRadial.RadialPattern[i];
+                    if (!c.InBounds(map) || cells.Contains(c) || !c.Standable(map) || c.GetFirstPawn(map) != null) continue;
+                    dest = c; break;
+                }
+                if (!dest.IsValid) continue;
+                p.pather?.StopDead();
+                p.Position = dest;
+                p.Notify_Teleported(false, true);
+                p.Drawer?.tweener?.ResetTweenedPosToRoot();
+            }
+        }
 
         public static bool InProcession(Pawn p) => byPawn.ContainsKey(p);
 
@@ -329,6 +371,7 @@ namespace MemorialDirector
                 }
             }
             runs.Add(r);
+            ClearCorridor(map, r, cols);
             Place(r);
         }
 
