@@ -10,7 +10,7 @@
   12.5  地下：(104,97) 埋的金币在地面画发光圈（SH45）。
   14.5  物品版：(98,97) 一块铁片上叠红色裂缝（SH72）。
   17.0  全关（0.3 秒淡出）。
-  现在的人体图层、病灶图层是总导演画的占位图，美术定稿后同名替换（Textures/MemorialDirector/Xray/，规格见 Tools/art/gen_xray.py 开头）。
+  图层按美术第五批第 1 节 + 第八批 A1 规格画（Textures/MemorialDirector/Overlays/Olho/，Tools/art/gen_xray.py），对位是估的：请特别看骨骼/器官是否落在身体里、头骨是否对着头。
 -->
 <剧本 名称="测试 透视">
   <时刻 秒="0" 小时="15"/>

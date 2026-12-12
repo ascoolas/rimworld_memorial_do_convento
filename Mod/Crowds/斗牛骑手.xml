@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：骑马持矛的斗牛骑手（cavaleiro，SH99）。贵族骑手：深色风衣、白边三角帽；马衣 MD_Xairel 由剧本加在马上 美术指导 2026-12-12（E03）。 -->
+<群演模板 名="斗牛骑手" 男性比例="100" 年龄="20-40">
+  <男装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#1E1C1A"/><服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="#E8E2D2"/><服装 物品="Apparel_Duster" 材料="Cloth"/><服装 物品="MD_Tricornio_Borda" 材料="Cloth" 颜色="#FFFFFF"/></套>
+  </男装>
+  <配色>#2C3A5E #3E2A4A #4A3A22</配色>
+  <发色>#1A1612 #2B1E16 #3B2A1E #4A3626</发色>
+  <肤色>#C89A74 #B9875F #D2A882 #E0B896</肤色>
+</群演模板>

@@ -1,148 +1,169 @@
-"""布里蒙达之眼（透视）占位贴图。美术定稿前先用；定稿按同名替换。
-画布 192×256 = 1.5×2 格（128 px/格），中心对着 pawn DrawPos + (0, 0.2)。z 向上为正：像素 y = (1.2 - z) * 128，x = 96 + x*128。
-风格：旧解剖版画——半透明羊皮纸底、米白骨骼线描（深褐描边）、淡赭红内脏。"""
-import os, math
+"""布里蒙达之眼（透视）贴图。名字、配色照美术第五批第 1 节 + 第八批 A1；对位按原版 Naked_* 身体估的，等试拍再校。
+输出 Textures/MemorialDirector/Overlays/Olho/：
+  Veu_{体型}_{方向}.png        羊皮纸淡化层（导演加的：代替“身体和衣服 alpha 35%”，把人压淡）
+  Orgaos_{体型}_{方向}.png     器官层（心、两肺、肝、胃、盘曲的肠，器官之间留缝）
+  Esqueleto_{体型}_{方向}.png  骨骼层（肋骨、点线脊柱、锁骨、骨盆、头骨）
+  状态件 {名}.png / {名}_east.png（Feto、Pus、Verme(+_b)、Intestino_Vermes、Tumor、Estomago_Vazio、Estomago_Cheio、Nervos）
+  Fissura_Chapa.png（物品版，1×1 格）、Olho_Contorno.png（地下物描边，白色，导演着淡金 #F0D278）
+体型 Male/Female/Thin/Fat/Hulk/Child；方向 south/north/east（west 由导演翻转）。
+画布 192×256 = 1.5×2 格（128 px/格），中心对 pawn DrawPos + (0, 0.2)。像素 y = (1.2 - z) * 128，x = 96 + x*128。"""
+import os, math, random
 from PIL import Image, ImageDraw, ImageFilter
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Textures", "MemorialDirector", "Xray")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Textures", "MemorialDirector", "Overlays", "Olho")
 os.makedirs(OUT, exist_ok=True)
-S = 4  # 超采样
+S = 4
 W, H = 192 * S, 256 * S
-SEPIA = (96, 66, 40, 230); BONE = (246, 239, 222, 245); PARCH = (232, 222, 198, 150)
-LUNG = (214, 150, 138, 170); HEART = (165, 38, 40, 215); LIVER = (118, 30, 32, 200); GUT = (140, 92, 52, 195); STOM = (188, 118, 96, 190)
+OUTL = (0x6E, 0x62, 0x58, 255); BONE = (0xE6, 0xDC, 0xC8, 255); PARCH = (236, 226, 204, 170)
+LUNG = (0xD8, 0x9A, 0x9A, 255); HEART = (0xB8, 0x3A, 0x32, 255); LIVER = (0x7A, 0x2E, 0x28, 255)
+STOM = (0xC8, 0x90, 0x6A, 255); GUT = (0xD8, 0xA8, 0x90, 255); GUT_D = (0xA8, 0x78, 0x62, 255)
 
 def P(x, z): return (96 * S + x * 128 * S, (1.2 - z) * 128 * S)
 def box(x, z, rx, rz): a = P(x - rx, z + rz); b = P(x + rx, z - rz); return [a[0], a[1], b[0], b[1]]
 def lw(px): return max(1, int(px * S))
+def new(): im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); return im, ImageDraw.Draw(im)
+def done(im, size=(192, 256)): return im.resize(size, Image.LANCZOS)
 
-BODY = {  # 躯干半宽, 臀半宽, 头半径, 躯干上下
-    "Male": (0.30, 0.27, 0.24), "Female": (0.26, 0.30, 0.23), "Thin": (0.23, 0.22, 0.23),
-    "Fat": (0.40, 0.40, 0.25), "Hulk": (0.40, 0.30, 0.24), "Child": (0.29, 0.27, 0.27), "Baby": (0.30, 0.29, 0.30),
-}
+# 躯干半宽、臀半宽、头半径
+BODY = {"Male": (0.30, 0.27, 0.24), "Female": (0.26, 0.30, 0.23), "Thin": (0.23, 0.22, 0.23),
+        "Fat": (0.40, 0.40, 0.25), "Hulk": (0.40, 0.30, 0.24), "Child": (0.29, 0.27, 0.27)}
+TOP, BOT, HEADZ = 0.18, -0.52, 0.42
 
-def body(kind, view):
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+def dims(kind, view):
     sh, hip, hr = BODY[kind]
     if view == "east": sh, hip = sh * 0.72, hip * 0.72
-    hx = 0.05 if view == "east" else 0.0
-    top, bot = 0.18, -0.52
-    # 剪影：躯干（上宽下臀）+ 头
-    poly = [P(-sh, top), P(sh, top), P(hip, bot + 0.08), P(hip * 0.8, bot), P(-hip * 0.8, bot), P(-hip, bot + 0.08)]
-    d.polygon(poly, fill=PARCH, outline=SEPIA)
-    d.ellipse(box(hx, 0.42, hr, hr * 1.02), fill=PARCH, outline=SEPIA, width=lw(1.5))
-    # 内脏（背面只淡淡一层）
-    oa = 1.0 if view != "north" else 0.45
-    def col(c): return c[:3] + (int(c[3] * oa),)
+    return sh, hip, hr, (0.05 if view == "east" else 0.0)
+
+def veu(kind, view):
+    im, d = new(); sh, hip, hr, hx = dims(kind, view)
+    d.polygon([P(-sh, TOP), P(sh, TOP), P(hip, BOT + 0.08), P(hip * 0.8, BOT), P(-hip * 0.8, BOT), P(-hip, BOT + 0.08)], fill=PARCH)
+    d.ellipse(box(hx, HEADZ, hr, hr * 1.02), fill=PARCH)
+    return done(im.filter(ImageFilter.GaussianBlur(1.5 * S)))
+
+def orgaos(kind, view):
+    im, d = new(); sh, hip, hr, hx = dims(kind, view)
+    a = 1.0 if view != "north" else 0.5
+    def c(col): return col[:3] + (int(255 * a),)
+    o = dict(outline=c(OUTL), width=lw(1))
     if view == "east":
-        d.ellipse(box(0.02, -0.02, sh * 0.55, 0.15), fill=col(LUNG))
-        d.ellipse(box(0.07, -0.05, 0.07, 0.07), fill=col(HEART))
-        d.ellipse(box(0.03, -0.22, sh * 0.5, 0.07), fill=col(LIVER))
-        for i in range(4): d.arc(box(0.0, -0.36 + i * 0.03, sh * 0.55, 0.06), 0, 360, fill=col(GUT), width=lw(4))
+        d.ellipse(box(0.02, -0.02, sh * 0.55, 0.15), fill=c(LUNG), **o)
+        d.ellipse(box(0.08, -0.06, 0.06, 0.065), fill=c(HEART), **o)
+        d.ellipse(box(0.03, -0.215, sh * 0.5, 0.06), fill=c(LIVER), **o)
+        for i in range(3): d.ellipse(box(0.01, -0.33 - i * 0.05, sh * 0.55, 0.035), fill=c(GUT), **o)
     else:
-        d.ellipse(box(-sh * 0.45, -0.02, sh * 0.38, 0.16), fill=col(LUNG)); d.ellipse(box(sh * 0.45, -0.02, sh * 0.38, 0.16), fill=col(LUNG))
-        d.ellipse(box(sh * 0.1, -0.06, 0.07, 0.08), fill=col(HEART))
-        d.ellipse(box(-sh * 0.35, -0.22, sh * 0.42, 0.07), fill=col(LIVER))
-        d.ellipse(box(sh * 0.3, -0.22, sh * 0.3, 0.06), fill=col(STOM))
+        d.ellipse(box(-sh * 0.46, -0.01, sh * 0.36, 0.16), fill=c(LUNG), **o)
+        d.ellipse(box(sh * 0.46, -0.01, sh * 0.36, 0.16), fill=c(LUNG), **o)
+        d.ellipse(box(sh * 0.1, -0.07, 0.065, 0.075), fill=c(HEART), **o)
+        d.ellipse(box(-sh * 0.36, -0.215, sh * 0.42, 0.065), fill=c(LIVER), **o)
+        d.ellipse(box(sh * 0.34, -0.215, sh * 0.3, 0.055), fill=c(STOM), **o)
         for i in range(3):
-            for j in range(3): d.ellipse(box((j - 1) * hip * 0.42, -0.33 - i * 0.055, hip * 0.2, 0.035), outline=col(GUT), width=lw(4))
-    # 骨骼
-    def bone_line(pts, w=3.0):
-        d.line(pts, fill=SEPIA, width=lw(w + 2), joint="curve"); d.line(pts, fill=BONE, width=lw(w), joint="curve")
+            for j in range(3):
+                d.ellipse(box((j - 1) * hip * 0.42, -0.325 - i * 0.055, hip * 0.2, 0.032), fill=c(GUT), outline=c(GUT_D), width=lw(1.5))
+    return done(im)
+
+def esqueleto(kind, view):
+    im, d = new(); sh, hip, hr, hx = dims(kind, view)
+    def bone(pts, w=2.4):
+        d.line(pts, fill=OUTL, width=lw(w + 2), joint="curve"); d.line(pts, fill=BONE, width=lw(w), joint="curve")
     # 头骨
-    d.ellipse(box(hx, 0.43, hr * 0.78, hr * 0.82), outline=BONE, width=lw(3))
-    d.ellipse(box(hx, 0.43, hr * 0.78 + 0.012, hr * 0.82 + 0.012), outline=SEPIA, width=lw(1))
+    d.ellipse(box(hx, HEADZ + 0.01, hr * 0.80, hr * 0.84), outline=OUTL, width=lw(5))
+    d.ellipse(box(hx, HEADZ + 0.01, hr * 0.80, hr * 0.84), outline=BONE, width=lw(2.6))
     if view == "south":
-        for ex in (-0.07, 0.07): d.ellipse(box(ex, 0.42, 0.045, 0.04), fill=(80, 55, 35, 200))
-        d.line([P(-0.07, 0.30), P(0.07, 0.30)], fill=BONE, width=lw(3))
+        for ex in (-0.065, 0.065): d.ellipse(box(ex, HEADZ, 0.042, 0.038), fill=(0x6E, 0x62, 0x58, 220))
+        bone([P(-0.07, HEADZ - 0.12), P(0.07, HEADZ - 0.12)], 2.0)
     elif view == "east":
-        d.ellipse(box(hx + 0.10, 0.42, 0.04, 0.04), fill=(80, 55, 35, 200))
-    # 脊柱
+        d.ellipse(box(hx + 0.10, HEADZ, 0.038, 0.036), fill=(0x6E, 0x62, 0x58, 220))
+    # 点线脊柱
     sx = -0.06 if view == "east" else 0.0
-    for i in range(10):
-        z = top - 0.02 - i * 0.06
-        d.rectangle(box(sx, z, 0.025, 0.018), fill=BONE, outline=SEPIA)
-    # 锁骨/肩
+    for i in range(11):
+        z = TOP - 0.01 - i * 0.058
+        d.ellipse(box(sx, z, 0.022, 0.017), fill=BONE, outline=OUTL, width=lw(1))
     if view != "east":
-        bone_line([P(-sh * 0.95, top - 0.03), P(-0.02, top - 0.06)]); bone_line([P(sh * 0.95, top - 0.03), P(0.02, top - 0.06)])
-    # 肋骨
+        bone([P(-sh * 0.95, TOP - 0.03), P(-0.02, TOP - 0.06)]); bone([P(sh * 0.95, TOP - 0.03), P(0.02, TOP - 0.06)])
     for i in range(6):
-        z = top - 0.10 - i * 0.052; w = sh * (0.85 - i * 0.04)
+        z = TOP - 0.10 - i * 0.052; w = sh * (0.86 - i * 0.04)
         if view == "east":
-            bone_line([P(sx, z), P(sx + w * 0.9, z - 0.04), P(sx + w * 1.1, z - 0.08)], 2.2)
+            bone([P(sx, z), P(sx + w * 0.9, z - 0.04), P(sx + w * 1.1, z - 0.08)], 1.8)
         else:
-            bone_line([P(-0.02, z), P(-w * 0.7, z - 0.02), P(-w, z - 0.07)], 2.2)
-            bone_line([P(0.02, z), P(w * 0.7, z - 0.02), P(w, z - 0.07)], 2.2)
-    # 骨盆
+            bone([P(-0.025, z), P(-w * 0.7, z - 0.02), P(-w, z - 0.07)], 1.8)
+            bone([P(0.025, z), P(w * 0.7, z - 0.02), P(w, z - 0.07)], 1.8)
     if view == "east":
-        d.ellipse(box(sx + 0.03, bot + 0.10, hip * 0.6, 0.07), outline=BONE, width=lw(4))
+        d.ellipse(box(sx + 0.03, BOT + 0.10, hip * 0.6, 0.065), outline=OUTL, width=lw(5)); d.ellipse(box(sx + 0.03, BOT + 0.10, hip * 0.6, 0.065), outline=BONE, width=lw(2.6))
     else:
-        d.ellipse(box(-hip * 0.45, bot + 0.10, hip * 0.42, 0.08), outline=BONE, width=lw(4))
-        d.ellipse(box(hip * 0.45, bot + 0.10, hip * 0.42, 0.08), outline=BONE, width=lw(4))
-    return im.resize((192, 256), Image.LANCZOS)
+        for sgn in (-1, 1):
+            d.ellipse(box(sgn * hip * 0.45, BOT + 0.10, hip * 0.42, 0.075), outline=OUTL, width=lw(5))
+            d.ellipse(box(sgn * hip * 0.45, BOT + 0.10, hip * 0.42, 0.075), outline=BONE, width=lw(2.6))
+    return done(im)
 
-def lesion(name, view, frame=0):
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    ex = 0.03 if view == "east" else 0.0
-    if name == "Feto_Cordao":
-        if view == "north": return None
-        d.ellipse(box(ex, -0.33, 0.20, 0.17), fill=(205, 120, 110, 120), outline=(120, 40, 40, 200), width=lw(2))
-        d.ellipse(box(ex - 0.02, -0.30, 0.13, 0.11), fill=(236, 182, 160, 230), outline=(130, 70, 60, 230), width=lw(2))
-        d.ellipse(box(ex + 0.07, -0.25, 0.065, 0.06), fill=(240, 190, 168, 240), outline=(130, 70, 60, 230), width=lw(2))
-        for k in range(2):  # 脐带绕颈两圈
-            d.ellipse(box(ex + 0.06, -0.30 + k * 0.012, 0.05 + k * 0.012, 0.025), outline=(150, 30, 50, 255), width=lw(3))
-        d.line([P(ex + 0.02, -0.31), P(ex - 0.05, -0.40), P(ex, -0.46)], fill=(150, 30, 50, 255), width=lw(3))
-    elif name == "Podre":
-        import random; r = random.Random(7)
-        for i in range(9):
-            x = ex + r.uniform(-0.17, 0.17); z = r.uniform(-0.48, -0.30)
-            d.ellipse(box(x, z, r.uniform(0.03, 0.06), r.uniform(0.02, 0.045)), fill=(62, 84, 36, 210))
-            if i % 3 == 0: d.line([P(x, z), P(x, z - r.uniform(0.04, 0.09))], fill=(70, 90, 40, 200), width=lw(2))
-    elif name == "Lombriga":
-        pts = []
-        for i in range(40):
-            t = i / 39; x = ex - 0.15 + 0.30 * t
-            z = -0.36 + 0.035 * math.sin(t * 9 + frame * math.pi)
-            pts.append(P(x, z))
-        d.line(pts, fill=(120, 80, 60, 230), width=lw(7)); d.line(pts, fill=(238, 214, 192, 255), width=lw(5))
-    elif name == "Intestino":
-        import random; r = random.Random(3)
-        for i in range(3):
-            d.arc(box(ex, -0.30 - i * 0.06, 0.18, 0.035), 0, 360, fill=(120, 72, 38, 220), width=lw(6))
-        for i in range(22):
-            d.ellipse(box(ex + r.uniform(-0.17, 0.17), r.uniform(-0.46, -0.26), 0.008, 0.008), fill=(250, 250, 240, 255))
+# 状态件：south 一张（north 也用），east 一张（往前挪一点）
+def state(name, east=False, frame=0):
+    im, d = new(); ex = 0.03 if east else 0.0
+    if name == "Feto":
+        d.ellipse(box(ex, -0.33, 0.20, 0.17), fill=(205, 130, 118, 150), outline=OUTL, width=lw(1.5))
+        d.ellipse(box(ex - 0.01, -0.36, 0.13, 0.10), fill=(236, 186, 164, 255), outline=(130, 70, 60, 255), width=lw(1.5))
+        d.ellipse(box(ex + 0.02, -0.43, 0.065, 0.06), fill=(240, 194, 172, 255), outline=(130, 70, 60, 255), width=lw(1.5))   # 头朝下
+        for k in range(2):   # 脐带绕颈两圈，3px 红线
+            d.ellipse(box(ex + 0.02, -0.38 + k * 0.014, 0.058 + k * 0.012, 0.022), outline=(176, 24, 40, 255), width=lw(3))
+        d.line([P(ex - 0.04, -0.37), P(ex - 0.10, -0.30), P(ex - 0.05, -0.24)], fill=(176, 24, 40, 255), width=lw(3))
+    elif name == "Pus":
+        r = random.Random(7)
+        for i in range(6):
+            x = ex + r.uniform(-0.10, 0.10); z = r.uniform(-0.50, -0.40); rx, rz = r.uniform(0.03, 0.05), r.uniform(0.022, 0.035)
+            d.ellipse(box(x, z, rx + 0.008, rz + 0.008), fill=(0x3A, 0x3A, 0x1E, 230)); d.ellipse(box(x, z, rx, rz), fill=(0x5E, 0x6A, 0x2E, 255))
+    elif name == "Verme":
+        pts = [P(ex - 0.13 + 0.26 * (i / 39), -0.37 + 0.03 * math.sin((i / 39) * 2 * math.pi + frame * math.pi)) for i in range(40)]
+        d.line(pts, fill=OUTL, width=lw(6)); d.line(pts, fill=(246, 240, 228, 255), width=lw(4))
+    elif name == "Intestino_Vermes":
+        r = random.Random(3)
+        for i in range(3): d.ellipse(box(ex, -0.31 - i * 0.06, 0.19, 0.036), outline=(0x8A, 0x5A, 0x3A, 255), width=lw(7))
+        for i in range(10):
+            x, z = ex + r.uniform(-0.16, 0.16), r.uniform(-0.45, -0.27)
+            d.arc(box(x, z, 0.012, 0.009), 200, 340, fill=(0xF0, 0xEA, 0xD8, 255), width=lw(2.5))
     elif name == "Tumor":
-        d.ellipse(box(ex + (0.03 if view != "north" else 0), 0.20, 0.075, 0.06), fill=(70, 12, 18, 230), outline=(140, 30, 30, 255), width=lw(2))
-        d.ellipse(box(ex + 0.05, 0.215, 0.03, 0.022), fill=(150, 40, 40, 200))
-    im = im.resize((192, 256), Image.LANCZOS)
-    return im
+        d.ellipse(box(ex + (0.04 if east else 0.02), 0.20, 0.09, 0.075), fill=(0x4A, 0x1E, 0x22, 255), outline=(30, 10, 12, 255), width=lw(2))
+        d.ellipse(box(ex + (0.06 if east else 0.04), 0.22, 0.03, 0.022), fill=(110, 40, 46, 255))
+    elif name in ("Estomago_Vazio", "Estomago_Cheio"):
+        x0 = 0.04 if east else 0.10
+        if name == "Estomago_Vazio":
+            d.ellipse(box(x0, -0.215, 0.07, 0.03), fill=(150, 140, 132, 255), outline=OUTL, width=lw(1.5))
+        else:
+            d.ellipse(box(x0, -0.215, 0.10, 0.065), fill=STOM, outline=OUTL, width=lw(1.5))
+            d.ellipse(box(x0, -0.22, 0.065, 0.04), fill=(0xB0, 0x90, 0x40, 255))
+    elif name == "Nervos":
+        r = random.Random(11)
+        for i in range(26):
+            x, z = r.uniform(-0.25, 0.25), r.uniform(-0.5, 0.15)
+            d.line([P(0, z + 0.05), P(x, z)], fill=(0xE8, 0xD8, 0x90, 200), width=lw(1))
+    return done(im)
 
-def item_fissura():
-    im = Image.new("RGBA", (128 * S, 128 * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    pts = [(30, 60), (52, 66), (60, 54), (78, 70), (98, 64)]
-    pts = [(x * S, y * S) for x, y in pts]
-    glow = Image.new("RGBA", im.size, (0, 0, 0, 0)); g = ImageDraw.Draw(glow)
-    g.line(pts, fill=(255, 80, 40, 150), width=10 * S); glow = glow.filter(ImageFilter.GaussianBlur(6 * S))
-    im = Image.alpha_composite(im, glow); d = ImageDraw.Draw(im)
-    d.line(pts, fill=(200, 20, 20, 255), width=3 * S)
-    d.line([(60 * S, 54 * S), (66 * S, 40 * S)], fill=(200, 20, 20, 255), width=2 * S)
+def fissura():
+    im = Image.new("RGBA", (128 * S, 128 * S), (0, 0, 0, 0))
+    pts = [(x * S, y * S) for x, y in [(28, 62), (50, 68), (60, 54), (78, 72), (100, 64)]]
+    g = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(g).line(pts, fill=(230, 90, 80, 140), width=12 * S)
+    im = Image.alpha_composite(im, g.filter(ImageFilter.GaussianBlur(6 * S))); d = ImageDraw.Draw(im)
+    d.line(pts, fill=(0xC8, 0x3A, 0x2A, 255), width=2 * S); d.line([(60 * S, 54 * S), (66 * S, 40 * S)], fill=(0xC8, 0x3A, 0x2A, 255), width=2 * S)
     return im.resize((128, 128), Image.LANCZOS)
 
-def glow_ring():
-    im = Image.new("RGBA", (128 * S, 128 * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.ellipse([22 * S, 22 * S, 106 * S, 106 * S], outline=(255, 210, 90, 255), width=8 * S)
-    im = im.filter(ImageFilter.GaussianBlur(5 * S)); d = ImageDraw.Draw(im)
-    d.ellipse([30 * S, 30 * S, 98 * S, 98 * S], outline=(255, 236, 160, 230), width=3 * S)
+def contorno():
+    im = Image.new("RGBA", (128 * S, 128 * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r = random.Random(5)
+    pts = []
+    for i in range(48):
+        a = 2 * math.pi * i / 48; rr = 40 + r.uniform(-3, 3)
+        pts.append((64 * S + rr * S * math.cos(a), 64 * S + rr * S * math.sin(a)))
+    d.line(pts + [pts[0]], fill=(255, 255, 255, 255), width=3 * S, joint="curve")
+    for i in range(16):
+        a = 2 * math.pi * i / 16 + 0.1
+        d.line([(64 * S + 46 * S * math.cos(a), 64 * S + 46 * S * math.sin(a)), (64 * S + 54 * S * math.cos(a), 64 * S + 54 * S * math.sin(a))], fill=(255, 255, 255, 230), width=2 * S)
     return im.resize((128, 128), Image.LANCZOS)
 
 for k in BODY:
     for v in ("south", "north", "east"):
-        body(k, v).save(os.path.join(OUT, f"Body_{k}_{v}.png"))
-for n in ("Feto_Cordao", "Podre", "Lombriga", "Intestino", "Tumor"):
-    for v in ("south", "north", "east"):
-        im = lesion(n, v)
-        if im is not None: im.save(os.path.join(OUT, f"Lesion_{n}_{v}.png"))
-    if n == "Lombriga":
-        for v in ("south", "north", "east"): lesion(n, v, 1).save(os.path.join(OUT, f"Lesion_{n}_b_{v}.png"))
-item_fissura().save(os.path.join(OUT, "Item_Fissura.png"))
-glow_ring().save(os.path.join(OUT, "Glow_Ring.png"))
+        veu(k, v).save(os.path.join(OUT, f"Veu_{k}_{v}.png"))
+        orgaos(k, v).save(os.path.join(OUT, f"Orgaos_{k}_{v}.png"))
+        esqueleto(k, v).save(os.path.join(OUT, f"Esqueleto_{k}_{v}.png"))
+for n in ("Feto", "Pus", "Verme", "Intestino_Vermes", "Tumor", "Estomago_Vazio", "Estomago_Cheio", "Nervos"):
+    state(n).save(os.path.join(OUT, f"{n}.png")); state(n, True).save(os.path.join(OUT, f"{n}_east.png"))
+state("Verme", frame=1).save(os.path.join(OUT, "Verme_b.png")); state("Verme", True, 1).save(os.path.join(OUT, "Verme_b_east.png"))
+fissura().save(os.path.join(OUT, "Fissura_Chapa.png"))
+contorno().save(os.path.join(OUT, "Olho_Contorno.png"))
 print("ok", len(os.listdir(OUT)))

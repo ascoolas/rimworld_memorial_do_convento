@@ -527,8 +527,8 @@ D:\Memorial\
 | `<透视 秒="12" 状态="闪"/>` | 图层灭三下（月相失效，SH49） |
 | `<透视 秒="14" 状态="关"/>` | 全关；写了 对象 就只关那个人/那一组/视野 |
 
-病灶：`胎儿`（脐带绕颈两圈）、`腐烂`、`蛔虫`（两帧摆动）、`肠虫`、`瘤`、`裂缝`。
-贴图在 `Textures/MemorialDirector/Xray/`（Body_体型_方向、Lesion_名_方向、Item_名、Glow_Ring），现在是占位图，美术定稿后同名替换。
+病灶（美术第八批 A1 名字）：`胎儿`=Feto（头朝下、脐带绕颈两圈）、`腐烂`=Pus、`蛔虫`=Verme（两帧 0.4 秒摆动）、`肠虫`=Intestino_Vermes、`瘤`=Tumor、`空胃`=Estomago_Vazio、`饱胃`=Estomago_Cheio、`神经`=Nervos、`裂缝`=Fissura_Chapa（物品版）。
+贴图在 `Textures/MemorialDirector/Overlays/Olho/`：每人三层 Veu（羊皮纸淡化）→ Orgaos（器官）→ Esqueleto（骨骼），体型 Male/Female/Thin/Fat/Hulk/Child 各三朝向；由 `Tools/art/gen_xray.py` 按第五批规格生成，对位等试拍校。
 试拍：`Scripts/EP03/测试_透视.xml`（存档 M3_里斯本，约 19 秒）。
 
 ## 六、出问题怎么办

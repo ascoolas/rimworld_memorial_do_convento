@@ -12,12 +12,13 @@ namespace MemorialDirector
     /// “布里蒙达之眼”（E03 首秀，E04、E10 复用）。被看的人身上叠一层人体图层（半透明羊皮纸底 + 骨骼线描 + 内脏），
     /// 可再叠个人病灶层；物品版把病灶贴在某一格的物品上；地下物品在地表画发光描边。
     /// 巴尔塔萨永远不可透视（原著誓言）。
-    /// 贴图：Textures/MemorialDirector/Xray/Body_{体型}_{south|north|east}.png（体型 Male/Female/Fat/Thin/Hulk/Child/Baby），
-    ///       Lesion_{名}_{south|north|east}.png（蛔虫有 _b 第二帧），Item_{名}.png，Glow_Ring.png。
+    /// 贴图（美术第五批第 1 节 + 第八批 A1）：Textures/MemorialDirector/Overlays/Olho/
+    ///   Veu_/Orgaos_/Esqueleto_{体型}_{south|north|east}（体型 Male/Female/Thin/Fat/Hulk/Child），
+    ///   状态件 {名}.png 与 {名}_east.png（Verme 有 _b 第二帧），物品 {名}.png（Fissura_Chapa），地下 Olho_Contorno（着淡金）。
     /// </summary>
     public static class Xray
     {
-        const string Root = "MemorialDirector/Xray/";
+        const string Root = "MemorialDirector/Overlays/Olho/";
         static Map map;
         static Pawn viewer;              // 视野模式：以这个人为中心
         static float radius;
@@ -52,12 +53,15 @@ namespace MemorialDirector
             switch ((s ?? "").Trim())
             {
                 case "": return null;
-                case "胎儿": case "脐带": case "绕颈": return "Feto_Cordao";
-                case "腐烂": case "梅毒": case "烂": return "Podre";
-                case "蛔虫": return "Lombriga";
-                case "肠虫": case "肠": case "虫": return "Intestino";
+                case "胎儿": case "脐带": case "绕颈": case "Feto_Cordao": return "Feto";
+                case "腐烂": case "梅毒": case "烂": case "Podre": return "Pus";
+                case "蛔虫": case "Lombriga": return "Verme";
+                case "肠虫": case "肠": case "虫": case "Intestino": return "Intestino_Vermes";
                 case "瘤": case "肿瘤": case "病瘤": return "Tumor";
-                case "裂缝": case "裂纹": return "Fissura";
+                case "空胃": case "饿": return "Estomago_Vazio";
+                case "饱胃": case "吃饱": return "Estomago_Cheio";
+                case "神经": return "Nervos";
+                case "裂缝": case "裂纹": case "Fissura": return "Fissura_Chapa";
             }
             return s.Trim().Replace("MD_Xray_", "");
         }
@@ -70,7 +74,7 @@ namespace MemorialDirector
             if (lesion != null) lesions[p] = lesion;
         }
         public static void SetLesion(Pawn p, string lesion) { if (lesion == null) lesions.Remove(p); else lesions[p] = lesion; }
-        public static void AddItem(Map m, IntVec3 c, string lesion) { map = m; items[c] = lesion ?? "Fissura"; }
+        public static void AddItem(Map m, IntVec3 c, string lesion) { map = m; items[c] = lesion ?? "Fissura_Chapa"; }
         public static void AddBuried(Map m, IntVec3 c) { map = m; buried.Add(c); }
         public static void Remove(Pawn p) { picked.Remove(p); }
         public static void Off() { viewer = null; picked.Clear(); items.Clear(); buried.Clear(); }
@@ -126,13 +130,16 @@ namespace MemorialDirector
             return t;
         }
 
-        static Material Mat(Texture2D tex, float alpha)
+        static readonly Color Gold = new Color(0xF0 / 255f, 0xD2 / 255f, 0x78 / 255f);
+
+        static Material Mat(Texture2D tex, float alpha) => Mat(tex, alpha, Color.white);
+        static Material Mat(Texture2D tex, float alpha, Color tint)
         {
             int a = Mathf.Clamp(Mathf.RoundToInt(alpha * 20f), 0, 20);
-            long key = ((long)tex.GetInstanceID() << 8) | (long)a;
+            long key = ((long)tex.GetInstanceID() << 9) | ((tint == Color.white ? 0L : 1L) << 8) | (long)a;
             if (!matCache.TryGetValue(key, out var m))
             {
-                m = MaterialPool.MatFrom(new MaterialRequest(tex, ShaderDatabase.Transparent, new Color(1f, 1f, 1f, a / 20f)));
+                m = MaterialPool.MatFrom(new MaterialRequest(tex, ShaderDatabase.Transparent, new Color(tint.r, tint.g, tint.b, a / 20f)));
                 matCache[key] = m;
             }
             return m;
@@ -141,7 +148,7 @@ namespace MemorialDirector
         static string BodyKey(Pawn p)
         {
             var stage = p.DevelopmentalStage;
-            if (stage == DevelopmentalStage.Baby || stage == DevelopmentalStage.Newborn) return "Baby";
+            if (stage == DevelopmentalStage.Baby || stage == DevelopmentalStage.Newborn) return "Baby";   // 婴儿用儿童图缩小
             if (stage == DevelopmentalStage.Child) return "Child";
             var bt = p.story?.bodyType?.defName ?? "Male";
             switch (bt) { case "Female": case "Fat": case "Thin": case "Hulk": return bt; default: return "Male"; }
@@ -169,18 +176,21 @@ namespace MemorialDirector
                 float s = BodyScale(key);
                 var pos = p.DrawPos + new Vector3(0f, 0f, 0.2f * s);
                 pos.y = yBody;
+                string bk = key == "Baby" ? "Child" : key;
                 var trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f * s, 1f, 2f * s));
-                var body = Tex($"Body_{key}_{dir}") ?? Tex($"Body_Male_{dir}");
-                if (body != null) Graphics.DrawMesh(mesh, trs, Mat(body, a), 0);
+                foreach (var layer in new[] { "Veu", "Orgaos", "Esqueleto" })
+                {
+                    var t = Tex($"{layer}_{bk}_{dir}") ?? Tex($"{layer}_Male_{dir}");
+                    if (t == null) continue;
+                    Graphics.DrawMesh(mesh, trs, Mat(t, a), 0);
+                    pos.y += 0.002f; trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f * s, 1f, 2f * s));
+                }
                 if (lesions.TryGetValue(p, out var les) && les != null)
                 {
-                    string frame = les == "Lombriga" && (Find.TickManager.TicksGame / 15) % 2 == 1 ? "_b" : "";
-                    var lt = Tex($"Lesion_{les}{frame}_{dir}") ?? Tex($"Lesion_{les}_{dir}") ?? Tex($"Lesion_{les}_south");
-                    if (lt != null)
-                    {
-                        pos.y += 0.003f;
-                        Graphics.DrawMesh(mesh, Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f * s, 1f, 2f * s)), Mat(lt, a), 0);
-                    }
+                    string frame = les == "Verme" && (Find.TickManager.TicksGame / 24) % 2 == 1 ? "_b" : "";   // 0.4 秒换一帧
+                    bool side = rot == Rot4.East || rot == Rot4.West;
+                    var lt = (side ? Tex($"{les}{frame}_east") : null) ?? Tex($"{les}{frame}") ?? Tex(les);
+                    if (lt != null) Graphics.DrawMesh(mesh, trs, Mat(lt, a), 0);
                 }
             }
             if (itemFade > 0.02f)
@@ -188,18 +198,18 @@ namespace MemorialDirector
                 float a = itemFade * flash;
                 foreach (var kv in items)
                 {
-                    var t = Tex($"Item_{kv.Value}");
+                    var t = Tex(kv.Value);
                     if (t == null) continue;
                     var pos = kv.Key.ToVector3Shifted(); pos.y = AltitudeLayer.MetaOverlays.AltitudeFor() - 0.1f;
                     Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.2f, 1f, 1.2f)), Mat(t, a), 0);
                 }
-                var ring = Tex("Glow_Ring");
+                var ring = Tex("Olho_Contorno");
                 if (ring != null)
                     foreach (var c in buried)
                     {
                         float pulse = 0.65f + 0.35f * Mathf.Sin(Find.TickManager.TicksGame * 0.12f);
                         var pos = c.ToVector3Shifted(); pos.y = AltitudeLayer.ItemImportant.AltitudeFor() + 0.05f;
-                        Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.4f, 1f, 1.4f)), Mat(ring, a * pulse), 0);
+                        Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.4f, 1f, 1.4f)), Mat(ring, a * pulse, Gold), 0);
                     }
             }
         }
