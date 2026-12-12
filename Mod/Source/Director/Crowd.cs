@@ -220,6 +220,7 @@ namespace MemorialDirector
             if (string.IsNullOrWhiteSpace(name)) return null;
             name = name.Trim();
             if (name == "马" || name == "战马") name = "Horse";
+            if (AnimalSkins.aliases.TryGetValue(name, out var al)) name = al.race;
             var d = DefDatabase<ThingDef>.GetNamedSilentFail(name);
             return d != null && d.race != null && d.race.Animal ? d : null;
         }

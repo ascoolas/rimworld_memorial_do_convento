@@ -1,0 +1,618 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+
+  布景 M1 增量：E03 斗牛场（美术指导 2026-12-12，由 art/sets/tools/m1_e03_touros.py 生成，别手改）
+  用法：读 M1_王宫_E02 存档 → 运行本文件 → 另存 M1_王宫_E03_Touros（E02 存档保留，斗牛场平时不放）。
+  只清并重建王宫广场中段 x90–170 z32–103；王宫、肉店、里贝拉、河岸都不动。
+  场地 x100–160 z40–95 压实土，木栏；南门牛栏 x124–136 z32–38，彩门 M1_Tourada_Gate (130,40)（门柱 127/133，40）；东门拖牛出口 M1_Tourada_Exit (161,68)。
+  看台：西 x92–98、东 x162–168、南 z32–38（牛栏两侧），三层：前排红毯金扶手椅（贵族），后两排木凳，排间一格过道。北面是王宫窗口（国王看台）。
+  两主角：M1_Tourada_Seat (98,62)(98,63)，西看台前排的木凳（混在平民里），朝东看场中央 M1_Tourada_Centro (130,68)。
+     （剧本写 (100,62)(101,62) 在木栏里面，挪到栏外前排。）
+  旗：栏外每 6 格一根三角旗（MD_Bandeirola，第八批；没做好用旗幡顶替），主旗杆 M1_Tourada_Mastro (130,99) 四尊雕像。
+  需要确认的物件名：FenceGate|Door、MD_Portal_Touros|Column、MD_Bandeirola|MD_Estandarte_Virgem、MD_Mastro_Santo|MD_Estandarte_Cristo、Armchair|DiningChair。
+-->
+<剧本 名称="布景 M1 增量 E03 斗牛场">
+
+  <!-- ######## 清场 ######## -->
+  <清场 秒="0" 区域="90,32,170,103"/>
+
+  <!-- ######## 地形 ######## -->
+  <地形 区域="90,32,170,103" 类型="FlagstoneLimestone"/>
+
+  <!-- ===== 斗牛场：压实土场地 x100–160 z40–95，四周木栏；南门牛栏（彩门 130,39）、东门拖牛出口（161,68） ===== -->
+  <地形 区域="100,40,160,95" 类型="PackedDirt"/>
+  <地形 区域="124,32,136,38" 类型="PackedDirt"/>
+
+  <!-- ===== 三面三层木看台：西 x92–98、东 x162–168、南 z32–38（牛栏两侧）；北面是王宫窗口（国王看台） ===== -->
+  <地形 区域="92,40,98,95" 类型="WoodPlankFloor"/>
+  <地形 区域="98,40,98,95" 类型="CarpetRed"/>
+  <地形 区域="162,40,168,95" 类型="WoodPlankFloor"/>
+  <地形 区域="162,40,162,95" 类型="CarpetRed"/>
+  <地形 区域="100,32,123,38" 类型="WoodPlankFloor"/>
+  <地形 区域="100,38,123,38" 类型="CarpetRed"/>
+  <地形 区域="137,32,160,38" 类型="WoodPlankFloor"/>
+  <地形 区域="137,38,160,38" 类型="CarpetRed"/>
+
+  <!-- ===== 一圈三角旗：木栏外每 6 格一根；主旗杆 (130,97) 底座四尊雕像，顶上圣安多尼旗 ===== -->
+
+  <!-- ===== 北侧 z97–103：王宫窗口下的空地，卖点心的摊子、水桶、火盆；主旗杆两侧留给看热闹的人 ===== -->
+
+  <!-- ######## 墙 ######## -->
+
+  <!-- ===== 斗牛场：压实土场地 x100–160 z40–95，四周木栏；南门牛栏（彩门 130,39）、东门拖牛出口（161,68） ===== -->
+  <墙 区域="99,39,161,96" 类型="Fence" 材料="WoodLog" 门="129,39;130,39;131,39;161,67;161,68;161,69" 门类型="FenceGate|Door"/>
+  <墙 区域="124,32,136,38" 类型="Fence" 材料="WoodLog"/>
+
+  <!-- ===== 三面三层木看台：西 x92–98、东 x162–168、南 z32–38（牛栏两侧）；北面是王宫窗口（国王看台） ===== -->
+
+  <!-- ===== 一圈三角旗：木栏外每 6 格一根；主旗杆 (130,97) 底座四尊雕像，顶上圣安多尼旗 ===== -->
+
+  <!-- ===== 北侧 z97–103：王宫窗口下的空地，卖点心的摊子、水桶、火盆；主旗杆两侧留给看热闹的人 ===== -->
+
+  <!-- ######## 家具 ######## -->
+
+  <!-- ===== 斗牛场：压实土场地 x100–160 z40–95，四周木栏；南门牛栏（彩门 130,39）、东门拖牛出口（161,68） ===== -->
+  <放置 物品="MD_Portal_Touros|Column" 到="127,40" 材料="BlocksMarble"/>
+  <放置 物品="MD_Portal_Touros|Column" 到="133,40" 材料="BlocksMarble"/>
+
+  <!-- ===== 三面三层木看台：西 x92–98、东 x162–168、南 z32–38（牛栏两侧）；北面是王宫窗口（国王看台） ===== -->
+  <放置 物品="Armchair|DiningChair" 到="98,40" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,41" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,42" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,43" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,44" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,45" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,46" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,47" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,48" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,49" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,50" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,51" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,52" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,53" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,54" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,55" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,56" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,57" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,58" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,59" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,65" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,66" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,67" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,68" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,69" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,70" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,71" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,72" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,73" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,74" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,75" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,76" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,77" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,78" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,79" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,80" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,81" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,82" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,83" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,84" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,85" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,86" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,87" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,88" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,89" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,90" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,91" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,92" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,93" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,94" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="98,95" 面向="东" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Stool" 到="96,40" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,41" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,42" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,43" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,44" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,45" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,46" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,48" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,49" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,50" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,51" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,52" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,53" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,55" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,56" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,57" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,58" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,59" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,65" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,66" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,68" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,69" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,70" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,71" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,72" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,73" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,74" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,75" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,76" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,77" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,78" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,79" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,80" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,81" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,82" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,83" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,84" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,85" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,86" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,87" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,88" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,89" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,90" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,91" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,92" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="96,94" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,41" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,42" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,45" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,46" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,47" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,48" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,49" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,50" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,51" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,52" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,53" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,54" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,55" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,56" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,57" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,59" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,65" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,66" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,67" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,68" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,70" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,71" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,72" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,73" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,74" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,75" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,76" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,77" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,78" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,79" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,81" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,82" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,83" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,85" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,86" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,87" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,88" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,89" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,90" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,91" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,92" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,93" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="94,94" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="162,40" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,41" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,42" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,43" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,44" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,45" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,46" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,47" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,48" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,49" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,50" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,51" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,52" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,53" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,54" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,55" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,56" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,57" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,58" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,59" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,60" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,61" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,62" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,63" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,64" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,65" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,71" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,72" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,73" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,74" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,75" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,76" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,77" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,78" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,79" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,80" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,81" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,82" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,83" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,84" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,85" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,86" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,87" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,88" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,89" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,90" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,91" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,92" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,93" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,94" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="162,95" 面向="西" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Stool" 到="164,40" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,42" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,43" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,44" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,45" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,46" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,47" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,48" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,49" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,50" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,51" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,52" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,54" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,55" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,56" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,57" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,58" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,59" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,60" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,61" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,62" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,63" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,64" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,65" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,71" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,72" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,73" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,74" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,75" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,76" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,77" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,78" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,79" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,80" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,81" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,83" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,84" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,85" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,87" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,88" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,89" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,90" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,91" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,92" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,93" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="164,94" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,40" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,41" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,42" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,43" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,44" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,45" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,46" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,47" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,48" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,49" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,50" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,51" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,53" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,54" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,55" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,56" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,58" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,59" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,60" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,61" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,62" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,63" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,64" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,65" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,71" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,72" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,73" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,74" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,75" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,76" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,77" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,78" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,79" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,80" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,81" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,82" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,83" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,84" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,85" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,86" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,88" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,89" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,90" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,91" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,92" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,93" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,94" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="166,95" 面向="西" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="100,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="101,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="102,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="103,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="104,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="105,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="106,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="107,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="108,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="109,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="110,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="111,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="112,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="113,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="114,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="115,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="116,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="117,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="118,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="119,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="120,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="121,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="122,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="123,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Stool" 到="100,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="101,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="102,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="103,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="105,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="106,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="107,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="108,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="109,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="110,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="111,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="112,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="113,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="114,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="115,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="116,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="117,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="118,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="120,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="121,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="122,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="123,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="100,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="101,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="102,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="104,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="106,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="107,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="108,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="109,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="110,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="111,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="112,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="113,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="114,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="115,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="116,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="117,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="118,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="119,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="120,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="121,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="122,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="123,34" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="137,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="138,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="139,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="140,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="141,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="142,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="143,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="144,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="145,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="146,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="147,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="148,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="149,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="150,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="151,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="152,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="153,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="154,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="155,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="156,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="157,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="158,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="159,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="160,38" 材料="DevilstrandCloth|Synthread|Cloth"/>
+  <放置 物品="Stool" 到="137,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="138,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="139,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="140,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="141,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="142,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="143,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="144,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="145,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="147,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="148,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="149,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="150,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="151,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="152,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="153,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="155,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="156,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="158,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="159,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="160,36" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="137,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="138,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="139,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="140,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="141,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="142,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="143,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="145,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="146,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="147,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="148,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="149,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="150,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="151,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="152,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="153,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="154,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="155,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="156,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="157,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="158,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="159,34" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="98,62" 面向="东" 材料="WoodLog"/>
+  <放置 物品="Stool" 到="98,63" 面向="东" 材料="WoodLog"/>
+
+  <!-- ===== 一圈三角旗：木栏外每 6 格一根；主旗杆 (130,97) 底座四尊雕像，顶上圣安多尼旗 ===== -->
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="102,97" 颜色="#B23A2E"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="108,97" 颜色="#C9A23A"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="114,97" 颜色="#2C4A7A"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="120,97" 颜色="#E8E0CC"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="126,97" 颜色="#3E6A3A"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="132,97" 颜色="#B23A2E"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="138,97" 颜色="#C9A23A"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="144,97" 颜色="#2C4A7A"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="150,97" 颜色="#E8E0CC"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="156,97" 颜色="#3E6A3A"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="91,43" 颜色="#B23A2E"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="169,43" 颜色="#C9A23A"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="91,49" 颜色="#2C4A7A"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="169,49" 颜色="#E8E0CC"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="91,55" 颜色="#3E6A3A"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="169,55" 颜色="#B23A2E"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="91,61" 颜色="#C9A23A"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="169,61" 颜色="#2C4A7A"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="91,67" 颜色="#E8E0CC"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="91,73" 颜色="#B23A2E"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="169,73" 颜色="#C9A23A"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="91,79" 颜色="#2C4A7A"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="169,79" 颜色="#E8E0CC"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="91,85" 颜色="#3E6A3A"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="169,85" 颜色="#B23A2E"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="91,91" 颜色="#C9A23A"/>
+  <放置 物品="MD_Bandeirola|MD_Estandarte_Virgem" 到="169,91" 颜色="#2C4A7A"/>
+  <放置 物品="MD_Mastro_Santo|MD_Estandarte_Cristo" 到="130,99"/>
+  <放置 物品="SculptureSmall" 到="128,98" 材料="BlocksMarble"/>
+  <放置 物品="SculptureSmall" 到="132,98" 材料="BlocksMarble"/>
+  <放置 物品="SculptureSmall" 到="128,100" 材料="BlocksMarble"/>
+  <放置 物品="SculptureSmall" 到="132,100" 材料="BlocksMarble"/>
+
+  <!-- ===== 北侧 z97–103：王宫窗口下的空地，卖点心的摊子、水桶、火盆；主旗杆两侧留给看热闹的人 ===== -->
+  <放置 物品="MD_Banca_Vermelha" 到="108,99" 面向="南"/>
+  <放置 物品="MD_Banca_Amarela" 到="150,99" 面向="南"/>
+  <放置 物品="Brazier|TorchLamp" 到="96,99" 燃料="满"/>
+  <放置 物品="Brazier|TorchLamp" 到="120,99" 燃料="满"/>
+  <放置 物品="Brazier|TorchLamp" 到="140,99" 燃料="满"/>
+  <放置 物品="Brazier|TorchLamp" 到="164,99" 燃料="满"/>
+
+  <!-- ######## 物品 ######## -->
+
+  <!-- ===== 斗牛场：压实土场地 x100–160 z40–95，四周木栏；南门牛栏（彩门 130,39）、东门拖牛出口（161,68） ===== -->
+  <放置 物品="Hay" 到="126,34" 数量="30"/>
+  <放置 物品="Hay" 到="134,34" 数量="30"/>
+
+  <!-- ===== 三面三层木看台：西 x92–98、东 x162–168、南 z32–38（牛栏两侧）；北面是王宫窗口（国王看台） ===== -->
+
+  <!-- ===== 一圈三角旗：木栏外每 6 格一根；主旗杆 (130,97) 底座四尊雕像，顶上圣安多尼旗 ===== -->
+
+  <!-- ===== 北侧 z97–103：王宫窗口下的空地，卖点心的摊子、水桶、火盆；主旗杆两侧留给看热闹的人 ===== -->
+  <放置 物品="MD_Pao" 到="107,98" 数量="11"/>
+  <放置 物品="MD_Bolo" 到="108,98" 数量="14"/>
+  <放置 物品="MD_Pao" 到="109,98" 数量="9"/>
+  <放置 物品="MD_Saco_Fechado" 到="110,99"/>
+  <放置 物品="MD_Melancia_Fatia|MD_Melancia" 到="149,98" 数量="11"/>
+  <放置 物品="MD_Bolo" 到="150,98" 数量="3"/>
+  <放置 物品="MD_Pao" 到="151,98" 数量="12"/>
+  <放置 物品="MD_Saco_Aberto" 到="152,99"/>
+  <放置 物品="MD_Canastra" 到="107,97"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="161,101"/>
+  <放置 物品="MD_Canastra" 到="125,100"/>
+  <放置 物品="MD_Canastra" 到="117,99"/>
+  <放置 物品="MD_Saco_Fechado" 到="130,97"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="97,99"/>
+  <放置 物品="MD_Saco_Fechado" 到="119,100"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="121,97"/>
+  <放置 物品="MD_Canastra" 到="125,98"/>
+  <放置 物品="MD_Canastra" 到="154,100"/>
+  <放置 物品="Filth_Dirt" 到="112,53"/>
+  <放置 物品="Filth_Dirt" 到="129,45"/>
+  <放置 物品="Filth_Dirt" 到="151,70"/>
+  <放置 物品="Filth_Dirt" 到="137,95"/>
+  <放置 物品="Filth_Dirt" 到="125,93"/>
+  <放置 物品="Filth_AnimalFilth" 到="118,87"/>
+  <放置 物品="Filth_AnimalFilth" 到="133,69"/>
+  <放置 物品="Filth_Dirt" 到="148,50"/>
+  <放置 物品="Filth_Dirt" 到="142,64"/>
+  <放置 物品="Filth_Dirt" 到="114,84"/>
+  <放置 物品="Filth_Dirt" 到="154,43"/>
+  <放置 物品="Filth_Dirt" 到="125,89"/>
+  <放置 物品="Filth_Dirt" 到="111,55"/>
+  <放置 物品="Filth_Dirt" 到="139,68"/>
+  <放置 物品="Filth_AnimalFilth" 到="107,79"/>
+  <放置 物品="Filth_AnimalFilth" 到="145,69"/>
+  <放置 物品="Filth_AnimalFilth" 到="122,88"/>
+  <放置 物品="Filth_Dirt" 到="145,44"/>
+  <放置 物品="Filth_AnimalFilth" 到="124,41"/>
+  <放置 物品="Filth_Dirt" 到="151,90"/>
+  <放置 物品="Filth_Dirt" 到="141,82"/>
+  <放置 物品="Filth_Dirt" 到="118,65"/>
+  <放置 物品="Filth_AnimalFilth" 到="114,51"/>
+  <放置 物品="Filth_AnimalFilth" 到="139,76"/>
+  <放置 物品="Filth_Dirt" 到="139,85"/>
+  <放置 物品="Filth_AnimalFilth" 到="157,42"/>
+  <放置 物品="Filth_AnimalFilth" 到="134,92"/>
+  <放置 物品="Filth_Dirt" 到="153,72"/>
+  <放置 物品="Filth_Dirt" 到="135,49"/>
+  <放置 物品="Filth_AnimalFilth" 到="111,78"/>
+  <放置 物品="Filth_Dirt" 到="120,93"/>
+  <放置 物品="Filth_AnimalFilth" 到="103,67"/>
+  <放置 物品="Filth_AnimalFilth" 到="133,87"/>
+  <放置 物品="Filth_Dirt" 到="155,50"/>
+  <放置 物品="Filth_Dirt" 到="136,62"/>
+  <放置 物品="Filth_Dirt" 到="105,48"/>
+  <放置 物品="Filth_AnimalFilth" 到="104,65"/>
+  <放置 物品="Filth_Dirt" 到="105,66"/>
+  <放置 物品="Filth_Dirt" 到="131,65"/>
+  <放置 物品="Filth_Dirt" 到="125,62"/>
+
+  <!-- ######## 植物 ######## -->
+
+  <!-- ===== 斗牛场：压实土场地 x100–160 z40–95，四周木栏；南门牛栏（彩门 130,39）、东门拖牛出口（161,68） ===== -->
+
+  <!-- ===== 三面三层木看台：西 x92–98、东 x162–168、南 z32–38（牛栏两侧）；北面是王宫窗口（国王看台） ===== -->
+
+  <!-- ===== 一圈三角旗：木栏外每 6 格一根；主旗杆 (130,97) 底座四尊雕像，顶上圣安多尼旗 ===== -->
+
+  <!-- ===== 北侧 z97–103：王宫窗口下的空地，卖点心的摊子、水桶、火盆；主旗杆两侧留给看热闹的人 ===== -->
+
+  <!-- ######## 锚点 ######## -->
+  <锚点 名="M1_Tourada_Centro" 到="130,68"/>
+  <锚点 名="M1_Tourada_Gate" 到="130,40"/>
+  <锚点 名="M1_Tourada_Toril" 到="130,35"/>
+  <锚点 名="M1_Tourada_Exit" 到="161,68"/>
+  <锚点 名="M1_Tourada_Exit_Out" 到="168,68"/>
+  <锚点 名="M1_Tourada_Seat" 到="98,62"/>
+  <锚点 名="M1_Tourada_Seat_2" 到="98,63"/>
+  <锚点 名="M1_Tourada_Mastro" 到="130,99"/>
+  <锚点 名="M1_Tourada_Bonecos" 到="130,75"/>
+  <锚点 名="M1_Tourada_Stand_S" 到="112,36"/>
+  <锚点 名="M1_Tourada_Stand_E" 到="165,80"/>
+  <镜头 秒="0.5" 对准="130,68" 缩放="大全景"/>
+  <结束 秒="1"/>
+</剧本>

@@ -33,6 +33,7 @@ namespace MemorialDirector
             Prefix(h, typeof(PawnUIOverlay), "DrawPawnGUIOverlay", nameof(PawnLabel_Prefix));
             // 片场里布景物品不画“禁用”红叉（物品仍然保持禁用，免得群演、牲口去搬、去吃布景里的道具）
             Postfix(h, typeof(CompForbiddable), "UpdateOverlayHandle", nameof(ForbiddenOverlay_Postfix));
+            Postfix(h, typeof(PawnRenderNode_AnimalPart), "GraphicFor", nameof(AnimalGraphic_Postfix));
             // 表演：姿势/小动作的绘制偏移；导演指定速度时的每格用时
             try
             {
@@ -138,6 +139,12 @@ namespace MemorialDirector
             if (stage != null && stage.GroupOf(p) != null) return false; // 群演任何时候都不显示名字
             if (!S.hideOverlays || stage == null || !stage.Busy) return true;
             return stage.CardOf(p) != null && !(stage.TryGetState(p, out var st) && st.hideLabel);
+        }
+
+        /// <summary>换了外形的动物（公牛）：身体贴图换成本 Mod 的。</summary>
+        static void AnimalGraphic_Postfix(object[] __args, ref Graphic __result)
+        {
+            if (__args != null && __args.Length > 0 && __args[0] is Pawn p) __result = AnimalSkins.GraphicFor(p, __result);
         }
 
         static void Prefix(Harmony h, Type type, string method, string prefix)

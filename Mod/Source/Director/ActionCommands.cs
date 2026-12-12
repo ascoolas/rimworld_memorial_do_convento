@@ -36,7 +36,7 @@ namespace MemorialDirector
             { "海豚", "MD_Golfinho" }, { "水光", "MD_Brilho_Agua" }, { "波光", "MD_Brilho_Agua" }, { "缆绳", "MD_Cabo" },
             { "十字", "MD_Cruz_Bencao" }, { "祝福", "MD_Cruz_Bencao" }, { "滴水", "MD_Gota" }, { "水滴", "MD_Gota" }, { "铃铛", "MD_Sino" },
             { "血十字", "MD_Cruz_Sangue" }, { "海鸥", "MD_Gaivota_a" }, { "嗝", "MD_Arroto" }, { "打嗝", "MD_Arroto" },
-            { "金太阳", "MD_Sol_Dourado" }, { "小金太阳", "MD_Sol_Dourado" }, { "绿光", "MD_Olho_Verde" }, { "眼睛绿光", "MD_Olho_Verde" }, { "脓滴", "MD_Gota_Pus" }, { "滴脓", "MD_Gota_Pus" }, { "黄影子", "MD_Sombra_Amarela" }, { "虫影", "MD_Sombra_Amarela" },
+            { "金太阳", "MD_Sol_Dourado" }, { "鸽子", "MD_Pomba_Voo" }, { "鸽群", "MD_Pomba_Voo" }, { "鞭炮", "MD_Foguete" }, { "爆竹", "MD_Foguete" }, { "小金太阳", "MD_Sol_Dourado" }, { "绿光", "MD_Olho_Verde" }, { "眼睛绿光", "MD_Olho_Verde" }, { "脓滴", "MD_Gota_Pus" }, { "滴脓", "MD_Gota_Pus" }, { "黄影子", "MD_Sombra_Amarela" }, { "虫影", "MD_Sombra_Amarela" },
             { "意志", "MD_Vontade" }, { "密云", "MD_Vontade" }, { "意志拖尾", "MD_Vontade_Rasto" },
         };
 
@@ -224,6 +224,10 @@ namespace MemorialDirector
                 case CommandKind.Xray:
                     E03Commands.Check(c, map, err);
                     break;
+                case CommandKind.Break:
+                    Cell("到", true);
+                    if (c.Has("出") && !new[] { "兔子", "野兔", "Hare", "鸽子", "鸽", "MD_Pomba", "无" }.Contains(c.Get("出").Trim())) err("出 写 兔子、鸽子 或 无。");
+                    break;
                 case CommandKind.Rename:
                     Who(); if (string.IsNullOrWhiteSpace(c.Get("名"))) err("改名 要写 名（名牌上显示的新名字）。");
                     break;
@@ -383,6 +387,18 @@ namespace MemorialDirector
                     {
                         if (c.Has("角色")) { for (int i = 0; i < n; i++) PropFlecks.ForPawn(P(), FindFleck(c.Get("类型")), 1, size); }
                         else for (int i = 0; i < n; i++) PropFlecks.Throw(FindFleck(c.Get("类型")), pos + (n == 1 ? Vector3.zero : new Vector3(Rand.Range(-0.5f, 0.5f), 0, Rand.Range(-0.5f, 0.5f))), map, size);
+                        break;
+                    }
+                    // 鸽子群：往 方向（北/东/南/西 或度数，0 = 北）飞，不写方向就四散
+                    if (def.defName == "MD_Pomba_Voo")
+                    {
+                        float ang = -1f;
+                        if (c.Has("方向"))
+                        {
+                            var d = c.Get("方向").Trim();
+                            ang = d == "北" ? 0f : d == "东" ? 90f : d == "南" ? 180f : d == "西" ? 270f : Float(c, "方向", -1f);
+                        }
+                        Break.Doves(map, pos, def, c.Has("数量") ? n : 6, ang, new System.Random(Find.TickManager.TicksGame));
                         break;
                     }
                     // 第八批：眼里一闪绿光（眼睛高度）、脓滴（下腹往下落）、黄影子（一次撒一把小虫影，各自往随机方向慢爬）
@@ -706,6 +722,12 @@ namespace MemorialDirector
                 case CommandKind.Xray:
                     E03Commands.Execute(c, map, stage);
                     break;
+                case CommandKind.Break:
+                {
+                    if (!Commands.TryParseCell(c.Get("到"), out var bc)) return;
+                    Break.Execute(map, bc, c.Get("出"), Int(c, "数量", 10), c.Get("组"), Int(c, "种子", Find.TickManager.TicksGame));
+                    break;
+                }
                 case CommandKind.Rename:
                 {
                     var p = Commands.FindPawn(c.Get("角色"), map, out _); if (p == null) return;

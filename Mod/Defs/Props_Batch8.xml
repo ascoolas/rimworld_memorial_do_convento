@@ -253,4 +253,68 @@
       <li><texPath>MemorialDirector/Props/Marco</texPath><altitude>BuildingOnTop</altitude><drawSize>(1,2)</drawSize><offset>(0,0,0.5)</offset></li>
     </layers></li></modExtensions>
   </ThingDef>
+  <!-- ===================== D 组（斗牛场，C 批）===================== -->
+  <!-- 公牛不另做种族：<群演 动物="公牛"/> 用原版牛（公）的身体，导演换上 Animals/Touro 贴图 -->
+
+  <!-- 彩绘泥人 2×2，画高 3 格。<道具 状态="b"/> 换花纹（a/b/c/d）。<破碎 到="…" 出="兔子|鸽子"/> 打碎 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Boneco_Barro</defName>
+    <label>彩绘泥人</label>
+    <description>比人高的陶土泥人：下半身是圆鼓的大陶罐，双臂高举过头，白、蓝、赭黄三色彩绘。</description>
+    <graphicData><texPath>MemorialDirector/Props/Boneco_Barro/Boneco_Barro_a</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(2,3)</drawSize><shadowData><volume>(1.6,0.8,1.6)</volume></shadowData></graphicData>
+    <size>(2,2)</size>
+    <rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState>a</defaultState>
+        <layers><li><texPath>MemorialDirector/Props/Boneco_Barro/Boneco_Barro_{state}</texPath><altitude>BuildingOnTop</altitude><drawSize>(2,3)</drawSize><offset>(0,0,0.5)</offset></li></layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="BaseFilth">
+    <defName>MD_Filth_Barro</defName>
+    <label>陶片</label>
+    <graphicData><texPath>MemorialDirector/Filth/Barro</texPath><graphicClass>Graphic_Random</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+
+  <!-- 飞鸽：<粒子 类型="鸽子" 到="…" 数量="6" 方向="北"/>（不写方向就四散）；也由 <破碎 出="鸽子"/> 放出 -->
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Pomba_Voo</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Pomba_Voo</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><drawSize>(0.45,0.45)</drawSize></graphicData>
+    <altitudeLayer>MetaOverlays</altitudeLayer>
+    <fadeInTime>0.1</fadeInTime><solidTime>4.5</solidTime><fadeOutTime>0.6</fadeOutTime>
+  </FleckDef>
+  <!-- 鞭炮：<粒子 类型="鞭炮" 角色="组:火牛" 间隔="0.4" 用时="8"/> -->
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Foguete</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Foguete</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType><drawSize>(0.8,0.8)</drawSize></graphicData>
+    <fadeInTime>0.03</fadeInTime><solidTime>0.25</solidTime><fadeOutTime>0.35</fadeOutTime>
+  </FleckDef>
+
+  <!-- 三角旗 1×1，画 1×3。<放置 物品="MD_Bandeirola" 颜色="#B23A2E"/> 旗面着色（杆不变） -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Bandeirola</defName>
+    <label>三角旗</label>
+    <description>细木旗杆，顶上一面燕尾三角旗。</description>
+    <thingClass>Building</thingClass>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <altitudeLayer>BuildingOnTop</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>0</pathCost>
+    <fillPercent>0</fillPercent>
+    <useHitPoints>false</useHitPoints>
+    <graphicData><texPath>MemorialDirector/Props/Bandeirola</texPath><graphicClass>Graphic_Single</graphicClass><shaderType>CutoutComplex</shaderType><drawSize>(1,3)</drawSize><drawOffset>(0,0,1)</drawOffset><shadowData><volume>(0.15,0.8,0.15)</volume></shadowData></graphicData>
+    <statBases><WorkToBuild>0</WorkToBuild><Flammability>0</Flammability></statBases>
+    <building><isEdifice>false</isEdifice><claimable>false</claimable><deconstructible>false</deconstructible></building>
+    <comps><li Class="CompProperties_Colorable" /></comps>
+  </ThingDef>
+
+  <!-- 纸条：鸽子脖子上解下来的（<拿 物品="MD_Papel"/>） -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Papel</defName>
+    <label>纸条</label>
+    <description>一小卷米白纸条，系一根红线。</description>
+    <graphicData><texPath>MemorialDirector/Props/Papel</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.5,0.5)</drawSize></graphicData>
+  </ThingDef>
 </Defs>

@@ -155,6 +155,9 @@ namespace MemorialDirector
                         Rot4 af = Rot4.Invalid; if (c.Has("面向")) Commands.TryDirection(c.Get("面向"), out af);
                         Crowd.SpawnAnimals(map, c.Get("组"), Crowd.AnimalDef(c.Get("动物")), int.TryParse(c.Get("数量") ?? "", out var an) ? an : 1, rect,
                             int.TryParse(c.Get("种子") ?? "", out var asd) ? asd : c.Get("组").GetHashCode(), af, 1.5f, Commands.IsYesPublic(c.Get("追加")));
+                        // 公牛：原版牛的身体，换本 Mod 的贴图
+                        if (AnimalSkins.aliases.TryGetValue(c.Get("动物").Trim(), out var skin) && skin.path != null)
+                            foreach (var ap in Crowd.Members(map, c.Get("组"))) AnimalSkins.Apply(ap, skin.path, skin.scale);
                         break;
                     }
                     if (t == null) return;
