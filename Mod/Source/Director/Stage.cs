@@ -244,7 +244,7 @@ namespace MemorialDirector
             Effects.Clear();
             Drag.Clear();
             Ride.Clear();
-            E02.Clear(); Stake.Clear(); Performance.ClearBubbles(); Xray.Clear(); Tail.Clear();
+            E02.Clear(); Stake.Clear(); Performance.ClearBubbles(); Xray.Clear(); Tail.Clear(); Rename.Clear();
             Held.Clear();
             TempProps.Clear(map);
             SetDressing.FixUpright(map);

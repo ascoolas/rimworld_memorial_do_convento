@@ -19,7 +19,7 @@
       <li Class="MemorialDirector.MDPropLayers">
         <defaultState>Completa</defaultState>
         <defaults><li>帆=Recolhida</li><li>球=Vazia</li><li>伪装=</li><li>甲板=Completa</li><li>顶棚=</li></defaults>
-        <stateAliases><li>骨架1=Esqueleto_1</li><li>骨架2=Esqueleto_2</li><li>无头=SemCabeca</li><li>完成=Completa</li><li>帆:收=Recolhida</li><li>帆:张=Aberta</li><li>球:空=Vazia</li><li>球:满=Cheia</li><li>伪装:无=</li><li>伪装:干枝=Seca</li><li>伪装:绿枝=Verde</li><li>伪装:鸟窝=Ninho</li><li>甲板:好=Completa</li><li>甲板:朽=Podre</li><li>顶棚:好=</li><li>顶棚:烧=_Queimado</li></stateAliases>
+        <stateAliases><li>骨架1=Esqueleto_1</li><li>骨架2=Esqueleto_2</li><li>拆散=Desmontada</li><li>倒=Desmontada</li><li>无头=SemCabeca</li><li>完成=Completa</li><li>帆:收=Recolhida</li><li>帆:张=Aberta</li><li>球:空=Vazia</li><li>球:满=Cheia</li><li>伪装:无=</li><li>伪装:干枝=Seca</li><li>伪装:绿枝=Verde</li><li>伪装:鸟窝=Ninho</li><li>甲板:好=Completa</li><li>甲板:朽=Podre</li><li>顶棚:好=</li><li>顶棚:烧=_Queimado</li></stateAliases>
         <layers>
           <li><name>影子</name><texPath>MemorialDirector/Props/Passarola/Passarola_Sombra</texPath><altitude>Shadows</altitude><drawSize>(10,10)</drawSize><alpha>0.35</alpha><onlyIn><li>SemCabeca</li><li>Completa</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
           <li><name>左翼</name><texPath>MemorialDirector/Props/Passarola/Passarola_Asa_Osso_L</texPath><altitude>Building</altitude><drawSize>(2,4)</drawSize><offset>(-2.25,0,0)</offset><onlyIn><li>Esqueleto_2</li></onlyIn><pivot>(0.85,0)</pivot><rotateWithThing>true</rotateWithThing></li>
@@ -28,6 +28,8 @@
           <li><name>右翼</name><texPath>MemorialDirector/Props/Passarola/Passarola_Asa_R</texPath><altitude>Building</altitude><drawSize>(2,4)</drawSize><offset>(2.25,0,0)</offset><onlyIn><li>SemCabeca</li><li>Completa</li></onlyIn><pivot>(-0.85,0)</pivot><rotateWithThing>true</rotateWithThing></li>
           <li><name>船身</name><texPath>MemorialDirector/Props/Passarola/Passarola_Casco_Esqueleto_1</texPath><altitude>BuildingOnTop</altitude><drawSize>(10,10)</drawSize><onlyIn><li>Esqueleto_1</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
           <li><name>船身</name><texPath>MemorialDirector/Props/Passarola/Passarola_Casco_Esqueleto_2</texPath><altitude>BuildingOnTop</altitude><drawSize>(10,10)</drawSize><onlyIn><li>Esqueleto_2</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
+          <!-- 拆散（E03 SH91）：骨架2 侧倒、没有翅膀；周围散落的材料由剧本 <放置> -->
+          <li><name>船身</name><texPath>MemorialDirector/Props/Passarola/Passarola_Casco_Desmontada</texPath><altitude>BuildingOnTop</altitude><drawSize>(10,10)</drawSize><onlyIn><li>Desmontada</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
           <li><name>船身</name><texPath>MemorialDirector/Props/Passarola/Passarola_Casco_{甲板}</texPath><altitude>BuildingOnTop</altitude><drawSize>(10,10)</drawSize><onlyIn><li>SemCabeca</li><li>Completa</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
           <li><name>左球云</name><texPath>MemorialDirector/Props/Passarola/Esfera_Nuvem</texPath><altitude>ItemImportant</altitude><drawSize>(0.75,0.75)</drawSize><offset>(-1,0,0)</offset><alpha>0.8</alpha><onlyIn><li>球:Cheia</li></onlyIn><spin>25</spin><rotateWithThing>true</rotateWithThing></li>
           <li><name>右球云</name><texPath>MemorialDirector/Props/Passarola/Esfera_Nuvem</texPath><altitude>ItemImportant</altitude><drawSize>(0.75,0.75)</drawSize><offset>(1,0,0)</offset><alpha>0.8</alpha><onlyIn><li>球:Cheia</li></onlyIn><spin>-25</spin><rotateWithThing>true</rotateWithThing></li>

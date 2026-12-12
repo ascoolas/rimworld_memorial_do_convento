@@ -1,5 +1,5 @@
 import re,sys
-F={'M3':'/mnt/project-files/art/sets/M3/布景_M3_里斯本_v3.xml','M1':'/mnt/project-files/art/sets/M1/布景_M1_王宫与里贝拉_v3.xml'}
+F={'M3':'/mnt/project-files/art/sets/M3/布景_M3_里斯本_v3.xml','M1':'/mnt/project-files/art/sets/M1/布景_M1_王宫与里贝拉_v3.xml','M4':'/mnt/project-files/art/sets/M4/布景_M4_阿威罗庄园_v3.xml'}
 def load(m):
     s=open(F[m],encoding='utf-8').read()
     walls=set(); doors=set(); things={}

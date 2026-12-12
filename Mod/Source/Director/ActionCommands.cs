@@ -32,7 +32,7 @@ namespace MemorialDirector
             { "合掌", "MD_Prece" }, { "祈祷", "MD_Prece" }, { "怒火", "MD_Ira" }, { "生气", "MD_Ira" },
             { "嘘声", "MD_Assobio" }, { "口哨", "MD_Assobio" }, { "嚎叫", "MD_Urro" }, { "吼", "MD_Urro" }, { "耳光", "MD_Bofetada" }, { "巴掌", "MD_Bofetada" },
             { "V", "MD_Num_V" }, { "大7", "MD_Num_7_Grande" }, { "1", "MD_Num_1" }, { "数字1", "MD_Num_1" }, { "2", "MD_Num_2" }, { "数字2", "MD_Num_2" }, { "3", "MD_Num_3" }, { "数字3", "MD_Num_3" }, { "4", "MD_Num_4" }, { "数字4", "MD_Num_4" }, { "5", "MD_Num_5" }, { "数字5", "MD_Num_5" }, { "6", "MD_Num_6" }, { "数字6", "MD_Num_6" }, { "7", "MD_Num_7" }, { "数字7", "MD_Num_7" }, { "8", "MD_Num_8" }, { "数字8", "MD_Num_8" }, { "9", "MD_Num_9" }, { "数字9", "MD_Num_9" }, 
-            { "臭虫", "MD_Percevejo" }, { "念珠", "MD_Rosario" }, { "香气", "MD_Aroma" }, { "心形蜡烛", "MD_Vela_Coracao" },
+            { "臭虫", "MD_Percevejo" }, { "虱子", "MD_Percevejo" }, { "念珠", "MD_Rosario" }, { "香气", "MD_Aroma" }, { "心形蜡烛", "MD_Vela_Coracao" },
             { "海豚", "MD_Golfinho" }, { "水光", "MD_Brilho_Agua" }, { "波光", "MD_Brilho_Agua" }, { "缆绳", "MD_Cabo" },
             { "十字", "MD_Cruz_Bencao" }, { "祝福", "MD_Cruz_Bencao" }, { "滴水", "MD_Gota" }, { "水滴", "MD_Gota" }, { "铃铛", "MD_Sino" },
             { "血十字", "MD_Cruz_Sangue" }, { "海鸥", "MD_Gaivota_a" }, { "嗝", "MD_Arroto" }, { "打嗝", "MD_Arroto" },
@@ -223,6 +223,9 @@ namespace MemorialDirector
                     break;
                 case CommandKind.Xray:
                     E03Commands.Check(c, map, err);
+                    break;
+                case CommandKind.Rename:
+                    Who(); if (string.IsNullOrWhiteSpace(c.Get("名"))) err("改名 要写 名（名牌上显示的新名字）。");
                     break;
                 case CommandKind.Tail:
                     if (!Commands.IsYesPublic(c.Get("停") ?? "否"))
@@ -703,6 +706,12 @@ namespace MemorialDirector
                 case CommandKind.Xray:
                     E03Commands.Execute(c, map, stage);
                     break;
+                case CommandKind.Rename:
+                {
+                    var p = Commands.FindPawn(c.Get("角色"), map, out _); if (p == null) return;
+                    Rename.Apply(p, c.Get("名").Trim(), Commands.IsYesPublic(c.Get("保留") ?? "否"));
+                    break;
+                }
                 case CommandKind.Tail:
                 {
                     var p = Commands.FindPawn(c.Get("角色"), map, out _); if (p == null) return;

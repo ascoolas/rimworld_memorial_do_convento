@@ -57,6 +57,7 @@
     <apparel>
       <bodyPartGroups><li>Shoulders</li></bodyPartGroups>
       <layers><li>Belt</li></layers>
+      <wornGraphicData><renderUtilityAsPack>false</renderUtilityAsPack></wornGraphicData>   <!-- Belt 层默认按背包画（不带体型后缀），这里要按衣服画、分体型 -->
       <careIfWornByCorpse>false</careIfWornByCorpse>
       <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
       <canBeGeneratedToSatisfyToxicEnvironmentResistance>false</canBeGeneratedToSatisfyToxicEnvironmentResistance>
@@ -136,5 +137,120 @@
     <statBases><WorkToBuild>0</WorkToBuild><Flammability>0</Flammability></statBases>
     <building><isEdifice>false</isEdifice><claimable>false</claimable><deconstructible>false</deconstructible></building>
     <comps><li Class="CompProperties_Glower"><glowRadius>5</glowRadius><glowColor>(240,190,110,0)</glowColor></li></comps>
+  </ThingDef>
+  <!-- ===================== C 组（M4 家，D 批） ===================== -->
+  <!-- 布帘 3×1（朝东/西摆是竖的 1×3）。<道具 到="48,37" 状态="开|关"/>；开、关人都能走过（片场里只是布） -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Cortina</defName>
+    <label>布帘</label>
+    <description>铁丝上挂的本色粗麻布帘，可以拉开拢到一端。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cortina/Cortina_Fechada_south</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize><shadowData><volume>(2.8,0.6,0.2)</volume></shadowData></graphicData>
+    <size>(3,1)</size>
+    <rotatable>true</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState>Fechada</defaultState>
+        <stateAliases><li>关=Fechada</li><li>拉上=Fechada</li><li>合=Fechada</li><li>开=Aberta</li><li>拉开=Aberta</li></stateAliases>
+        <layers>
+          <li><name>帘</name><texPath>MemorialDirector/Props/Cortina/Cortina_{state}_{rot}</texPath><altitude>BuildingOnTop</altitude><drawSize>(3,3)</drawSize></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- 木板床 2×2（床头朝 面向）。毯子层盖在躺着的人上面：<道具 状态="掀"/> 去掉毯子，"盖" 盖回 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Cama_Tabuas</defName>
+    <label>木板床</label>
+    <description>几块没刨平的木板钉成的低床，草垫、深褐粗毯。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cama_Tabuas/Cama_Tabuas</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(2,2)</drawSize><shadowData><volume>(1.8,0.3,1.8)</volume></shadowData></graphicData>
+    <size>(2,2)</size>
+    <rotatable>true</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState>Coberta</defaultState>
+        <stateAliases><li>盖=Coberta</li><li>掀=Livre</li><li>无=Livre</li></stateAliases>
+        <layers>
+          <li><name>床</name><texPath>MemorialDirector/Props/Cama_Tabuas/Cama_Tabuas</texPath><altitude>Building</altitude><drawSize>(2,2)</drawSize><rotateWithThing>true</rotateWithThing></li>
+          <li><name>毯子</name><texPath>MemorialDirector/Props/Cama_Tabuas/Cama_Manta</texPath><altitude>PawnUnused</altitude><drawSize>(2,2)</drawSize><onlyIn><li>Coberta</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- 席子 1×2，平铺在地上 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Esteira</defName>
+    <label>草席</label>
+    <description>一张旧草编席子。</description>
+    <graphicData><texPath>MemorialDirector/Props/Esteira</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,2)</drawSize><shadowData><volume>(0.9,0.05,1.9)</volume></shadowData></graphicData>
+    <size>(1,2)</size>
+    <rotatable>true</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Esteira</texPath><altitude>FloorEmplacement</altitude><drawSize>(1,2)</drawSize><rotateWithThing>true</rotateWithThing></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+
+  <!-- 头顶包袱：<换装 角色="布里蒙达" 穿="MD_Trouxa"/>。用“眼罩”层，不顶掉头巾 -->
+  <ThingDef ParentName="MD_HeadclothBase">
+    <defName>MD_Trouxa</defName>
+    <label>头顶包袱</label>
+    <description>四角打结的布包袱，米白布上淡蓝细格，下面垫一圈布卷。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Trouxa/Trouxa_south</texPath></graphicData>
+    <apparel>
+      <bodyPartGroups Inherit="False"><li>Eyes</li></bodyPartGroups>
+      <layers Inherit="False"><li>EyeCover</li></layers>
+      <wornGraphicPath>MemorialDirector/Apparel/Trouxa/Trouxa</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+  <!-- 肩扛大捆（铺盖卷 + 铁锅），按背包画：<换装 角色="巴尔塔萨" 穿="MD_Trouxa_Grande"/> -->
+  <ThingDef ParentName="MD_AlforgeBase">
+    <defName>MD_Trouxa_Grande</defName>
+    <label>铺盖卷</label>
+    <description>褐色粗布卷着的一大捆，绳捆两道，露出一只黑铁锅底。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Trouxa_Grande/Trouxa_Grande_south</texPath></graphicData>
+    <apparel>
+      <bodyPartGroups Inherit="False"><li>Torso</li></bodyPartGroups>
+      <wornGraphicPath>MemorialDirector/Apparel/Trouxa_Grande/Trouxa_Grande</wornGraphicPath>
+    </apparel>
+  </ThingDef>
+
+  <!-- 磁铁箱 1×1：<道具 到="…" 状态="开|关"/> -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Caixa_Imans</defName>
+    <label>磁铁箱</label>
+    <description>铁包角的小木箱，里面一排黑色磁铁块。</description>
+    <graphicData><texPath>MemorialDirector/Props/Caixa_Imans/Caixa_Imans_Fechada</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.7,0.35,0.5)</volume></shadowData></graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaultState>Fechada</defaultState>
+        <stateAliases><li>关=Fechada</li><li>合=Fechada</li><li>开=Aberta</li></stateAliases>
+        <layers><li><texPath>MemorialDirector/Props/Caixa_Imans/Caixa_Imans_{state}</texPath><altitude>BuildingOnTop</altitude><drawSize>(0.9,0.9)</drawSize></li></layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- 花钥匙：<拿>、<给>、<收起> -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Chave</defName>
+    <label>庄园钥匙</label>
+    <description>一把很大的铁钥匙，环形把手里是三叶花纹。</description>
+    <graphicData><texPath>MemorialDirector/Props/Chave</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.55,0.55)</drawSize></graphicData>
+  </ThingDef>
+
+  <!-- 白界桩 1×1，画 1×2 高（E 批 M6、E04 维拉山） -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Marco</defName>
+    <label>白界桩</label>
+    <description>方截面的白石桩，顶部削成四棱锥，正面刻一个小十字。</description>
+    <graphicData><texPath>MemorialDirector/Props/Marco</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.4,0.6,0.4)</volume></shadowData></graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <passability>PassThroughOnly</passability>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Marco</texPath><altitude>BuildingOnTop</altitude><drawSize>(1,2)</drawSize><offset>(0,0,0.5)</offset></li>
+    </layers></li></modExtensions>
   </ThingDef>
 </Defs>

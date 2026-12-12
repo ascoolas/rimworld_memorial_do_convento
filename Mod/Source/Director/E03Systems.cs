@@ -78,3 +78,29 @@ namespace MemorialDirector
         }
     }
 }
+
+namespace MemorialDirector
+{
+    /// <summary>&lt;改名 角色="布里蒙达" 名="布里蒙达·七个月亮"/&gt;：名牌上显示的名字（昵称）当场改掉（E03 SH75 神父给她起名）。
+    /// 默认只在这条剧本里有效，下一条剧本开拍时改回原名；写 保留="是" 就一直用新名字（演员卡不改）。</summary>
+    public static class Rename
+    {
+        static readonly Dictionary<Pawn, string> original = new Dictionary<Pawn, string>();
+
+        public static void Apply(Pawn p, string nick, bool keep)
+        {
+            if (!(p.Name is NameTriple t)) { p.Name = new NameSingle(nick); return; }
+            if (!keep && !original.ContainsKey(p)) original[p] = t.Nick;
+            if (keep) original.Remove(p);
+            p.Name = new NameTriple(t.First, nick, t.Last);
+        }
+
+        /// <summary>开拍新剧本、停拍时调用：临时改的名字恢复。</summary>
+        public static void Clear()
+        {
+            foreach (var kv in original)
+                if (kv.Key != null && kv.Key.Name is NameTriple t) kv.Key.Name = new NameTriple(t.First, kv.Value, t.Last);
+            original.Clear();
+        }
+    }
+}
