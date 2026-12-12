@@ -107,7 +107,8 @@ namespace MemorialDirector
             if (this.IsHashIntervalTick(10)) ApplyGlow(false);
             if (fire < 0.03f) return;
             var c = DrawPos;
-            if (this.IsHashIntervalTick(9)) FleckMaker.ThrowFireGlow(c + new Vector3(Rand.Range(-0.6f, 0.6f), 0, Rand.Range(0f, 1.2f)), Map, 2.2f + 2.5f * fire);
+            // 火光晕：小而稀，叠多了画面会发白像火球（Arend 2026-12-12：c 档“像核爆”）
+            if (this.IsHashIntervalTick(20)) FleckMaker.ThrowFireGlow(c + new Vector3(Rand.Range(-0.5f, 0.5f), 0, Rand.Range(0.2f, 1.0f)), Map, 0.9f + 0.9f * fire);
             if (Rand.Chance(0.35f * fire)) FleckMaker.ThrowMicroSparks(c + new Vector3(Rand.Range(-1.2f, 1.2f), 0, Rand.Range(-0.3f, 2f)), Map);
             if (this.IsHashIntervalTick(stage == "Cinzas" ? 40 : 16)) FleckMaker.ThrowSmoke(c + new Vector3(Rand.Range(-0.5f, 0.5f), 0, 1.2f + 1.5f * fire), Map, 1.2f + 2f * fire);
         }
@@ -118,9 +119,9 @@ namespace MemorialDirector
             float b = fire;
             if (!force && Mathf.Abs(b - lastGlow) < 0.04f) return;
             lastGlow = b;
-            glower.GlowRadius = Mathf.Clamp(glower.Props.glowRadius * Mathf.Sqrt(Mathf.Max(b, 0.01f)), 1f, 30f);
+            glower.GlowRadius = Mathf.Clamp(glower.Props.glowRadius * 0.65f * Mathf.Sqrt(Mathf.Max(b, 0.01f)), 1f, 30f);
             var bc = glower.Props.glowColor;
-            float k = Mathf.Clamp(0.4f + 0.8f * b, 0f, 1.3f);
+            float k = Mathf.Clamp(0.4f + 0.5f * b, 0f, 0.9f);
             glower.GlowColor = new ColorInt(Mathf.Min(255, Mathf.RoundToInt(bc.r * k)), Mathf.Min(255, Mathf.RoundToInt(bc.g * k)), Mathf.Min(255, Mathf.RoundToInt(bc.b * k)), 0);
             try
             {
@@ -132,9 +133,9 @@ namespace MemorialDirector
 
         // 火苗：后排（人后面）和前排（盖住人的腿和身子）；c 档中间一团最大，能把人整个吞进去
         static readonly Vector3[] backFlames = { new Vector3(-0.95f, 0, 0.35f), new Vector3(0.95f, 0, 0.4f), new Vector3(0f, 0, 0.75f), new Vector3(-0.4f, 0, 1.05f), new Vector3(0.45f, 0, 1.0f) };
-        static readonly float[] backSizes = { 2.0f, 2.1f, 2.6f, 1.8f, 1.9f };
+        static readonly float[] backSizes = { 1.6f, 1.7f, 2.1f, 1.4f, 1.5f };
         static readonly Vector3[] frontFlames = { new Vector3(-0.7f, 0, -0.55f), new Vector3(0.7f, 0, -0.5f), new Vector3(0f, 0, -0.1f), new Vector3(-1.2f, 0, -0.9f), new Vector3(1.2f, 0, -0.85f), new Vector3(0f, 0, -0.8f) };
-        static readonly float[] frontSizes = { 1.9f, 1.9f, 2.9f, 1.4f, 1.4f, 1.6f };
+        static readonly float[] frontSizes = { 1.5f, 1.5f, 2.3f, 1.1f, 1.1f, 1.3f };
 
         protected override void DrawAt(Vector3 drawLoc, bool flip = false)
         {

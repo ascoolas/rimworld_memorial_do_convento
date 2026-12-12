@@ -24,6 +24,8 @@ namespace MemorialDirector
             Prefix(h, typeof(MentalStateHandler), "TryStartMentalState", nameof(TryStartMentalState_Prefix));
             Prefix(h, typeof(Pawn_InteractionsTracker), "InteractionsTrackerTickInterval", nameof(Interactions_Prefix));
             Prefix(h, typeof(Pawn_JobTracker), "TryFindAndStartJob", nameof(TryFindAndStartJob_Prefix));
+            // 片场：围观处决（目睹死亡、看到尸体）的人冒绿色加心情气泡，不冒红色负面气泡（这出戏里群众是高兴的）
+            Prefix(h, typeof(MoteMaker), "MakeMoodThoughtBubble", nameof(MoodBubble_Prefix));
             Prefix(h, typeof(Pawn_JobTracker), "CheckForJobOverride", nameof(CheckForJobOverride_Prefix));
             Prefix(h, typeof(NamePlayerFactionAndSettlementUtility), "CanNameAnythingNow", nameof(CanName_Prefix));
             Prefix(h, typeof(CameraDriver), "CameraDriverOnGUI", nameof(CameraInput_Prefix));
@@ -222,6 +224,20 @@ namespace MemorialDirector
                 && ___pawn.Faction != null && ___pawn.Faction.IsPlayer && !___pawn.InMentalState && !___pawn.Drafted)
             { Extras.Start(___pawn); return false; }
             return !Stage.TryStartHold(___pawn);
+        }
+
+        static bool MoodBubble_Prefix(Pawn pawn, Thought thought, ref MoteBubble __result)
+        {
+            if (!ScenPart_FilmSet.Active || pawn == null || thought?.def == null || !pawn.Spawned) return true;
+            var n = thought.def.defName ?? "";
+            if (!(n.Contains("Death") || n.Contains("Died") || n.Contains("Corpse") || n.Contains("Execut") || n.Contains("Burn"))) return true;
+            try { if (thought.MoodOffset() >= 0f) return true; } catch { return true; }
+            var mb = (MoteBubble)ThingMaker.MakeThing(ThingDefOf.Mote_ThoughtGood);
+            mb.SetupMoteBubble(thought.Icon, null);
+            mb.Attach(pawn);
+            GenSpawn.Spawn(mb, pawn.Position, pawn.Map);
+            __result = mb;
+            return false;
         }
 
         static void ForbiddenOverlay_Postfix(CompForbiddable __instance, ref OverlayHandle? ___overlayHandle)
