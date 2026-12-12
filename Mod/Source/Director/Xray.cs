@@ -154,6 +154,20 @@ namespace MemorialDirector
             switch (bt) { case "Female": case "Fat": case "Thin": case "Hulk": return bt; default: return "Male"; }
         }
 
+        // 第八批 A1 的名字 → 美术定稿文件里的名字
+        static string OldLesion(string les)
+        {
+            switch (les)
+            {
+                case "Feto": return "Feto_Cordao";
+                case "Pus": return "Podre";
+                case "Verme": return "Lombriga";
+                case "Intestino_Vermes": return "Intestino";
+                case "Tumor": return "Tumor";
+                default: return null;
+            }
+        }
+
         static float BodyScale(string key) => key == "Baby" ? 0.55f : key == "Child" ? 0.75f : 1f;
 
         /// <summary>每帧画（Stage.GameComponentUpdate 调）。</summary>
@@ -176,20 +190,26 @@ namespace MemorialDirector
                 float s = BodyScale(key);
                 var pos = p.DrawPos + new Vector3(0f, 0f, 0.2f * s);
                 pos.y = yBody;
-                string bk = key == "Baby" ? "Child" : key;
                 var trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f * s, 1f, 2f * s));
-                foreach (var layer in new[] { "Veu", "Orgaos", "Esqueleto" })
-                {
-                    var t = Tex($"{layer}_{bk}_{dir}") ?? Tex($"{layer}_Male_{dir}");
-                    if (t == null) continue;
-                    Graphics.DrawMesh(mesh, trs, Mat(t, a), 0);
-                    pos.y += 0.002f; trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f * s, 1f, 2f * s));
-                }
+                // 美术定稿：一张 Body_{体型}_{方向}（羊皮纸底 + 器官 + 骨骼合成一张）；没有就退回三层 Veu/Orgaos/Esqueleto
+                var whole = Tex($"Body_{key}_{dir}") ?? Tex($"Body_Male_{dir}");
+                if (whole != null) Graphics.DrawMesh(mesh, trs, Mat(whole, a), 0);
+                else
+                    foreach (var layer in new[] { "Veu", "Orgaos", "Esqueleto" })
+                    {
+                        var t = Tex($"{layer}_{(key == "Baby" ? "Child" : key)}_{dir}");
+                        if (t == null) continue;
+                        Graphics.DrawMesh(mesh, trs, Mat(t, a), 0);
+                    }
                 if (lesions.TryGetValue(p, out var les) && les != null)
                 {
-                    string frame = les == "Verme" && (Find.TickManager.TicksGame / 24) % 2 == 1 ? "_b" : "";   // 0.4 秒换一帧
+                    pos.y += 0.004f; trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f * s, 1f, 2f * s));
+                    bool b = (Find.TickManager.TicksGame / 24) % 2 == 1;   // 蛔虫 0.4 秒换一帧
+                    string old = OldLesion(les);
+                    string frame = b && (les == "Verme") ? "_b" : "";
                     bool side = rot == Rot4.East || rot == Rot4.West;
-                    var lt = (side ? Tex($"{les}{frame}_east") : null) ?? Tex($"{les}{frame}") ?? Tex(les);
+                    var lt = (old != null ? Tex($"Lesion_{old}{frame}_{dir}") ?? Tex($"Lesion_{old}_{dir}") : null)
+                             ?? (side ? Tex($"{les}{frame}_east") : null) ?? Tex($"{les}{frame}") ?? Tex(les);
                     if (lt != null) Graphics.DrawMesh(mesh, trs, Mat(lt, a), 0);
                 }
             }
@@ -198,18 +218,19 @@ namespace MemorialDirector
                 float a = itemFade * flash;
                 foreach (var kv in items)
                 {
-                    var t = Tex(kv.Value);
+                    var t = (kv.Value == "Fissura_Chapa" ? Tex("Item_Fissura") : null) ?? Tex(kv.Value);
                     if (t == null) continue;
                     var pos = kv.Key.ToVector3Shifted(); pos.y = AltitudeLayer.MetaOverlays.AltitudeFor() - 0.1f;
                     Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.2f, 1f, 1.2f)), Mat(t, a), 0);
                 }
-                var ring = Tex("Olho_Contorno");
+                var ringGold = Tex("Glow_Ring");             // 美术定稿（本身是金色）
+                var ring = ringGold ?? Tex("Olho_Contorno");  // 白色描边，着淡金
                 if (ring != null)
                     foreach (var c in buried)
                     {
                         float pulse = 0.65f + 0.35f * Mathf.Sin(Find.TickManager.TicksGame * 0.12f);
                         var pos = c.ToVector3Shifted(); pos.y = AltitudeLayer.ItemImportant.AltitudeFor() + 0.05f;
-                        Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.4f, 1f, 1.4f)), Mat(ring, a * pulse, Gold), 0);
+                        Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.4f, 1f, 1.4f)), Mat(ring, a * pulse, ringGold != null ? Color.white : Gold), 0);
                     }
             }
         }
