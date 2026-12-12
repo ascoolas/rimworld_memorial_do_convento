@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -136,6 +137,7 @@ namespace MemorialDirector
                     foreach (var sec in new[] { "SimpleOutput", "AdvOut" })
                         foreach (var key in new[] { "RecFormat2", "RecFormat" })
                             obs.TryCall("SetProfileParameter", Param(sec, key, "mkv"));
+                    CheckAudio(obs);   // E02 整集没录到游戏声：1.7 的程序名换成了 RimWorld.exe，OBS 还对着旧程序
                     if (cancel) throw new OperationCanceledException();
                     obs.Call("StartRecord");
                     var t0 = DateTime.Now;
@@ -188,6 +190,12 @@ namespace MemorialDirector
                 stage.StopScript(false);
                 Find.WindowStack.Add(new Dialog_MessageBox("[导演] 没能开始录制，这次没有开拍。\n\n" + msg +
                     "\n\n如果这次不想录制，可以在 导演面板 → 拍摄模式设置 里关掉“开拍时让 OBS 自动录制”。"));
+            }
+            if (warnMessage != null)
+            {
+                var w = warnMessage; warnMessage = null;
+                Messages.Message("[导演] " + w, MessageTypeDefOf.CautionInput, false);
+                Log.Warning("[导演] " + w);
             }
             if (doneMessage != null)
             {
@@ -304,6 +312,52 @@ namespace MemorialDirector
             File.AppendAllText(path, sb.ToString(), new UTF8Encoding(isNew));
         }
 
+        static volatile string warnMessage;
+
+        /// <summary>
+        /// 开录前查 OBS 的声音来源：当前场景里要有对着本程序（RimWorld.exe）的“应用音频采集”且没静音；
+        /// 没有的话，有没静音的桌面音频也行（提醒一句）；两样都没有就不录，免得又录一集无声素材。
+        /// </summary>
+        public static void CheckAudio(ObsClient c)
+        {
+            string exe = System.Diagnostics.Process.GetCurrentProcess().ProcessName + ".exe";
+            var inputs = Json.Get(c.Call("GetInputList"), "inputs") as List<object> ?? new List<object>();
+            var inScene = new HashSet<string>();
+            try
+            {
+                var scene = Json.Str(c.Call("GetCurrentProgramScene"), "currentProgramSceneName");
+                var items = Json.Get(c.Call("GetSceneItemList", "{\"sceneName\":" + Json.Quote(scene) + "}"), "sceneItems") as List<object>;
+                if (items != null) foreach (var it in items) { var n = Json.Str(it, "sourceName"); if (n != null) inScene.Add(n); }
+            }
+            catch { }
+            bool appOk = false, desktopOk = false; var wrong = new List<string>();
+            foreach (var o in inputs)
+            {
+                string name = Json.Str(o, "inputName"), kind = Json.Str(o, "inputKind") ?? Json.Str(o, "unversionedInputKind") ?? "";
+                if (name == null) continue;
+                bool muted;
+                try { muted = Json.Bool(c.Call("GetInputMute", "{\"inputName\":" + Json.Quote(name) + "}"), "inputMuted"); } catch { muted = false; }
+                if (kind.StartsWith("wasapi_process_output_capture"))
+                {
+                    var set = Json.Obj(c.Call("GetInputSettings", "{\"inputName\":" + Json.Quote(name) + "}"), "inputSettings");
+                    var win = Json.Str(set, "window") ?? "";
+                    if (win.IndexOf(exe, StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        if (!muted && (inScene.Count == 0 || inScene.Contains(name))) appOk = true;
+                    }
+                    else wrong.Add($"“{name}”对着 {(win.Length > 0 ? win.Substring(win.LastIndexOf(':') + 1) : "（未选程序）")}");
+                }
+                else if (kind.StartsWith("wasapi_output_capture") && !muted) desktopOk = true;
+            }
+            if (appOk) return;
+            if (desktopOk)
+            {
+                warnMessage = $"提醒：OBS 里没有对着 {exe} 的应用音频采集{(wrong.Count > 0 ? "（" + string.Join("，", wrong) + "）" : "")}，这条只录到桌面音频。";
+                return;
+            }
+            throw new Exception($"OBS 没有能录到游戏声音的来源：当前场景里没有对着 {exe} 的应用音频采集{(wrong.Count > 0 ? "（现在 " + string.Join("，", wrong) + "）" : "")}，桌面音频也没开。请在 OBS 里把应用音频采集的程序改成 {exe}，再开拍。");
+        }
+
         /// <summary>设置里的“测试连接”按钮。</summary>
         public static string TestConnection()
         {
@@ -312,7 +366,10 @@ namespace MemorialDirector
                 using (var c = ObsClient.Connect(S.obsHost, S.obsPort, S.obsPassword))
                 {
                     var v = c.Call("GetVersion");
-                    return $"连接成功：OBS {Json.Str(v, "obsVersion")}，WebSocket {Json.Str(v, "obsWebSocketVersion")}。\n\n素材会存到：{Path.Combine(S.footageRoot, "EP01", "raw")}（按集自动分文件夹）";
+                    string audio;
+                    try { CheckAudio(c); audio = warnMessage ?? "声音来源正常（应用音频采集对着本程序）。"; warnMessage = null; }
+                    catch (Exception ae) { audio = "声音来源有问题：" + ae.Message; }
+                    return $"连接成功：OBS {Json.Str(v, "obsVersion")}，WebSocket {Json.Str(v, "obsWebSocketVersion")}。\n\n{audio}\n\n素材会存到：{Path.Combine(S.footageRoot, "EP01", "raw")}（按集自动分文件夹）";
                 }
             }
             catch (Exception e) { return "连接失败：" + e.Message; }

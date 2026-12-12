@@ -8,7 +8,7 @@ using Verse.AI;
 
 namespace MemorialDirector
 {
-    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow, Animals, Shoot, Heal, Scatter, Rot, Orbit, Idle, Throw, Prints, Dance, Bind, Procession }
+    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow, Animals, Shoot, Heal, Scatter, Rot, Orbit, Idle, Throw, Prints, Dance, Bind, Procession, Xray }
 
     /// <summary>
     /// 所有剧本指令：每个指令都有“检查”（开拍前）和“执行”（到点时）两部分。
@@ -72,7 +72,7 @@ namespace MemorialDirector
             { "移动道具", CommandKind.MoveProp },
             { "上道具", CommandKind.Board }, { "上船", CommandKind.Board }, { "上车", CommandKind.Board },
             { "下道具", CommandKind.Alight }, { "下船", CommandKind.Alight }, { "下车", CommandKind.Alight },
-            { "抬高", CommandKind.Raise }, { "骑", CommandKind.Mount }, { "积雪", CommandKind.Snow }, { "动物", CommandKind.Animals }, { "打散", CommandKind.Scatter }, { "跳位", CommandKind.Scatter }, { "腐烂", CommandKind.Rot }, { "绕", CommandKind.Orbit }, { "绕圈", CommandKind.Orbit }, { "闲人", CommandKind.Idle }, { "扔", CommandKind.Throw }, { "扔出", CommandKind.Throw }, { "脚印", CommandKind.Prints }, { "跳舞", CommandKind.Dance }, { "绑", CommandKind.Bind }, { "绑上", CommandKind.Bind }, { "游行", CommandKind.Procession }, { "骑马", CommandKind.Mount }, { "下马", CommandKind.Alight }, { "高跷", CommandKind.Raise },
+            { "抬高", CommandKind.Raise }, { "骑", CommandKind.Mount }, { "积雪", CommandKind.Snow }, { "动物", CommandKind.Animals }, { "打散", CommandKind.Scatter }, { "跳位", CommandKind.Scatter }, { "腐烂", CommandKind.Rot }, { "绕", CommandKind.Orbit }, { "绕圈", CommandKind.Orbit }, { "闲人", CommandKind.Idle }, { "扔", CommandKind.Throw }, { "扔出", CommandKind.Throw }, { "脚印", CommandKind.Prints }, { "跳舞", CommandKind.Dance }, { "绑", CommandKind.Bind }, { "绑上", CommandKind.Bind }, { "游行", CommandKind.Procession }, { "透视", CommandKind.Xray }, { "骑马", CommandKind.Mount }, { "下马", CommandKind.Alight }, { "高跷", CommandKind.Raise },
         };
 
         static readonly Dictionary<string, string> prosthetics = new Dictionary<string, string>
@@ -148,6 +148,7 @@ namespace MemorialDirector
             { CommandKind.Dance, new[] { "角色", "用时", "范围" } },
             { CommandKind.Bind, new[] { "角色", "到", "松开" } },
             { CommandKind.Procession, new[] { "名", "队列", "路线", "速度", "间距", "列", "起点", "反应", "停" } },
+            { CommandKind.Xray, new[] { "状态", "对象", "半径", "病灶", "地下", "到" } },
         };
 
         /// <summary>当前检查/执行用的地图（坐标里写锚点名时用）。</summary>

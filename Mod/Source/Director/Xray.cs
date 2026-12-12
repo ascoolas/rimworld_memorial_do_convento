@@ -1,0 +1,283 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace MemorialDirector
+{
+    /// <summary>
+    /// “布里蒙达之眼”（E03 首秀，E04、E10 复用）。被看的人身上叠一层人体图层（半透明羊皮纸底 + 骨骼线描 + 内脏），
+    /// 可再叠个人病灶层；物品版把病灶贴在某一格的物品上；地下物品在地表画发光描边。
+    /// 巴尔塔萨永远不可透视（原著誓言）。
+    /// 贴图：Textures/MemorialDirector/Xray/Body_{体型}_{south|north|east}.png（体型 Male/Female/Fat/Thin/Hulk/Child/Baby），
+    ///       Lesion_{名}_{south|north|east}.png（蛔虫有 _b 第二帧），Item_{名}.png，Glow_Ring.png。
+    /// </summary>
+    public static class Xray
+    {
+        const string Root = "MemorialDirector/Xray/";
+        static Map map;
+        static Pawn viewer;              // 视野模式：以这个人为中心
+        static float radius;
+        static readonly HashSet<Pawn> picked = new HashSet<Pawn>();      // 点名透视的人
+        static readonly Dictionary<Pawn, string> lesions = new Dictionary<Pawn, string>();
+        static readonly Dictionary<IntVec3, string> items = new Dictionary<IntVec3, string>();
+        static readonly HashSet<IntVec3> buried = new HashSet<IntVec3>();
+        static readonly Dictionary<Pawn, float> fade = new Dictionary<Pawn, float>();   // 每人自己的淡入淡出（走进/走出视野）
+        static int flashStart = -99999, lastTick = -1;
+        static float itemFade;
+
+        public static bool Active => viewer != null || picked.Count > 0 || items.Count > 0 || buried.Count > 0 || fade.Count > 0;
+
+        public static void Clear()
+        {
+            map = null; viewer = null; picked.Clear(); lesions.Clear(); items.Clear(); buried.Clear(); fade.Clear();
+            flashStart = -99999; itemFade = 0f;
+        }
+
+        /// <summary>巴尔塔萨（任何版本的演员卡）不可透视。</summary>
+        public static bool Forbidden(Pawn p)
+        {
+            if (p == null) return true;
+            var card = Stage.Instance?.CardOf(p) ?? "";
+            if (card.StartsWith("巴尔塔萨") || card.StartsWith("Baltasar")) return true;
+            var n = p.Name?.ToStringFull ?? p.LabelShort ?? "";
+            return n.Contains("巴尔塔萨") || n.Contains("Baltasar");
+        }
+
+        public static string LesionName(string s)
+        {
+            switch ((s ?? "").Trim())
+            {
+                case "": return null;
+                case "胎儿": case "脐带": case "绕颈": return "Feto_Cordao";
+                case "腐烂": case "梅毒": case "烂": return "Podre";
+                case "蛔虫": return "Lombriga";
+                case "肠虫": case "肠": case "虫": return "Intestino";
+                case "瘤": case "肿瘤": case "病瘤": return "Tumor";
+                case "裂缝": case "裂纹": return "Fissura";
+            }
+            return s.Trim().Replace("MD_Xray_", "");
+        }
+
+        public static void SetViewer(Map m, Pawn v, float r) { map = m; viewer = v; radius = r; }
+        public static void Add(Map m, Pawn p, string lesion)
+        {
+            if (Forbidden(p)) { Log.Warning("[导演] <透视>：巴尔塔萨不能被透视（原著誓言），已跳过。"); return; }
+            map = m; picked.Add(p);
+            if (lesion != null) lesions[p] = lesion;
+        }
+        public static void SetLesion(Pawn p, string lesion) { if (lesion == null) lesions.Remove(p); else lesions[p] = lesion; }
+        public static void AddItem(Map m, IntVec3 c, string lesion) { map = m; items[c] = lesion ?? "Fissura"; }
+        public static void AddBuried(Map m, IntVec3 c) { map = m; buried.Add(c); }
+        public static void Remove(Pawn p) { picked.Remove(p); }
+        public static void Off() { viewer = null; picked.Clear(); items.Clear(); buried.Clear(); }
+        public static void OffBuried() => buried.Clear();
+        public static void Flash() => flashStart = Find.TickManager.TicksGame;
+
+        static bool Wanted(Pawn p)
+        {
+            if (p == null || !p.Spawned || p.Dead || p.Map != map || Forbidden(p)) return false;
+            if (picked.Contains(p)) return true;
+            if (viewer == null || p == viewer || !viewer.Spawned || !p.RaceProps.Humanlike) return false;
+            return (p.DrawPos - viewer.DrawPos).MagnitudeHorizontalSquared() <= radius * radius;
+        }
+
+        /// <summary>闪：1.2 秒里图层灭三下（月相，SH49）。</summary>
+        static float FlashMul()
+        {
+            int t = Find.TickManager.TicksGame - flashStart;
+            if (t < 0 || t >= 72) return 1f;
+            return (t / 12) % 2 == 0 ? 0.08f : 1f;
+        }
+
+        static void Step()
+        {
+            int now = Find.TickManager.TicksGame;
+            int dt = lastTick < 0 ? 1 : Mathf.Clamp(now - lastTick, 0, 30);
+            lastTick = now;
+            if (dt == 0) return;
+            float k = dt / 18f;   // 0.3 秒淡入/淡出
+            if (map != null && viewer != null)
+                foreach (var p in map.mapPawns.AllPawnsSpawned)
+                    if (!fade.ContainsKey(p) && Wanted(p)) fade[p] = 0f;
+            foreach (var p in picked) if (!fade.ContainsKey(p) && Wanted(p)) fade[p] = 0f;
+            foreach (var p in fade.Keys.ToList())
+            {
+                float target = Wanted(p) ? 1f : 0f;
+                float v = Mathf.MoveTowards(fade[p], target, k);
+                if (v <= 0f && target <= 0f) fade.Remove(p); else fade[p] = v;
+            }
+            itemFade = Mathf.MoveTowards(itemFade, items.Count > 0 || buried.Count > 0 ? 1f : 0f, k);
+        }
+
+        static readonly Dictionary<string, Texture2D> texCache = new Dictionary<string, Texture2D>();
+        static readonly Dictionary<long, Material> matCache = new Dictionary<long, Material>();
+
+        static Texture2D Tex(string path)
+        {
+            if (!texCache.TryGetValue(path, out var t))
+            {
+                t = ContentFinder<Texture2D>.Get(Root + path, false);
+                texCache[path] = t;
+            }
+            return t;
+        }
+
+        static Material Mat(Texture2D tex, float alpha)
+        {
+            int a = Mathf.Clamp(Mathf.RoundToInt(alpha * 20f), 0, 20);
+            long key = ((long)tex.GetInstanceID() << 8) | (long)a;
+            if (!matCache.TryGetValue(key, out var m))
+            {
+                m = MaterialPool.MatFrom(new MaterialRequest(tex, ShaderDatabase.Transparent, new Color(1f, 1f, 1f, a / 20f)));
+                matCache[key] = m;
+            }
+            return m;
+        }
+
+        static string BodyKey(Pawn p)
+        {
+            var stage = p.DevelopmentalStage;
+            if (stage == DevelopmentalStage.Baby || stage == DevelopmentalStage.Newborn) return "Baby";
+            if (stage == DevelopmentalStage.Child) return "Child";
+            var bt = p.story?.bodyType?.defName ?? "Male";
+            switch (bt) { case "Female": case "Fat": case "Thin": case "Hulk": return bt; default: return "Male"; }
+        }
+
+        static float BodyScale(string key) => key == "Baby" ? 0.55f : key == "Child" ? 0.75f : 1f;
+
+        /// <summary>每帧画（Stage.GameComponentUpdate 调）。</summary>
+        public static void Draw()
+        {
+            if (!Active || map == null || map != Find.CurrentMap) return;
+            Step();
+            float flash = FlashMul();
+            float yBody = AltitudeLayer.PawnState.AltitudeFor() + 0.02f;
+            foreach (var kv in fade)
+            {
+                var p = kv.Key;
+                if (!p.Spawned || p.Map != map) continue;
+                float a = kv.Value * flash;
+                if (a < 0.02f) continue;
+                string key = BodyKey(p);
+                var rot = p.Rotation;
+                string dir = rot == Rot4.North ? "north" : rot == Rot4.South ? "south" : "east";
+                var mesh = rot == Rot4.West ? MeshPool.plane10Flip : MeshPool.plane10;
+                float s = BodyScale(key);
+                var pos = p.DrawPos + new Vector3(0f, 0f, 0.2f * s);
+                pos.y = yBody;
+                var trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f * s, 1f, 2f * s));
+                var body = Tex($"Body_{key}_{dir}") ?? Tex($"Body_Male_{dir}");
+                if (body != null) Graphics.DrawMesh(mesh, trs, Mat(body, a), 0);
+                if (lesions.TryGetValue(p, out var les) && les != null)
+                {
+                    string frame = les == "Lombriga" && (Find.TickManager.TicksGame / 15) % 2 == 1 ? "_b" : "";
+                    var lt = Tex($"Lesion_{les}{frame}_{dir}") ?? Tex($"Lesion_{les}_{dir}") ?? Tex($"Lesion_{les}_south");
+                    if (lt != null)
+                    {
+                        pos.y += 0.003f;
+                        Graphics.DrawMesh(mesh, Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f * s, 1f, 2f * s)), Mat(lt, a), 0);
+                    }
+                }
+            }
+            if (itemFade > 0.02f)
+            {
+                float a = itemFade * flash;
+                foreach (var kv in items)
+                {
+                    var t = Tex($"Item_{kv.Value}");
+                    if (t == null) continue;
+                    var pos = kv.Key.ToVector3Shifted(); pos.y = AltitudeLayer.MetaOverlays.AltitudeFor() - 0.1f;
+                    Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.2f, 1f, 1.2f)), Mat(t, a), 0);
+                }
+                var ring = Tex("Glow_Ring");
+                if (ring != null)
+                    foreach (var c in buried)
+                    {
+                        float pulse = 0.65f + 0.35f * Mathf.Sin(Find.TickManager.TicksGame * 0.12f);
+                        var pos = c.ToVector3Shifted(); pos.y = AltitudeLayer.ItemImportant.AltitudeFor() + 0.05f;
+                        Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.4f, 1f, 1.4f)), Mat(ring, a * pulse), 0);
+                    }
+            }
+        }
+    }
+
+    /// <summary>&lt;透视&gt; 指令的检查和执行。</summary>
+    public static class E03Commands
+    {
+        static float F(Cue c, string key, float def) =>
+            float.TryParse(c.Get(key) ?? "", NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : def;
+
+        static readonly string[] states = { "开", "关", "闪" };
+
+        // 对象="布里蒙达视野" / "视野"（默认看的人是布里蒙达）/ "孕妇" / "组:信徒" / "115,97"（物品格）
+        static bool IsView(string o, out string viewerName)
+        {
+            viewerName = null;
+            if (o == null || !o.EndsWith("视野")) return false;
+            viewerName = o.Substring(0, o.Length - 2).Trim();
+            if (viewerName.Length == 0) viewerName = "布里蒙达";
+            return true;
+        }
+
+        public static void Check(Cue c, Map map, Action<string> err)
+        {
+            var st = c.Get("状态") ?? "开";
+            if (!states.Contains(st)) err("状态 写 开、关 或 闪。");
+            var o = c.Get("对象");
+            if (c.Has("地下")) { if (st == "开" && !c.Has("到")) err("地下透视要写 到（埋东西的格子）。"); return; }
+            if (o == null) { if (st == "开") err("缺少 对象（布里蒙达视野、某个人、组:X，或物品所在的坐标）。"); return; }
+            if (IsView(o, out var vn))
+            {
+                Commands.FindPawn(vn, map, out var e); if (e != null) err(e);
+                if (c.Has("半径") && F(c, "半径", -1f) <= 0f) err("半径 写格数，例如 14。");
+                return;
+            }
+            if (Commands.TryParseCell(o, out _) && !Crowd.IsGroupRef(o)) return;
+            if (!Crowd.IsGroupRef(o))
+            {
+                var p = Commands.FindPawn(o, map, out var e2);
+                if (e2 != null) err(e2);
+                else if (Xray.Forbidden(p)) err("巴尔塔萨不能被透视（原著誓言，全剧都要守）。");
+            }
+        }
+
+        public static void Execute(Cue c, Map map, Stage stage)
+        {
+            var st = c.Get("状态") ?? "开";
+            var o = c.Get("对象");
+            string lesion = Xray.LesionName(c.Get("病灶"));
+            if (st == "闪") { Xray.Flash(); return; }
+            if (c.Has("地下"))
+            {
+                bool on = st == "开" && !Commands.IsNoPublic(c.Get("地下"));
+                if (!on) { Xray.OffBuried(); return; }
+                foreach (var part in (c.Get("到") ?? "").Split(new[] { ';', '；' }, StringSplitOptions.RemoveEmptyEntries))
+                    if (Commands.TryParseCell(part.Trim(), out var cell)) Xray.AddBuried(map, cell);
+                return;
+            }
+            if (st == "关")
+            {
+                if (o == null) { Xray.Off(); return; }
+                if (IsView(o, out _)) { Xray.SetViewer(map, null, 0f); return; }
+                if (Crowd.IsGroupRef(o)) { foreach (var p in Crowd.Members(map, Crowd.GroupName(o))) Xray.Remove(p); return; }
+                var q = Commands.FindPawn(o, map, out _); if (q != null) Xray.Remove(q);
+                return;
+            }
+            // 开
+            if (IsView(o, out var vn))
+            {
+                var v = Commands.FindPawn(vn, map, out _);
+                if (v != null) Xray.SetViewer(map, v, F(c, "半径", 14f));
+                return;
+            }
+            if (Crowd.IsGroupRef(o)) { foreach (var p in Crowd.Members(map, Crowd.GroupName(o))) Xray.Add(map, p, lesion); return; }
+            var who = Commands.FindPawn(o, map, out _);
+            if (who != null) { Xray.Add(map, who, lesion); return; }
+            if (Commands.TryParseCell(o, out var at)) Xray.AddItem(map, at, lesion);
+        }
+    }
+}

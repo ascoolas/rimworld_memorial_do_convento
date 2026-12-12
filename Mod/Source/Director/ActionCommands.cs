@@ -220,6 +220,9 @@ namespace MemorialDirector
                 case CommandKind.Throw: case CommandKind.Prints: case CommandKind.Dance: case CommandKind.Bind: case CommandKind.Procession:
                     E02Commands.Check(c, map, err);
                     break;
+                case CommandKind.Xray:
+                    E03Commands.Check(c, map, err);
+                    break;
                 case CommandKind.Idle:
                     if (!new[] { "走动", "定格", "离场" }.Contains(c.Get("状态") ?? "")) err("状态 写 走动、定格 或 离场。");
                     if (c.Has("区域") && !SetDressing.TryParseRect(c.Get("区域"), out _)) err("区域 写 \"x1,z1,x2,z2\"。");
@@ -654,6 +657,9 @@ namespace MemorialDirector
                 }
                 case CommandKind.Throw: case CommandKind.Prints: case CommandKind.Dance: case CommandKind.Bind: case CommandKind.Procession:
                     E02Commands.Execute(c, map, stage);
+                    break;
+                case CommandKind.Xray:
+                    E03Commands.Execute(c, map, stage);
                     break;
                 case CommandKind.Idle:
                 {

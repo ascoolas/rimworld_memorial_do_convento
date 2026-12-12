@@ -244,7 +244,7 @@ namespace MemorialDirector
             Effects.Clear();
             Drag.Clear();
             Ride.Clear();
-            E02.Clear(); Stake.Clear(); Performance.ClearBubbles();
+            E02.Clear(); Stake.Clear(); Performance.ClearBubbles(); Xray.Clear();
             Held.Clear();
             TempProps.Clear(map);
             SetDressing.FixUpright(map);
@@ -346,6 +346,7 @@ namespace MemorialDirector
             camera.Update();
             Ride.Draw();
             E02.Draw();
+            Xray.Draw();
 
             bool hide = Busy && S.hideCursor;
             if (hide) Cursor.visible = false;
