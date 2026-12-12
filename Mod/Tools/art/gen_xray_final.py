@@ -281,6 +281,35 @@ def lesion(name, view, frame=0):
         blob(d, tp, (74, 30, 34, 240), outline=(40, 14, 18, 255), width=1.6)
         for k in range(3): d.ellipse(box(x + 0.03 - k * 0.025, 0.225 - k * 0.01, 0.014, 0.01), fill=(130, 50, 54, 220))
         hatch(im, lambda m: m.polygon(tp, fill=255), alpha=90)
+    elif name in ("Estomago_Vazio", "Estomago_Cheio"):
+        if view == "north": return None
+        x0 = 0.02 if view == "east" else 0.08
+        if name == "Estomago_Vazio":      # 瘪的胃，发灰，皱褶线
+            st = [P(x0 - 0.06, -0.15), P(x0 + 0.08, -0.15), P(x0 + 0.12, -0.19), P(x0 + 0.06, -0.23), P(x0 - 0.04, -0.21)]
+            blob(d, st, (176, 150, 136, 225))
+            for k in range(3): d.line(curve((x0 - 0.04, -0.17 - k * 0.015), (x0 + 0.03, -0.16 - k * 0.015), (x0 + 0.09, -0.18 - k * 0.012), 8), fill=INK[:3] + (170,), width=lw(1))
+        else:                             # 饱胃：胃里一团黄褐的食物
+            st = [P(x0 - 0.08, -0.14), P(x0 + 0.10, -0.13), P(x0 + 0.16, -0.20), P(x0 + 0.08, -0.28), P(x0 - 0.04, -0.26), P(x0 - 0.09, -0.20)]
+            blob(d, st, STOM)
+            food = ell_pts(x0 + 0.03, -0.21, 0.07, 0.04, n=18, wob=0.2, seed=31)
+            blob(d, food, (196, 160, 80, 235), outline=(130, 100, 50, 230), width=1.0)
+            hatch(im, lambda m: m.polygon(st, fill=255), alpha=70)
+    elif name == "Nervos":                # 神经网：全身浅黄细线（第15章“痛苦的神经网络”）
+        r = random.Random(41)
+        col = (232, 216, 144, 210)
+        def branch(x, z, ang, length, depth):
+            if depth == 0 or length < 0.02: return
+            x2 = x + length * math.cos(ang); z2 = z + length * math.sin(ang)
+            d.line([P(x, z), P(x2, z2)], fill=col, width=lw(0.8 + depth * 0.3))
+            for da in (-0.5, 0.45):
+                if r.random() < 0.85: branch(x2, z2, ang + da + r.uniform(-0.2, 0.2), length * 0.68, depth - 1)
+        sxn = -0.06 if view == "east" else 0.0
+        for i in range(9):
+            z = 0.14 - i * 0.07
+            d.line([P(sxn, z + 0.035), P(sxn, z - 0.035)], fill=col, width=lw(2))
+            for sgn in ((1,) if view == "east" else (-1, 1)):
+                branch(sxn, z, (0 if sgn > 0 else math.pi) - sgn * 0.25, 0.10, 4)
+        branch(0, 0.24, math.pi / 2, 0.08, 3)
     return im.resize((192, 256), Image.LANCZOS)
 
 def item_fissura():
@@ -317,7 +346,7 @@ if __name__ == "__main__":
     for k in BODY:
         for v in ("south", "north", "east"):
             body(k, v).save(os.path.join(OUT, f"Body_{k}_{v}.png"))
-    for n in ("Feto_Cordao", "Podre", "Lombriga", "Intestino", "Tumor"):
+    for n in ("Feto_Cordao", "Podre", "Lombriga", "Intestino", "Tumor", "Estomago_Vazio", "Estomago_Cheio", "Nervos"):
         for v in ("south", "north", "east"):
             im = lesion(n, v)
             if im is not None: im.save(os.path.join(OUT, f"Lesion_{n}_{v}.png"))

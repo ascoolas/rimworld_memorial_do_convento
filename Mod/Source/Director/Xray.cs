@@ -164,6 +164,7 @@ namespace MemorialDirector
                 case "Verme": return "Lombriga";
                 case "Intestino_Vermes": return "Intestino";
                 case "Tumor": return "Tumor";
+                case "Estomago_Vazio": case "Estomago_Cheio": case "Nervos": return les;   // 空胃、饱胃没有 north：背面看不见胃
                 default: return null;
             }
         }

@@ -528,7 +528,7 @@ D:\Memorial\
 | `<透视 秒="14" 状态="关"/>` | 全关；写了 对象 就只关那个人/那一组/视野 |
 
 病灶（美术第八批 A1 名字）：`胎儿`=Feto（头朝下、脐带绕颈两圈）、`腐烂`=Pus、`蛔虫`=Verme（两帧 0.4 秒摆动）、`肠虫`=Intestino_Vermes、`瘤`=Tumor、`空胃`=Estomago_Vazio、`饱胃`=Estomago_Cheio、`神经`=Nervos、`裂缝`=Fissura_Chapa（物品版）。
-贴图在 `Textures/MemorialDirector/Overlays/Olho/`：美术定稿 v1（`Body_体型_方向` 一张合成：羊皮纸底 + 器官 + 铜版排线 + 骨骼；`Lesion_*` 病灶；`Item_Fissura`；`Glow_Ring`），生成器 `Tools/art/gen_xray_final.py`；空胃、饱胃、神经三个状态件用 `Tools/art/gen_xray.py` 的。对位等试拍再校。
+贴图在 `Textures/MemorialDirector/Overlays/Olho/`：美术定稿 v1（`Body_体型_方向` 一张合成：羊皮纸底 + 器官 + 铜版排线 + 骨骼；`Lesion_*` 病灶；`Item_Fissura`；`Glow_Ring`），生成器 `Tools/art/gen_xray_final.py`，含空胃、饱胃、神经。对位等试拍再校。
 试拍：`Scripts/EP03/测试_透视.xml`（存档 M3_里斯本，约 19 秒）。
 
 ## 六、出问题怎么办
