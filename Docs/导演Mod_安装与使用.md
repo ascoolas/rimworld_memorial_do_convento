@@ -603,3 +603,11 @@ D:\Memorial\
 - 新粒子：`绿光`（眼睛高度一闪）、`脓滴`（从下腹往下滴，配 间隔/用时）、`黄影子`（一次撒 8 个黄色小虫影在人周围爬 2 秒）。
 - 新道具：`MD_Saco_Pao` 床头面包小袋（物品，能拿、给、放下）、`MD_Moeda_Ouro` 金币（1 枚 / 几枚 / 一小堆）。贴图 `Tools/art/gen_batch8.py`。
 - 新演员卡：胖路人（冷开场）。
+
+### 2026-12-12（三）：第三集 B 批（M1_王宫_E02）镜头剧本 + 第八批 B 组
+- 剧本：`Scripts/EP03/S01 S02 S03(SH35–36) S05(SH52/57/58/60/61) S08(SH92)`，共 23 条，全部在存档 **M1_王宫_E02** 拍。
+- **按季节顺序拍**（季节只能往前走）：冬 SH07–22 → 春 SH35、36、52、57、58、60、61 → 夏 SH92。
+- 新道具：`MD_Pano_Ombros_Limpo/_Manchas/_Sangue` 披肩布（干净/斑点/血），`MD_Mitra` 主教冠，`MD_Chapeu_Cardeal` 枢机帽，`MD_Caixa_Joias` / `_Aberta` 首饰盒（关/开），`MD_Leitao` 小乳猪（最多 4 只一堆），`MD_Arco_Festa` 节庆凯旋门（5×1，会发光）。贴图 `Tools/art/gen_batch8b.py`。
+- 新粒子：`金太阳`（也写 小金太阳）。
+- 暂用替代：轿子用 MD_Coche/MD_Carroca，纸用 MD_Desenho_Passarola，猪蹄生菜包用 Meat_Pig+MD_Folha_Couve，银权杖用 MD_Cirio，号手用 圣体队伍_号手 模板；闪电留给后期。
+- 生成器在 `Tools/e03/`（genA/genB 生成剧本，occ.py 查墙门物品，chk.py 查坐标）。

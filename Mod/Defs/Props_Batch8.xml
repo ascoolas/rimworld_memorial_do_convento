@@ -44,4 +44,97 @@
     <altitudeLayer>MetaOverlays</altitudeLayer>
     <fadeInTime>0.25</fadeInTime><solidTime>1.9</solidTime><fadeOutTime>0.4</fadeOutTime>
   </FleckDef>
+
+  <!-- ===================== B 组（M1 批） ===================== -->
+  <!-- 肩布三档血迹：<换装 角色="巴尔塔萨" 穿="MD_Pano_Ombros_Manchas"/>，穿新的自动换掉旧的。Belt 层只占肩，不顶掉外套 -->
+  <ThingDef Name="MD_PanoOmbrosBase" ParentName="ApparelNoQualityBase" Abstract="True">
+    <thingClass>Apparel</thingClass>
+    <tickerType>Never</tickerType>
+    <useHitPoints>false</useHitPoints>
+    <graphicData><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <statBases><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability><Mass>0.3</Mass><MarketValue>2</MarketValue><EquipDelay>1</EquipDelay></statBases>
+    <thingCategories><li>Apparel</li></thingCategories>
+    <apparel>
+      <bodyPartGroups><li>Shoulders</li></bodyPartGroups>
+      <layers><li>Belt</li></layers>
+      <careIfWornByCorpse>false</careIfWornByCorpse>
+      <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
+      <canBeGeneratedToSatisfyToxicEnvironmentResistance>false</canBeGeneratedToSatisfyToxicEnvironmentResistance>
+    </apparel>
+    <tradeability>None</tradeability>
+    <generateCommonality>0</generateCommonality>
+    <smeltable>false</smeltable>
+  </ThingDef>
+  <ThingDef ParentName="MD_PanoOmbrosBase">
+    <defName>MD_Pano_Ombros_Limpo</defName><label>肩布（干净）</label><description>搭在两肩的本色粗布。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Pano_Ombros/Pano_Ombros_Limpo_Male_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Pano_Ombros/Pano_Ombros_Limpo</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_PanoOmbrosBase">
+    <defName>MD_Pano_Ombros_Manchas</defName><label>肩布（血点）</label><description>搭在两肩的粗布，几处暗红血点。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Pano_Ombros/Pano_Ombros_Manchas_Male_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Pano_Ombros/Pano_Ombros_Manchas</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_PanoOmbrosBase">
+    <defName>MD_Pano_Ombros_Sangue</defName><label>肩布（血透）</label><description>搭在两肩的粗布，肩头和背上大片暗红。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Pano_Ombros/Pano_Ombros_Sangue_Male_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Pano_Ombros/Pano_Ombros_Sangue</wornGraphicPath></apparel>
+  </ThingDef>
+
+  <!-- 主教冠（七位主教一样，不着色）、枢机红帽（可脱戴：<换装 脱="MD_Chapeu_Cardeal"/> / <换装 穿="MD_Chapeu_Cardeal"/>） -->
+  <ThingDef ParentName="MD_HeadclothBase">
+    <defName>MD_Mitra</defName><label>主教冠</label><description>白缎高尖两瓣主教冠，金边、正中一道金条，背后垂两条短飘带。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Mitra/Mitra_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Mitra/Mitra</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_HeadclothBase">
+    <defName>MD_Chapeu_Cardeal</defName><label>枢机红帽</label><description>宽檐平顶的红帽，两侧垂一小段红绳流苏。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Chapeu_Cardeal/Chapeu_Cardeal_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Chapeu_Cardeal/Chapeu_Cardeal</wornGraphicPath></apparel>
+  </ThingDef>
+
+  <!-- 首饰盒：合 / 开两件物品（SH20 王后打开：<收起> 合的，<拿> 开的，配 <粒子 类型="水光"/>） -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Caixa_Joias</defName><label>首饰盒</label><description>深红丝绒小盒，金扣。</description>
+    <graphicData><texPath>MemorialDirector/Props/Caixa_Joias_Fechada</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Caixa_Joias_Aberta</defName><label>首饰盒（开）</label><description>盒盖立起，米白缎衬上一串钻石。</description>
+    <graphicData><texPath>MemorialDirector/Props/Caixa_Joias_Aberta</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+  </ThingDef>
+
+  <!-- 乳猪：1 只 = a，2–3 = b，4 只一叠 = c -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Leitao</defName>
+    <drawGUIOverlay>true</drawGUIOverlay>
+    <label>乳猪</label><description>去了毛的小乳猪。</description>
+    <graphicData><texPath>MemorialDirector/Props/Leitao</texPath><graphicClass>Graphic_StackCount</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+    <stackLimit>4</stackLimit>
+  </ThingDef>
+
+  <!-- 小金太阳：<粒子 类型="金太阳" 角色="…"/> 头顶上方亮起，停到剧本结束前（约 9 秒）慢慢淡去 -->
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Sol_Dourado</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Sol_Dourado</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>MoteGlow</shaderType><drawSize>(0.45,0.45)</drawSize></graphicData>
+    <fadeInTime>0.3</fadeInTime><solidTime>8</solidTime><fadeOutTime>1.0</fadeOutTime>
+  </FleckDef>
+
+  <!-- 节庆木拱门 5×1（中心格 = 到），画高 3 格；人能从下面走过。柱上两盏小灯：<灯 到="…" 状态="关"/> -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Arco_Festa</defName>
+    <label>节庆木拱门</label>
+    <description>两根方木柱撑一道弧形木拱，拱上挂砖红、赭黄、米白三色彩布，拱顶一个小王冠，柱脚各一束绿叶枝。</description>
+    <thingClass>Building</thingClass>
+    <size>(5,1)</size>
+    <rotatable>false</rotatable>
+    <altitudeLayer>BuildingOnTop</altitudeLayer>
+    <passability>Standable</passability>
+    <pathCost>0</pathCost>
+    <fillPercent>0</fillPercent>
+    <useHitPoints>false</useHitPoints>
+    <graphicData><texPath>MemorialDirector/Props/Arco_Festa</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(5,3)</drawSize><drawOffset>(0,0,1)</drawOffset><shadowData><volume>(4.8,0.7,0.3)</volume></shadowData></graphicData>
+    <statBases><WorkToBuild>0</WorkToBuild><Flammability>0</Flammability></statBases>
+    <building><isEdifice>false</isEdifice><claimable>false</claimable><deconstructible>false</deconstructible></building>
+    <comps><li Class="CompProperties_Glower"><glowRadius>5</glowRadius><glowColor>(240,190,110,0)</glowColor></li></comps>
+  </ThingDef>
 </Defs>
