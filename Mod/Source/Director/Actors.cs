@@ -258,6 +258,21 @@ namespace MemorialDirector
                 var d = DefDatabase<ThingDef>.GetNamedSilentFail(name.Trim());
                 if (d != null) return d;
             }
+            // 都没有：按名字近似找（defName 拼法和猜的不一样时，例如 Biotech 婴儿衣），只找名字里包含关键词的那一件
+            foreach (var name in text.Split('|'))
+            {
+                var key = name.Trim().Replace("Apparel_", "").Replace("MD_", "");
+                if (key.Length < 5) continue;
+                var d = DefDatabase<ThingDef>.AllDefs.FirstOrDefault(x => x.defName.IndexOf(key, StringComparison.OrdinalIgnoreCase) >= 0);
+                if (d != null) return d;
+            }
+            // 婴儿衣（襁褓）：找任何一件只给婴儿穿的衣服
+            if (text.IndexOf("Baby", StringComparison.OrdinalIgnoreCase) >= 0 || text.Contains("Cueiro") || text.IndexOf("Onesie", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                var baby = DefDatabase<ThingDef>.AllDefs.Where(x => x.IsApparel && x.apparel.developmentalStageFilter == DevelopmentalStage.Baby)
+                    .OrderBy(x => x.defName.IndexOf("Onesie", StringComparison.OrdinalIgnoreCase) >= 0 ? 0 : 1).FirstOrDefault();
+                if (baby != null) return baby;
+            }
             return null;
         }
 

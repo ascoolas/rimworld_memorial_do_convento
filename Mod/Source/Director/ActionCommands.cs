@@ -73,6 +73,16 @@ namespace MemorialDirector
 
         static ThingDef FindStuff(string name) => string.IsNullOrEmpty(name) ? null : DefDatabase<ThingDef>.GetNamedSilentFail(name.Trim());
 
+        /// <summary>坐标点：锚点名、整数格，或小数坐标（道具画面位置可以停在格子之间）。</summary>
+        static bool Point(string text, out Vector2 v)
+        {
+            v = Vector2.zero;
+            if (string.IsNullOrEmpty(text)) return false;
+            if (Commands.TryParseFloatPair(text, out var x, out var z)) { v = new Vector2(x, z); return true; }
+            if (Commands.TryParseCell(text, out var c)) { v = new Vector2(c.x, c.z); return true; }
+            return false;
+        }
+
         static Thing PickUpExisting(Pawn p, Cue c)
         {
             var def = ActorFactory.PickDef(c.Get("物品")) as ThingDef;
@@ -216,8 +226,8 @@ namespace MemorialDirector
                 case CommandKind.MoveProp:
                     Cell("到", true);
                     if (!c.Has("去") && !c.Has("朝向") && !c.Has("摇晃")) err("写 去（目标格）、朝向 或 摇晃 里的至少一个。");
-                    Cell("去", false);
-                    foreach (var part in Split(c.Get("经过"))) if (!Commands.TryParseCell(part, out _)) err($"经过 里的 {part} 不是坐标或锚点名。");
+                    if (c.Has("去") && !Point(c.Get("去"), out _)) err($"去=\"{c.Get("去")}\" 不是坐标或锚点名。");
+                    foreach (var part in Split(c.Get("经过"))) if (!Point(part, out _)) err($"经过 里的 {part} 不是坐标或锚点名。");
                     if (c.Has("去") && !c.Has("速度") && !c.Has("用时") && !Commands.IsYesPublic(c.Get("瞬移"))) err("移动道具要写 速度（格/秒）或 用时；想直接摆过去写 瞬移=\"是\"。");
                     if (c.Has("朝向") && !Commands.TryDirection(c.Get("朝向"), out _)) err("朝向 写 东/南/西/北。");
                     break;
@@ -669,15 +679,15 @@ namespace MemorialDirector
                     if (prop == null) { Log.Warning($"[导演] {c.Get("到")} 没有多层道具，移动道具不起作用。"); return; }
                     if (c.Has("朝向") && Commands.TryDirection(c.Get("朝向"), out var r)) prop.SetFacing(r);
                     if (c.Has("摇晃")) prop.SetRock(Float(c, "摇晃", 0f));
-                    if (c.Has("去") && Commands.TryParseCell(c.Get("去"), out var to))
+                    if (c.Has("去") && Point(c.Get("去"), out var to))
                     {
                         if (Commands.IsYesPublic(c.Get("瞬移"))) { prop.Teleport(to); break; }
-                        var pts = new List<IntVec3>();
-                        foreach (var part in Split(c.Get("经过"))) if (Commands.TryParseCell(part, out var w)) pts.Add(w);
+                        var pts = new List<Vector2>();
+                        foreach (var part in Split(c.Get("经过"))) if (Point(part, out var w)) pts.Add(w);
                         pts.Add(to);
                         string ez = c.Get("缓动") ?? "两头";
                         int ease = ez.Contains("否") || ez.Contains("匀") ? 0 : ez.Contains("起") ? 1 : ez.Contains("停") ? 2 : 3;
-                        prop.MoveAlong(pts, Float(c, "速度", 0f), Commands.SecondsOf(c, "用时"), ease);
+                        prop.MoveAlongPoints(pts, Float(c, "速度", 0f), Commands.SecondsOf(c, "用时"), ease);
                     }
                     break;
                 }

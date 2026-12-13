@@ -171,11 +171,15 @@ namespace MemorialDirector
 
         /// <summary>沿折线（地图格子）走过去。speed 格/秒；seconds &gt; 0 时按总用时。</summary>
         public void MoveAlong(List<IntVec3> cells, float speed, float seconds, int ease = 3)
+            => MoveAlongPoints(cells.Select(c => new Vector2(c.x, c.z)).ToList(), speed, seconds, ease);
+
+        /// <summary>沿一串点（可以是小数坐标，如 152,117.7）移过去。</summary>
+        public void MoveAlongPoints(List<Vector2> points, float speed, float seconds, int ease = 3)
         {
             routeEase = ease;
             UpdateTravel();
             var pts = new List<Vector3> { travel };
-            foreach (var c in cells) pts.Add((c - Position).ToVector3());
+            foreach (var c in points) pts.Add(new Vector3(c.x - Position.x, 0f, c.y - Position.z));
             float len = 0f; for (int i = 1; i < pts.Count; i++) len += (pts[i] - pts[i - 1]).magnitude;
             route = pts; routeStart = Find.TickManager.TicksGame;
             routeTicks = seconds > 0f ? Mathf.RoundToInt(seconds * 60f) : speed > 0f ? Mathf.RoundToInt(len / speed * 60f) : 0;
@@ -184,6 +188,7 @@ namespace MemorialDirector
 
         /// <summary>立刻摆到某格（不走过去）。</summary>
         public void Teleport(IntVec3 c) { travel = (c - Position).ToVector3(); routeTicks = 0; }
+        public void Teleport(Vector2 c) { travel = new Vector3(c.x - Position.x, 0f, c.y - Position.z); routeTicks = 0; }
 
         void UpdateTravel()
         {
