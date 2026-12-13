@@ -61,6 +61,7 @@ namespace MemorialDirector
                     RequireWho(c, map, err);
                     if (!Performance.poseNames.ContainsKey(c.Get("类型") ?? "")) err($"类型 可以写：{string.Join("、", Performance.poseNames.Keys)}。");
                     if (c.Has("面向") && !Commands.TryDirection(c.Get("面向"), out _)) err($"面向 只能写 {Commands.DirectionNames}。");
+                    if (c.Has("活动") && c.Get("活动") != "路人" && c.Get("活动") != "围观") err("活动 写 路人（各忙各的、陆续走开）或 围观（站着看，默认）。");
                     if (c.Has("偏移") && !Commands.TryParseFloatPair(c.Get("偏移"), out _, out _)) err("偏移 写 \"dx,dz\"（格，可带小数），把人画得挪开一点，例如从车底露出头。");
                     break;
 
@@ -175,6 +176,8 @@ namespace MemorialDirector
                     Commands.TryDirection(c.Get("面向"), out var face);
                     var keepEmpty = KeepEmptyCells(c.Get("空出"), null);
                     Crowd.Spawn(map, c.Get("组"), t, n, rect, seed, c.Has("面向") ? face : Rot4.Invalid, spacing, Commands.IsYesPublic(c.Get("追加")), keepEmpty);
+                    // 活动="路人"：正常街上的人，各忙各的（先原地待一会儿、东张西望，再陆续走出画面），不盯着主角看
+                    if (c.Get("活动") == "路人") Extras.StartPassers(Crowd.Members(map, c.Get("组")), seed);
                     break;
                 }
 

@@ -28,9 +28,14 @@ namespace MemorialDirector
             RestoreHidden();
             castNames = new HashSet<string>(); castGroups = new HashSet<string>();
             cache.Clear(); home.Clear(); frozen.Clear(); leaving.Clear(); allStill = false; stillRect = null;
+            var passerGroups = new HashSet<string>();
+            passerUntil.Clear();
             foreach (var c in script.cues)
             {
-                if (c.kind == CommandKind.Crowd && c.Has("组")) castGroups.Add(c.Get("组"));
+                if (c.kind == CommandKind.Crowd && c.Has("组"))
+                {
+                    if (c.Get("活动") == "路人") passerGroups.Add(c.Get("组")); else castGroups.Add(c.Get("组"));
+                }
                 foreach (var k in castKeys)
                 {
                     var v = c.Get(k);
@@ -43,6 +48,24 @@ namespace MemorialDirector
                         else castNames.Add(n);
                     }
                 }
+            }
+            castGroups.ExceptWith(passerGroups);   // 路人组：剧本里就算提到也按闲人处理（自由活动）
+        }
+
+        // 路人组：生成后先各自在原地待一会儿（东张西望、挪一两步），错开时间再走出画面，不会一起“逃散”
+        static readonly Dictionary<Pawn, int> passerUntil = new Dictionary<Pawn, int>();
+        public static void StartPassers(List<Pawn> pawns, int seed)
+        {
+            if (castNames == null || pawns == null) return;
+            var rnd = new System.Random(seed * 31 + 7);
+            int now = Find.TickManager.TicksGame;
+            foreach (var p in pawns)
+            {
+                if (p == null || !p.Spawned || p.Dead) continue;
+                cache[p] = true;
+                p.Rotation = new Rot4(rnd.Next(4));
+                passerUntil[p] = now + rnd.Next(30, 360);    // 0.5–6 秒后才动身
+                Start(p);
             }
         }
 
@@ -71,6 +94,17 @@ namespace MemorialDirector
         public static Job NextJob(Pawn p)
         {
             if (!home.TryGetValue(p, out var h)) { h = p.Position; home[p] = h; }
+            if (passerUntil.TryGetValue(p, out var until))
+            {
+                int left = until - Find.TickManager.TicksGame;
+                if (left > 0)
+                {
+                    var idle = JobMaker.MakeJob(JobDefOf.Wait_Wander);
+                    idle.expiryInterval = left;
+                    return idle;
+                }
+                passerUntil.Remove(p);
+            }
             if (Still(p))
             {
                 var hold = JobMaker.MakeJob(JobDefOf.Wait);
@@ -160,6 +194,7 @@ namespace MemorialDirector
             {
                 if (!p.RaceProps.Humanlike || p.Dead || p.Downed || leaving.Contains(p) || !view.Contains(p.Position)) continue;
                 if (!IsExtra(p) || Still(p) || p.InMentalState || p.Faction == null || !p.Faction.IsPlayer) continue;
+                if (passerUntil.TryGetValue(p, out var u) && u > Find.TickManager.TicksGame) continue;   // 路人还在原地待着
                 Start(p);
             }
         }

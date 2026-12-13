@@ -101,7 +101,7 @@ namespace MemorialDirector
             { CommandKind.Plant, new[] { "区域", "植物", "密度", "种子" } },
             { CommandKind.Season, new[] { "季节" } },
             { CommandKind.Anchor, new[] { "名", "到", "删除" } },
-            { CommandKind.Crowd, new[] { "组", "模板", "动物", "数量", "密度", "追加", "空出", "区域", "面向", "种子", "间距" } },
+            { CommandKind.Crowd, new[] { "组", "模板", "动物", "数量", "密度", "追加", "空出", "区域", "面向", "种子", "间距", "活动" } },
             { CommandKind.Dismiss, new[] { "组" } },
             { CommandKind.Wander, new[] { "角色", "区域", "用时", "种子", "步态" } },
             { CommandKind.Pose, new[] { "角色", "类型", "面向", "偏移", "范围" } },
