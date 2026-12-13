@@ -205,6 +205,7 @@ namespace MemorialDirector
                     var st = stage.GetState(p);
                     if (c.Has("面向") && Commands.TryDirection(c.Get("面向"), out var rot)) { st.ClearFacing(); st.faceDir = rot; p.Rotation = rot; }
                     Performance.SetPose(p, st, c.Get("类型"));
+                    st.layFace = st.posture != PawnPosture.Standing && c.Has("面向") && Commands.TryDirection(c.Get("面向"), out var lf) ? (lf == Rot4.North ? Rot4.South : lf) : Rot4.Invalid;   // 躺：东/西＝侧身朝那边；南/北＝仰面
                     if (c.Has("偏移") && Commands.TryParseFloatPair(c.Get("偏移"), out var px, out var pz)) st.poseOffset += new Vector3(px, 0f, pz);
                     break;
                 }

@@ -1,3 +1,4 @@
+import re
 import json,os,textwrap
 D='/home/claude/rimworld/Mod/Scripts/EP03/'
 TL=json.load(open('/mnt/project-files/episodes/ep03/ep03_timeline_v1.1.json'))
@@ -27,6 +28,8 @@ def W(sid,title,save,hour,body,notes='',season='春',weather='晴',idle='',extra
   <结束 秒="{s['dur']:.2f}"/>
 </剧本>
 '''
+    # MINZOOM：导演 Mod 镜头缩放最小 2.5（CameraDirector.MinSize），小于 2.5 一律改成 2.5
+    out=re.sub(r'缩放="([0-9.]+)"',lambda m:'缩放="2.5"' if float(m.group(1))<2.5 else m.group(0),out)
     path=f'{D}{scene}/E03-{scene}-{sid}_{title}.xml'; os.makedirs(os.path.dirname(path),exist_ok=True)
     open(path,'w',encoding='utf-8').write(out)
     return path

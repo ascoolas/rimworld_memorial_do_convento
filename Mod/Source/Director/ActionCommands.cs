@@ -73,6 +73,31 @@ namespace MemorialDirector
 
         static ThingDef FindStuff(string name) => string.IsNullOrEmpty(name) ? null : DefDatabase<ThingDef>.GetNamedSilentFail(name.Trim());
 
+        static Thing PickUpExisting(Pawn p, Cue c)
+        {
+            var def = ActorFactory.PickDef(c.Get("物品")) as ThingDef;
+            if (def == null || def.category != ThingCategory.Item || p.Map == null) return null;
+            int count = Int(c, "数量", 1);
+            Thing best = null; float bd = 999f;
+            IEnumerable<IntVec3> cells;
+            if (c.Has("从") && Commands.TryParseCell(c.Get("从"), out var from)) cells = GenRadial.RadialCellsAround(from, 0.5f, true);
+            else cells = GenRadial.RadialCellsAround(p.Position, 2.3f, true);
+            foreach (var cell in cells)
+            {
+                if (!cell.InBounds(p.Map)) continue;
+                foreach (var t in cell.GetThingList(p.Map))
+                {
+                    if (t.def != def) continue;
+                    float d = (t.Position - p.Position).LengthHorizontalSquared;
+                    if (d < bd) { bd = d; best = t; }
+                }
+            }
+            if (best == null) return null;
+            var got = best.stackCount > count ? best.SplitOff(count) : best;
+            if (got.Spawned) got.DeSpawn();
+            return got;
+        }
+
         public static Thing MakeItem(string defText, string stuffText, int count)
         {
             var def = ActorFactory.PickDef(defText);
@@ -122,7 +147,7 @@ namespace MemorialDirector
             switch (c.kind)
             {
                 case CommandKind.Hold:
-                    Who(); Item("物品", true);
+                    Who(); Item("物品", true); Cell("从", false);
                     if (c.Has("物品") && ActorFactory.PickDef(c.Get("物品")) is ThingDef hd && hd.category != ThingCategory.Item)
                         err($"{c.Get("物品")} 是建筑/布景，不能拿在手里（会让人报错卡住），请换成小物件。");
                     break;
@@ -288,7 +313,8 @@ namespace MemorialDirector
                 case CommandKind.Hold:
                 {
                     var p = P(); if (p == null) return;
-                    var item = MakeItem(c.Get("物品"), c.Get("材料"), Int(c, "数量", 1));
+                    // 场上已经有这件东西（从=格子，或身边两格内）：拿起的就是那一件，地上的随之消失，不凭空多变出一件
+                    var item = PickUpExisting(p, c) ?? MakeItem(c.Get("物品"), c.Get("材料"), Int(c, "数量", 1));
                     if (item == null) return;
                     if (c.Has("颜色") && ColorUtility.TryParseHtmlString(c.Get("颜色").StartsWith("#") ? c.Get("颜色") : "#" + c.Get("颜色"), out var hc)
                         && item is ThingWithComps twc && twc.TryGetComp<CompColorable>() != null) twc.SetColor(hc, false);   // 拿着的头纱、布也能染色

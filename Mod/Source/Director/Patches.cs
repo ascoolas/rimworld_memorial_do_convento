@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -27,6 +28,28 @@ namespace MemorialDirector
             // 片场：围观处决（目睹死亡、看到尸体）的人冒绿色加心情气泡，不冒红色负面气泡（这出戏里群众是高兴的）
             Prefix(h, typeof(MoteMaker), "MakeMoodThoughtBubble", nameof(MoodBubble_Prefix));
             Prefix(h, typeof(Pawn_JobTracker), "CheckForJobOverride", nameof(CheckForJobOverride_Prefix));
+            // 躺姿：朝向听导演的；床上的小动作要动到身子
+            try
+            {
+                h.Patch(AccessTools.Method(typeof(PawnRenderer), "LayingFacing"),
+                    postfix: new HarmonyMethod(typeof(Performance), nameof(Performance.LayingFacing_Postfix)));
+                h.Patch(AccessTools.Method(typeof(PawnRenderer), "GetBodyPos"),
+                    postfix: new HarmonyMethod(typeof(Performance), nameof(Performance.GetBodyPos_Postfix)));
+            }
+            catch (Exception e) { Log.Error("[导演] 安装躺姿补丁失败：" + e); }
+            // 气泡不闪：挂着的气泡别人不能销毁；这人头上挂着气泡时，原版的各种气泡一律不弹
+            try
+            {
+                h.Patch(AccessTools.Method(typeof(Thing), nameof(Thing.Destroy)),
+                    prefix: new HarmonyMethod(typeof(Performance), nameof(Performance.MoteDestroy_Prefix)));
+                foreach (var m in new[] { "MakeThoughtBubble", "MakeInteractionBubble", "MakeSpeechBubble", "MakeMoodThoughtBubble" })
+                {
+                    var mi = AccessTools.Method(typeof(MoteMaker), m);
+                    if (mi == null) { Log.Warning("[导演] 找不到 MoteMaker." + m); continue; }
+                    h.Patch(mi, prefix: new HarmonyMethod(typeof(Patches), nameof(VanillaBubble_Prefix)) { priority = Priority.First });
+                }
+            }
+            catch (Exception e) { Log.Error("[导演] 安装气泡补丁失败：" + e); }
             Prefix(h, typeof(NamePlayerFactionAndSettlementUtility), "CanNameAnythingNow", nameof(CanName_Prefix));
             Prefix(h, typeof(CameraDriver), "CameraDriverOnGUI", nameof(CameraInput_Prefix));
             Postfix(h, typeof(CameraDriver), "CalculateCurInputDollyVect", nameof(CameraDolly_Postfix));
@@ -231,6 +254,15 @@ namespace MemorialDirector
                 && ___pawn.Faction != null && ___pawn.Faction.IsPlayer && !___pawn.InMentalState && !___pawn.Drafted)
             { Extras.Start(___pawn); return false; }
             return !Stage.TryStartHold(___pawn);
+        }
+
+        // 我们的气泡挂着时不让原版另弹；开拍中演员不冒原版心情气泡（剧本没写的气泡一律不出现）
+        static bool VanillaBubble_Prefix(MethodBase __originalMethod, Pawn __0)
+        {
+            if (Performance.spawningOwnBubble || __0 == null) return true;
+            if (Performance.HasHeldBubble(__0)) return false;
+            if (__originalMethod.Name == "MakeMoodThoughtBubble" && ScenPart_FilmSet.Active && Extras.Active && Stage.IsActor(__0)) return false;
+            return true;
         }
 
         static bool MoodBubble_Prefix(Pawn pawn, Thought thought, ref MoteBubble __result)

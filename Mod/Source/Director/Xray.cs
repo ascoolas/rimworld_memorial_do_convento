@@ -133,6 +133,22 @@ namespace MemorialDirector
         static readonly Color Gold = new Color(0xF0 / 255f, 0xD2 / 255f, 0x78 / 255f);
 
         static Material Mat(Texture2D tex, float alpha) => Mat(tex, alpha, Color.white);
+
+        // 透视光：冷白微青，和琥珀调的布景、衣服拉开（观众一眼看出“透视了”）
+        static readonly Color Glow = new Color(0.78f, 0.95f, 1f);
+        static readonly Dictionary<long, Material> glowCache = new Dictionary<long, Material>();
+        static Material MatGlow(Texture2D tex, float strength)
+        {
+            int a = Mathf.Clamp(Mathf.RoundToInt(strength * 30f), 0, 30);
+            long key = ((long)tex.GetInstanceID() << 6) | (long)a;
+            if (!glowCache.TryGetValue(key, out var m))
+            {
+                float k = a / 30f;   // 叠加发光：颜色乘强度
+                m = MaterialPool.MatFrom(new MaterialRequest(tex, ShaderDatabase.MoteGlow, new Color(Glow.r * k, Glow.g * k, Glow.b * k, k)));
+                glowCache[key] = m;
+            }
+            return m;
+        }
         static Material Mat(Texture2D tex, float alpha, Color tint)
         {
             int a = Mathf.Clamp(Mathf.RoundToInt(alpha * 20f), 0, 20);
@@ -194,7 +210,22 @@ namespace MemorialDirector
                 var trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f * s, 1f, 2f * s));
                 // 美术定稿：一张 Body_{体型}_{方向}（羊皮纸底 + 器官 + 骨骼合成一张）；没有就退回三层 Veu/Orgaos/Esqueleto
                 var whole = Tex($"Body_{key}_{dir}") ?? Tex($"Body_Male_{dir}");
-                if (whole != null) Graphics.DrawMesh(mesh, trs, Mat(whole, a), 0);
+                // 贴合：按这个人真实的身体轮廓拉伸、裁剪；外加光晕和提亮（见 XrayFit）
+                var fit = whole != null && p.GetPosture() == PawnPosture.Standing ? XrayFit.Get(p, rot, whole) : null;
+                if (fit != null)
+                {
+                    float fv = kv.Value;
+                    float pulse = 0.8f + 0.2f * Mathf.Sin(Find.TickManager.TicksGame * 0.07f + p.thingIDNumber);
+                    float boost = 1f + 3f * fv * (1f - fv);          // 刚亮起来的那一下更亮
+                    pos = p.DrawPos + new Vector3(0f, 0f, 0.2f); pos.y = yBody;
+                    trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f, 1f, 2f));
+                    Graphics.DrawMesh(mesh, trs, MatGlow(fit.halo, Mathf.Clamp01(a * 0.6f * pulse * boost)), 0);
+                    pos.y += 0.002f; trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f, 1f, 2f));
+                    Graphics.DrawMesh(mesh, trs, Mat(fit.body, a), 0);
+                    pos.y += 0.001f; trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f, 1f, 2f));
+                    Graphics.DrawMesh(mesh, trs, MatGlow(fit.shine, Mathf.Clamp01(a * 0.3f * pulse * boost)), 0);
+                }
+                else if (whole != null) Graphics.DrawMesh(mesh, trs, Mat(whole, a), 0);
                 else
                     foreach (var layer in new[] { "Veu", "Orgaos", "Esqueleto" })
                     {
@@ -211,6 +242,7 @@ namespace MemorialDirector
                     bool side = rot == Rot4.East || rot == Rot4.West;
                     var lt = (old != null ? Tex($"Lesion_{old}{frame}_{dir}") ?? Tex($"Lesion_{old}_{dir}") : null)
                              ?? (side ? Tex($"{les}{frame}_east") : null) ?? Tex($"{les}{frame}") ?? Tex(les);
+                    if (lt != null && fit != null) { lt = XrayFit.Lesion(fit, lt); pos.y += 0.001f; trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f, 1f, 2f)); }
                     if (lt != null) Graphics.DrawMesh(mesh, trs, Mat(lt, a), 0);
                 }
             }

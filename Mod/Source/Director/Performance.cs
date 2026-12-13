@@ -137,37 +137,107 @@ namespace MemorialDirector
                 run.color = idef.GetSymbolColor(p.Faction);
             }
             if (run.icon == null || run.def == null) return;
-            // 同一个人头上只留一个气泡
+            // 同一个人头上只留一个气泡。同一种气泡还挂着：不重弹，只把停留时间续长（不闪）
             for (int i = bubbleRuns.Count - 1; i >= 0; i--)
-                if (bubbleRuns[i].p == p) { var old = bubbleRuns[i].mote; if (old != null && !old.Destroyed) old.Destroy(); bubbleRuns.RemoveAt(i); }
-            SpawnBubble(run);
-            if (seconds > 0f) bubbleRuns.Add(run);
+            {
+                var o = bubbleRuns[i];
+                if (o.p != p) continue;
+                if (o.mote != null && !o.mote.Destroyed && o.def == run.def && o.icon == run.icon)
+                {
+                    o.end = Mathf.Max(o.end, run.end);
+                    SetLife(o.mote, o.end - Find.TickManager.TicksGame);
+                    return;
+                }
+                KillMote(o.mote); bubbleRuns.RemoveAt(i);
+            }
+            SpawnBubble(run, false);
+            bubbleRuns.Add(run);   // 不写 用时 也记下：紧接着同一种气泡再来时接着用这一个
         }
 
         class BubbleRun { public Pawn p, to; public ThingDef def; public Texture2D icon; public string iconPath; public Color? color; public int end; public MoteBubble mote; }
         static readonly List<BubbleRun> bubbleRuns = new List<BubbleRun>();
 
-        static void SpawnBubble(BubbleRun r)
+        /// <summary>我们自己正在生成气泡（放行原版 MoteMaker 的这一次调用）。</summary>
+        public static bool spawningOwnBubble;
+        /// <summary>正在挂着的气泡：别的代码（原版心情气泡、社交气泡、开工图标）不许把它销毁，也不许在这人头上另弹气泡。</summary>
+        static readonly HashSet<Thing> protectedMotes = new HashSet<Thing>();
+        static bool killingOwn;
+
+        public static bool HasHeldBubble(Pawn p)
         {
-            if (r.p == null || !r.p.Spawned) return;
-            // 思考气泡和对话气泡都自己生成（原版 MakeThoughtBubble 在挂住模式下不出图）；写了 用时 就把停留时间拉长到整段，不再反复重弹
-            int left = r.end - Find.TickManager.TicksGame;
-            if (r.iconPath != null)
-            {
-                // 思考气泡：用原版 MakeThoughtBubble（白底，和原版一模一样）；挂住模式不出图，所以不挂住，改拉长停留时间
-                r.mote = MoteMaker.MakeThoughtBubble(r.p, r.iconPath, false);
-                if (r.mote != null && left > 0) r.mote.solidTimeOverride = left / 60f;
-                return;
-            }
-            var m = (MoteBubble)ThingMaker.MakeThing(r.def);
-            m.SetupMoteBubble(r.icon, r.to, r.color);
-            m.Attach(r.p);
-            if (left > 0) m.solidTimeOverride = left / 60f;
-            GenSpawn.Spawn(m, r.p.Position, r.p.Map);
-            r.mote = m;
+            if (p == null) return false;
+            int now = Find.TickManager.TicksGame;
+            for (int i = 0; i < bubbleRuns.Count; i++)
+                if (bubbleRuns[i].p == p && bubbleRuns[i].mote != null && !bubbleRuns[i].mote.Destroyed && now < bubbleRuns[i].end) return true;
+            return false;
         }
 
-        public static void ClearBubbles() => bubbleRuns.Clear();
+        /// <summary>Thing.Destroy 前缀：挂着的气泡只能由我们自己撤（到点或换别的气泡）。</summary>
+        public static bool MoteDestroy_Prefix(Thing __instance)
+        {
+            if (protectedMotes.Count == 0 || killingOwn || !protectedMotes.Contains(__instance)) return true;
+            for (int i = 0; i < bubbleRuns.Count; i++)
+                if (bubbleRuns[i].mote == __instance)
+                {
+                    var r = bubbleRuns[i];
+                    if (Find.TickManager.TicksGame < r.end && r.p != null && r.p.Spawned && !r.p.Dead) return false;
+                }
+            protectedMotes.Remove(__instance);
+            return true;
+        }
+
+        /// <summary>MoteMaker 各种气泡的前缀：这人头上挂着我们的气泡时，原版气泡一律不弹（防止把我们的顶掉再重弹 = 闪）。</summary>
+        public static bool VanillaBubble_Prefix(Pawn __0, ref MoteBubble __result)
+        {
+            if (spawningOwnBubble || !HasHeldBubble(__0)) return true;
+            __result = null;
+            return false;
+        }
+
+        static void KillMote(Mote m)
+        {
+            if (m == null) return;
+            protectedMotes.Remove(m);
+            if (m.Destroyed) return;
+            killingOwn = true;
+            try { m.Destroy(); } finally { killingOwn = false; }
+        }
+
+        static void SetLife(Mote m, int leftTicks)
+        {
+            if (m == null || leftTicks <= 0) return;
+            // 停留时间从“出生”算起：已经活了多久 + 还要挂多久 − 渐显
+            float age = (Find.TickManager.TicksGame - m.spawnTick) / 60f;
+            m.solidTimeOverride = Mathf.Max(0.1f, age + leftTicks / 60f - m.def.mote.fadeInTime);
+        }
+
+        static void SpawnBubble(BubbleRun r, bool skipFadeIn)
+        {
+            if (r.p == null || !r.p.Spawned) return;
+            int left = r.end - Find.TickManager.TicksGame;
+            spawningOwnBubble = true;
+            try
+            {
+                if (r.iconPath != null)
+                    // 思考气泡：原版 MakeThoughtBubble（白底，和原版一模一样）；挂住模式不出图，所以不挂住，改拉长停留时间
+                    r.mote = MoteMaker.MakeThoughtBubble(r.p, r.iconPath, false);
+                else
+                {
+                    var m = (MoteBubble)ThingMaker.MakeThing(r.def);
+                    m.SetupMoteBubble(r.icon, r.to, r.color);
+                    m.Attach(r.p);
+                    GenSpawn.Spawn(m, r.p.Position, r.p.Map);
+                    r.mote = m;
+                }
+            }
+            finally { spawningOwnBubble = false; }
+            if (r.mote == null) return;
+            // 补出来的气泡不再渐显（万一被别的东西撤掉，补上也看不出闪）
+            if (skipFadeIn) r.mote.ForceSpawnTick(Find.TickManager.TicksGame - Mathf.CeilToInt(r.mote.def.mote.fadeInTime * 60f) - 1);
+            if (left > 0) { SetLife(r.mote, left); protectedMotes.Add(r.mote); }
+        }
+
+        public static void ClearBubbles() { bubbleRuns.Clear(); protectedMotes.Clear(); }
 
         public static void TickBubbles()
         {
@@ -176,8 +246,14 @@ namespace MemorialDirector
             for (int i = bubbleRuns.Count - 1; i >= 0; i--)
             {
                 var r = bubbleRuns[i];
-                if (now >= r.end || r.p == null || !r.p.Spawned || r.p.Dead) { bubbleRuns.RemoveAt(i); continue; }
-                if (r.mote == null || r.mote.Destroyed) SpawnBubble(r);
+                if (r.p == null || !r.p.Spawned || r.p.Dead || r.mote == null || (now >= r.end && r.mote.Destroyed))
+                {
+                    if (r.mote != null) protectedMotes.Remove(r.mote);
+                    bubbleRuns.RemoveAt(i); continue;
+                }
+                // 到点：不再保护，让它按原版渐隐；渐隐完之前同一个人同一种气泡再来，就把这一个续上（不重弹）
+                if (now >= r.end) { protectedMotes.Remove(r.mote); continue; }
+                if (r.mote == null || r.mote.Destroyed) { protectedMotes.Remove(r.mote); SpawnBubble(r, true); }
             }
         }
 
@@ -211,7 +287,7 @@ namespace MemorialDirector
             { "环顾", "lookaround" },
             { "吃", "eat" },
             { "抬臂", "liftarms" }, { "两臂微抬", "liftarms" },
-            { "捶胸", "beatchest" }, { "打耳光", "beatchest" }, { "摸索", "grope" }, { "摸", "grope" }, { "捂脸", "coverface" }, { "捂眼", "coverface" }, { "挡眼", "coverface" }, { "挖", "dig" },
+            { "捶胸", "beatchest" }, { "打耳光", "beatchest" }, { "摸索", "grope" }, { "摸", "grope" }, { "捂脸", "coverface" }, { "捂眼", "coverface" }, { "挡眼", "coverface" }, { "挖", "dig" }, { "翻找", "rummage" }, { "找", "rummage" }, { "四处找", "rummage" },
             { "停止", "stop" },
         };
 
@@ -250,6 +326,7 @@ namespace MemorialDirector
                 case "liftarms": dur = 60; break;
                 case "beatchest": dur = 180; break;
                 case "grope": dur = 150; break;
+                case "rummage": dur = 150; break;
                 case "coverface": dur = 180; break;
                 case "dig": dur = 120; break;
                 default: dur = 0; break; // 抬头、低头：一直保持
@@ -308,6 +385,14 @@ namespace MemorialDirector
                     case "beatchest": o.z -= 0.035f * Mathf.Abs(Mathf.Sin(9f * Mathf.PI * u)); o.x += 0.012f * Mathf.Sin(9f * Mathf.PI * u); break;   // 一下一下捶胸（约 1.5 下/秒）
                     case "grope": o += a.dir * (0.12f * bell); o.x += 0.14f * Mathf.Sin(3f * Mathf.PI * u); o.z -= 0.03f * bell; break;            // 闭眼左右摸三下
                     case "coverface": { float h = Mathf.Clamp01(Mathf.Min(u * 6f, (1f - u) * 6f)); o.z -= 0.06f * h; o.x += 0.01f * Mathf.Sin(t * 1.3f) * h; break; }   // 低头缩着、微微发抖
+                    case "rummage":   // 翻找：身子探过去，左右来回扒拉，一下一下往下按（坐着、跪着、躺着都看得出）
+                    {
+                        var side = new Vector3(a.dir.z, 0f, -a.dir.x);
+                        float reach = Mathf.Clamp01(Mathf.Min(u * 5f, (1f - u) * 5f));
+                        o += a.dir * (0.2f * reach) + side * (0.17f * Mathf.Sin(4f * Mathf.PI * u) * reach);
+                        o.z -= 0.05f * Mathf.Abs(Mathf.Sin(7f * Mathf.PI * u)) * reach;
+                        break;
+                    }
                     case "dig": o += a.dir * (0.12f * Mathf.Abs(Mathf.Sin(5f * Mathf.PI * u))); o.z -= 0.08f * Mathf.Clamp01(Mathf.Min(u * 5f, (1f - u) * 5f)); break;   // 蹲下一下一下往地里戳
                 }
             }
@@ -426,6 +511,31 @@ namespace MemorialDirector
             var stage = Stage.Instance;
             if (stage == null || !stage.AnyPerformance) return;
             var p = drawPawn(__instance);
+            if (p == null || !stage.TryGetState(p, out var st)) return;
+            var o = Offset(p, st);
+            __result.x += o.x;
+            __result.z += o.z;
+        }
+
+        static readonly AccessTools.FieldRef<PawnRenderer, Pawn> rendererPawn = AccessTools.FieldRefAccess<PawnRenderer, Pawn>("pawn");
+
+        /// <summary>躺着的朝向：导演在 姿势 里写了 面向 就照写的（原版按角色编号随机定）。</summary>
+        public static void LayingFacing_Postfix(PawnRenderer __instance, ref Rot4 __result)
+        {
+            var stage = Stage.Instance;
+            if (stage == null) return;
+            var p = rendererPawn(__instance);
+            if (p == null || !stage.TryGetState(p, out var st) || !st.layFace.IsValid || st.posture == PawnPosture.Standing) return;
+            __result = st.layFace;
+        }
+
+        /// <summary>躺在床上时原版把身子钉在床位上、不看 DrawPos，于是小动作只动名字不动人。这里把表演偏移补到身子上。</summary>
+        public static void GetBodyPos_Postfix(PawnRenderer __instance, PawnPosture posture, ref Vector3 __result)
+        {
+            if (posture != PawnPosture.LayingInBed) return;
+            var stage = Stage.Instance;
+            if (stage == null || !stage.AnyPerformance) return;
+            var p = rendererPawn(__instance);
             if (p == null || !stage.TryGetState(p, out var st)) return;
             var o = Offset(p, st);
             __result.x += o.x;

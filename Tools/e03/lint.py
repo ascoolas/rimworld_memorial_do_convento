@@ -1,0 +1,49 @@
+"""镜头剧本离线检查：标签/属性名 + 常见数值错误 + 以前审片反复出过的问题（见备忘 feedback-recurring）。
+用法：python3 Tools/e03/lint.py Mod/Scripts/EP03/*/*.xml"""
+import re,sys,os,xml.etree.ElementTree as ET
+SRC=os.path.join(os.path.dirname(__file__),'../../Mod/Source/Director/')
+def rd(n): return open(SRC+n,encoding='utf-8').read()
+cmd=rd('Commands.cs'); perf=rd('Performance.cs')
+tags=dict(re.findall(r'\{ "([^"]+)", CommandKind\.(\w+) \}',cmd))
+attrs={k:re.findall(r'"([^"]+)"',v) for k,v in re.findall(r'\{ CommandKind\.(\w+), new(?:\[\]| string\[0\])\s*\{?([^}]*)\}',cmd)}
+def dictkeys(name):
+    m=re.search(name+r' = new Dictionary<string, string>\s*\{(.*?)\n\s*\};',perf,re.S)
+    return set(re.findall(r'\{ "([^"]+)",',m.group(1))) if m else set()
+anims=dictkeys('animNames'); poses=dictkeys('poseNames'); bubbles=dictkeys('bubbleDefs')|dictkeys('iconBubbles')
+ZOOMW={'特写','近景','中景','全景','大全景','鸟瞰'}
+def num(s):
+    try: return float(s)
+    except: return None
+bad=0
+def P(f,msg):
+    global bad; bad+=1; print(os.path.basename(f),msg)
+for f in sys.argv[1:]:
+    try: root=ET.parse(f).getroot()
+    except Exception as e: P(f,'XML 解析失败 '+str(e)); continue
+    end=None; placed=set(); held={}; bub={}
+    for el in root:
+        if el.tag=='结束': end=num(el.get('秒'))
+    for el in root:
+        a=el.attrib; t=num(a.get('秒','0')) or 0
+        if el.tag not in tags: P(f,'未知标签 '+el.tag); continue
+        k=tags[el.tag]; ok=set(attrs.get(k,[]))|{'秒'}
+        for x in a:
+            if x not in ok: P(f,f'{el.tag} 不认识的属性 {x}')
+        if end is not None and t>end+0.01: P(f,f'{el.tag} 秒={t} 在 结束 {end} 之后')
+        if '缩放' in a and el.tag=='镜头':
+            z=a['缩放']
+            if z not in ZOOMW and (num(z) is None or not 2.5<=num(z)<=80): P(f,f'镜头 缩放={z}：只能写 特写…鸟瞰 或 2.5–80')
+        if el.tag=='动作' and a.get('类型') not in anims and a.get('类型')!='让路': P(f,f'动作 类型={a.get("类型")} 不认识')
+        if el.tag=='姿势' and a.get('类型') not in poses: P(f,f'姿势 类型={a.get("类型")} 不认识')
+        if el.tag=='气泡':
+            ty=a.get('类型'); who=a.get('角色'); d=num(a.get('用时','0')) or 0
+            if ty not in bubbles: print(os.path.basename(f),f'（提醒）气泡 类型={ty} 不在常用表里，需是 InteractionDef')
+            bub[who]=(ty,t+d)
+        if el.tag=='放置' and a.get('物品'): placed.add(a['物品'])
+        if el.tag=='拿':
+            it=a.get('物品')
+            if t>0.3 and it in placed and '从' not in a:
+                print(os.path.basename(f),f'（提醒）拿 {it}（{t} 秒）：场上放着这件东西——人要先走到两格内（或写 从=格子），拿起的才是那一件')
+            held[a.get('角色')]=it
+print('问题',bad)
+sys.exit(1 if bad else 0)
