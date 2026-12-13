@@ -305,7 +305,8 @@ namespace MemorialDirector
             {
                 var p = Commands.FindPawn(o, map, out var e2);
                 if (e2 != null) err(e2);
-                else if (Xray.Forbidden(p)) err("巴尔塔萨不能被透视（原著誓言，全剧都要守）。");
+                // 还没登场的人（剧本后面才登场）p 是空的：按名字判断，不能当成巴尔塔萨
+                else if (p != null ? Xray.Forbidden(p) : (o.Contains("巴尔塔萨") || o.Contains("Baltasar"))) err("巴尔塔萨不能被透视（原著誓言，全剧都要守）。");
             }
         }
 
