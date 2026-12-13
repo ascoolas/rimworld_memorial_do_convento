@@ -127,7 +127,7 @@ namespace MemorialDirector
             if (beard != null && DefDatabase<BeardDef>.GetNamedSilentFail(beard) == null) errs.Add($"{who}：找不到胡子 {beard}");
             foreach (var a in apparel.Concat(weapon != null ? new[] { weapon } : new Item[0]))
             {
-                if (ActorFactory.PickDef(a.def) == null) errs.Add($"{who}：找不到物品 {a.def}");
+                if (ActorFactory.PickDef(a.def) == null && !ActorFactory.IsBabyWrap(a.def)) errs.Add($"{who}：找不到物品 {a.def}");
                 if (a.stuff != null && DefDatabase<ThingDef>.GetNamedSilentFail(a.stuff) == null) errs.Add($"{who}：找不到材料 {a.stuff}");
             }
             foreach (var h in health)
@@ -249,6 +249,9 @@ namespace MemorialDirector
             { "脑", "Brain" }, { "鼻子", "Nose" }, { "下巴", "Jaw" },
         };
 
+        /// <summary>婴儿襁褓：游戏里一件婴儿衣服都找不到时不算错（婴儿不穿就是了，画面上原版婴儿本来就包着）。</summary>
+        public static bool IsBabyWrap(string text) => text != null && (text.Contains("Cueiro") || text.IndexOf("Baby", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("Onesie", StringComparison.OrdinalIgnoreCase) >= 0);
+
         /// <summary>物品可以写成 A|B|C：用第一个在当前游戏里存在的（没装某个 DLC 时自动用备选）。</summary>
         public static ThingDef PickDef(string text)
         {
@@ -269,7 +272,7 @@ namespace MemorialDirector
             // 婴儿衣（襁褓）：找任何一件只给婴儿穿的衣服
             if (text.IndexOf("Baby", StringComparison.OrdinalIgnoreCase) >= 0 || text.Contains("Cueiro") || text.IndexOf("Onesie", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                var baby = DefDatabase<ThingDef>.AllDefs.Where(x => x.IsApparel && x.apparel.developmentalStageFilter == DevelopmentalStage.Baby)
+                var baby = DefDatabase<ThingDef>.AllDefs.Where(x => x.IsApparel && (x.apparel.developmentalStageFilter & DevelopmentalStage.Baby) != 0 && (x.apparel.developmentalStageFilter & DevelopmentalStage.Adult) == 0)
                     .OrderBy(x => x.defName.IndexOf("Onesie", StringComparison.OrdinalIgnoreCase) >= 0 ? 0 : 1).FirstOrDefault();
                 if (baby != null) return baby;
             }
@@ -409,7 +412,7 @@ namespace MemorialDirector
         static Thing MakeItem(ActorCard.Item a, ActorCard c)
         {
             var def = PickDef(a.def);
-            if (def == null) { Log.Warning($"[导演] 演员卡“{c.DisplayName}”：找不到物品 {a.def}"); return null; }
+            if (def == null) { if (!IsBabyWrap(a.def)) Log.Warning($"[导演] 演员卡“{c.DisplayName}”：找不到物品 {a.def}"); return null; }
             ThingDef stuff = null;
             if (def.MadeFromStuff)
                 stuff = (a.stuff != null ? DefDatabase<ThingDef>.GetNamedSilentFail(a.stuff) : null) ?? GenStuff.DefaultStuffFor(def);
