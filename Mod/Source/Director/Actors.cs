@@ -312,6 +312,7 @@ namespace MemorialDirector
                 forbidAnyTitle: true,
                 forcedXenotype: ModsConfig.BiotechActive ? XenotypeDefOf.Baseliner : null,
                 developmentalStages: stage,
+                allowDowned: stage == DevelopmentalStage.Baby, // 婴儿的生命阶段原版算“倒地”，不放行会报红错
                 dontGiveWeapon: true,
                 forceNoGear: true);
 
