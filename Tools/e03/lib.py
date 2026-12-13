@@ -5,8 +5,10 @@ TL=json.load(open('/mnt/project-files/episodes/ep03/ep03_timeline_v1.1.json'))
 SH={s['id']:s for s in TL['shots']}
 BAL='  <换义肢 秒="0" 角色="巴尔塔萨" 类型="铁钩"/>\n'
 BL_IDLE='  <闲人 秒="0" 状态="离场" 区域="90,176,110,195"/>  <!-- 布里蒙达家和门前：只留剧本里的人 -->\n  <闲人 秒="0" 状态="定格"/>  <!-- 安静：外面的人原地不动、不开关门 -->\n'
-def W(sid,title,save,hour,body,notes='',season='春',weather='晴',idle='',extra_head=''):
-    s=SH[sid]; scene=s['scene'].split('-')[1]
+def W(sid,title,save,hour,body,notes='',season='春',weather='晴',idle='',extra_head='',dur=None):
+    # sid 可带 a/b/c 后缀：同一个时间线镜头拆成几条分开录（蒙太奇），dur 给本条录多长
+    s=dict(SH[re.sub(r'[a-z]$','',sid)]); scene=s['scene'].split('-')[1]
+    if dur: s['dur']=dur
     nar='；'.join('%s @%.1f'%(n['id'],n['start']-s['start']) for n in s['narration'])
     hh='%d:%02d'%(int(hour),round((hour%1)*60))
     head=f"""E03-{scene}-{sid}  {title}  {s['dur']:.2f} 秒（pre {s['pre']}，post {s['post']}）  存档：{save}（{hh}，{season}，{weather}）

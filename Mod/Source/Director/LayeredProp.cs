@@ -219,10 +219,80 @@ namespace MemorialDirector
         /// <summary>当前摇晃角度（度）。</summary>
         public float Rock => carrier != null && carrier.Spawned ? carrier.Rock : rockAmp > 0f ? rockAmp * Mathf.Sin(Find.TickManager.TicksGame / 60f * Mathf.PI * 2f * 0.3f + thingIDNumber) : 0f;
 
+        // ---- 被人拿着走（钩子上挂着 / 扛在肩上）----
+        Pawn bearer; string bearMode = "钩";
+        public Pawn Bearer => bearer;
+        const float BearScale = 0.72f;
+
+        /// <summary>挂到人身上跟着走；who = null 放下：留在当前画面位置。</summary>
+        public void Bear(Pawn who, string mode)
+        {
+            if (who == null)
+            {
+                if (bearer != null)
+                {
+                    var here = DrawPos; travel = new Vector3(here.x - base.DrawPos.x, 0f, here.z - base.DrawPos.z); routeTicks = 0;
+                    float full = scale; scale = full * BearScale; Tween(full, null, 0.4f);   // 挂回墙上：慢慢恢复原大小
+                }
+                bearer = null; return;
+            }
+            // 从现在的样子（墙上挂着）用 0.5 秒过渡到人身上，不瞬移
+            Update();
+            blendFromDraw = DrawPos; blendStart = Find.TickManager.TicksGame;
+            bearer = who; bearMode = mode ?? "钩"; carrier = null; routeTicks = 0;
+        }
+        Vector3 blendFromDraw; int blendStart = -9999;
+        const int BlendTicks = 30;
+        float BlendT => Mathf.Clamp01((Find.TickManager.TicksGame - blendStart) / (float)BlendTicks);
+
+        bool Bearing => bearer != null && bearer.Spawned && bearer.Map == Map;
+
+        // 手（钩子）在人身上的位置：左手（巴尔塔萨的钩子在左腕）；朝北时在画面左边、朝南在右边
+        static Vector3 HandOffset(Rot4 r)
+        {
+            if (r == Rot4.North) return new Vector3(-0.24f, 0f, 0.32f);
+            if (r == Rot4.South) return new Vector3(0.24f, 0f, 0.12f);
+            if (r == Rot4.East) return new Vector3(0.22f, 0f, 0.2f);
+            return new Vector3(-0.22f, 0f, 0.2f);
+        }
+
+        /// <summary>挂着时：整张图的中心、角度、比例、要不要压在人后面。</summary>
+        void BearPose(out Vector3 center, out float angle, out bool behind)
+        {
+            var r = bearer.Rotation;
+            var bp = bearer.DrawPos;
+            bool moving = bearer.pather != null && bearer.pather.Moving;
+            float bob = moving ? Mathf.Sin(Find.TickManager.TicksGame * 0.35f) : 0f;
+            if (bearMode == "扛")
+            {
+                // 横着扛在肩上：长边东西向，压在肩背上；脸朝镜头（朝南）时在身后
+                float back = r == Rot4.East ? -0.12f : r == Rot4.West ? 0.12f : 0f;
+                center = bp + new Vector3(back, 0f, 0.38f + 0.02f * bob);
+                angle = (r == Rot4.West ? -90f : 90f) + 3f * bob;
+                behind = r == Rot4.South;
+                return;
+            }
+            // 钩子上挂着：钩尖在手上，肉往下垂；人背对镜头时肉在身前（被身子挡住一部分）
+            var hand = bp + HandOffset(r);
+            center = hand - new Vector3(0f, 0f, 1.0f * BearScale);
+            angle = 4f * bob;
+            behind = r == Rot4.North;
+        }
+
         public override Vector3 DrawPos
         {
             get
             {
+                if (Bearing)
+                {
+                    BearPose(out var c, out var ang, out _);
+                    var ext = Ext; var off = ext != null && ext.layers.Count > 0 ? ext.layers[0].offset : Vector3.zero;
+                    float t = BlendT, k = t * t * (3f - 2f * t);
+                    var q = Quaternion.AngleAxis(ang * k, Vector3.up);
+                    var d = c - q * (off * Mathf.Lerp(1f, BearScale, k) * scale);
+                    if (k < 1f) d = Vector3.Lerp(blendFromDraw, d, k);
+                    d.y = base.DrawPos.y; return d;
+                }
                 if (carrier != null && carrier != this && carrier.Spawned) { var w = carrier.SeatWorld(carrierSeat); w.y = base.DrawPos.y; return w; }
                 UpdateTravel(); return base.DrawPos + travel;
             }
@@ -314,6 +384,16 @@ namespace MemorialDirector
             }
             float rock = Rock;
             var whole = Quaternion.AngleAxis(facing.AsAngle + tilt + rock, Vector3.up);   // 位置跟着朝向和倾斜转
+            bool bearing = Bearing, behindBearer = false; float savedScale = scale;
+            if (bearing)
+            {
+                BearPose(out _, out var bang, out behindBearer);
+                float t = BlendT, k = t * t * (3f - 2f * t);
+                whole = Quaternion.AngleAxis(bang * k, Vector3.up);
+                scale = savedScale * Mathf.Lerp(1f, BearScale, k);
+                if (k < 0.5f) behindBearer = false;
+            }
+            try {
             foreach (var l in ext.layers)
             {
                 if (l.onlyIn != null && l.onlyIn.Count > 0 && !l.onlyIn.Any(Matches)) continue;
@@ -361,9 +441,11 @@ namespace MemorialDirector
                     q = Quaternion.AngleAxis(spinAng, Vector3.up) * q;
                 }
                 pos.y = l.altitude.AltitudeFor();
+                if (bearing) { q = whole; pos.y = behindBearer ? AltitudeLayer.LayingPawn.AltitudeFor() : AltitudeLayer.PawnState.AltitudeFor(); }
                 var m = Matrix4x4.TRS(pos, q, new Vector3(size.x, 1f, size.y));
                 Graphics.DrawMesh(mirror ? MeshPool.plane10Flip : MeshPool.plane10, m, g.MatSingle, 0);
             }
+            } finally { scale = savedScale; }
         }
 
         static Graphic Get(string path, float alpha, Color tint)

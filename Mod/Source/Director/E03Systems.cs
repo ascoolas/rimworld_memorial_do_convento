@@ -121,6 +121,8 @@ namespace MemorialDirector
             { "公牛", ("Cow", "MemorialDirector/Animals/Touro/Touro", 1.1f) }, { "斗牛", ("Cow", "MemorialDirector/Animals/Touro/Touro", 1.1f) },
             { "MD_Touro", ("Cow", "MemorialDirector/Animals/Touro/Touro", 1.1f) },
             { "兔子", ("Hare", null, 1f) }, { "野兔", ("Hare", null, 1f) }, { "驴", ("Donkey", null, 1f) }, { "骡子", ("Donkey", null, 1f) },
+            { "猪", ("Pig", null, 1f) }, { "乳猪", ("Pig", null, 1f) }, { "小猪", ("Pig", null, 1f) },
+            { "羊", ("Sheep", null, 1f) }, { "绵羊", ("Sheep", null, 1f) }, { "羊羔", ("Sheep", null, 1f) },
         };
 
         public static void Apply(Pawn p, string path, float scale)

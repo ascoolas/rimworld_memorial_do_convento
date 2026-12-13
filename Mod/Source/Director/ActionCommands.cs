@@ -83,6 +83,20 @@ namespace MemorialDirector
             return false;
         }
 
+        static Pawn MakeCarriedAnimal(string name, float age)
+        {
+            var race = Crowd.AnimalDef(name);
+            var kind = race == null ? null : DefDatabase<PawnKindDef>.AllDefs.FirstOrDefault(k => k.race == race);
+            if (kind == null) return null;
+            var a = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, null, PawnGenerationContext.NonPlayer,
+                fixedBiologicalAge: Mathf.Max(0.01f, age), fixedChronologicalAge: Mathf.Max(0.01f, age)));
+            // 倒地不动（像麻醉了），搬运时原版就画成被扛着、放下后躺着
+            var an = HediffMaker.MakeHediff(HediffDefOf.Anesthetic, a);
+            an.Severity = 1f;
+            a.health.AddHediff(an);
+            return a;
+        }
+
         static Thing PickUpExisting(Pawn p, Cue c)
         {
             var def = ActorFactory.PickDef(c.Get("物品")) as ThingDef;
@@ -157,7 +171,9 @@ namespace MemorialDirector
             switch (c.kind)
             {
                 case CommandKind.Hold:
-                    Who(); Item("物品", true); Cell("从", false);
+                    Who(); if (c.Has("动物")) { if (Crowd.AnimalDef(c.Get("动物")) == null) err($"找不到动物“{c.Get("动物")}”（猪、羊、兔子…或英文 defName）。"); }
+                    else Item("物品", true);
+                    Cell("从", false);
                     if (c.Has("物品") && ActorFactory.PickDef(c.Get("物品")) is ThingDef hd && hd.category != ThingCategory.Item)
                         err($"{c.Get("物品")} 是建筑/布景，不能拿在手里（会让人报错卡住），请换成小物件。");
                     break;
@@ -225,7 +241,8 @@ namespace MemorialDirector
                     break;
                 case CommandKind.MoveProp:
                     Cell("到", true);
-                    if (!c.Has("去") && !c.Has("朝向") && !c.Has("摇晃")) err("写 去（目标格）、朝向 或 摇晃 里的至少一个。");
+                    if (!c.Has("去") && !c.Has("朝向") && !c.Has("摇晃") && !c.Has("跟随")) err("写 去（目标格）、朝向、摇晃 或 跟随 里的至少一个。");
+                    if (c.Has("跟随") && c.Get("跟随") != "无") { Who("跟随"); if (c.Has("方式") && c.Get("方式") != "钩" && c.Get("方式") != "扛") err("方式 写 钩（挂在钩子/手上垂下来）或 扛（横着扛在肩上）。"); }
                     if (c.Has("去") && !Point(c.Get("去"), out _)) err($"去=\"{c.Get("去")}\" 不是坐标或锚点名。");
                     foreach (var part in Split(c.Get("经过"))) if (!Point(part, out _)) err($"经过 里的 {part} 不是坐标或锚点名。");
                     if (c.Has("去") && !c.Has("速度") && !c.Has("用时") && !Commands.IsYesPublic(c.Get("瞬移"))) err("移动道具要写 速度（格/秒）或 用时；想直接摆过去写 瞬移=\"是\"。");
@@ -323,8 +340,11 @@ namespace MemorialDirector
                 case CommandKind.Hold:
                 {
                     var p = P(); if (p == null) return;
+                    // 抱/扛一只原版动物（像原版救人、搬运倒地动物那样画在身上）：生成一只倒地的动物
+                    Thing item;
+                    if (c.Has("动物")) item = MakeCarriedAnimal(c.Get("动物"), Float(c, "年龄", 0f));
                     // 场上已经有这件东西（从=格子，或身边两格内）：拿起的就是那一件，地上的随之消失，不凭空多变出一件
-                    var item = PickUpExisting(p, c) ?? MakeItem(c.Get("物品"), c.Get("材料"), Int(c, "数量", 1));
+                    else item = PickUpExisting(p, c) ?? MakeItem(c.Get("物品"), c.Get("材料"), Int(c, "数量", 1));
                     if (item == null) return;
                     if (c.Has("颜色") && ColorUtility.TryParseHtmlString(c.Get("颜色").StartsWith("#") ? c.Get("颜色") : "#" + c.Get("颜色"), out var hc)
                         && item is ThingWithComps twc && twc.TryGetComp<CompColorable>() != null) twc.SetColor(hc, false);   // 拿着的头纱、布也能染色
@@ -677,6 +697,12 @@ namespace MemorialDirector
                     if (!Commands.TryParseCell(c.Get("到"), out var cell)) return;
                     var prop = Ride.FindProp(map, cell);
                     if (prop == null) { Log.Warning($"[导演] {c.Get("到")} 没有多层道具，移动道具不起作用。"); return; }
+                    if (c.Has("跟随"))
+                    {
+                        var who = c.Get("跟随") == "无" ? null : P("跟随");
+                        prop.Bear(who, c.Get("方式") ?? "钩");
+                        if (who == null && !c.Has("去")) break;
+                    }
                     if (c.Has("朝向") && Commands.TryDirection(c.Get("朝向"), out var r)) prop.SetFacing(r);
                     if (c.Has("摇晃")) prop.SetRock(Float(c, "摇晃", 0f));
                     if (c.Has("去") && Point(c.Get("去"), out var to))
