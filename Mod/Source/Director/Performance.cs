@@ -88,6 +88,7 @@ namespace MemorialDirector
             { "?", "MemorialDirector/Bubbles/Pergunta" }, { "？", "MemorialDirector/Bubbles/Pergunta" },
             { "!", "MemorialDirector/Bubbles/Exclama" }, { "！", "MemorialDirector/Bubbles/Exclama" }, { "!!", "MemorialDirector/Bubbles/Exclama" },
             { "?!", "MemorialDirector/Bubbles/Interrobang" }, { "？！", "MemorialDirector/Bubbles/Interrobang" },
+            { "沮丧", "MemorialDirector/Bubbles/Nuvem" }, { "乌云", "MemorialDirector/Bubbles/Nuvem" }, { "灰心", "MemorialDirector/Bubbles/Nuvem" }, { "叹气", "MemorialDirector/Bubbles/Nuvem" },
             { "…", "MemorialDirector/Bubbles/Reticencias" }, { "...", "MemorialDirector/Bubbles/Reticencias" }, { "无语", "MemorialDirector/Bubbles/Reticencias" },
             { "心", "Things/Mote/Heart" }, { "爱心", "Things/Mote/Heart" },
             { "心形蜡烛", "MemorialDirector/Bubbles/Vela_Coracao" }, { "想念", "MemorialDirector/Bubbles/Vela_Coracao" },
@@ -287,7 +288,7 @@ namespace MemorialDirector
             { "环顾", "lookaround" },
             { "吃", "eat" },
             { "抬臂", "liftarms" }, { "两臂微抬", "liftarms" },
-            { "捶胸", "beatchest" }, { "打耳光", "beatchest" }, { "摸索", "grope" }, { "摸", "grope" }, { "捂脸", "coverface" }, { "捂眼", "coverface" }, { "挡眼", "coverface" }, { "挖", "dig" }, { "翻找", "rummage" }, { "找", "rummage" }, { "四处找", "rummage" },
+            { "捶胸", "beatchest" }, { "打耳光", "beatchest" }, { "摸索", "grope" }, { "摸", "grope" }, { "捂脸", "coverface" }, { "捂眼", "coverface" }, { "挡眼", "coverface" }, { "挖", "dig" }, { "翻找", "rummage" }, { "叹气", "sigh" }, { "叹息", "sigh" }, { "泄气", "sigh" }, { "找", "rummage" }, { "四处找", "rummage" },
             { "停止", "stop" },
         };
 
@@ -329,6 +330,7 @@ namespace MemorialDirector
                 case "rummage": dur = 150; break;
                 case "coverface": dur = 180; break;
                 case "dig": dur = 120; break;
+                case "sigh": dur = 132; break;
                 default: dur = 0; break; // 抬头、低头：一直保持
             }
             if (seconds > 0f) dur = Mathf.RoundToInt(seconds * 60f);
@@ -393,6 +395,10 @@ namespace MemorialDirector
                         o.z -= 0.05f * Mathf.Abs(Mathf.Sin(7f * Mathf.PI * u)) * reach;
                         break;
                     }
+                    case "sigh":   // 叹气：先吸一口气肩膀抬起，再长长呼出、整个人塌下去，慢慢回来
+                        if (u < 0.35f) o.z += 0.045f * Mathf.Sin(Mathf.PI * u / 0.35f);
+                        else o.z -= 0.06f * Mathf.Sin(Mathf.PI * (u - 0.35f) / 0.65f);
+                        break;
                     case "dig": o += a.dir * (0.12f * Mathf.Abs(Mathf.Sin(5f * Mathf.PI * u))); o.z -= 0.08f * Mathf.Clamp01(Mathf.Min(u * 5f, (1f - u) * 5f)); break;   // 蹲下一下一下往地里戳
                 }
             }
@@ -410,6 +416,12 @@ namespace MemorialDirector
                 var st = kv.Value;
                 if (p == null || !p.Spawned || p.Dead) continue;
 
+                // 走路途中收到的姿势：走到了再换
+                if (st.pendingPose != null && (p.pather == null || !p.pather.Moving))
+                {
+                    var pc = st.pendingPose; st.pendingPose = null;
+                    PerformanceCommands.ApplyPose(p, st, pc);
+                }
                 // 姿势：每 tick 确保躺着的人保持躺姿；“倒地”动作期间临时躺下
                 bool knocked = st.anims.Any(a => a.type == "knockdown");
                 if (p.CurJobDef == DirectorDefOf.MemorialDirector_Hold)

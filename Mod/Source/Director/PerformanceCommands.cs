@@ -137,6 +137,26 @@ namespace MemorialDirector
             if (e != null) err(e);
         }
 
+        /// <summary>在 at 放这件建筑会不会清掉别的建筑（不同种的，或多格的大件）。</summary>
+        static bool WouldWipeSet(ThingDef def, IntVec3 at, Rot4 rot, Map map)
+        {
+            foreach (var cell in GenAdj.OccupiedRect(at, rot, def.size))
+            {
+                if (!cell.InBounds(map)) return true;
+                foreach (var t in cell.GetThingList(map))
+                    if (t.def != def && t.def.category == ThingCategory.Building && GenSpawn.SpawningWipes(def, t.def)) return true;
+            }
+            return false;
+        }
+
+        public static void ApplyPose(Pawn p, ActorState st, Cue c)
+        {
+            if (c.Has("面向") && Commands.TryDirection(c.Get("面向"), out var rot)) { st.ClearFacing(); st.faceDir = rot; p.Rotation = rot; }
+            Performance.SetPose(p, st, c.Get("类型"));
+            st.layFace = st.posture != PawnPosture.Standing && c.Has("面向") && Commands.TryDirection(c.Get("面向"), out var lf) ? (lf == Rot4.North ? Rot4.South : lf) : Rot4.Invalid;   // 躺：东/西＝侧身朝那边；南/北＝仰面
+            if (c.Has("偏移") && Commands.TryParseFloatPair(c.Get("偏移"), out var px, out var pz)) st.poseOffset += new Vector3(px, 0f, pz);
+        }
+
         public static void Execute(Cue c, Map map, Stage stage)
         {
             if (c.kind >= CommandKind.Hold) { ActionCommands.Execute(c, map, stage); return; }
@@ -206,10 +226,10 @@ namespace MemorialDirector
                     var p = Commands.FindPawn(c.Get("角色"), map, out _);
                     if (p == null) return;
                     var st = stage.GetState(p);
-                    if (c.Has("面向") && Commands.TryDirection(c.Get("面向"), out var rot)) { st.ClearFacing(); st.faceDir = rot; p.Rotation = rot; }
-                    Performance.SetPose(p, st, c.Get("类型"));
-                    st.layFace = st.posture != PawnPosture.Standing && c.Has("面向") && Commands.TryDirection(c.Get("面向"), out var lf) ? (lf == Rot4.North ? Rot4.South : lf) : Rot4.Invalid;   // 躺：东/西＝侧身朝那边；南/北＝仰面
-                    if (c.Has("偏移") && Commands.TryParseFloatPair(c.Get("偏移"), out var px, out var pz)) st.poseOffset += new Vector3(px, 0f, pz);
+                    // 还在走路：等走到了再换姿势（否则会打断走路，人从半路滑回起点）
+                    if (p.pather != null && p.pather.Moving) { st.pendingPose = c; break; }
+                    st.pendingPose = null;
+                    ApplyPose(p, st, c);
                     break;
                 }
 
@@ -300,8 +320,17 @@ namespace MemorialDirector
                             if (GenConstruct.GetWallAttachedTo(at, r, map) != null) { rot = r; break; }
                     if (SetDressing.KeepUpright(def) || (def.category == ThingCategory.Building && !def.rotatable)) rot = Rot4.North;   // 烛台、雕像、花盆……一律正着摆，不跟着 面向 转
                     if (thing.def.CanHaveFaction) thing.SetFaction(Faction.OfPlayer);
-                    GenSpawn.Spawn(thing, at, map, rot, WipeMode.Vanish);
                     bool shotScript = stage?.runner != null && Recorder.ShotIdOf(stage.runner.script) != null;
+                    // 镜头剧本里放的建筑类道具不许把布景大件（大鸟、马车、床……）挤掉：原版放建筑会清掉同格的东西，
+                    // 大鸟骨架曾因此整个消失（SH83）。改放到旁边空格，再把画面挪到要的格子上（只动画面）。
+                    IntVec3 drawAt = at;
+                    if (shotScript && def.category == ThingCategory.Building && WouldWipeSet(def, at, rot, map))
+                    {
+                        var free = GenRadial.RadialCellsAround(at, 8f, false).FirstOrDefault(x => x.InBounds(map) && !WouldWipeSet(def, x, rot, map) && x.Standable(map));
+                        if (free.IsValid) { Log.Message($"[导演] {def.defName} 放在 {at} 会挤掉布景大件，实际放在 {free}，画面摆回 {at}。"); at = free; }
+                    }
+                    GenSpawn.Spawn(thing, at, map, rot, WipeMode.Vanish);
+                    if (drawAt != at && thing is Building_MDProp mdp) mdp.Teleport(drawAt);
                     if (shotScript && !Commands.IsNoPublic(c.Get("临时") ?? "是")) TempProps.Add(thing);
                     // 种：花盆、花槽里直接种上长成的植物
                     if (c.Has("种") && SetDressing.FindPlant(c.Get("种")) is ThingDef plantDef && at.GetPlant(map) == null)

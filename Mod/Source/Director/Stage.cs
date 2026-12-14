@@ -13,6 +13,7 @@ namespace MemorialDirector
     public class ActorState
     {
         public Job directedJob;
+        public Cue pendingPose;                       // 走路途中收到的 <姿势>：走到了再换
         public LocalTargetInfo faceTarget = LocalTargetInfo.Invalid;
         public Rot4 faceDir = Rot4.Invalid;
 

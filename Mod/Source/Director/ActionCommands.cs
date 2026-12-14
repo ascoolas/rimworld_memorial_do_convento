@@ -672,7 +672,9 @@ namespace MemorialDirector
                 case CommandKind.PropState:
                 {
                     if (!Commands.TryParseCell(c.Get("到"), out var cell) || !cell.InBounds(map)) return;
-                    var prop = cell.GetThingList(map).OfType<Building_MDProp>().FirstOrDefault() ?? Ride.FindProp(map, cell);
+                    // 先找画面上正好摆在这格的（新放的优先），再找占着这格的：免得把大件（大鸟）当成格子里的小道具
+                    var prop = map.listerThings.AllThings.OfType<Building_MDProp>().Where(b => b.DrawPos.ToIntVec3() == cell).OrderByDescending(b => b.thingIDNumber).FirstOrDefault()
+                        ?? cell.GetThingList(map).OfType<Building_MDProp>().FirstOrDefault() ?? Ride.FindProp(map, cell);
                     if (prop == null) { Log.Warning($"[导演] {c.Get("到")} 没有多层道具。"); return; }
                     if (c.Has("状态")) prop.SetState(c.Get("状态"));
                     if (c.Has("倾斜")) prop.SetTilt(Float(c, "倾斜", 0f));

@@ -54,3 +54,13 @@ for x in (44,84):                                                               
     L([(x-9,92),(x-6,52)],3,INK); L([(x+9,92),(x+6,52)],3,INK)
 im.resize((128,128),Image.LANCZOS).save(OUT+'Choro.png')
 print(sorted(os.listdir(OUT)))
+# 沮丧/叹气（2026-12-14 Arend：SH79 神父泄气要有沮丧气泡）：头顶一朵灰乌云在下雨
+S=4; im=Image.new('RGBA',(128*S,128*S),(0,0,0,0)); d=ImageDraw.Draw(im)
+INK=(34,30,30,255); CLOUD=(150,152,160,255); RAIN=(105,165,225,255)
+for b in ((14,34,58,74),(38,18,86,66),(70,30,114,74),(24,46,104,84)): d.ellipse([v*S for v in b],fill=INK)
+for b in ((20,40,52,68),(44,24,80,60),(76,36,108,68),(30,52,98,78)): d.ellipse([v*S for v in b],fill=CLOUD)
+for x,y in ((38,88),(64,92),(90,88)):
+    d.ellipse([(x-8)*S,(y+6)*S,(x+8)*S,(y+22)*S],fill=RAIN,outline=INK,width=3*S)
+    d.polygon([(x*S,(y-6)*S),((x-7)*S,(y+12)*S),((x+7)*S,(y+12)*S)],fill=RAIN)
+    d.line([(x*S,(y-6)*S),((x-7.5)*S,(y+12)*S)],fill=INK,width=3*S); d.line([(x*S,(y-6)*S),((x+7.5)*S,(y+12)*S)],fill=INK,width=3*S)
+im.resize((128,128),Image.LANCZOS).save(OUT+'Nuvem.png'); fit('Nuvem')
