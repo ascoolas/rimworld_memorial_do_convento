@@ -2,3 +2,4 @@ Mod/Source/**/obj/
 Mod/Source/**/bin/
 *.user
 .vs/
+__pycache__/
