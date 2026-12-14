@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：破衣、光脚、有人戴草帽（MD_Chapeu_Palha，没做好用原版 CowboyHat 染草黄）；×200 规模，女人提篮。衣服土黄、灰褐，越脏越好 美术指导 2026-12-14（E04）。 -->
+<群演模板 名="挖土工" 男性比例="75" 年龄="16-55">
+  <男装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#6A5A44"/><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="MD_Chapeu_Palha|Apparel_CowboyHat" 材料="Cloth" 颜色="#C8A858"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#5A4A38"/><服装 物品="Apparel_BasicShirt" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#4A3E30"/></套>
+  </男装>
+  <女装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#4A3E30"/><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="MD_Lenco" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#5A4A38"/><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="MD_Chapeu_Palha|Apparel_CowboyHat" 材料="Cloth" 颜色="#C8A858"/></套>
+  </女装>
+  <配色>#A89C80 #8C7B5E #7A6A52 #6E6A5E #B8AC90</配色>
+  <发色>#1A1612 #2B1E16 #3B2A1E #4A3626</发色>
+  <肤色>#B9875F #A87650 #9B6B47 #C89A74 #8A5E40</肤色>
+</群演模板>

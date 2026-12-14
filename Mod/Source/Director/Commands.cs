@@ -8,7 +8,7 @@ using Verse.AI;
 
 namespace MemorialDirector
 {
-    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow, Animals, Shoot, Heal, Scatter, Rot, Orbit, Idle, Throw, Prints, Dance, Bind, Procession, Xray, Tail, Rename, Break }
+    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow, Animals, Shoot, Heal, Scatter, Rot, Orbit, Idle, Throw, Prints, Dance, Bind, Procession, Xray, Tail, Rename, Break, Roof }
 
     /// <summary>
     /// 所有剧本指令：每个指令都有“检查”（开拍前）和“执行”（到点时）两部分。
@@ -31,6 +31,7 @@ namespace MemorialDirector
             { "退场", CommandKind.Exit },
             { "换义肢", CommandKind.Prosthetic },
             { "清场", CommandKind.Clear },
+            { "屋顶", CommandKind.Roof },
             { "地形", CommandKind.Terrain },
             { "种植", CommandKind.Plant },
             { "季节", CommandKind.Season },
@@ -96,7 +97,8 @@ namespace MemorialDirector
             { CommandKind.Enter, new[] { "角色", "到", "面向", "名牌" } },
             { CommandKind.Exit, new[] { "角色" } },
             { CommandKind.Prosthetic, new[] { "角色", "类型", "部位" } },
-            { CommandKind.Clear, new[] { "区域", "保留植物" } },
+            { CommandKind.Clear, new[] { "区域", "保留植物", "保留屋顶" } },
+            { CommandKind.Roof, new[] { "区域", "到", "状态", "类型" } },
             { CommandKind.Terrain, new[] { "区域", "类型" } },
             { CommandKind.Plant, new[] { "区域", "植物", "密度", "种子" } },
             { CommandKind.Season, new[] { "季节" } },
@@ -278,6 +280,13 @@ namespace MemorialDirector
 
                 case CommandKind.Clear:
                     SetDressing.CheckRect(c, map, Err);
+                    break;
+
+                case CommandKind.Roof:
+                    if (c.Has("区域")) SetDressing.CheckRect(c, map, Err);
+                    else if (!TryParseCell(c.Get("到"), out _)) Err("屋顶 要写 区域=\"x1,z1,x2,z2\" 或 到=\"x,z\"。");
+                    if (c.Has("状态") && c.Get("状态") != "盖" && c.Get("状态") != "拆") Err("屋顶 的 状态 写 盖 或 拆。");
+                    if (c.Has("类型") && SetDressing.RoofDefOf(c.Get("类型")) == null) Err("屋顶 的 类型 写 薄（盖的屋顶）或 厚（山岩顶）。");
                     break;
 
                 case CommandKind.Terrain:
@@ -484,6 +493,7 @@ namespace MemorialDirector
                 }
 
                 case CommandKind.Clear: SetDressing.Clear(c, map); break;
+                case CommandKind.Roof: SetDressing.Roof(c, map); break;
                 case CommandKind.Terrain: SetDressing.Terrain(c, map); break;
                 case CommandKind.Plant: SetDressing.Plant(c, map); break;
                 case CommandKind.Season: SetDressing.SetSeason(c, map); break;

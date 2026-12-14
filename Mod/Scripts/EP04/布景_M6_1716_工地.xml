@@ -1,0 +1,491 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  布景 M6 增量：1716 工地（美术指导 2026-12-14，由 m6_vela.py 生成后截取，别手改）
+  用法：读 M6_Vela_1713 → 运行本文件 → 另存 M6_Vela_1716（1713 存档保留）。
+  只清并重建：基坑 x84–116 z94–116、爆破线 x78–122 z120–129、土堤 x68–78 z58–92、棚屋 x52–78 z56–78。界碑随基坑一起没了。
+  基坑 M6_Cova (100,105)：坑底暗土（MD_Cova|Mud）、四边巴西木支撑柱、坑口木梯 M6_Cova_Escada (100,96)；坑边手推车 ×20、土篮 ×30。
+  爆破线 M6_Explosao (100,126) 碎石；土堤 M6_Dique (75,75)；挖土工棚屋两排 + 三堆篝火 + 大木盆，够脏，M6_Barracas (67,62)。
+  号手站位 M6_Corneta_E (120,100)、M6_Corneta_W (80,100)；山顶平台 M6_Plataforma (100,99) 留空给 S06 三人。
+  需要确认的物件名：MD_Cova|Mud、MD_Escada_Cova|Column、MD_Carrinho|MD_Carroca、MD_Cesto|MD_Canastra、MD_Tina|MD_Talhas、Filth_RubbleRock|Filth_Dirt、ChunkLimestone|ChunkGranite。
+-->
+<剧本 名称="布景 M6 增量 1716 工地">
+  <清场 秒="0" 区域="84,94,116,116"/>
+  <清场 秒="0" 区域="78,120,122,129"/>
+  <清场 秒="0" 区域="68,58,78,92"/>
+  <清场 秒="0" 区域="52,56,78,78"/>
+  <地形 区域="84,94,116,116" 类型="Soil"/>
+  <地形 区域="78,120,122,129" 类型="Soil"/>
+  <地形 区域="68,58,78,92" 类型="Soil"/>
+  <地形 区域="52,56,78,78" 类型="Soil"/>
+  <地形 区域="84,94,116,94" 类型="Gravel"/>
+  <地形 区域="84,95,116,95" 类型="Gravel"/>
+  <地形 区域="84,96,116,96" 类型="Gravel"/>
+  <地形 区域="84,97,116,97" 类型="Gravel"/>
+  <地形 区域="84,98,116,98" 类型="Gravel"/>
+  <地形 区域="84,99,116,99" 类型="Gravel"/>
+  <地形 区域="84,100,116,100" 类型="Gravel"/>
+  <地形 区域="84,101,116,101" 类型="Gravel"/>
+  <地形 区域="84,102,116,102" 类型="Gravel"/>
+  <地形 区域="84,103,116,103" 类型="Gravel"/>
+  <地形 区域="84,104,116,104" 类型="Gravel"/>
+  <地形 区域="84,105,116,105" 类型="Gravel"/>
+  <地形 区域="84,106,116,106" 类型="Gravel"/>
+  <地形 区域="84,107,116,107" 类型="Gravel"/>
+  <地形 区域="84,108,116,108" 类型="Gravel"/>
+  <地形 区域="84,109,116,109" 类型="Gravel"/>
+  <地形 区域="84,110,116,110" 类型="Gravel"/>
+  <地形 区域="84,111,116,111" 类型="Gravel"/>
+  <地形 区域="84,112,116,112" 类型="Gravel"/>
+  <地形 区域="84,113,116,113" 类型="Gravel"/>
+  <地形 区域="84,114,116,114" 类型="Gravel"/>
+  <地形 区域="84,115,116,115" 类型="Gravel"/>
+  <地形 区域="84,116,116,116" 类型="Gravel"/>
+  <地形 区域="84,120,122,120" 类型="Gravel"/>
+  <地形 区域="83,121,122,121" 类型="Gravel"/>
+  <地形 区域="84,122,99,122" 类型="Gravel"/>
+  <地形 区域="101,122,122,122" 类型="Gravel"/>
+  <地形 区域="83,123,83,123" 类型="Gravel"/>
+  <地形 区域="85,123,94,123" 类型="Gravel"/>
+  <地形 区域="98,123,98,123" 类型="Gravel"/>
+  <地形 区域="102,123,122,123" 类型="Gravel"/>
+  <地形 区域="83,124,84,124" 类型="Gravel"/>
+  <地形 区域="86,124,93,124" 类型="Gravel"/>
+  <地形 区域="100,124,100,124" 类型="Gravel"/>
+  <地形 区域="103,124,121,124" 类型="Gravel"/>
+  <地形 区域="82,125,83,125" 类型="Gravel"/>
+  <地形 区域="86,125,86,125" 类型="Gravel"/>
+  <地形 区域="88,125,89,125" 类型="Gravel"/>
+  <地形 区域="99,125,99,125" 类型="Gravel"/>
+  <地形 区域="101,125,102,125" 类型="Gravel"/>
+  <地形 区域="104,125,122,125" 类型="Gravel"/>
+  <地形 区域="84,126,85,126" 类型="Gravel"/>
+  <地形 区域="89,126,90,126" 类型="Gravel"/>
+  <地形 区域="94,126,96,126" 类型="Gravel"/>
+  <地形 区域="101,126,101,126" 类型="Gravel"/>
+  <地形 区域="103,126,103,126" 类型="Gravel"/>
+  <地形 区域="106,126,121,126" 类型="Gravel"/>
+  <地形 区域="87,127,90,127" 类型="Gravel"/>
+  <地形 区域="93,127,93,127" 类型="Gravel"/>
+  <地形 区域="103,127,103,127" 类型="Gravel"/>
+  <地形 区域="108,127,121,127" 类型="Gravel"/>
+  <地形 区域="85,128,87,128" 类型="Gravel"/>
+  <地形 区域="89,128,89,128" 类型="Gravel"/>
+  <地形 区域="105,128,105,128" 类型="Gravel"/>
+  <地形 区域="109,128,119,128" 类型="Gravel"/>
+  <地形 区域="107,129,107,129" 类型="Gravel"/>
+  <地形 区域="111,129,118,129" 类型="Gravel"/>
+  <地形 区域="84,102,85,103" 类型="Soil"/>
+  <地形 区域="91,94,94,96" 类型="Soil"/>
+  <地形 区域="87,120,89,120" 类型="Soil"/>
+  <地形 区域="107,94,109,94" 类型="Soil"/>
+  <地形 区域="84,108,85,110" 类型="Soil"/>
+  <地形 区域="92,115,93,116" 类型="Soil"/>
+  <地形 区域="90,104,91,106" 类型="Soil"/>
+  <地形 区域="90,115,92,116" 类型="Soil"/>
+  <地形 区域="85,95,88,96" 类型="Soil"/>
+  <地形 区域="114,110,115,111" 类型="Soil"/>
+  <地形 区域="110,98,113,100" 类型="Soil"/>
+  <地形 区域="87,112,88,114" 类型="Soil"/>
+  <地形 区域="97,101,98,102" 类型="Soil"/>
+  <地形 区域="92,103,95,104" 类型="Soil"/>
+  <地形 区域="115,116,116,116" 类型="Soil"/>
+  <地形 区域="102,101,104,102" 类型="Soil"/>
+  <地形 区域="94,95,97,96" 类型="Soil"/>
+  <地形 区域="117,120,118,121" 类型="Soil"/>
+  <地形 区域="94,116,96,116" 类型="Soil"/>
+  <地形 区域="108,95,110,96" 类型="Soil"/>
+  <地形 区域="104,98,106,100" 类型="Soil"/>
+  <地形 区域="116,94,116,96" 类型="Soil"/>
+  <地形 区域="99,94,101,98" 类型="Gravel"/>
+  <地形 区域="84,94,116,116" 类型="Gravel"/>
+  <地形 区域="85,95,115,115" 类型="MD_Cova|Mud"/>
+  <地形 区域="86,96,114,114" 类型="MD_Cova|PackedDirt"/>
+  <地形 区域="78,120,122,129" 类型="Gravel"/>
+  <地形 区域="68,58,78,92" 类型="Soil"/>
+  <地形 区域="68,58,78,78" 类型="Soil"/>
+  <地形 区域="71,60,78,90" 类型="Gravel|Soil"/>
+  <地形 区域="71,60,78,78" 类型="Gravel|Soil"/>
+  <地形 区域="52,66,58,72" 类型="WoodPlankFloor"/>
+  <地形 区域="53,67,57,71" 类型="WoodPlankFloor"/>
+  <地形 区域="58,66,63,72" 类型="WoodPlankFloor"/>
+  <地形 区域="59,67,62,71" 类型="WoodPlankFloor"/>
+  <地形 区域="68,66,69,72" 类型="WoodPlankFloor"/>
+  <地形 区域="63,66,69,72" 类型="WoodPlankFloor"/>
+  <地形 区域="68,67,68,71" 类型="WoodPlankFloor"/>
+  <地形 区域="64,67,68,71" 类型="WoodPlankFloor"/>
+  <地形 区域="69,66,78,72" 类型="WoodPlankFloor"/>
+  <地形 区域="69,66,78,72" 类型="WoodPlankFloor"/>
+  <地形 区域="70,67,77,71" 类型="WoodPlankFloor"/>
+  <地形 区域="70,67,77,71" 类型="WoodPlankFloor"/>
+  <地形 区域="52,73,58,78" 类型="WoodPlankFloor"/>
+  <地形 区域="53,74,57,77" 类型="WoodPlankFloor"/>
+  <地形 区域="58,73,64,78" 类型="WoodPlankFloor"/>
+  <地形 区域="59,74,63,77" 类型="WoodPlankFloor"/>
+  <地形 区域="68,73,70,78" 类型="WoodPlankFloor"/>
+  <地形 区域="64,73,70,78" 类型="WoodPlankFloor"/>
+  <地形 区域="68,74,69,77" 类型="WoodPlankFloor"/>
+  <地形 区域="65,74,69,77" 类型="WoodPlankFloor"/>
+  <地形 区域="70,73,78,78" 类型="WoodPlankFloor"/>
+  <地形 区域="70,73,78,78" 类型="WoodPlankFloor"/>
+  <地形 区域="71,74,77,77" 类型="WoodPlankFloor"/>
+  <地形 区域="71,74,77,77" 类型="WoodPlankFloor"/>
+  <地形 区域="68,58,78,65" 类型="PackedDirt"/>
+  <地形 区域="52,56,78,65" 类型="PackedDirt"/>
+  <墙 区域="52,66,58,72" 类型="Wall" 材料="WoodLog" 门="55,66"/>
+  <墙 区域="58,66,63,72" 类型="Wall" 材料="WoodLog" 门="60,66"/>
+  <墙 区域="63,66,69,72" 类型="Wall" 材料="WoodLog" 门="66,66"/>
+  <墙 区域="69,66,78,72" 类型="Wall" 材料="WoodLog" 门="73,66"/>
+  <墙 区域="52,73,58,78" 类型="Wall" 材料="WoodLog" 门="55,78"/>
+  <墙 区域="58,73,64,78" 类型="Wall" 材料="WoodLog" 门="61,78"/>
+  <墙 区域="64,73,70,78" 类型="Wall" 材料="WoodLog" 门="67,78"/>
+  <墙 区域="70,73,78,78" 类型="Wall" 材料="WoodLog" 门="74,78"/>
+  <放置 物品="MD_Window" 到="71,66" 面向="南"/>
+  <放置 物品="MD_Window" 到="75,66" 面向="南"/>
+  <放置 物品="MD_Window" 到="72,78" 面向="北"/>
+  <放置 物品="MD_Window" 到="76,78" 面向="北"/>
+  <放置 物品="Column" 到="86,95" 材料="WoodLog"/>
+  <放置 物品="Column" 到="86,115" 材料="WoodLog"/>
+  <放置 物品="Column" 到="90,95" 材料="WoodLog"/>
+  <放置 物品="Column" 到="90,115" 材料="WoodLog"/>
+  <放置 物品="Column" 到="94,95" 材料="WoodLog"/>
+  <放置 物品="Column" 到="94,115" 材料="WoodLog"/>
+  <放置 物品="Column" 到="98,95" 材料="WoodLog"/>
+  <放置 物品="Column" 到="98,115" 材料="WoodLog"/>
+  <放置 物品="Column" 到="102,95" 材料="WoodLog"/>
+  <放置 物品="Column" 到="102,115" 材料="WoodLog"/>
+  <放置 物品="Column" 到="106,95" 材料="WoodLog"/>
+  <放置 物品="Column" 到="106,115" 材料="WoodLog"/>
+  <放置 物品="Column" 到="110,95" 材料="WoodLog"/>
+  <放置 物品="Column" 到="110,115" 材料="WoodLog"/>
+  <放置 物品="Column" 到="114,95" 材料="WoodLog"/>
+  <放置 物品="Column" 到="114,115" 材料="WoodLog"/>
+  <放置 物品="Column" 到="85,99" 材料="WoodLog"/>
+  <放置 物品="Column" 到="115,99" 材料="WoodLog"/>
+  <放置 物品="Column" 到="85,103" 材料="WoodLog"/>
+  <放置 物品="Column" 到="115,103" 材料="WoodLog"/>
+  <放置 物品="Column" 到="85,107" 材料="WoodLog"/>
+  <放置 物品="Column" 到="115,107" 材料="WoodLog"/>
+  <放置 物品="Column" 到="85,111" 材料="WoodLog"/>
+  <放置 物品="Column" 到="115,111" 材料="WoodLog"/>
+  <放置 物品="MD_Escada_Cova|Column" 到="100,96" 材料="WoodLog"/>
+  <放置 物品="Bed|Bedroll" 到="57,70" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Campfire" 到="53,68" 面向="东" 燃料="满"/>
+  <放置 物品="Stool" 到="53,70" 面向="东" 材料="WoodLog"/>
+  <放置 物品="MD_Saco_Fechado" 到="53,71" 面向="南"/>
+  <放置 物品="Bed|Bedroll" 到="60,70" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Campfire" 到="62,67" 面向="西" 燃料="满"/>
+  <放置 物品="Stool" 到="62,71" 面向="西" 材料="WoodLog"/>
+  <放置 物品="MD_Saco_Fechado" 到="59,71" 面向="南"/>
+  <放置 物品="Bed" 到="65,70" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Bed" 到="64,70" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Bed" 到="67,70" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Bed" 到="68,70" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Dresser" 到="68,67" 面向="西" 材料="WoodLog"/>
+  <放置 物品="MD_Candelabro_Ferro|TorchLamp" 到="66,71" 面向="南" 燃料="满"/>
+  <放置 物品="Bed|Bedroll" 到="72,70" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Campfire" 到="77,69" 面向="西" 燃料="满"/>
+  <放置 物品="Stool" 到="71,71" 面向="南" 材料="WoodLog"/>
+  <放置 物品="MD_Saco_Fechado" 到="73,71" 面向="南"/>
+  <放置 物品="Bed|Bedroll" 到="53,75" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Campfire" 到="53,76" 面向="东" 燃料="满"/>
+  <放置 物品="Stool" 到="56,74" 材料="WoodLog"/>
+  <放置 物品="MD_Saco_Fechado" 到="57,74" 面向="西"/>
+  <放置 物品="Bed" 到="63,75" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Bed" 到="62,75" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Bed" 到="61,75" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Bed" 到="59,75" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Dresser" 到="63,76" 面向="西" 材料="WoodLog"/>
+  <放置 物品="MD_Candelabro_Ferro|TorchLamp" 到="59,76" 面向="东" 燃料="满"/>
+  <放置 物品="Bed|Bedroll" 到="67,75" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Campfire" 到="65,74" 面向="东" 燃料="满"/>
+  <放置 物品="Stool" 到="68,74" 材料="WoodLog"/>
+  <放置 物品="MD_Saco_Fechado" 到="69,76" 面向="西"/>
+  <放置 物品="Bed|Bedroll" 到="73,75" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Campfire" 到="71,74" 面向="东" 燃料="满"/>
+  <放置 物品="Stool" 到="76,74" 材料="WoodLog"/>
+  <放置 物品="MD_Saco_Fechado" 到="72,74"/>
+  <放置 物品="Campfire" 到="56,60" 燃料="满"/>
+  <放置 物品="Campfire" 到="66,61" 燃料="满"/>
+  <放置 物品="Campfire" 到="76,60" 燃料="满"/>
+  <放置 物品="MD_Tina|MD_Talhas" 到="60,62" 面向="北"/>
+  <放置 物品="MD_Tina|MD_Talhas" 到="71,62" 面向="北"/>
+  <放置 物品="MD_Carrinho|MD_Carroca" 到="108,116" 面向="西"/>
+  <放置 物品="MD_Carrinho|MD_Carroca" 到="84,97" 面向="东"/>
+  <放置 物品="MD_Carrinho|MD_Carroca" 到="84,109" 面向="北"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="100,101"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="113,100"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="98,97"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="89,103"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="93,97"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="95,110"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="110,97"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="109,104"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="110,98"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="98,113"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="97,107"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="94,101"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="91,101"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="89,105"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="102,103"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="97,102"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="93,103"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="97,99"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="100,108"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="89,104"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="113,106"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="110,107"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="100,101"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="110,106"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="109,98"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="111,98"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="112,100"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="98,113"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="110,104"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="101,101"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="100,110"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="102,99"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="110,106"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="109,102"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="96,106"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="93,107"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="98,110"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="113,100"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="93,106"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="112,108"/>
+  <放置 物品="ChunkGranite" 到="116,128"/>
+  <放置 物品="ChunkGranite" 到="99,127"/>
+  <放置 物品="ChunkGranite" 到="96,126"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="99,121"/>
+  <放置 物品="ChunkGranite" 到="91,121"/>
+  <放置 物品="ChunkGranite" 到="102,123"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="99,126"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="97,125"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="121,122"/>
+  <放置 物品="ChunkGranite" 到="85,128"/>
+  <放置 物品="ChunkGranite" 到="110,125"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="116,127"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="114,128"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="81,121"/>
+  <放置 物品="ChunkGranite" 到="119,124"/>
+  <放置 物品="ChunkGranite" 到="80,124"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="117,125"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="91,122"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="110,129"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="118,129"/>
+  <放置 物品="ChunkGranite" 到="83,128"/>
+  <放置 物品="ChunkGranite" 到="117,126"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="121,125"/>
+  <放置 物品="ChunkGranite" 到="112,121"/>
+  <放置 物品="ChunkGranite" 到="80,126"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="109,122"/>
+  <放置 物品="ChunkGranite" 到="113,121"/>
+  <放置 物品="ChunkGranite" 到="107,128"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="120,128"/>
+  <放置 物品="ChunkGranite" 到="79,128"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="103,124"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="102,124"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="92,127"/>
+  <放置 物品="ChunkGranite" 到="116,122"/>
+  <放置 物品="ChunkGranite" 到="108,125"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="90,124"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="105,123"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="90,123"/>
+  <放置 物品="ChunkGranite" 到="96,125"/>
+  <放置 物品="ChunkGranite" 到="118,128"/>
+  <放置 物品="ChunkGranite" 到="89,124"/>
+  <放置 物品="ChunkGranite" 到="121,123"/>
+  <放置 物品="ChunkGranite" 到="107,124"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="120,124"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="86,124"/>
+  <放置 物品="ChunkGranite" 到="95,124"/>
+  <放置 物品="ChunkLimestone|ChunkGranite" 到="113,123"/>
+  <放置 物品="ChunkGranite" 到="110,126"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="103,128"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="117,126"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="113,124"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="97,126"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="114,125"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="121,129"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="101,126"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="81,120"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="94,121"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="103,122"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="78,120"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="106,121"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="94,125"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="80,127"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="97,121"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="88,121"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="78,120"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="89,129"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="90,129"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="100,123"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="110,125"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="86,129"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="89,128"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="89,128"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="94,128"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="96,127"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="110,120"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="111,128"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="91,121"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="113,125"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="116,122"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="108,129"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="86,120"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="108,125"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="93,128"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="107,122"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="95,123"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="120,120"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="96,122"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="108,129"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="102,120"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="93,124"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="102,127"/>
+  <放置 物品="Filth_RubbleRock|Filth_Dirt" 到="109,126"/>
+  <放置 物品="ChunkGranite" 到="71,86"/>
+  <放置 物品="ChunkGranite" 到="71,89"/>
+  <放置 物品="ChunkGranite" 到="78,80"/>
+  <放置 物品="ChunkGranite" 到="75,74"/>
+  <放置 物品="ChunkGranite" 到="70,67"/>
+  <放置 物品="ChunkGranite" 到="74,80"/>
+  <放置 物品="ChunkGranite" 到="74,70"/>
+  <放置 物品="ChunkGranite" 到="70,87"/>
+  <放置 物品="ChunkGranite" 到="78,83"/>
+  <放置 物品="ChunkGranite" 到="74,82"/>
+  <放置 物品="ChunkGranite" 到="76,91"/>
+  <放置 物品="ChunkGranite" 到="76,71"/>
+  <放置 物品="ChunkGranite" 到="77,63"/>
+  <放置 物品="ChunkGranite" 到="72,75"/>
+  <放置 物品="ChunkGranite" 到="76,67"/>
+  <放置 物品="ChunkGranite" 到="73,68"/>
+  <放置 物品="ChunkGranite" 到="78,70"/>
+  <放置 物品="ChunkGranite" 到="72,88"/>
+  <放置 物品="ChunkGranite" 到="73,67"/>
+  <放置 物品="ChunkGranite" 到="76,59"/>
+  <放置 物品="ChunkGranite" 到="78,81"/>
+  <放置 物品="ChunkGranite" 到="77,81"/>
+  <放置 物品="ChunkGranite" 到="76,77"/>
+  <放置 物品="ChunkGranite" 到="75,66"/>
+  <放置 物品="ChunkGranite" 到="74,79"/>
+  <放置 物品="Filth_Dirt" 到="57,71"/>
+  <放置 物品="Filth_Dirt" 到="55,70"/>
+  <放置 物品="Filth_Ash" 到="53,68"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="56,71"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="54,70"/>
+  <放置 物品="Filth_AnimalFilth" 到="59,68"/>
+  <放置 物品="Filth_Dirt" 到="59,67"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="60,69"/>
+  <放置 物品="Filth_Dirt" 到="62,71"/>
+  <放置 物品="Filth_AnimalFilth" 到="76,70"/>
+  <放置 物品="Filth_Ash" 到="71,71"/>
+  <放置 物品="Filth_Ash" 到="70,69"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="77,68"/>
+  <放置 物品="Filth_AnimalFilth" 到="70,68"/>
+  <放置 物品="Filth_Dirt" 到="73,69"/>
+  <放置 物品="Filth_Trash" 到="72,69"/>
+  <放置 物品="Filth_Dirt" 到="77,69"/>
+  <放置 物品="Filth_AnimalFilth" 到="56,76"/>
+  <放置 物品="Filth_Dirt" 到="54,76"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="55,74"/>
+  <放置 物品="Filth_Trash" 到="55,75"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="66,77"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="69,75"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="67,75"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="68,77"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="74,75"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="72,77"/>
+  <放置 物品="Filth_Ash" 到="74,77"/>
+  <放置 物品="Filth_AnimalFilth" 到="72,74"/>
+  <放置 物品="Filth_Ash" 到="75,75"/>
+  <放置 物品="WoodLog" 到="69,61" 数量="15"/>
+  <放置 物品="MD_Saco_Fechado" 到="72,59"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="66,59"/>
+  <放置 物品="WoodLog" 到="54,59" 数量="11"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="65,58"/>
+  <放置 物品="WoodLog" 到="62,61" 数量="27"/>
+  <放置 物品="WoodLog" 到="65,64" 数量="17"/>
+  <放置 物品="MD_Cesto|MD_Canastra" 到="61,65"/>
+  <放置 物品="MD_Cesto|MD_Canastra" 到="69,62"/>
+  <放置 物品="WoodLog" 到="78,60" 数量="15"/>
+  <放置 物品="WoodLog" 到="78,62" 数量="25"/>
+  <放置 物品="WoodLog" 到="59,65" 数量="16"/>
+  <放置 物品="WoodLog" 到="74,56" 数量="10"/>
+  <放置 物品="MD_Cesto|MD_Canastra" 到="54,60"/>
+  <放置 物品="MD_Saco_Fechado" 到="56,65"/>
+  <放置 物品="MD_Saco_Fechado" 到="71,63"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="53,76"/>
+  <放置 物品="Filth_Dirt" 到="58,63"/>
+  <放置 物品="Filth_Trash" 到="63,57"/>
+  <放置 物品="Filth_AnimalFilth" 到="70,67"/>
+  <放置 物品="Filth_Dirt" 到="74,63"/>
+  <放置 物品="Filth_Dirt" 到="72,60"/>
+  <放置 物品="Filth_AnimalFilth" 到="65,61"/>
+  <放置 物品="Filth_Dirt" 到="57,57"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="56,58"/>
+  <放置 物品="Filth_Ash" 到="75,65"/>
+  <放置 物品="Filth_Dirt" 到="73,63"/>
+  <放置 物品="Filth_Trash" 到="52,64"/>
+  <放置 物品="Filth_AnimalFilth" 到="73,61"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="59,64"/>
+  <放置 物品="Filth_Dirt" 到="61,70"/>
+  <放置 物品="Filth_Dirt" 到="56,75"/>
+  <放置 物品="Filth_AnimalFilth" 到="53,59"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="74,75"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="63,59"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="67,76"/>
+  <放置 物品="Filth_Dirt" 到="63,62"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="76,64"/>
+  <放置 物品="Filth_Trash" 到="70,71"/>
+  <放置 物品="Filth_Dirt" 到="71,75"/>
+  <放置 物品="Filth_Trash" 到="78,58"/>
+  <放置 物品="Filth_Ash" 到="63,58"/>
+  <放置 物品="Filth_AnimalFilth" 到="53,74"/>
+  <放置 物品="Filth_Ash" 到="60,76"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="65,65"/>
+  <放置 物品="Filth_Ash" 到="57,60"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="62,60"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="75,68"/>
+  <放置 物品="Filth_Dirt" 到="61,77"/>
+  <放置 物品="Filth_AnimalFilth" 到="78,59"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="59,61"/>
+  <放置 物品="Filth_Dirt" 到="74,64"/>
+  <放置 物品="Filth_Dirt" 到="73,62"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="72,71"/>
+  <放置 物品="Filth_Ash" 到="66,68"/>
+  <放置 物品="Filth_AnimalFilth" 到="67,62"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="74,65"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="57,58"/>
+  <放置 物品="Filth_AnimalFilth" 到="62,62"/>
+  <放置 物品="Filth_AnimalFilth" 到="74,68"/>
+  <放置 物品="Filth_Ash" 到="60,65"/>
+  <放置 物品="Filth_Vomit|Filth_Dirt" 到="54,60"/>
+  <放置 物品="MD_Filth_Cebola|Filth_Dirt" 到="70,62"/>
+  <放置 物品="Filth_Dirt" 到="64,64"/>
+  <放置 物品="Filth_Dirt" 到="76,58"/>
+  <放置 物品="Filth_Dirt" 到="70,69"/>
+  <放置 物品="MD_Cesto|MD_Canastra" 到="84,107"/>
+  <放置 物品="MD_Cesto|MD_Canastra" 到="98,94"/>
+  <放置 物品="MD_Cesto|MD_Canastra" 到="116,116"/>
+  <放置 物品="MD_Cesto|MD_Canastra" 到="104,94"/>
+  <放置 物品="MD_Cesto|MD_Canastra" 到="114,116"/>
+  <放置 物品="MD_Cesto|MD_Canastra" 到="116,103"/>
+  <锚点 名="Vela_Top" 到="100,100"/>
+  <锚点 名="Vela_Pedra" 到="97,96"/>
+  <锚点 名="M6_Olival" 到="96,80"/>
+  <锚点 名="M6_Olival_Path" 到="100,60"/>
+  <锚点 名="M6_Curva" 到="150,95"/>
+  <锚点 名="M6_Road_E" 到="199,90"/>
+  <锚点 名="M6_Sea_View" 到="99,100"/>
+  <锚点 名="M6_Mafra_Fake" 到="100,12"/>
+  <锚点 名="M6_Cova" 到="100,105"/>
+  <锚点 名="M6_Cova_Escada" 到="100,96"/>
+  <锚点 名="M6_Explosao" 到="100,126"/>
+  <锚点 名="M6_Dique" 到="75,75"/>
+  <锚点 名="M6_Barracas" 到="67,62"/>
+  <锚点 名="M6_Corneta_E" 到="120,100"/>
+  <锚点 名="M6_Corneta_W" 到="80,100"/>
+  <锚点 名="M6_Plataforma" 到="100,99"/>
+  <结束 秒="1"/>
+</剧本>

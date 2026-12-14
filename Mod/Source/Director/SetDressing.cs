@@ -145,6 +145,7 @@ namespace MemorialDirector
         public static void Clear(Cue c, Map map)
         {
             bool keepPlants = c.Get("保留植物") == "是";
+            bool keepRoof = c.Get("保留屋顶") == "是";
             var rect = Rect(c, map);
             FilmSet.RemoveIndestructibles(map, rect); // 地热喷泉、虚空巨石等：直接拿走
             FilmSet.RemoveWildAnimals(map, rect);
@@ -157,9 +158,30 @@ namespace MemorialDirector
                     if (!t.def.destroyable) { if (t.Spawned) t.DeSpawn(); continue; }
                     t.Destroy(DestroyMode.Vanish);
                 }
-                map.roofGrid.SetRoof(cell, null);
+                if (!keepRoof) map.roofGrid.SetRoof(cell, null);
                 map.snowGrid.SetDepth(cell, 0f);
             }
+        }
+
+        public static RoofDef RoofDefOf(string kind)
+        {
+            switch ((kind ?? "").Trim())
+            {
+                case "": case "薄": case "盖": case "普通": return RimWorld.RoofDefOf.RoofConstructed;
+                case "厚": case "山": case "岩": return RimWorld.RoofDefOf.RoofRockThick;
+                default: return DefDatabase<RoofDef>.GetNamedSilentFail(kind.Trim());
+            }
+        }
+
+        /// <summary>屋顶：盖上（室内不进日光、不下雨雪）或拆掉（漏光、漏雨）。区域= 或 到= 一格。</summary>
+        public static void Roof(Cue c, Map map)
+        {
+            CellRect rect;
+            if (c.Has("区域")) rect = Rect(c, map);
+            else if (Commands.TryParseCell(c.Get("到"), out var one)) rect = CellRect.SingleCell(one).ClipInsideMap(map);
+            else return;
+            RoofDef def = c.Get("状态") == "拆" ? null : RoofDefOf(c.Get("类型")) ?? RimWorld.RoofDefOf.RoofConstructed;
+            foreach (var cell in rect) map.roofGrid.SetRoof(cell, def);
         }
 
         public static void Terrain(Cue c, Map map)
