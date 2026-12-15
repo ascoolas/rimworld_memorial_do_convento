@@ -541,6 +541,17 @@ namespace MemorialDirector
             __result = st.layFace;
         }
 
+        /// <summary>动物躺下：原版只有倒地/死了才把动物侧倒，睡觉的动物画得和站着一样。导演让它躺（姿势 躺 面向 东/西）就侧倒画。</summary>
+        public static void BodyAngle_Postfix(PawnRenderer __instance, ref float __result)
+        {
+            var stage = Stage.Instance;
+            if (stage == null) return;
+            var p = rendererPawn(__instance);
+            if (p == null || p.RaceProps.Humanlike || p.Dead || p.Downed || !stage.TryGetState(p, out var st)) return;
+            if (st.posture == PawnPosture.Standing || !st.layFace.IsValid) return;
+            __result = st.layFace == Rot4.West ? 270f : st.layFace == Rot4.East ? 90f : 180f;
+        }
+
         /// <summary>躺在床上时原版把身子钉在床位上、不看 DrawPos，于是小动作只动名字不动人。这里把表演偏移补到身子上。</summary>
         public static void GetBodyPos_Postfix(PawnRenderer __instance, PawnPosture posture, ref Vector3 __result)
         {

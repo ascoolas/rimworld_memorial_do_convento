@@ -329,8 +329,12 @@
     <rotatable>false</rotatable>
     <modExtensions>
       <li Class="MemorialDirector.MDPropLayers">
+        <front>east</front>
+        <defaults><li>马=6</li></defaults>
         <layers>
-          <li><name>车</name><texPath>MemorialDirector/Props/Carroca_east</texPath><altitude>Building</altitude><drawSize>(3,3)</drawSize></li>
+          <li><name>车</name><texPath>MemorialDirector/Props/Carroca_{rot}</texPath><altitude>Building</altitude><drawSize>(3,3)</drawSize></li>
+          <!-- 套马的挽具：车辕往前接一根拉索，每对马身后一根横杠、两条挽绳（状态 马=2|4|6，按挂几匹马选；车头朝西时贴图自动镜像；马的座位 ±0.55,2.2 / 3.8 / 5.4） -->
+          <li><name>挽具</name><texPath>MemorialDirector/Props/Carroca_Tiro_{马}_{rot}</texPath><altitude>Building</altitude><drawSize>(5.1,1.7)</drawSize><offset>(0,0,3.75)</offset></li>
         </layers>
       </li>
     </modExtensions>

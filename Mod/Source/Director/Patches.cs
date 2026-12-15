@@ -57,6 +57,20 @@ namespace MemorialDirector
             // 片场里布景物品不画“禁用”红叉（物品仍然保持禁用，免得群演、牲口去搬、去吃布景里的道具）
             Postfix(h, typeof(CompForbiddable), "UpdateOverlayHandle", nameof(ForbiddenOverlay_Postfix));
             Postfix(h, typeof(PawnRenderNode_AnimalPart), "GraphicFor", nameof(AnimalGraphic_Postfix));
+            // 毛色统一：整组马同一种原版毛色
+            try { h.Patch(AccessTools.Method(typeof(PawnGraphicUtils), "TryGetAlternate"), prefix: new HarmonyMethod(typeof(AnimalSkins), nameof(AnimalSkins.TryGetAlternate_Prefix))); }
+            catch (Exception e) { Log.Warning("[导演] 毛色补丁没装上：" + e.Message); }
+            // 着火不死：导演点的火不伤身、不蔓延
+            try
+            {
+                h.Patch(AccessTools.Method(typeof(Fire), "DoFireDamage"), prefix: new HarmonyMethod(typeof(Burning), nameof(Burning.DoFireDamage_Prefix)));
+                h.Patch(AccessTools.Method(typeof(Fire), "TrySpread"), prefix: new HarmonyMethod(typeof(Burning), nameof(Burning.TrySpread_Prefix)));
+                h.Patch(AccessTools.Method(typeof(Fire), "TryBurnFloor"), prefix: new HarmonyMethod(typeof(Burning), nameof(Burning.TryBurnFloor_Prefix)));
+            }
+            catch (Exception e) { Log.Warning("[导演] 着火补丁没装上：" + e.Message); }
+            // 躺着的动物（车上的死牛）：身子侧倒，不是站着
+            try { h.Patch(AccessTools.Method(typeof(PawnRenderer), "BodyAngle"), postfix: new HarmonyMethod(typeof(Performance), nameof(Performance.BodyAngle_Postfix))); }
+            catch (Exception e) { Log.Warning("[导演] 动物躺姿补丁没装上：" + e.Message); }
             // 原版鸟：导演让它飞着时一直飞，不中途落地
             try
             {

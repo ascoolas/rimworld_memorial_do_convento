@@ -284,6 +284,11 @@ namespace MemorialDirector
                 case CommandKind.Sprinkle:
                     Who();
                     break;
+                case CommandKind.Burn:
+                    Who();
+                    if (c.Has("状态") && c.Get("状态") != "着" && c.Get("状态") != "灭") err("着火 的 状态 写 着 或 灭。");
+                    if (c.Has("大小") && (Float(c, "大小", 1f) < 0.1f || Float(c, "大小", 1f) > 1.75f)) err("着火 大小 写 0.1–1.75（原版火的大小）。");
+                    break;
                 case CommandKind.Fly:
                     Who();
                     if (c.Has("状态") && c.Get("状态") != "起飞" && c.Get("状态") != "落地" && c.Get("状态") != "飞") err("飞 的 状态 写 起飞 或 落地。");
@@ -829,6 +834,14 @@ namespace MemorialDirector
                     var p = Commands.FindPawn(c.Get("角色"), map, out _); if (p == null) return;
                     float secs = Commands.SecondsOf(c, "用时"); if (secs <= 0f) secs = 5f;
                     Sprinkle.Start(p, secs, Float(c, "间隔", 0.6f), !Commands.IsNoPublic(c.Get("痕迹") ?? "是"));
+                    break;
+                }
+                case CommandKind.Burn:
+                {
+                    var p = Commands.FindPawn(c.Get("角色"), map, out _); if (p == null) return;
+                    if (c.Get("状态") == "灭") { Burning.Extinguish(p); break; }
+                    if (!Burning.Ignite(p, Float(c, "大小", 1f), !Commands.IsNoPublic(c.Get("不死") ?? "是")))
+                        Log.Warning($"[导演] {p.LabelShort} 点不着（原版判定不能着火）。");
                     break;
                 }
                 case CommandKind.Rename:

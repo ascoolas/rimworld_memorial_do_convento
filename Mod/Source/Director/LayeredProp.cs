@@ -15,6 +15,8 @@ namespace MemorialDirector
     {
         public List<MDPropLayer> layers = new List<MDPropLayer>();
         public string defaultState = "";
+        /// <summary>不能转向的道具（贴图只画了一面）车头朝哪：east/west/south/north。座位“前后”按这个方向算（矮车贴图车头朝东）。</summary>
+        public string front;
         /// <summary>其他槽的初始值，写成“槽=值”。</summary>
         public List<string> defaults = new List<string>();
         /// <summary>“中文=English”（默认槽）或“槽:中文=English”。</summary>
@@ -161,7 +163,15 @@ namespace MemorialDirector
         // ---------------- 移动 ----------------
 
         /// <summary>画面朝向：移动道具可以只在画面上转向（格子朝向不变）。</summary>
-        public Rot4 Facing => faceOverride.IsValid ? faceOverride : Rotation;
+        public Rot4 Facing => faceOverride.IsValid ? faceOverride : !def.rotatable && FixedFront.IsValid ? FixedFront : Rotation;
+        Rot4 FixedFront
+        {
+            get
+            {
+                var f = Ext?.front?.Trim().ToLowerInvariant();
+                return f == "east" || f == "东" ? Rot4.East : f == "west" || f == "西" ? Rot4.West : f == "south" || f == "南" ? Rot4.South : f == "north" || f == "北" ? Rot4.North : Rot4.Invalid;
+            }
+        }
         public void SetFacing(Rot4 r) { faceOverride = r; }
         public void SetRock(float degrees) { rockAmp = degrees; }
         public bool Moving => routeTicks > 0;
@@ -380,7 +390,7 @@ namespace MemorialDirector
             if (sd != null && alpha > 0.5f)
             {
                 if (shadow == null) shadow = new Graphic_Shadow(sd);
-                shadow.Draw(new Vector3(center.x, AltitudeLayer.Shadows.AltitudeFor(), center.z), facing, this, 0f);
+                shadow.Draw(new Vector3(center.x, AltitudeLayer.Shadows.AltitudeFor(), center.z), def.rotatable ? facing : Rotation, this, 0f);   // 只画一面的道具贴图不转，影子也不转
             }
             float rock = Rock;
             var whole = Quaternion.AngleAxis(facing.AsAngle + tilt + rock, Vector3.up);   // 位置跟着朝向和倾斜转

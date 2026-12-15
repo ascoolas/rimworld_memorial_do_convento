@@ -231,6 +231,42 @@ namespace MemorialDirector
         public static bool ForceLand_Prefix(Pawn_FlightTracker __instance) => keep.Count == 0 || !keep.ContainsKey(ftPawn(__instance));
     }
 
+    /// <summary>
+    /// &lt;着火 角色 大小 不死="是" 状态="着|灭"&gt;：原版的火直接挂在人/动物身上（火焰、烟、火光都是原版的，跟着身子走）。
+    /// 不死：火不伤身、不往四周蔓延、不烧地板（斗牛场的火衣公牛），最后要死用 &lt;致死 烧死&gt;。
+    /// </summary>
+    public static class Burning
+    {
+        static readonly HashSet<Thing> keep = new HashSet<Thing>();
+
+        public static bool Ignite(Pawn p, float size, bool immortal)
+        {
+            if (p == null || !p.Spawned) return false;
+            if (immortal) keep.Add(p);
+            if (p.GetAttachment(ThingDefOf.Fire) is Fire f) { f.fireSize = Mathf.Max(f.fireSize, size); return true; }
+            FireUtility.TryAttachFire(p, Mathf.Clamp(size, 0.1f, 1.75f), null);
+            return p.GetAttachment(ThingDefOf.Fire) != null;
+        }
+
+        public static void Extinguish(Pawn p)
+        {
+            if (p == null) return;
+            keep.Remove(p);
+            if (p.Spawned && p.GetAttachment(ThingDefOf.Fire) is Fire f && !f.Destroyed) f.Destroy();
+        }
+
+        public static void Clear()
+        {
+            foreach (var t in keep.ToList()) if (t is Pawn p) Extinguish(p);
+            keep.Clear();
+        }
+
+        static bool Kept(Fire f) => keep.Count > 0 && f?.parent != null && keep.Contains(f.parent);
+        public static bool DoFireDamage_Prefix(Thing targ) => keep.Count == 0 || !keep.Contains(targ);
+        public static bool TrySpread_Prefix(Fire __instance) => !Kept(__instance);
+        public static bool TryBurnFloor_Prefix(Fire __instance) => !Kept(__instance);
+    }
+
     public static class AnimalSkins
     {
         public class Skin { public string path; public float scale = 1f; public Color? caparison; }
@@ -256,6 +292,24 @@ namespace MemorialDirector
         }
 
         /// <summary>马衣：在原版马身上直接画一层红丝绒马衣（金边），贴合原版马的轮廓，不换马。</summary>
+        /// <summary>毛色：0 = 原版基本毛色，1..N = 原版 alternateGraphics 第 N 种。整组统一（不靠 overrideGraphicIndex，原版按编号随机会混色）。</summary>
+        static readonly Dictionary<Pawn, int> coats = new Dictionary<Pawn, int>();
+        public static void SetCoat(Pawn p, int coat)
+        {
+            if (p == null) return;
+            coats[p] = Mathf.Max(0, coat);
+            p.Drawer?.renderer?.SetAllGraphicsDirty();
+        }
+        /// <summary>补丁：PawnGraphicUtils.TryGetAlternate —— 导演定了毛色的动物照定的来。</summary>
+        public static bool TryGetAlternate_Prefix(Pawn pawn, ref AlternateGraphic ag, ref int index, ref bool __result)
+        {
+            if (pawn == null || coats.Count == 0 || !coats.TryGetValue(pawn, out var n)) return true;
+            var list = pawn.kindDef?.alternateGraphics;
+            if (n <= 0 || list == null || list.Count == 0) { ag = null; index = 0; __result = false; return false; }
+            n = Mathf.Min(n, list.Count);
+            ag = list[n - 1]; index = n; __result = true; return false;
+        }
+
         public static void ApplyCaparison(Pawn p, Color color)
         {
             if (p == null) return;

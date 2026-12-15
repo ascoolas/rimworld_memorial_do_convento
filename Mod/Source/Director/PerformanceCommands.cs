@@ -181,7 +181,7 @@ namespace MemorialDirector
                             foreach (var ap in Crowd.Members(map, c.Get("组"))) AnimalSkins.Apply(ap, skin.path, skin.scale);
                         // 毛色="0"：原版动物的第几种毛色（马有好几种），整组统一；马衣="#8E1424"：画一层丝绒马衣（金边）
                         if (int.TryParse(c.Get("毛色") ?? "", out var coat))
-                            foreach (var ap in Crowd.Members(map, c.Get("组"))) { ap.overrideGraphicIndex = coat; ap.Drawer?.renderer?.SetAllGraphicsDirty(); }
+                            foreach (var ap in Crowd.Members(map, c.Get("组"))) AnimalSkins.SetCoat(ap, coat);
                         if (Commands.IsYesPublic(c.Get("飞") ?? "否"))
                             foreach (var ap in Crowd.Members(map, c.Get("组"))) Birds.TakeOff(ap);
                         if (c.Has("马衣"))
@@ -343,6 +343,8 @@ namespace MemorialDirector
                     }
                     GenSpawn.Spawn(thing, at, map, rot, WipeMode.Vanish);
                     if (drawAt != at && thing is Building_MDProp mdp) mdp.Teleport(drawAt);
+                    // 只画了一面、车头固定的道具（矮车）：写了 面向 就让画面和座位都朝那边（西 = 东面贴图镜像）
+                    if (thing is Building_MDProp fp && !def.rotatable && fp.Ext?.front != null && c.Has("面向") && Commands.TryDirection(c.Get("面向"), out var fr)) fp.SetFacing(fr);
                     if (shotScript && !Commands.IsNoPublic(c.Get("临时") ?? "是")) TempProps.Add(thing);
                     // 种：花盆、花槽里直接种上长成的植物
                     if (c.Has("种") && SetDressing.FindPlant(c.Get("种")) is ThingDef plantDef && at.GetPlant(map) == null)
