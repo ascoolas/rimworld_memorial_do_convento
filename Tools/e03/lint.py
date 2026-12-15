@@ -10,6 +10,22 @@ def dictkeys(name):
     m=re.search(name+r' = new Dictionary<string, string>\s*\{(.*?)\n\s*\};',perf,re.S)
     return set(re.findall(r'\{ "([^"]+)",',m.group(1))) if m else set()
 anims=dictkeys('animNames'); poses=dictkeys('poseNames'); bubbles=dictkeys('bubbleDefs')|dictkeys('iconBubbles')
+# 多层道具（能 上道具 / 移动道具 的）：从 Defs 里按 ParentName 链找
+DEFS=os.path.join(os.path.dirname(__file__),'../../Mod/Defs/')
+_par={}; _cls={}
+for fn in os.listdir(DEFS):
+    if not fn.endswith('.xml'): continue
+    try: r=ET.parse(DEFS+fn).getroot()
+    except Exception: continue
+    for d in r:
+        n=d.findtext('defName') or d.get('Name')
+        if not n: continue
+        _par[n]=d.get('ParentName'); _cls[n]=d.findtext('thingClass') or ''
+def layered(n,depth=0):
+    if n is None or depth>10: return False
+    if 'Building_MDProp' in _cls.get(n,'') or n=='MD_LayeredPropBase': return True
+    if _cls.get(n): return False
+    return layered(_par.get(n),depth+1)
 ZOOMW={'特写','近景','中景','全景','大全景','鸟瞰'}
 def num(s):
     try: return float(s)
@@ -20,7 +36,7 @@ def P(f,msg):
 for f in sys.argv[1:]:
     try: root=ET.parse(f).getroot()
     except Exception as e: P(f,'XML 解析失败 '+str(e)); continue
-    end=None; placed=set(); held={}; bub={}
+    end=None; placed=set(); held={}; bub={}; cellDef={}
     for el in root:
         if el.tag=='结束': end=num(el.get('秒'))
     for el in root:
@@ -39,7 +55,10 @@ for f in sys.argv[1:]:
             ty=a.get('类型'); who=a.get('角色'); d=num(a.get('用时','0')) or 0
             if ty not in bubbles: print(os.path.basename(f),f'（提醒）气泡 类型={ty} 不在常用表里，需是 InteractionDef')
             bub[who]=(ty,t+d)
-        if el.tag=='放置' and a.get('物品'): placed.add(a['物品'])
+        if el.tag=='放置' and a.get('物品'):
+            placed.add(a['物品']); cellDef[a.get('到')]=a['物品'].split('|')[0]
+        if el.tag in ('上道具','移动道具') and a.get('到') in cellDef and cellDef[a['到']].startswith('MD_') and not layered(cellDef[a['到']]):
+            P(f,f'{el.tag} 到={a["到"]}：那里放的 {cellDef[a["到"]]} 不是多层道具，挂不上人、也拉不动')
         if el.tag=='拿':
             it=a.get('物品')
             if t>0.3 and it in placed and '从' not in a:

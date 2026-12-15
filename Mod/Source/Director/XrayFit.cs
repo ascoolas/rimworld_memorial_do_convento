@@ -29,7 +29,7 @@ namespace MemorialDirector
         public static void ClearCache() { cache.Clear(); pixels.Clear(); failed.Clear(); }
 
         /// <summary>读贴图像素（原版贴图不可读：先拷到 RenderTexture 再读回）。</summary>
-        static Color32[] Read(Texture2D src, int w, int h)
+        internal static Color32[] Read(Texture2D src, int w, int h)
         {
             if (src == null) return null;
             if (w == src.width && h == src.height && pixels.TryGetValue(src, out var got)) return got;

@@ -179,6 +179,16 @@ namespace MemorialDirector
                         // 公牛：原版牛的身体，换本 Mod 的贴图
                         if (AnimalSkins.aliases.TryGetValue(c.Get("动物").Trim(), out var skin) && skin.path != null)
                             foreach (var ap in Crowd.Members(map, c.Get("组"))) AnimalSkins.Apply(ap, skin.path, skin.scale);
+                        // 毛色="0"：原版动物的第几种毛色（马有好几种），整组统一；马衣="#8E1424"：画一层丝绒马衣（金边）
+                        if (int.TryParse(c.Get("毛色") ?? "", out var coat))
+                            foreach (var ap in Crowd.Members(map, c.Get("组"))) { ap.overrideGraphicIndex = coat; ap.Drawer?.renderer?.SetAllGraphicsDirty(); }
+                        if (c.Has("马衣"))
+                        {
+                            var cs = c.Get("马衣").Trim();
+                            if (cs == "是" || cs == "红") cs = "#8E1424";
+                            if (ColorUtility.TryParseHtmlString(cs.StartsWith("#") ? cs : "#" + cs, out var capCol))
+                                foreach (var ap in Crowd.Members(map, c.Get("组"))) AnimalSkins.ApplyCaparison(ap, capCol);
+                        }
                         break;
                     }
                     if (t == null) return;

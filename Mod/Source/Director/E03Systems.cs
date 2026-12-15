@@ -109,17 +109,70 @@ namespace MemorialDirector
 {
     /// <summary>动物换外形：公牛用原版牛（Cow，公的）的身体和动作，只换贴图（MemorialDirector/Animals/Touro/Touro_east…，放大 10%）。
     /// &lt;群演 动物="公牛"/&gt; 自动换上。死了躺在地上也是这身贴图。</summary>
+    /// <summary>&lt;洒水 角色="组:喷水工" 用时="9.5" 间隔="0.6"/&gt;：一边走一边朝前方挥手泼水——
+    /// 手臂往前甩（伸手动作）、前方一片水花、地上留下深色湿痕（MD_Filth_Agua，镜头剧本的临时道具，下一镜自动清掉）。
+    /// 2026-12-15 Arend：SH98 洒水既没动作也没水，地面没变化。</summary>
+    public static class Sprinkle
+    {
+        class Run { public Pawn p; public int until, next, every; public bool marks; }
+        static readonly List<Run> runs = new List<Run>();
+        public static void Clear() => runs.Clear();
+
+        public static void Start(Pawn p, float seconds, float interval, bool marks)
+        {
+            runs.RemoveAll(r => r.p == p);
+            int now = Find.TickManager.TicksGame;
+            int every = Mathf.Max(12, Mathf.RoundToInt(interval * 60f));
+            runs.Add(new Run { p = p, until = now + Mathf.RoundToInt(seconds * 60f), next = now + (p.thingIDNumber % every), every = every, marks = marks });
+        }
+
+        public static void Tick(Stage stage)
+        {
+            if (runs.Count == 0 || stage == null) return;
+            int now = Find.TickManager.TicksGame;
+            for (int i = runs.Count - 1; i >= 0; i--)
+            {
+                var r = runs[i];
+                if (r.p == null || !r.p.Spawned || r.p.Dead || now > r.until) { runs.RemoveAt(i); continue; }
+                if (now < r.next) continue;
+                r.next = now + r.every;
+                var p = r.p; var map = p.Map;
+                var fwd = p.Rotation.FacingCell.ToVector3();
+                var side = new Vector3(fwd.z, 0f, -fwd.x);
+                Performance.StartAnim(p, stage.GetState(p), "伸手", 0f, Rot4.Invalid);
+                // 一把水甩出去：前方扇形几朵水花
+                for (int k = 0; k < 4; k++)
+                {
+                    float d = 0.9f + 0.35f * k, s = ((k * 37 + now / 7) % 5 - 2) * 0.22f;
+                    var at = p.DrawPos + fwd * d + side * s;
+                    if (at.ToIntVec3().InBounds(map)) FleckMaker.WaterSplash(at, map, 1.1f + 0.25f * k, 2.4f);
+                }
+                if (!r.marks) continue;
+                var def = DefDatabase<ThingDef>.GetNamedSilentFail("MD_Filth_Agua");
+                if (def == null) continue;
+                foreach (var c in new[] { (p.DrawPos + fwd * 1.2f).ToIntVec3(), (p.DrawPos + fwd * 1.2f + side * 0.9f).ToIntVec3(), (p.DrawPos + fwd * 1.2f - side * 0.9f).ToIntVec3() })
+                {
+                    if (!c.InBounds(map) || !c.Standable(map) || c.GetThingList(map).Any(t => t.def == def)) continue;
+                    var f = ThingMaker.MakeThing(def);
+                    GenSpawn.Spawn(f, c, map);
+                    TempProps.Add(f);
+                }
+            }
+        }
+    }
+
     public static class AnimalSkins
     {
-        public class Skin { public string path; public float scale = 1f; }
+        public class Skin { public string path; public float scale = 1f; public Color? caparison; }
         static readonly Dictionary<Pawn, Skin> skins = new Dictionary<Pawn, Skin>();
         static readonly Dictionary<string, Graphic> cache = new Dictionary<string, Graphic>();
 
         /// <summary>剧本里的动物名 → (原版种族 defName, 贴图路径, 缩放)。</summary>
         public static readonly Dictionary<string, (string race, string path, float scale)> aliases = new Dictionary<string, (string, string, float)>
         {
-            { "公牛", ("Cow", "MemorialDirector/Animals/Touro/Touro", 1.1f) }, { "斗牛", ("Cow", "MemorialDirector/Animals/Touro/Touro", 1.1f) },
-            { "MD_Touro", ("Cow", "MemorialDirector/Animals/Touro/Touro", 1.1f) },
+            // 2026-12-15 Arend：能用原版的就用原版 → 公牛直接用原版野牛（没有就麝牛、牛），不换贴图
+            { "公牛", ("Bison|Muffalo|Cow", null, 1f) }, { "斗牛", ("Bison|Muffalo|Cow", null, 1f) }, { "野牛", ("Bison|Muffalo|Cow", null, 1f) },
+            { "MD_Touro", ("Bison|Muffalo|Cow", null, 1f) }, { "牛", ("Cow", null, 1f) }, { "麝牛", ("Muffalo", null, 1f) },
             { "兔子", ("Hare", null, 1f) }, { "野兔", ("Hare", null, 1f) }, { "驴", ("Donkey", null, 1f) }, { "骡子", ("Donkey", null, 1f) },
             { "猪", ("Pig", null, 1f) }, { "乳猪", ("Pig", null, 1f) }, { "小猪", ("Pig", null, 1f) },
             { "羊", ("Sheep", null, 1f) }, { "绵羊", ("Sheep", null, 1f) }, { "羊羔", ("Sheep", null, 1f) },
@@ -132,10 +185,97 @@ namespace MemorialDirector
             p.Drawer?.renderer?.SetAllGraphicsDirty();
         }
 
+        /// <summary>马衣：在原版马身上直接画一层红丝绒马衣（金边），贴合原版马的轮廓，不换马。</summary>
+        public static void ApplyCaparison(Pawn p, Color color)
+        {
+            if (p == null) return;
+            skins[p] = new Skin { caparison = color };
+            p.Drawer?.renderer?.SetAllGraphicsDirty();
+        }
+
+        static readonly Dictionary<(Graphic, Color), Graphic> capCache = new Dictionary<(Graphic, Color), Graphic>();
+        static readonly HarmonyLib.AccessTools.FieldRef<Graphic_Multi, Material[]> multiMats = HarmonyLib.AccessTools.FieldRefAccess<Graphic_Multi, Material[]>("mats");
+
+        static Graphic CaparisonFor(Graphic orig, Color col)
+        {
+            if (!(orig is Graphic_Multi gm)) return orig;
+            if (capCache.TryGetValue((orig, col), out var got)) return got;
+            Graphic result = orig;
+            try
+            {
+                var copy = (Graphic_Multi)typeof(object).GetMethod("MemberwiseClone", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(gm, null);
+                var src = multiMats(gm);
+                var mats = new Material[src.Length];
+                var done = new Dictionary<Texture, Material>();
+                for (int i = 0; i < src.Length; i++)
+                {
+                    var m = src[i];
+                    if (m == null || !(m.mainTexture is Texture2D tex)) { mats[i] = m; continue; }
+                    if (!done.TryGetValue(tex, out var nm))
+                    {
+                        // i：0 北 1 东 2 南 3 西（西若用东图翻转，贴图同一张，直接复用）
+                        var comp = PaintCaparison(tex, i, col);
+                        nm = comp == null ? m : new Material(m) { mainTexture = comp };
+                        done[tex] = nm;
+                    }
+                    mats[i] = nm;
+                }
+                multiMats(copy) = mats;
+                result = copy;
+            }
+            catch (System.Exception e) { Log.Warning("[导演] 马衣贴图生成失败：" + e.Message); }
+            capCache[(orig, col)] = result;
+            return result;
+        }
+
+        /// <summary>按马自己的轮廓画马衣：只改躯干部分的非描边像素（保留原版黑描边和明暗），下摆一道金边、前沿一道金边。</summary>
+        static Texture2D PaintCaparison(Texture2D tex, int dir, Color col)
+        {
+            int W = tex.width, H = tex.height;
+            var px = XrayFit.Read(tex, W, H);
+            if (px == null) return null;
+            int minX = W, maxX = -1, minY = H, maxY = -1;
+            for (int y = 0; y < H; y++) for (int x = 0; x < W; x++)
+                if (px[y * W + x].a > 128) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+            if (maxX < 0) return null;
+            float bw = maxX - minX + 1, bh = maxY - minY + 1;
+            // 每列最低的不透明像素（马肚子/下摆），用来画金边
+            var bottom = new int[W];
+            for (int x = 0; x < W; x++) { bottom[x] = -1; for (int y = minY; y <= maxY; y++) if (px[y * W + x].a > 128) { bottom[x] = y; break; } }
+            bool east = dir == 1 || dir == 3;
+            var gold = new Color(0.86f, 0.68f, 0.24f);
+            var outp = (Color32[])px.Clone();
+            for (int y = minY; y <= maxY; y++)
+                for (int x = minX; x <= maxX; x++)
+                {
+                    var c = px[y * W + x];
+                    if (c.a <= 128) continue;
+                    float u = (x - minX) / bw, v = (y - minY) / bh;     // v：0 在下（贴图 y 朝上）
+                    bool inside;
+                    float frontEdge = -1f;
+                    if (east) { inside = u > 0.11f && u < 0.63f && v < 0.78f; frontEdge = 0.63f - u; }   // 东：尾巴在左、头在右
+                    else if (dir == 2) inside = v < 0.56f;                                                   // 南：头在上方中间，盖住下半身
+                    else inside = v < 0.80f && Mathf.Abs(u - 0.5f) > 0.07f;                                  // 北：屁股朝镜头，中间留出尾巴
+                    if (!inside) continue;
+                    float lum = (c.r * 0.3f + c.g * 0.59f + c.b * 0.11f) / 255f;
+                    if (lum < 0.22f) continue;                                                              // 黑描边、深色尾巴不动
+                    float shade = Mathf.Clamp(0.55f + lum * 0.6f, 0.7f, 1.15f);
+                    Color nc = col * shade;
+                    if (bottom[x] >= 0 && y - bottom[x] < bh * 0.07f) nc = gold * shade;                   // 下摆金边
+                    else if (east && frontEdge >= 0f && frontEdge < 0.035f) nc = gold * shade;              // 前沿金边
+                    outp[y * W + x] = new Color32((byte)Mathf.Clamp(nc.r * 255f, 0, 255), (byte)Mathf.Clamp(nc.g * 255f, 0, 255), (byte)Mathf.Clamp(nc.b * 255f, 0, 255), c.a);
+                }
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false) { filterMode = tex.filterMode, wrapMode = TextureWrapMode.Clamp };
+            t.SetPixels32(outp);
+            t.Apply(false, false);
+            return t;
+        }
+
         public static Graphic GraphicFor(Pawn p, Graphic orig)
         {
             if (p == null || orig == null || !skins.TryGetValue(p, out var s)) return orig;
             if (p.Destroyed && !p.Dead) { skins.Remove(p); return orig; }
+            if (s.caparison.HasValue) return CaparisonFor(orig, s.caparison.Value);
             string key = s.path + "|" + orig.drawSize.x;
             if (!cache.TryGetValue(key, out var g))
             {

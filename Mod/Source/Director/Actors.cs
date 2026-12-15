@@ -343,7 +343,7 @@ namespace MemorialDirector
             }
             if (c.hair == null)
             {
-                var hairs = DefDatabase<HairDef>.AllDefs.Where(h => StyleFits(h, c.gender))
+                var hairs = DefDatabase<HairDef>.AllDefs.Where(h => StyleFits(h, c.gender) && !(c.gender == Gender.Female && ShortHair(h)))
                     .OrderBy(h => h.defName, StringComparer.Ordinal).ToList();
                 if (hairs.Count > 0) p.story.hairDef = hairs[rng.Next(hairs.Count)];
             }
@@ -396,6 +396,14 @@ namespace MemorialDirector
             }
             p.Notify_DisabledWorkTypesChanged();
             return p;
+        }
+
+        /// <summary>寸头、光头、剃发这类：随机给女人（尤其群演里的贵妇）时不要。2026-12-15 Arend：贵妇不要寸头秃头。</summary>
+        static readonly string[] shortHairWords = { "shaved", "shave", "buzz", "bald", "crew", "skin", "pixie", "short", "mohawk", "spike", "undercut", "寸", "光", "秃", "剃", "短", "平头", "莫西干" };
+        public static bool ShortHair(HairDef h)
+        {
+            string n = (h.defName + " " + h.label).ToLowerInvariant();
+            return shortHairWords.Any(w => n.Contains(w));
         }
 
         static bool StyleFits(StyleItemDef d, Gender g)

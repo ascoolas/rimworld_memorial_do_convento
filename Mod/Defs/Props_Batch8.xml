@@ -317,4 +317,29 @@
     <description>一小卷米白纸条，系一根红线。</description>
     <graphicData><texPath>MemorialDirector/Props/Papel</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.5,0.5)</drawSize></graphicData>
   </ThingDef>
+
+  <!-- 矮车（片场，多层道具版，3×2，车头朝东）：能 <上道具>（马挂在车前、死牛躺在车上）和 <移动道具> 拉走。
+       用原来车子 MD_Carroca 的贴图；MD_Carroca 本身不是多层道具，挂不了马、也拉不动（2026-12-15 SH100）。 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Carroca_Baixa</defName>
+    <label>矮车（片场）</label>
+    <description>两轮木板车，可以挂马拉走。</description>
+    <graphicData><texPath>MemorialDirector/Props/Carroca_east</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,3)</drawSize><shadowData><volume>(2.40,0.5,1.40)</volume></shadowData></graphicData>
+    <size>(3,2)</size>
+    <rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <layers>
+          <li><name>车</name><texPath>MemorialDirector/Props/Carroca_east</texPath><altitude>Building</altitude><drawSize>(3,3)</drawSize></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- 湿地皮：<洒水> 泼在地上的深色水痕（半透明），镜头剧本的临时道具，下一镜自动清掉 -->
+  <ThingDef ParentName="BaseFilth">
+    <defName>MD_Filth_Agua</defName>
+    <label>水痕</label>
+    <graphicData><texPath>MemorialDirector/Filth/Agua</texPath><graphicClass>Graphic_Random</graphicClass><drawSize>(1.6,1.6)</drawSize></graphicData>
+  </ThingDef>
 </Defs>

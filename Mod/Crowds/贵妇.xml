@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：看台上的贵妇（E03 斗牛 SH96–107 前排扶手椅）。2026-12-15 Arend：要尊贵——华丽长裙、浓艳贵重的颜色，
+     一律长卷发 / 长发盘发，不要寸头、光头。发型列了几个候选（不同 Mod 的名字），游戏里有哪个用哪个。 -->
+<群演模板 名="贵妇" 男性比例="0" 年龄="18-45">
+  <女装>
+    <套><服装 物品="VFEM2_Apparel_DameDress|Apparel_RobeRoyal" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Corset|Apparel_BasicShirt" 材料="Cloth"/><服装 物品="Apparel_RobeRoyal|VFEM2_Apparel_DameDress" 材料="Cloth"/></套>
+    <套><服装 物品="VFEM2_Apparel_DameDress|Apparel_RobeRoyal" 材料="Cloth"/><服装 物品="VFEM2_Apparel_Mantle|Apparel_Cape" 材料="Cloth" 颜色="#C9A23A"/></套>
+  </女装>
+  <配色>#8E1424 #1E3A7A #6A1E5A #1E5A3A #B8902E #A84060 #3A1E5E</配色>
+  <女发型>VHE_Beautiful VHE_Long Victoria Wavy Frozen Curly Princess Cleopatra VHE_Curly VHE_Elegant VHE_Lady</女发型>
+  <发色>#1A1612 #2B1E16 #4A3626 #8A6A42 #C8A45A #6A3A1E</发色>
+  <肤色>#F0D0B4 #F4DCC4 #EAC6A6</肤色>
+</群演模板>

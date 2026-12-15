@@ -96,8 +96,9 @@ namespace MemorialDirector
                 if (ActorFactory.PickDef(it.def) == null) errs.Add($"{who}：找不到物品 {it.def}");
                 if (it.stuff != null && DefDatabase<ThingDef>.GetNamedSilentFail(it.stuff) == null) errs.Add($"{who}：找不到材料 {it.stuff}");
             }
-            foreach (var h in maleHair.Concat(femaleHair))
-                if (DefDatabase<HairDef>.GetNamedSilentFail(h) == null) errs.Add($"{who}：找不到发型 {h}");
+            // 发型可以多列几个候选（不同 Mod 的发型名），有一个存在就行；不存在的生成时自动跳过
+            foreach (var list in new[] { maleHair, femaleHair })
+                if (list.Count > 0 && !list.Any(h => DefDatabase<HairDef>.GetNamedSilentFail(h) != null)) errs.Add($"{who}：发型 {string.Join(" ", list)} 一个都找不到");
             return errs.Distinct().ToList();
         }
 
@@ -122,7 +123,12 @@ namespace MemorialDirector
             if (hairColors.Count > 0) c.hairColor = hairColors[rng.Next(hairColors.Count)];
             if (skinColors.Count > 0) c.skinColor = skinColors[rng.Next(skinColors.Count)];
             var hairs = c.gender == Gender.Male ? maleHair : femaleHair;
-            if (hairs.Count > 0) c.hair = hairs[rng.Next(hairs.Count)];
+            if (hairs.Count > 0)
+            {
+                string pickH = hairs[rng.Next(hairs.Count)];   // 照常抽一次，种子结果不变
+                var ok = hairs.Where(h => DefDatabase<HairDef>.GetNamedSilentFail(h) != null).ToList();
+                c.hair = DefDatabase<HairDef>.GetNamedSilentFail(pickH) != null ? pickH : ok.Count > 0 ? ok[Math.Abs(pickH.GetHashCode()) % ok.Count] : null;
+            }
             if (c.gender == Gender.Female) c.beard = "NoBeard";
             return c;
         }
@@ -221,8 +227,12 @@ namespace MemorialDirector
             name = name.Trim();
             if (name == "马" || name == "战马") name = "Horse";
             if (AnimalSkins.aliases.TryGetValue(name, out var al)) name = al.race;
-            var d = DefDatabase<ThingDef>.GetNamedSilentFail(name);
-            return d != null && d.race != null && d.race.Animal ? d : null;
+            foreach (var one in name.Split('|'))   // 可写候选：Bison|Muffalo|Cow，第一个存在的生效
+            {
+                var d = DefDatabase<ThingDef>.GetNamedSilentFail(one.Trim());
+                if (d != null && d.race != null && d.race.Animal) return d;
+            }
+            return null;
         }
 
         // 镜头剧本生成的群演组：下一条镜头开拍时，新剧本没用到的就清走（贼、路人不跟到下一镜）

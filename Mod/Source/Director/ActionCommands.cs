@@ -280,6 +280,9 @@ namespace MemorialDirector
                     Cell("到", true);
                     if (c.Has("出") && !new[] { "兔子", "野兔", "Hare", "鸽子", "鸽", "MD_Pomba", "无" }.Contains(c.Get("出").Trim())) err("出 写 兔子、鸽子 或 无。");
                     break;
+                case CommandKind.Sprinkle:
+                    Who();
+                    break;
                 case CommandKind.Rename:
                     Who(); if (string.IsNullOrWhiteSpace(c.Get("名"))) err("改名 要写 名（名牌上显示的新名字）。");
                     break;
@@ -790,6 +793,13 @@ namespace MemorialDirector
                 {
                     if (!Commands.TryParseCell(c.Get("到"), out var bc)) return;
                     Break.Execute(map, bc, c.Get("出"), Int(c, "数量", 10), c.Get("组"), Int(c, "种子", Find.TickManager.TicksGame));
+                    break;
+                }
+                case CommandKind.Sprinkle:
+                {
+                    var p = Commands.FindPawn(c.Get("角色"), map, out _); if (p == null) return;
+                    float secs = Commands.SecondsOf(c, "用时"); if (secs <= 0f) secs = 5f;
+                    Sprinkle.Start(p, secs, Float(c, "间隔", 0.6f), !Commands.IsNoPublic(c.Get("痕迹") ?? "是"));
                     break;
                 }
                 case CommandKind.Rename:

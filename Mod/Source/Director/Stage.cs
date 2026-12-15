@@ -241,12 +241,19 @@ namespace MemorialDirector
 
             StopScript(false);
             Crowd.CleanupShotGroups(map, script);
+            // 上一镜手里拿着的东西（硬币、纸、面包……）开拍时一律收掉：每镜手里有什么由本镜剧本自己写。
+            // 不收的话，人一走路原版就把手里的东西丢在地上（SH97 硬币掉地）。
+            foreach (var hp in map.mapPawns.AllPawnsSpawned.Where(x => x.RaceProps.Humanlike && x.carryTracker?.CarriedThing != null).ToList())
+            {
+                if (hp.carryTracker.CarriedThing is Pawn) hp.carryTracker.TryDropCarriedThing(hp.Position, ThingPlaceMode.Near, out _);
+                else hp.carryTracker.DestroyCarriedThing();
+            }
             actors.Clear();
             Lighting.Clear();
             Effects.Clear();
             Drag.Clear();
             Ride.Clear();
-            E02.Clear(); Stake.Clear(); Performance.ClearBubbles(); Xray.Clear(); Tail.Clear(); Rename.Clear();
+            E02.Clear(); Stake.Clear(); Performance.ClearBubbles(); Xray.Clear(); Tail.Clear(); Rename.Clear(); Sprinkle.Clear();
             Held.Clear();
             TempProps.Clear(map);
             SetDressing.FixUpright(map);
@@ -315,7 +322,7 @@ namespace MemorialDirector
             Drag.Tick();
             Ride.Tick();
             Stake.Tick();
-            E02.Tick(Find.CurrentMap); Performance.TickBubbles(); Extras.Tick(Find.CurrentMap); Tail.Tick(this);
+            E02.Tick(Find.CurrentMap); Performance.TickBubbles(); Extras.Tick(Find.CurrentMap); Tail.Tick(this); Sprinkle.Tick(this);
             TorchLights.Tick(Find.CurrentMap);
             Held.Tick();
             TickTethers();
