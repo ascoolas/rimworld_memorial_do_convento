@@ -267,6 +267,59 @@ namespace MemorialDirector
         public static bool TryBurnFloor_Prefix(Fire __instance) => !Kept(__instance);
     }
 
+    /// <summary>
+    /// &lt;风 强度="大风|0–3" 渐变="2"&gt;：压住原版风速（植物、灌木跟着摆）。原版风速到 1 植物就摆到头，
+    /// 大于 1 时导演再把摆动加快（狂风里草木乱抖）。“原样”= 交还原版。
+    /// </summary>
+    public static class Wind
+    {
+        static float? target; static float from; static int start, ticks;
+        static readonly HarmonyLib.AccessTools.FieldRef<WindManager, float> swayHead = HarmonyLib.AccessTools.FieldRefAccess<WindManager, float>("plantSwayHead");
+        static readonly HarmonyLib.AccessTools.FieldRef<List<Material>> plantMats = HarmonyLib.AccessTools.StaticFieldRefAccess<List<Material>>(HarmonyLib.AccessTools.Field(typeof(WindManager), "plantMaterials"));
+
+        public static float? Parse(string s)
+        {
+            switch (s?.Trim())
+            {
+                case "无风": return 0f;
+                case "微风": return 0.4f;
+                case "风": return 1f;
+                case "大风": return 2f;
+                case "狂风": return 3f;
+            }
+            return float.TryParse(s, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var f) && f >= 0f && f <= 3f ? f : (float?)null;
+        }
+
+        public static void Set(float to, float seconds)
+        {
+            from = Current ?? Find.CurrentMap?.windManager?.WindSpeed ?? 0.5f;
+            target = to; start = Find.TickManager.TicksGame; ticks = Mathf.RoundToInt(seconds * 60f);
+        }
+        public static void Clear() { target = null; }
+
+        static float? Current
+        {
+            get
+            {
+                if (!target.HasValue) return null;
+                if (ticks <= 0) return target;
+                float t = Mathf.Clamp01((Find.TickManager.TicksGame - start) / (float)ticks);
+                return Mathf.Lerp(from, target.Value, t);
+            }
+        }
+
+        public static void BaseWindSpeedAt_Postfix(ref float __result) { var c = Current; if (c.HasValue) __result = c.Value; }
+
+        public static void WindManagerTick_Postfix(WindManager __instance)
+        {
+            var c = Current; if (!c.HasValue || c.Value <= 1f) return;
+            ref float head = ref swayHead(__instance);
+            head += (c.Value - 1f) * 0.8f;
+            var mats = plantMats(); if (mats == null) return;
+            foreach (var m in mats) if (m != null) m.SetFloat(ShaderPropertyIDs.SwayHead, head);
+        }
+    }
+
     public static class AnimalSkins
     {
         public class Skin { public string path; public float scale = 1f; public Color? caparison; }

@@ -156,7 +156,24 @@ namespace MemorialDirector
             if (layerA.HasValue) layerAlpha[name] = layerA.Value;
         }
 
-        public void SetTilt(float degrees) { tilt = degrees; }
+        public void SetTilt(float degrees) { tilt = degrees; tiltTicks = 0; }
+        // 慢慢歪过去（风吹歪界桩）：不存档，镜头里现做
+        float tiltFrom; int tiltStart, tiltTicks;
+        public void TiltTo(float degrees, float seconds)
+        {
+            tiltFrom = Tilt; tilt = degrees; tiltStart = Find.TickManager.TicksGame; tiltTicks = Mathf.RoundToInt(seconds * 60f);
+        }
+        float Tilt
+        {
+            get
+            {
+                if (tiltTicks <= 0) return tilt;
+                float t = Mathf.Clamp01((Find.TickManager.TicksGame - tiltStart) / (float)tiltTicks);
+                // 先被风推过头一点再回弹到定格角度
+                float k = t < 0.7f ? Mathf.SmoothStep(0f, 1.15f, t / 0.7f) : Mathf.Lerp(1.15f, 1f, Mathf.SmoothStep(0f, 1f, (t - 0.7f) / 0.3f));
+                return Mathf.LerpUnclamped(tiltFrom, tilt, k);
+            }
+        }
 
         public void SetLayerColor(string name, Color c) { layerColor[name] = c; }
 
@@ -314,7 +331,7 @@ namespace MemorialDirector
         /// <summary>道具上某个座位（相对道具中心，+z 是道具朝向的前方）现在在地图上的位置。</summary>
         public Vector3 SeatWorld(Vector2 local)
         {
-            var q = Quaternion.AngleAxis(Facing.AsAngle + tilt + Rock, Vector3.up);
+            var q = Quaternion.AngleAxis(Facing.AsAngle + Tilt + Rock, Vector3.up);
             return DrawPos + q * new Vector3(local.x, 0f, local.y);
         }
 
@@ -393,7 +410,7 @@ namespace MemorialDirector
                 shadow.Draw(new Vector3(center.x, AltitudeLayer.Shadows.AltitudeFor(), center.z), def.rotatable ? facing : Rotation, this, 0f);   // 只画一面的道具贴图不转，影子也不转
             }
             float rock = Rock;
-            var whole = Quaternion.AngleAxis(facing.AsAngle + tilt + rock, Vector3.up);   // 位置跟着朝向和倾斜转
+            var whole = Quaternion.AngleAxis(facing.AsAngle + Tilt + rock, Vector3.up);   // 位置跟着朝向和倾斜转
             bool bearing = Bearing, behindBearer = false; float savedScale = scale;
             if (bearing)
             {
@@ -429,7 +446,7 @@ namespace MemorialDirector
                     if (l.lift != 0f) pos.z += (h + (h > 0.05f ? 0.05f * Mathf.Sin(now * 1.7f) : 0f)) * l.lift;   // 飘着：轻轻上下浮
                     if (l.liftShadow) { a *= 1f / (1f + h * 0.45f); size *= 1f + h * 0.12f; }
                 }
-                Quaternion q = l.rotateWithThing ? whole : Quaternion.AngleAxis(tilt + rock, Vector3.up);
+                Quaternion q = l.rotateWithThing ? whole : Quaternion.AngleAxis(Tilt + rock, Vector3.up);
                 float ang = (l.name != null && layerAngle.TryGetValue(l.name, out var lang) ? lang : 0f) + (l.swings ? swing : 0f);
                 if (ang != 0f)
                 {

@@ -60,6 +60,13 @@ namespace MemorialDirector
             // 毛色统一：整组马同一种原版毛色
             try { h.Patch(AccessTools.Method(typeof(PawnGraphicUtils), "TryGetAlternate"), prefix: new HarmonyMethod(typeof(AnimalSkins), nameof(AnimalSkins.TryGetAlternate_Prefix))); }
             catch (Exception e) { Log.Warning("[导演] 毛色补丁没装上：" + e.Message); }
+            // 风：导演定风速，草木跟着摆
+            try
+            {
+                h.Patch(AccessTools.Method(typeof(WindManager), "BaseWindSpeedAt"), postfix: new HarmonyMethod(typeof(Wind), nameof(Wind.BaseWindSpeedAt_Postfix)));
+                h.Patch(AccessTools.Method(typeof(WindManager), "WindManagerTick"), postfix: new HarmonyMethod(typeof(Wind), nameof(Wind.WindManagerTick_Postfix)));
+            }
+            catch (Exception e) { Log.Warning("[导演] 风的补丁没装上：" + e.Message); }
             // 着火不死：导演点的火不伤身、不蔓延
             try
             {

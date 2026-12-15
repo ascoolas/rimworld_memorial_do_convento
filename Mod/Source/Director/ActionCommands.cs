@@ -284,6 +284,10 @@ namespace MemorialDirector
                 case CommandKind.Sprinkle:
                     Who();
                     break;
+                case CommandKind.Wind:
+                    if (!c.Has("强度")) err("风 要写 强度：0–3 的数字，或 无风/微风/风/大风/狂风/原样。");
+                    else if (Wind.Parse(c.Get("强度")) == null && c.Get("强度").Trim() != "原样") err("风 强度 写 0–3 的数字，或 无风/微风/风/大风/狂风/原样。");
+                    break;
                 case CommandKind.Burn:
                     Who();
                     if (c.Has("状态") && c.Get("状态") != "着" && c.Get("状态") != "灭") err("着火 的 状态 写 着 或 灭。");
@@ -692,7 +696,7 @@ namespace MemorialDirector
                         ?? cell.GetThingList(map).OfType<Building_MDProp>().FirstOrDefault() ?? Ride.FindProp(map, cell);
                     if (prop == null) { Log.Warning($"[导演] {c.Get("到")} 没有多层道具。"); return; }
                     if (c.Has("状态")) prop.SetState(c.Get("状态"));
-                    if (c.Has("倾斜")) prop.SetTilt(Float(c, "倾斜", 0f));
+                    if (c.Has("倾斜")) { if (c.Has("用时")) prop.TiltTo(Float(c, "倾斜", 0f), Commands.SecondsOf(c, "用时")); else prop.SetTilt(Float(c, "倾斜", 0f)); }
                     if (c.Has("层"))
                     {
                         Vector3? off = null;
@@ -834,6 +838,12 @@ namespace MemorialDirector
                     var p = Commands.FindPawn(c.Get("角色"), map, out _); if (p == null) return;
                     float secs = Commands.SecondsOf(c, "用时"); if (secs <= 0f) secs = 5f;
                     Sprinkle.Start(p, secs, Float(c, "间隔", 0.6f), !Commands.IsNoPublic(c.Get("痕迹") ?? "是"));
+                    break;
+                }
+                case CommandKind.Wind:
+                {
+                    var w = c.Get("强度")?.Trim();
+                    if (w == "原样") Wind.Clear(); else { var f = Wind.Parse(w); if (f.HasValue) Wind.Set(f.Value, Commands.SecondsOf(c, "渐变")); }
                     break;
                 }
                 case CommandKind.Burn:
