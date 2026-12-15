@@ -50,6 +50,7 @@ for f in sys.argv[1:]:
             z=a['缩放']
             if z not in ZOOMW and (num(z) is None or not 2.5<=num(z)<=80): P(f,f'镜头 缩放={z}：只能写 特写…鸟瞰 或 2.5–80')
         if el.tag=='动作' and a.get('类型') not in anims and a.get('类型')!='让路': P(f,f'动作 类型={a.get("类型")} 不认识')
+        if '步态' in a and a['步态'] not in ('漫步','慢走','正常','跑'): P(f,f'{el.tag} 步态={a["步态"]}：只能是 漫步、慢走、正常、跑')
         if el.tag=='姿势' and a.get('类型') not in poses: P(f,f'姿势 类型={a.get("类型")} 不认识')
         if el.tag=='气泡':
             ty=a.get('类型'); who=a.get('角色'); d=num(a.get('用时','0')) or 0
