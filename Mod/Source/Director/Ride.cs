@@ -15,7 +15,7 @@ namespace MemorialDirector
     /// </summary>
     public static class Ride
     {
-        class Seat { public bool orbit; public Vector3 centre; public Pawn around; public float radius, period, angle0; public bool ccw; public Pawn mount; public Building_MDProp prop; public Vector2 local; public Rot4 face; public Vector3 from; public int start, ticks; }
+        class Seat { public bool orbit; public Vector3 centre; public Pawn around; public float radius, period, angle0; public bool ccw; public Pawn mount; public Building_MDProp prop; public Vector2 local; public Rot4 face; public Vector3 from; public int start, ticks; public List<Vector3> path; public bool vanish; }
 
         static readonly Dictionary<Pawn, Seat> seats = new Dictionary<Pawn, Seat>();
         static readonly Dictionary<Pawn, float> raised = new Dictionary<Pawn, float>();
@@ -133,7 +133,7 @@ namespace MemorialDirector
 
         static float OrbitAngle(Seat s) => s.angle0 + (s.ccw ? 1f : -1f) * 2f * Mathf.PI * (Find.TickManager.TicksGame - s.start) / (s.period * 60f);
 
-        static bool Valid(Seat s) => s.orbit && s.around == null ? true : s.around != null ? s.around.Spawned && !s.around.Dead : s.mount != null ? s.mount.Spawned && !s.mount.Dead : s.prop != null && s.prop.Spawned;
+        static bool Valid(Seat s) => s.path != null ? true : s.orbit && s.around == null ? true : s.around != null ? s.around.Spawned && !s.around.Dead : s.mount != null ? s.mount.Spawned && !s.mount.Dead : s.prop != null && s.prop.Spawned;
 
         /// <summary>补丁：Pawn.Swimming —— 坐在船上的人在水面格子上也不算游泳（不画成游泳姿势）。</summary>
         public static bool Swimming_Prefix(Pawn __instance, ref bool __result)
@@ -150,8 +150,38 @@ namespace MemorialDirector
             if (drawStilts) stilts.Add(p); else stilts.Remove(p);
         }
 
+        /// <summary>沿折线直飞（鸟）：不走寻路，飞过墙和屋顶；seconds 秒飞完；vanish=飞到终点就消失（飞出画面）。</summary>
+        public static void Glide(Pawn p, List<Vector3> points, float seconds, bool vanish)
+        {
+            if (p == null || points == null || points.Count == 0) return;
+            var start = seats.TryGetValue(p, out var old) && Valid(old) ? SeatPos(old) : p.Position.ToVector3Shifted();   // 不含飞行抬高，免得起点一跳
+            var path = new List<Vector3> { start };
+            path.AddRange(points);
+            seats[p] = new Seat { path = path, start = Find.TickManager.TicksGame, ticks = Mathf.Max(1, Mathf.RoundToInt(seconds * 60f)), vanish = vanish, face = Rot4.Invalid };
+            p.pather?.StopDead();
+            Stage.TryStartHold(p);
+            Place(p, seats[p]);
+        }
+
+        static float GlideT(Seat s) => Mathf.Clamp01((Find.TickManager.TicksGame - s.start) / (float)s.ticks);
+
+        static Vector3 GlidePos(Seat s, out Vector3 dir)
+        {
+            float total = 0f; for (int i = 1; i < s.path.Count; i++) total += (s.path[i] - s.path[i - 1]).magnitude;
+            float want = GlideT(s) * total; dir = s.path.Count > 1 ? s.path[1] - s.path[0] : Vector3.zero;
+            for (int i = 1; i < s.path.Count; i++)
+            {
+                var seg = s.path[i] - s.path[i - 1]; float len = seg.magnitude;
+                dir = seg;
+                if (want <= len || i == s.path.Count - 1) return s.path[i - 1] + seg * (len > 0.001f ? Mathf.Clamp01(want / len) : 1f);
+                want -= len;
+            }
+            return s.path[s.path.Count - 1];
+        }
+
         static Vector3 SeatPos(Seat s)
         {
+            if (s.path != null) return GlidePos(s, out _);
             if (s.orbit)
             {
                 float a = OrbitAngle(s); var c = s.around != null ? s.around.DrawPos : s.centre;
@@ -167,6 +197,14 @@ namespace MemorialDirector
             // 骑着：格子就是坐骑的格子（不按画面位置算，免得人和坐骑一会儿同格一会儿不同格，触发原版“同格错开”来回抖）
             var cell = s.mount != null ? s.mount.Position : SeatPos(s).ToIntVec3();
             if (cell.InBounds(p.Map) && p.Position != cell) p.Position = cell;   // 格子跟上（镜头跟随、光照用）
+            if (s.path != null)
+            {
+                GlidePos(s, out var d);
+                if (d.sqrMagnitude > 0.0001f) p.Rotation = Mathf.Abs(d.x) >= Mathf.Abs(d.z) * 0.8f ? (d.x > 0 ? Rot4.East : Rot4.West) : (d.z > 0 ? Rot4.North : Rot4.South);
+                var stg1 = Stage.Instance;
+                if (stg1 != null && Stage.IsActor(p)) { var sg = stg1.GetState(p); sg.ClearFacing(); sg.faceDir = p.Rotation; }
+                return;
+            }
             if (s.orbit)
             {
                 // 朝着绕圈前进的方向
@@ -208,6 +246,11 @@ namespace MemorialDirector
                 if (p == null || !p.Spawned || p.Dead || !Valid(s)) { seats.Remove(p); continue; }
                 if (p.pather != null && p.pather.Moving) p.pather.StopDead();
                 Place(p, s);
+                if (s.path != null && GlideT(s) >= 1f)
+                {
+                    seats.Remove(p);
+                    if (s.vanish) { Birds.Land(p); p.Destroy(DestroyMode.Vanish); }   // 飞出画面：不留在场上
+                }
             }
         }
 
@@ -223,6 +266,13 @@ namespace MemorialDirector
             if (seats.TryGetValue(p, out var s) && Valid(s))
             {
                 var w = SeatPos(s);
+                if (s.path != null)
+                {
+                    float lift = Mathf.Clamp(__result.z - p.Position.ToVector3Shifted().z, 0f, 1.5f);   // 原版飞行时往上抬的那一截
+                    __result.x = w.x; __result.z = w.z + lift;
+                    if (raised.TryGetValue(p, out var hg)) __result.z += hg;
+                    return;
+                }
                 if (s.ticks > 0)
                 {
                     float t = (Find.TickManager.TicksGame - s.start) / (float)s.ticks;

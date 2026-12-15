@@ -182,6 +182,8 @@ namespace MemorialDirector
                         // 毛色="0"：原版动物的第几种毛色（马有好几种），整组统一；马衣="#8E1424"：画一层丝绒马衣（金边）
                         if (int.TryParse(c.Get("毛色") ?? "", out var coat))
                             foreach (var ap in Crowd.Members(map, c.Get("组"))) { ap.overrideGraphicIndex = coat; ap.Drawer?.renderer?.SetAllGraphicsDirty(); }
+                        if (Commands.IsYesPublic(c.Get("飞") ?? "否"))
+                            foreach (var ap in Crowd.Members(map, c.Get("组"))) Birds.TakeOff(ap);
                         if (c.Has("马衣"))
                         {
                             var cs = c.Get("马衣").Trim();

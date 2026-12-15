@@ -57,6 +57,13 @@ namespace MemorialDirector
             // 片场里布景物品不画“禁用”红叉（物品仍然保持禁用，免得群演、牲口去搬、去吃布景里的道具）
             Postfix(h, typeof(CompForbiddable), "UpdateOverlayHandle", nameof(ForbiddenOverlay_Postfix));
             Postfix(h, typeof(PawnRenderNode_AnimalPart), "GraphicFor", nameof(AnimalGraphic_Postfix));
+            // 原版鸟：导演让它飞着时一直飞，不中途落地
+            try
+            {
+                h.Patch(AccessTools.Method(typeof(Pawn_FlightTracker), "FlightTick"), prefix: new HarmonyMethod(typeof(Birds), nameof(Birds.FlightTick_Prefix)));
+                h.Patch(AccessTools.Method(typeof(Pawn_FlightTracker), "ForceLand"), prefix: new HarmonyMethod(typeof(Birds), nameof(Birds.ForceLand_Prefix)));
+            }
+            catch (Exception e) { Log.Warning("[导演] 鸟的飞行补丁没装上：" + e.Message); }
             // 表演：姿势/小动作的绘制偏移；导演指定速度时的每格用时
             try
             {

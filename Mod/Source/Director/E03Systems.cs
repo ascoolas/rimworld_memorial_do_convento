@@ -161,6 +161,76 @@ namespace MemorialDirector
         }
     }
 
+    /// <summary>原版会飞的鸟（1.6 起的飞行系统：Pawn_FlightTracker）。2026-12-15 Arend：不用自制贴图假鸽子，
+    /// 用原版鸟（蓝鸮、乌鸦、麻雀）。“鸽子”按名字找：游戏里有叫鸽子的就用，没有就依次用麻雀、蓝鸮、乌鸦。
+    /// 起飞后一直飞（不会飞到一半自己落地），&lt;飞 去=…&gt; 沿直线飞过去（飞过墙和屋顶），落地=“落地”。</summary>
+    public static class Birds
+    {
+        static readonly Dictionary<Pawn, int> keep = new Dictionary<Pawn, int>();
+        static readonly HarmonyLib.AccessTools.FieldRef<Pawn_FlightTracker, int> flyingTicks = HarmonyLib.AccessTools.FieldRefAccess<Pawn_FlightTracker, int>("flyingTicks");
+        static readonly HarmonyLib.AccessTools.FieldRef<Pawn_FlightTracker, Pawn> ftPawn = HarmonyLib.AccessTools.FieldRefAccess<Pawn_FlightTracker, Pawn>("pawn");
+        public static void Clear() => keep.Clear();
+
+        static readonly string[] pigeonWords = { "鸽", "pigeon", "dove" };
+        static readonly string[][] fallback = { new[] { "麻雀", "sparrow" }, new[] { "蓝鸮", "bluejay", "jay" }, new[] { "乌鸦", "crow", "raven" } };
+
+        public static bool CanFly(ThingDef race)
+        {
+            if (race?.race == null || !race.race.Animal) return false;
+            var kind = DefDatabase<PawnKindDef>.AllDefs.FirstOrDefault(k => k.race == race);
+            return kind?.lifeStages != null && kind.lifeStages.Any(ls => ls.flyingAnimationEast != null);
+        }
+
+        static ThingDef ByWords(string[] words) => DefDatabase<ThingDef>.AllDefs
+            .Where(d => d.race != null && d.race.Animal && CanFly(d))
+            .FirstOrDefault(d => words.Any(w => (d.label ?? "").ToLowerInvariant().Contains(w) || d.defName.ToLowerInvariant().Contains(w)));
+
+        /// <summary>“鸽子/鸽/鸟”找一种会飞的原版鸟；“麻雀/乌鸦/蓝鸮”或 defName 按名字找。</summary>
+        public static ThingDef Race(string name)
+        {
+            name = (name ?? "").Trim();
+            if (name == "鸽子" || name == "鸽" || name == "鸽群" || name == "鸟" || name == "MD_Pomba")
+            {
+                var d = ByWords(pigeonWords);
+                foreach (var w in fallback) d = d ?? ByWords(w);
+                return d ?? DefDatabase<ThingDef>.AllDefs.FirstOrDefault(x => CanFly(x));
+            }
+            return DefDatabase<ThingDef>.AllDefs.FirstOrDefault(d => d.race != null && d.race.Animal && (d.label == name || d.defName == name));
+        }
+
+        public static bool TakeOff(Pawn p)
+        {
+            if (p?.flight == null || !p.flight.CanEverFly) return false;
+            if (!p.flight.Flying)
+            {
+                try { p.flight.StartFlying(); } catch { }
+                if (!p.flight.Flying) try { HarmonyLib.AccessTools.Method(typeof(Pawn_FlightTracker), "StartFlyingInternal")?.Invoke(p.flight, null); } catch { }
+            }
+            if (p.flight.Flying) keep[p] = flyingTicks(p.flight);
+            return p.flight.Flying;
+        }
+
+        public static void Land(Pawn p)
+        {
+            if (p == null) return;
+            keep.Remove(p);
+            if (p.flight != null && p.flight.Flying) try { p.flight.ForceLand(); } catch { }
+        }
+
+        public static bool Keeping(Pawn p) => p != null && keep.ContainsKey(p);
+
+        /// <summary>补丁：飞行计时不往前走（导演让它飞着，它就一直飞）。</summary>
+        public static void FlightTick_Prefix(Pawn_FlightTracker __instance)
+        {
+            if (keep.Count == 0) return;
+            var p = ftPawn(__instance);
+            if (p != null && keep.TryGetValue(p, out var t)) flyingTicks(__instance) = t;
+        }
+
+        /// <summary>补丁：导演让它飞着时，别的原因（换工作等）不许让它落地。</summary>
+        public static bool ForceLand_Prefix(Pawn_FlightTracker __instance) => keep.Count == 0 || !keep.ContainsKey(ftPawn(__instance));
+    }
+
     public static class AnimalSkins
     {
         public class Skin { public string path; public float scale = 1f; public Color? caparison; }
@@ -311,10 +381,27 @@ namespace MemorialDirector
                 Crowd.SpawnAnimals(map, group, race, count, rect, seed, Rot4.South, 0f, append: false);
                 foreach (var p in Crowd.Members(map, group)) Flee(p, cell, rnd);
             }
-            else if (what == "鸽子" || what == "鸽" || what == "MD_Pomba")
+            else if (what == "鸽子" || what == "鸽" || what == "MD_Pomba" || Birds.Race(what) != null)
             {
-                var def = DefDatabase<FleckDef>.GetNamedSilentFail("MD_Pomba_Voo"); if (def == null) return;
-                Doves(map, center, def, count, -1f, rnd);
+                // 原版会飞的鸟：从碎泥人里一下子扑出来，往四面八方飞走（飞出画面后消失）
+                var race = Birds.Race(what);
+                if (race == null)
+                {
+                    Log.Warning("[导演] 游戏里没有会飞的原版鸟，破碎 出=鸽子 改用飞鸽粒子。");
+                    var def = DefDatabase<FleckDef>.GetNamedSilentFail("MD_Pomba_Voo"); if (def == null) return;
+                    Doves(map, center, def, count, -1f, rnd);
+                    return;
+                }
+                group = string.IsNullOrEmpty(group) ? "鸽子" : group;
+                var rect = CellRect.CenteredOn(cell, 1).ClipInsideMap(map);
+                Crowd.SpawnAnimals(map, group, race, count, rect, seed, Rot4.South, 0f, append: false);
+                foreach (var p in Crowd.Members(map, group))
+                {
+                    Birds.TakeOff(p);
+                    float a = (float)rnd.NextDouble() * Mathf.PI * 2f, d = 16f + (float)rnd.NextDouble() * 10f;
+                    var to = center + new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d);
+                    Ride.Glide(p, new List<Vector3> { to }, 2.6f + (float)rnd.NextDouble() * 1.6f, true);
+                }
             }
         }
 

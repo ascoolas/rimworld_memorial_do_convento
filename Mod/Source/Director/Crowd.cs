@@ -232,7 +232,7 @@ namespace MemorialDirector
                 var d = DefDatabase<ThingDef>.GetNamedSilentFail(one.Trim());
                 if (d != null && d.race != null && d.race.Animal) return d;
             }
-            return null;
+            return Birds.Race(name);   // 鸽子/麻雀/乌鸦/蓝鸮：按游戏里的中文名或“鸽子”找会飞的原版鸟
         }
 
         // 镜头剧本生成的群演组：下一条镜头开拍时，新剧本没用到的就清走（贼、路人不跟到下一镜）

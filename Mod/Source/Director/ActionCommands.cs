@@ -278,10 +278,17 @@ namespace MemorialDirector
                     break;
                 case CommandKind.Break:
                     Cell("到", true);
-                    if (c.Has("出") && !new[] { "兔子", "野兔", "Hare", "鸽子", "鸽", "MD_Pomba", "无" }.Contains(c.Get("出").Trim())) err("出 写 兔子、鸽子 或 无。");
+                    if (c.Has("出") && !new[] { "兔子", "野兔", "Hare", "鸽子", "鸽", "MD_Pomba", "无" }.Contains(c.Get("出").Trim()) && Birds.Race(c.Get("出")) == null) err("出 写 兔子、鸽子（原版会飞的鸟）、麻雀、乌鸦、蓝鸮 或 无。");
+                    if (c.Has("出") && c.Get("出").Contains("鸽") && Birds.Race(c.Get("出")) == null) err("游戏里没有会飞的原版鸟（麻雀、乌鸦、蓝鸮），出=鸽子 只能退回飞鸽粒子。");
                     break;
                 case CommandKind.Sprinkle:
                     Who();
+                    break;
+                case CommandKind.Fly:
+                    Who();
+                    if (c.Has("状态") && c.Get("状态") != "起飞" && c.Get("状态") != "落地" && c.Get("状态") != "飞") err("飞 的 状态 写 起飞 或 落地。");
+                    if (c.Has("去") && !Point(c.Get("去"), out _)) err($"去=\"{c.Get("去")}\" 不是坐标或锚点名。");
+                    if (c.Has("去") && !c.Has("用时") && !c.Has("速度")) err("飞 去 要写 用时 或 速度（格/秒）。");
                     break;
                 case CommandKind.Rename:
                     Who(); if (string.IsNullOrWhiteSpace(c.Get("名"))) err("改名 要写 名（名牌上显示的新名字）。");
@@ -793,6 +800,28 @@ namespace MemorialDirector
                 {
                     if (!Commands.TryParseCell(c.Get("到"), out var bc)) return;
                     Break.Execute(map, bc, c.Get("出"), Int(c, "数量", 10), c.Get("组"), Int(c, "种子", Find.TickManager.TicksGame));
+                    break;
+                }
+                case CommandKind.Fly:
+                {
+                    var p = Commands.FindPawn(c.Get("角色"), map, out _); if (p == null) return;
+                    if (c.Get("状态") == "落地") { Birds.Land(p); break; }
+                    if (!Birds.TakeOff(p)) Log.Warning($"[导演] {p.LabelShort} 不会飞（只有原版会飞的鸟能飞）。");
+                    if (c.Has("去") && Point(c.Get("去"), out var fto))
+                    {
+                        var pts = new List<Vector3>();
+                        foreach (var part in Split(c.Get("经过"))) if (Point(part, out var w)) pts.Add(new Vector3(w.x + 0.5f, 0f, w.y + 0.5f));
+                        pts.Add(new Vector3(fto.x + 0.5f, 0f, fto.y + 0.5f));
+                        float secs = Commands.SecondsOf(c, "用时");
+                        if (secs <= 0f)
+                        {
+                            float len = 0f; var prev = p.DrawPos; foreach (var q in pts) { len += (q - prev).magnitude; prev = q; }
+                            secs = len / Mathf.Max(0.5f, Float(c, "速度", 4f));
+                        }
+                        // 写了 用时/速度：以镜头剧本里那一刻的位置为起点；在群演组里每只鸟各自错开一点
+                        if (c.index > 0) for (int k = 0; k < pts.Count; k++) pts[k] += new Vector3(((c.index * 37) % 7 - 3) * 0.35f, 0f, ((c.index * 53) % 5 - 2) * 0.35f);
+                        Ride.Glide(p, pts, secs, Commands.IsYesPublic(c.Get("消失") ?? "否"));
+                    }
                     break;
                 }
                 case CommandKind.Sprinkle:
