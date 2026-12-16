@@ -206,6 +206,8 @@ namespace MemorialDirector
         public void SetFacing(Rot4 r) { faceOverride = r; }
         public void SetRock(float degrees) { rockAmp = degrees; }
         public bool Moving => routeTicks > 0;
+        /// <summary>画面上直接摆到某个位置（铺板：脚夫放下的木板落在王后前面）。</summary>
+        public void SetVisualAt(Vector3 w) { routeTicks = 0; var b = base.DrawPos; travel = new Vector3(w.x - b.x, 0f, w.z - b.z); }
         /// <summary>开过（画面位置已离开原格）：上一镜留下的船。</summary>
         public bool HasTravelled => routeTicks > 0 || travel.sqrMagnitude > 0.0001f;
         public Building_MDProp Carrier => carrier;

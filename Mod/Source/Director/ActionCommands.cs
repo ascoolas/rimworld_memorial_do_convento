@@ -289,6 +289,15 @@ namespace MemorialDirector
                     if (!c.Has("区域") && !c.Has("到")) err("爆炸 要写 区域（x1,z1,x2,z2）或 到（一格）。");
                     if (Float(c, "震", 0f) > 0.1f) err("震 最多 0.1（短促一下，不整段晃）。");
                     break;
+                case CommandKind.Planks:
+                    Who();
+                    if (!Commands.IsYesPublic(c.Get("停") ?? "否"))
+                    {
+                        if (!c.Has("脚夫")) err("铺板 要写 脚夫（扛板的人，一般是 组:脚夫）。");
+                        if (!c.Has("方向") || !Commands.TryDirection(c.Get("方向"), out _)) err("铺板 要写 方向（王后往哪边走：东/南/西/北）。");
+                        if (c.Has("道具") && DefDatabase<ThingDef>.GetNamedSilentFail(c.Get("道具")) == null) err($"道具=\"{c.Get("道具")}\" 找不到。");
+                    }
+                    break;
                 case CommandKind.CarryChain:
                     if (!c.Has("组")) err("搬运链 要写 组（哪组群演来回搬）。");
                     if (!Commands.IsYesPublic(c.Get("停") ?? "否"))
@@ -888,6 +897,17 @@ namespace MemorialDirector
                     if (c.Has("区域")) { if (!SetDressing.TryParseRect(c.Get("区域"), out br)) return; }
                     else if (Commands.TryParseCell(c.Get("到"), out var bc)) br = CellRect.SingleCell(bc); else return;
                     Blasts.Start(map, br, Int(c, "次数", 1), Float(c, "间隔", 0.5f), Float(c, "大小", 1.5f), Float(c, "震", 0.05f), Int(c, "种子", 4600));
+                    break;
+                }
+                case CommandKind.Planks:
+                {
+                    var q = P(); if (q == null) return;
+                    if (Commands.IsYesPublic(c.Get("停") ?? "否")) { Planks.Stop(q); return; }
+                    var who = c.Get("脚夫");
+                    var porters = Crowd.IsGroupRef(who) ? Crowd.Members(map, Crowd.GroupName(who)).ToList()
+                                : Split(who).Select(n => Commands.FindPawn(n, map, out _)).Where(x => x != null).ToList();
+                    Commands.TryDirection(c.Get("方向"), out var dr);
+                    Planks.Start(map, q, porters, DefDatabase<ThingDef>.GetNamedSilentFail(c.Get("道具") ?? "MD_Tabua"), Int(c, "块数", 3), dr);
                     break;
                 }
                 case CommandKind.CarryChain:

@@ -196,4 +196,89 @@ namespace MemorialDirector
                 }
         }
     }
+
+    /// <summary>
+    /// &lt;铺板 秒 角色="王后" 脚夫="组:脚夫" 道具="MD_Tabua" 块数="3" 方向="南"&gt;：王后走在木板上（E04 SH34–35）。
+    /// 开场在她脚下和前面铺好几块板（临时道具）；她走过最后一块，就有一个脚夫把那块扛起来，跑到最前面放下，循环。
+    /// 王后自己用 &lt;走 速度="0.7"&gt; 慢慢走；没扛板的脚夫跟在她两边。&lt;铺板 角色 停="是"&gt; 停。
+    /// </summary>
+    public static class Planks
+    {
+        class Run { public Map map; public Pawn queen; public List<Pawn> porters; public List<Building_MDProp> boards = new List<Building_MDProp>();
+                    public Vector3 dir; public Dictionary<Pawn, Building_MDProp> carrying = new Dictionary<Pawn, Building_MDProp>(); public Dictionary<Pawn, Vector3> to = new Dictionary<Pawn, Vector3>(); public int turn; }
+        static readonly List<Run> runs = new List<Run>();
+        const float Step = 2f;
+        public static void Clear() => runs.Clear();
+        public static void Stop(Pawn q) => runs.RemoveAll(r => r.queen == q);
+
+        public static void Start(Map map, Pawn queen, List<Pawn> porters, ThingDef def, int count, Rot4 dir)
+        {
+            Stop(queen);
+            if (def == null || queen == null) return;
+            var r = new Run { map = map, queen = queen, porters = porters.Where(p => p != null && p.Spawned).ToList(), dir = dir.FacingCell.ToVector3() };
+            var c = queen.Position;
+            for (int i = 0; i < Mathf.Max(2, count); i++)
+            {
+                var cell = c + dir.FacingCell * (int)(Step * i);
+                if (!cell.InBounds(map)) break;
+                var t = ThingMaker.MakeThing(def, def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null) as Building_MDProp;
+                if (t == null) return;
+                GenSpawn.Spawn(t, cell, map, dir, WipeMode.VanishOrMoveAside);
+                TempProps.Add(t);
+                t.SetVisualAt(queen.Position.ToVector3Shifted() + r.dir * (Step * i));
+                r.boards.Add(t);
+            }
+            runs.Add(r);
+        }
+
+        static void Goto(Stage stage, Pawn p, IntVec3 cell, LocomotionUrgency u)
+        {
+            if (!cell.InBounds(p.Map) || !cell.Standable(p.Map) || p.Position == cell) return;
+            var st = stage.GetState(p); st.ClearFacing(); st.fixedTicksPerCell = 0f; st.ticksPerCell = 0f; st.arriveTick = 0;
+            var job = JobMaker.MakeJob(JobDefOf.Goto, cell); job.locomotionUrgency = u;
+            stage.GiveDirectedJob(p, job);
+        }
+
+        public static void Tick(Stage stage)
+        {
+            if (runs.Count == 0 || stage == null || Find.TickManager.TicksGame % 6 != 0) return;
+            foreach (var r in runs)
+            {
+                if (!r.queen.Spawned || r.boards.Count == 0) continue;
+                var side = new Vector3(r.dir.z, 0f, -r.dir.x);   // 前进方向的右手边
+                // 扛着板的脚夫到了：放下，成为最前面那块
+                foreach (var kv in r.carrying.ToList())
+                {
+                    var p = kv.Key; var dest = r.to[p];
+                    if (p.pather.Moving && (p.DrawPos - dest).MagnitudeHorizontal() > 1.6f) continue;
+                    kv.Value.Bear(null, null); kv.Value.SetVisualAt(dest);
+                    r.boards.Add(kv.Value); r.carrying.Remove(p); r.to.Remove(p);
+                }
+                // 王后走过了最后面那块：交给下一个空着手的脚夫
+                var rear = r.boards[0];
+                float past = Vector3.Dot(r.queen.DrawPos - rear.DrawPos, r.dir);
+                if (past > 1.5f && r.boards.Count > 1)
+                {
+                    var free = r.porters.Where(p => p.Spawned && !r.carrying.ContainsKey(p)).OrderBy(p => (p.DrawPos - rear.DrawPos).sqrMagnitude).FirstOrDefault();
+                    if (free != null)
+                    {
+                        r.boards.RemoveAt(0);
+                        var front = r.boards[r.boards.Count - 1].DrawPos + r.dir * Step;
+                        front.y = rear.DrawPos.y;
+                        rear.Bear(free, "扛");
+                        r.carrying[free] = rear; r.to[free] = front;
+                        Goto(stage, free, (front + side * (r.turn++ % 2 == 0 ? 1f : -1f)).ToIntVec3(), LocomotionUrgency.Sprint);
+                    }
+                }
+                // 空着手的跟在王后两边，别落下
+                int k = 0;
+                foreach (var p in r.porters)
+                {
+                    if (!p.Spawned || r.carrying.ContainsKey(p)) continue;
+                    var want = r.queen.DrawPos + r.dir * (k / 2 == 0 ? 1.5f : -0.5f) + side * (k % 2 == 0 ? 1.2f : -1.2f); k++;
+                    if ((p.DrawPos - want).MagnitudeHorizontal() > 2.2f && !p.pather.Moving) Goto(stage, p, want.ToIntVec3(), LocomotionUrgency.Jog);
+                }
+            }
+        }
+    }
 }
