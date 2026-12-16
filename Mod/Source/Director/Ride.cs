@@ -15,7 +15,7 @@ namespace MemorialDirector
     /// </summary>
     public static class Ride
     {
-        class Seat { public bool orbit; public Vector3 centre; public Pawn around; public float radius, period, angle0; public bool ccw; public Pawn mount; public Building_MDProp prop; public Vector2 local; public Rot4 face; public Vector3 from; public int start, ticks; public List<Vector3> path; public bool vanish; }
+        class Seat { public bool orbit; public Vector3 centre; public Pawn around; public float radius, period, angle0; public bool ccw; public Pawn mount; public Building_MDProp prop; public Vector2 local; public Rot4 face; public Vector3 from; public int start, ticks; public List<Vector3> path; public bool vanish; public Pawn hand; public bool handRight = true; public Pawn lifter; }
 
         static readonly Dictionary<Pawn, Seat> seats = new Dictionary<Pawn, Seat>();
         static readonly Dictionary<Pawn, float> raised = new Dictionary<Pawn, float>();
@@ -129,11 +129,33 @@ namespace MemorialDirector
             Place(p, seats[p]);
         }
 
+        /// <summary>牵手：p 走在 lead 的右手（或左手）边，lead 走到哪跟到哪，朝向跟 lead。</summary>
+        public static void HoldHand(Pawn p, Pawn lead, bool right)
+        {
+            if (p == null || lead == null || p == lead) return;
+            seats[p] = new Seat { hand = lead, handRight = right, from = p.DrawPos, start = Find.TickManager.TicksGame, ticks = 24 };
+            p.pather?.StopDead();
+            Stage.TryStartHold(p);
+            Place(p, seats[p]);
+        }
+
+        /// <summary>举起：child 挂在 lifter 的钩子上举高，左右晃（SH18–19 外甥）。</summary>
+        public static void LiftUp(Pawn child, Pawn lifter)
+        {
+            if (child == null || lifter == null || child == lifter) return;
+            seats[child] = new Seat { lifter = lifter, from = child.DrawPos, start = Find.TickManager.TicksGame, ticks = 30 };
+            child.pather?.StopDead();
+            Stage.TryStartHold(child);
+            Place(child, seats[child]);
+        }
+
+        public static bool IsHolding(Pawn p) => p != null && seats.TryGetValue(p, out var s) && (s.hand != null || s.lifter != null);
+
         public static void StopOrbit(Pawn p) { if (p != null && seats.TryGetValue(p, out var s) && s.orbit) Detach(p, null); }
 
         static float OrbitAngle(Seat s) => s.angle0 + (s.ccw ? 1f : -1f) * 2f * Mathf.PI * (Find.TickManager.TicksGame - s.start) / (s.period * 60f);
 
-        static bool Valid(Seat s) => s.path != null ? true : s.orbit && s.around == null ? true : s.around != null ? s.around.Spawned && !s.around.Dead : s.mount != null ? s.mount.Spawned && !s.mount.Dead : s.prop != null && s.prop.Spawned;
+        static bool Valid(Seat s) => s.hand != null ? s.hand.Spawned && !s.hand.Dead : s.lifter != null ? s.lifter.Spawned && !s.lifter.Dead : s.path != null ? true : s.orbit && s.around == null ? true : s.around != null ? s.around.Spawned && !s.around.Dead : s.mount != null ? s.mount.Spawned && !s.mount.Dead : s.prop != null && s.prop.Spawned;
 
         /// <summary>补丁：Pawn.Swimming —— 坐在船上的人在水面格子上也不算游泳（不画成游泳姿势）。</summary>
         public static bool Swimming_Prefix(Pawn __instance, ref bool __result)
@@ -179,8 +201,20 @@ namespace MemorialDirector
             return s.path[s.path.Count - 1];
         }
 
+        // 人的右手在画面上的方向：面朝南（对着镜头）右手在画面左边
+        static Vector3 RightOf(Rot4 r) => r == Rot4.South ? new Vector3(-1f, 0f, 0f) : r == Rot4.North ? new Vector3(1f, 0f, 0f) : r == Rot4.East ? new Vector3(0f, 0f, -1f) : new Vector3(0f, 0f, 1f);
+
         static Vector3 SeatPos(Seat s)
         {
+            if (s.hand != null) return s.hand.DrawPos + RightOf(s.hand.Rotation) * (s.handRight ? 0.55f : -0.55f);
+            if (s.lifter != null)
+            {
+                // 挂在钩子上（钩子在左腕）：举到头顶高度，左右轻轻晃
+                var lp = s.lifter.DrawPos; var r = s.lifter.Rotation;
+                var side = -RightOf(r) * 0.22f;
+                float sway = 0.07f * Mathf.Sin(Find.TickManager.TicksGame / 60f * Mathf.PI * 2f * 0.6f);
+                return lp + side + new Vector3(sway, 0f, 0.6f);
+            }
             if (s.path != null) return GlidePos(s, out _);
             if (s.orbit)
             {
@@ -214,6 +248,20 @@ namespace MemorialDirector
                 p.Rotation = rot;
                 var stg0 = Stage.Instance;
                 if (stg0 != null && Stage.IsActor(p)) { var so = stg0.GetState(p); so.ClearFacing(); so.faceDir = rot; }
+                return;
+            }
+            if (s.hand != null)
+            {
+                p.Rotation = s.hand.Rotation;
+                var stgH = Stage.Instance;
+                if (stgH != null && Stage.IsActor(p)) { var sh = stgH.GetState(p); sh.ClearFacing(); sh.faceDir = p.Rotation; }
+                return;
+            }
+            if (s.lifter != null)
+            {
+                p.Rotation = Rot4.South;
+                var stgL = Stage.Instance;
+                if (stgL != null && Stage.IsActor(p)) { var sl = stgL.GetState(p); sl.ClearFacing(); sl.faceDir = Rot4.South; }
                 return;
             }
             if (s.mount != null)

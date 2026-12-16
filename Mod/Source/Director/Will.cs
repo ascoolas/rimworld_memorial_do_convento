@@ -1,0 +1,182 @@
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace MemorialDirector
+{
+    /// <summary>
+    /// “意志密云”（E04 首秀；E05、E06、E08、E10 复用）：透视时在被看的人胃上方、心下方画一团深灰紫的云（Vontade）。
+    /// · 只在 &lt;透视 … 意志="显示"&gt; 时画，跟着透视图层淡入淡出；巴尔塔萨不可透视，所以他的云永远不画。
+    /// · 大小 0.25–0.45 格（每人固定，按演员名/编号），鼓动 0.95↔1.05 周期 3 秒，不旋转；每 6 人里 1 团慢慢上浮 0.3 格再回落。
+    /// · 物品版（圣体 MD_Hostia）：物品上方一团 0.12 格的小云；物品被人拿着也跟着走。
+    /// · &lt;意志 飞入 从=人 到=人|格子&gt;：云离开人体，沿上拱弧线 1.5 秒飘进瓶口（拖尾 Vontade_Rasto），瓶里暗一档。
+    /// 挂点按美术 art/xray/out_e04/Vontade_Anchor.json（格，相对透视画布中心 = DrawPos + 0.2）。
+    /// </summary>
+    public static class Will
+    {
+        static readonly Color Tint = new Color(70 / 255f, 58 / 255f, 82 / 255f);
+        static readonly HashSet<Pawn> shown = new HashSet<Pawn>();
+        static bool viewAll;                       // 视野模式：视野里所有人都显示
+        static readonly HashSet<Thing> things = new HashSet<Thing>();
+        static readonly Dictionary<Pawn, int> bottle = new Dictionary<Pawn, int>();   // 拿着瓶子的人 → 瓶里收了几团
+        class Flight { public Vector3 from; public Pawn fromPawn; public Pawn toPawn; public Vector3 to; public int start, ticks; public float size; }
+        static readonly List<Flight> flights = new List<Flight>();
+        static readonly HashSet<Pawn> gone = new HashSet<Pawn>();   // 云已经飞走的人
+
+        public static void Clear() { shown.Clear(); viewAll = false; things.Clear(); bottle.Clear(); flights.Clear(); gone.Clear(); }
+        public static void Show(Pawn p, bool on) { if (p == null) return; if (on) shown.Add(p); else shown.Remove(p); }
+        public static void ShowView(bool on) => viewAll = on;
+        public static void ShowThing(Thing t, bool on) { if (t == null) return; if (on) things.Add(t); else things.Remove(t); }
+        public static void HideAll() { shown.Clear(); viewAll = false; things.Clear(); }
+        public static bool Shows(Pawn p) => p != null && !gone.Contains(p) && !Xray.Forbidden(p) && (shown.Contains(p) || viewAll);
+
+        // ---------------- 挂点、大小、动态 ----------------
+
+        // 美术定的“腹上”挂点：x 在南/北面左右略偏（心在左），侧面 0.03；z 都是画布中心下 0.15
+        static Vector2 Anchor(string body, Rot4 rot)
+        {
+            float sx;
+            switch (body) { case "Female": sx = 0.047f; break; case "Thin": sx = 0.041f; break; case "Fat": case "Hulk": sx = 0.072f; break; case "Child": sx = 0.052f; break; default: sx = 0.054f; break; }
+            if (rot == Rot4.North) return new Vector2(-sx, -0.15f);
+            if (rot == Rot4.East) return new Vector2(0.03f, -0.15f);
+            if (rot == Rot4.West) return new Vector2(-0.03f, -0.15f);
+            return new Vector2(sx, -0.15f);
+        }
+
+        static int Seed(Pawn p)
+        {
+            var card = Stage.Instance?.CardOf(p);
+            return card != null ? card.GetHashCode() : p.thingIDNumber * 7919;
+        }
+
+        static float SizeOf(Pawn p) => 0.25f + 0.2f * Mathf.Abs(Seed(p) % 1000) / 1000f;
+
+        /// <summary>这团云现在在地图上的位置（画布中心 + 挂点 + 外飘）。</summary>
+        public static Vector3 CloudPos(Pawn p, string body, float scale)
+        {
+            var rot = p.Rotation;
+            var a = Anchor(body, rot);
+            var pos = p.DrawPos + new Vector3(a.x * scale, 0f, (0.2f + a.y) * scale);
+            int seed = Mathf.Abs(Seed(p));
+            if (seed % 6 == 0)
+            {
+                float period = 4f + (seed / 6 % 3);   // 4–6 秒
+                float t = (Find.TickManager.TicksGame / 60f + seed % 97) / period;
+                pos.z += 0.3f * Mathf.Max(0f, Mathf.Sin(t * Mathf.PI * 2f));
+            }
+            return pos;
+        }
+
+        static float Pulse(int seed) => 1f + 0.05f * Mathf.Sin(Find.TickManager.TicksGame / 60f * Mathf.PI * 2f / 3f + (seed % 360) * Mathf.Deg2Rad);
+
+        static Texture2D cloud, trail;
+        static Texture2D Cloud => cloud ?? (cloud = ContentFinder<Texture2D>.Get("MemorialDirector/Flecks/Vontade", false));
+        static Texture2D Trail => trail ?? (trail = ContentFinder<Texture2D>.Get("MemorialDirector/Flecks/Vontade_Rasto", false));
+        static readonly Dictionary<int, Material> mats = new Dictionary<int, Material>();
+        static Material Mat(Texture2D tex, float alpha)
+        {
+            int a = Mathf.Clamp(Mathf.RoundToInt(alpha * 20f), 0, 20);
+            int key = tex.GetInstanceID() * 32 + a;
+            if (!mats.TryGetValue(key, out var m))
+            {
+                m = MaterialPool.MatFrom(new MaterialRequest(tex, ShaderDatabase.Transparent, new Color(Tint.r, Tint.g, Tint.b, a / 20f)));
+                mats[key] = m;
+            }
+            return m;
+        }
+
+        static void DrawCloud(Vector3 pos, float size, float alpha)
+        {
+            var tex = Cloud; if (tex == null || alpha < 0.02f) return;
+            pos.y = AltitudeLayer.PawnState.AltitudeFor() + 0.03f;   // 画在透视人体图层、病灶层之上
+            Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(size, 1f, size)), Mat(tex, alpha), 0);
+        }
+
+        /// <summary>透视图层画完以后，给这个人画云（Xray.Draw 调）。</summary>
+        public static void DrawOn(Pawn p, string body, float scale, float alpha)
+        {
+            if (!Shows(p)) return;
+            int seed = Mathf.Abs(Seed(p));
+            DrawCloud(CloudPos(p, body, scale), SizeOf(p) * scale * Pulse(seed), alpha);
+        }
+
+        // ---------------- 物品、瓶子、飞入 ----------------
+
+        /// <summary>物品现在画在哪：被人拿着就在那人手上。</summary>
+        public static Vector3 ThingPos(Thing t)
+        {
+            if (t.Spawned) return t.DrawPos;
+            if (t.ParentHolder is Pawn_CarryTracker ct && ct.pawn != null) return HandPos(ct.pawn);
+            if (t.ParentHolder is Pawn_InventoryTracker it && it.pawn != null) return HandPos(it.pawn);
+            return Vector3.zero;
+        }
+
+        static Vector3 HandPos(Pawn p)
+        {
+            var r = p.Rotation;
+            var off = r == Rot4.North ? new Vector3(0f, 0f, 0.05f) : r == Rot4.East ? new Vector3(0.22f, 0f, -0.1f) : r == Rot4.West ? new Vector3(-0.22f, 0f, -0.1f) : new Vector3(0f, 0f, -0.1f);
+            return p.DrawPos + off;
+        }
+
+        public static void Fly(Pawn from, Pawn toHolder, Vector3? toPoint, float seconds)
+        {
+            if (from == null || Xray.Forbidden(from)) return;
+            string body = Xray.BodyKeyPublic(from); float sc = Xray.BodyScalePublic(body);
+            flights.Add(new Flight { from = CloudPos(from, body, sc), fromPawn = from, toPawn = toHolder, to = toPoint ?? Vector3.zero,
+                                     start = Find.TickManager.TicksGame, ticks = Mathf.Max(1, Mathf.RoundToInt(seconds * 60f)), size = SizeOf(from) * sc });
+            gone.Add(from);   // 云离开了这个人：他身上不再画
+        }
+
+        /// <summary>每帧画（Stage 调）：物品上的小云、瓶里的云、飞行中的云。</summary>
+        public static void Draw()
+        {
+            var map = Find.CurrentMap; if (map == null) return;
+            foreach (var t in things.ToList())
+            {
+                if (t.Destroyed) { things.Remove(t); continue; }
+                var pos = ThingPos(t); if (pos == Vector3.zero) continue;
+                DrawCloud(pos + new Vector3(0f, 0f, 0.02f), 0.12f * Pulse(t.thingIDNumber), 1f);
+            }
+            foreach (var kv in bottle.ToList())
+            {
+                var p = kv.Key; if (p == null || !p.Spawned || p.Map != map || kv.Value <= 0) continue;
+                if (!(p.carryTracker?.CarriedThing?.def.defName.StartsWith("MD_Frasco") ?? false)) continue;
+                float level = Mathf.Clamp01(kv.Value * 0.3f);
+                DrawCloud(HandPos(p), 0.18f, 0.35f + 0.6f * level);   // 瓶里一团，收得越多越浓
+            }
+            for (int i = flights.Count - 1; i >= 0; i--)
+            {
+                var f = flights[i];
+                float t = Mathf.Clamp01((Find.TickManager.TicksGame - f.start) / (float)f.ticks);
+                var to = f.toPawn != null && f.toPawn.Spawned ? HandPos(f.toPawn) : f.to;
+                float e = t * t * (3f - 2f * t);
+                var pos = Vector3.Lerp(f.from, to, e); pos.z += 0.6f * Mathf.Sin(e * Mathf.PI);   // 上拱弧线，拱高 0.6 格
+                float size = Mathf.Lerp(f.size, 0.1f, e);
+                // 拖尾：沿飞行方向画在云后面
+                var tex = Trail;
+                if (tex != null && t < 0.98f)
+                {
+                    float e2 = Mathf.Clamp01(e + 0.02f);
+                    var ahead = Vector3.Lerp(f.from, to, e2); ahead.z += 0.6f * Mathf.Sin(e2 * Mathf.PI);
+                    var dir = ahead - pos; dir.y = 0f;
+                    float ang = dir.sqrMagnitude > 1e-6f ? Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg - 90f : 0f;   // 贴图左淡右浓：右端对着云
+                    float len = 0.9f * (1f - 0.6f * e);
+                    var back = pos - (dir.sqrMagnitude > 1e-6f ? dir.normalized : Vector3.zero) * len * 0.5f;
+                    back.y = AltitudeLayer.PawnState.AltitudeFor() + 0.025f;
+                    Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(back, Quaternion.AngleAxis(ang, Vector3.up), new Vector3(len, 1f, len * 0.25f)), Mat(tex, 0.85f * (1f - e * 0.5f)), 0);
+                }
+                DrawCloud(pos, size, 1f);
+                if (t >= 1f)
+                {
+                    flights.RemoveAt(i);
+                    if (f.toPawn != null) bottle[f.toPawn] = (bottle.TryGetValue(f.toPawn, out var n) ? n : 0) + 1;
+                }
+            }
+        }
+
+        /// <summary>瓶子：这个人手里的瓶开始显示瓶内云（从 n 团起）。</summary>
+        public static void SetBottle(Pawn p, int n) { if (p == null) return; if (n < 0) bottle.Remove(p); else bottle[p] = n; }
+    }
+}

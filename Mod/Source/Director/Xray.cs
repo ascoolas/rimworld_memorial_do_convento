@@ -58,6 +58,7 @@ namespace MemorialDirector
                 case "蛔虫": case "Lombriga": return "Verme";
                 case "肠虫": case "肠": case "虫": case "Intestino": return "Intestino_Vermes";
                 case "瘤": case "肿瘤": case "病瘤": return "Tumor";
+                case "腹部肿块": case "肚子肿块": case "肿块": case "Tumor_Ventre": return "Tumor_Ventre";
                 case "空胃": case "饿": return "Estomago_Vazio";
                 case "饱胃": case "吃饱": return "Estomago_Cheio";
                 case "神经": return "Nervos";
@@ -180,11 +181,14 @@ namespace MemorialDirector
                 case "Verme": return "Lombriga";
                 case "Intestino_Vermes": return "Intestino";
                 case "Tumor": return "Tumor";
+                case "Tumor_Ventre": return "Tumor_Ventre";
                 case "Estomago_Vazio": case "Estomago_Cheio": case "Nervos": return les;   // 空胃、饱胃没有 north：背面看不见胃
                 default: return null;
             }
         }
 
+        public static string BodyKeyPublic(Pawn p) => BodyKey(p);
+        public static float BodyScalePublic(string key) => BodyScale(key);
         static float BodyScale(string key) => key == "Baby" ? 0.55f : key == "Child" ? 0.75f : 1f;
 
         /// <summary>每帧画（Stage.GameComponentUpdate 调）。</summary>
@@ -245,6 +249,7 @@ namespace MemorialDirector
                     if (lt != null && fit != null) { lt = XrayFit.Lesion(fit, lt); pos.y += 0.001f; trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f, 1f, 2f)); }
                     if (lt != null) Graphics.DrawMesh(mesh, trs, Mat(lt, a), 0);
                 }
+                Will.DrawOn(p, key, s, a);   // 意志密云（E04）：画在人体和病灶之上
             }
             if (itemFade > 0.02f)
             {
@@ -292,6 +297,14 @@ namespace MemorialDirector
             var st = c.Get("状态") ?? "开";
             if (!states.Contains(st)) err("状态 写 开、关 或 闪。");
             var o = c.Get("对象");
+            if (c.Has("意志") && c.Get("意志").Trim() != "显示" && c.Get("意志").Trim() != "隐藏") err("意志 写 显示 或 隐藏。");
+            if (o != null && o.StartsWith("物品:"))
+            {
+                var dn = o.Substring(3).Trim();
+                if (DefDatabase<ThingDef>.GetNamedSilentFail(dn) == null) err($"没有物品 {dn}。");
+                else if (FindThing(map, o) == null) err($"（提醒）检查时场上还没有 {dn}；要在这条透视之前放好或拿在手里。");
+                return;
+            }
             if (c.Has("地下")) { if (st == "开" && !c.Has("到")) err("地下透视要写 到（埋东西的格子）。"); return; }
             if (o == null) { if (st == "开") err("缺少 对象（布里蒙达视野、某个人、组:X，或物品所在的坐标）。"); return; }
             if (IsView(o, out var vn))
@@ -310,9 +323,34 @@ namespace MemorialDirector
             }
         }
 
+        static bool? WillArg(Cue c) => !c.Has("意志") ? (bool?)null : c.Get("意志").Trim() == "显示" || c.Get("意志").Trim() == "是";
+
+        /// <summary>对象="物品:MD_Hostia"：场上（或谁手里）的那件东西。</summary>
+        public static Thing FindThing(Map map, string spec)
+        {
+            if (spec == null || !spec.StartsWith("物品:")) return null;
+            var defName = spec.Substring(3).Trim();
+            var t = map.listerThings.AllThings.Where(x => x.def.defName == defName).OrderByDescending(x => x.thingIDNumber).FirstOrDefault();
+            if (t != null) return t;
+            foreach (var p in map.mapPawns.AllPawnsSpawned)
+            {
+                var ct = p.carryTracker?.CarriedThing; if (ct != null && ct.def.defName == defName) return ct;
+            }
+            return null;
+        }
+
         public static void Execute(Cue c, Map map, Stage stage)
         {
             var st = c.Get("状态") ?? "开";
+            var will = WillArg(c);
+            var o0 = c.Get("对象");
+            if (o0 != null && o0.StartsWith("物品:"))
+            {
+                var th = FindThing(map, o0);
+                if (th == null) { Log.Warning($"[导演] 透视：场上找不到 {o0}"); return; }
+                Will.ShowThing(th, st == "开" && will != false);
+                return;
+            }
             var o = c.Get("对象");
             string lesion = Xray.LesionName(c.Get("病灶"));
             if (st == "闪") { Xray.Flash(); return; }
@@ -326,7 +364,7 @@ namespace MemorialDirector
             }
             if (st == "关")
             {
-                if (o == null) { Xray.Off(); return; }
+                if (o == null) { Xray.Off(); Will.HideAll(); return; }
                 if (IsView(o, out _)) { Xray.SetViewer(map, null, 0f); return; }
                 if (Crowd.IsGroupRef(o)) { foreach (var p in Crowd.Members(map, Crowd.GroupName(o))) Xray.Remove(p); return; }
                 var q = Commands.FindPawn(o, map, out _); if (q != null) Xray.Remove(q);
@@ -337,11 +375,12 @@ namespace MemorialDirector
             {
                 var v = Commands.FindPawn(vn, map, out _);
                 if (v != null) Xray.SetViewer(map, v, F(c, "半径", 14f));
+                if (will.HasValue) Will.ShowView(will.Value);
                 return;
             }
-            if (Crowd.IsGroupRef(o)) { foreach (var p in Crowd.Members(map, Crowd.GroupName(o))) Xray.Add(map, p, lesion); return; }
+            if (Crowd.IsGroupRef(o)) { foreach (var p in Crowd.Members(map, Crowd.GroupName(o))) { Xray.Add(map, p, lesion); if (will.HasValue) Will.Show(p, will.Value); } return; }
             var who = Commands.FindPawn(o, map, out _);
-            if (who != null) { Xray.Add(map, who, lesion); return; }
+            if (who != null) { Xray.Add(map, who, lesion); if (will.HasValue) Will.Show(who, will.Value); return; }
             if (Commands.TryParseCell(o, out var at)) Xray.AddItem(map, at, lesion);
         }
     }

@@ -163,15 +163,29 @@ namespace MemorialDirector
         {
             tiltFrom = Tilt; tilt = degrees; tiltStart = Find.TickManager.TicksGame; tiltTicks = Mathf.RoundToInt(seconds * 60f);
         }
+        // 抖：整件来回晃几下（大鸟骨架被摇，SH98）
+        float shakeAmp; int shakeStart, shakeTicks;
+        public void Shake(float degrees, int times) { shakeAmp = degrees; shakeStart = Find.TickManager.TicksGame; shakeTicks = Mathf.Max(1, times) * 16; }
+        float ShakeNow
+        {
+            get
+            {
+                if (shakeTicks <= 0) return 0f;
+                int t = Find.TickManager.TicksGame - shakeStart;
+                if (t >= shakeTicks) { shakeTicks = 0; return 0f; }
+                float u = t / (float)shakeTicks;
+                return shakeAmp * Mathf.Sin(t / 16f * Mathf.PI * 2f) * (1f - 0.5f * u);
+            }
+        }
         float Tilt
         {
             get
             {
-                if (tiltTicks <= 0) return tilt;
+                if (tiltTicks <= 0) return tilt + ShakeNow;
                 float t = Mathf.Clamp01((Find.TickManager.TicksGame - tiltStart) / (float)tiltTicks);
                 // 先被风推过头一点再回弹到定格角度
                 float k = t < 0.7f ? Mathf.SmoothStep(0f, 1.15f, t / 0.7f) : Mathf.Lerp(1.15f, 1f, Mathf.SmoothStep(0f, 1f, (t - 0.7f) / 0.3f));
-                return Mathf.LerpUnclamped(tiltFrom, tilt, k);
+                return Mathf.LerpUnclamped(tiltFrom, tilt, k) + ShakeNow;
             }
         }
 

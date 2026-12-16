@@ -236,7 +236,8 @@ namespace MemorialDirector
                 case CommandKind.Release: Who(); break;
                 case CommandKind.PropState:
                     Cell("到", true);
-                    if (!c.Has("状态") && !c.Has("缩放") && !c.Has("透明") && !c.Has("摆动") && !c.Has("倾斜") && !c.Has("层") && !c.Has("高度")) err("写 状态、缩放、透明、摆动、倾斜、层 或 高度 里的至少一个。");
+                    if (!c.Has("状态") && !c.Has("缩放") && !c.Has("透明") && !c.Has("摆动") && !c.Has("倾斜") && !c.Has("层") && !c.Has("高度") && !c.Has("抖")) err("写 状态、缩放、透明、摆动、倾斜、抖、层 或 高度 里的至少一个。");
+                    if (c.Has("抖") && !Commands.TryParseFloatPair(c.Get("抖"), out _, out _)) err("抖 写 \"角度,次数\"，例如 抖=\"2,3\"（来回晃 3 下，±2°）。");
                     if (c.Has("层") && !c.Has("角度") && !c.Has("偏移") && !c.Has("透明") && !c.Has("颜色")) err("写了 层，还要写 角度、偏移、透明 或 颜色。");
                     break;
                 case CommandKind.MoveProp:
@@ -283,6 +284,34 @@ namespace MemorialDirector
                     break;
                 case CommandKind.Sprinkle:
                     Who();
+                    break;
+                case CommandKind.Blast:
+                    if (!c.Has("区域") && !c.Has("到")) err("爆炸 要写 区域（x1,z1,x2,z2）或 到（一格）。");
+                    if (Float(c, "震", 0f) > 0.1f) err("震 最多 0.1（短促一下，不整段晃）。");
+                    break;
+                case CommandKind.KneelWave:
+                    if (!c.Has("区域")) err("跪 要写 区域（哪片群众）。");
+                    if (!c.Has("触发")) err("跪 要写 触发（游行队伍的组，如 组:游行）。");
+                    break;
+                case CommandKind.Hug:
+                    Who(); if (!c.Has("目标")) err("抱住 要写 目标（被抱的人）。"); else if (Commands.FindPawn(c.Get("目标"), map, out var he) == null && he != null) err(he);
+                    break;
+                case CommandKind.HandHold:
+                    Who(); if (!Commands.IsYesPublic(c.Get("停") ?? "否") && !c.Has("目标")) err("牵手 要写 目标（被牵着走的那个人，牵手的人跟在他身边）。");
+                    if (c.Has("手") && c.Get("手") != "右" && c.Get("手") != "左") err("手 写 右 或 左（牵的是目标的哪只手）。");
+                    break;
+                case CommandKind.LiftChild:
+                    Who(); if (!Commands.IsYesPublic(c.Get("停") ?? "否") && !c.Has("目标")) err("举起 要写 目标（被举起来的孩子）。");
+                    break;
+                case CommandKind.WillFly:
+                    if ((c.Get("状态") ?? "飞入") != "飞入" && c.Get("状态") != "瓶") err("意志 的 状态 写 飞入（或 瓶：只设瓶里已有几团）。");
+                    if ((c.Get("状态") ?? "飞入") == "飞入")
+                    {
+                        if (!c.Has("从")) err("意志 飞入 要写 从（哪个人身上的云）。");
+                        else if (Commands.FindPawn(c.Get("从"), map, out var fe) == null && fe != null) err(fe);
+                        else if (c.Get("从").Contains("巴尔塔萨")) err("巴尔塔萨的意志不画（原著誓言）。");
+                        if (!c.Has("到")) err("意志 飞入 要写 到（拿着瓶子的人，或瓶子所在的格子）。");
+                    }
                     break;
                 case CommandKind.Wind:
                     if (!c.Has("强度")) err("风 要写 强度：0–3 的数字，或 无风/微风/风/大风/狂风/原样。");
@@ -696,6 +725,7 @@ namespace MemorialDirector
                         ?? cell.GetThingList(map).OfType<Building_MDProp>().FirstOrDefault() ?? Ride.FindProp(map, cell);
                     if (prop == null) { Log.Warning($"[导演] {c.Get("到")} 没有多层道具。"); return; }
                     if (c.Has("状态")) prop.SetState(c.Get("状态"));
+                    if (c.Has("抖") && Commands.TryParseFloatPair(c.Get("抖"), out var sha, out var shn)) prop.Shake(sha, Mathf.RoundToInt(shn));
                     if (c.Has("倾斜")) { if (c.Has("用时")) prop.TiltTo(Float(c, "倾斜", 0f), Commands.SecondsOf(c, "用时")); else prop.SetTilt(Float(c, "倾斜", 0f)); }
                     if (c.Has("层"))
                     {
@@ -838,6 +868,56 @@ namespace MemorialDirector
                     var p = Commands.FindPawn(c.Get("角色"), map, out _); if (p == null) return;
                     float secs = Commands.SecondsOf(c, "用时"); if (secs <= 0f) secs = 5f;
                     Sprinkle.Start(p, secs, Float(c, "间隔", 0.6f), !Commands.IsNoPublic(c.Get("痕迹") ?? "是"));
+                    break;
+                }
+                case CommandKind.Blast:
+                {
+                    CellRect br;
+                    if (c.Has("区域")) { if (!SetDressing.TryParseRect(c.Get("区域"), out br)) return; }
+                    else if (Commands.TryParseCell(c.Get("到"), out var bc)) br = CellRect.SingleCell(bc); else return;
+                    Blasts.Start(map, br, Int(c, "次数", 1), Float(c, "间隔", 0.5f), Float(c, "大小", 1.5f), Float(c, "震", 0.05f), Int(c, "种子", 4600));
+                    break;
+                }
+                case CommandKind.KneelWave:
+                {
+                    if (!SetDressing.TryParseRect(c.Get("区域"), out var kr)) return;
+                    KneelWave.Start(map, kr, c.Get("触发"), Float(c, "半径", 3f), Mathf.Clamp01(Float(c, "比例", 1f)));
+                    break;
+                }
+                case CommandKind.Hug:
+                {
+                    var a = Commands.FindPawn(c.Get("角色"), map, out _); var b = Commands.FindPawn(c.Get("目标"), map, out _);
+                    if (a == null || b == null || stage == null) return;
+                    Performance.Hug(a, stage.GetState(a), b, Stage.IsActor(b) || stage.TryGetState(b, out _) ? stage.GetState(b) : null, Commands.SecondsOf(c, "用时"));
+                    stage.AnyPerformance = true;
+                    break;
+                }
+                case CommandKind.HandHold:
+                {
+                    var p = Commands.FindPawn(c.Get("角色"), map, out _); if (p == null) return;
+                    if (Commands.IsYesPublic(c.Get("停") ?? "否")) { Ride.Detach(p, Commands.TryParseCell(c.Get("到"), out var hc) ? hc : (IntVec3?)null); break; }
+                    var lead = Commands.FindPawn(c.Get("目标"), map, out _); if (lead == null) return;
+                    Ride.HoldHand(p, lead, c.Get("手") != "左");
+                    break;
+                }
+                case CommandKind.LiftChild:
+                {
+                    // 角色 = 举的人（巴尔塔萨），目标 = 孩子
+                    var lifter = Commands.FindPawn(c.Get("角色"), map, out _);
+                    var child = Commands.FindPawn(c.Get("目标"), map, out _);
+                    if (Commands.IsYesPublic(c.Get("停") ?? "否")) { if (child != null) Ride.Detach(child, Commands.TryParseCell(c.Get("到"), out var lc) ? lc : (IntVec3?)null); break; }
+                    if (lifter == null || child == null) return;
+                    Ride.LiftUp(child, lifter);
+                    break;
+                }
+                case CommandKind.WillFly:
+                {
+                    if (c.Get("状态") == "瓶") { var holder = Commands.FindPawn(c.Get("到"), map, out _); Will.SetBottle(holder, Int(c, "瓶", 0)); break; }
+                    var from = Commands.FindPawn(c.Get("从"), map, out _); if (from == null) return;
+                    float secs = c.Has("用时") ? Commands.SecondsOf(c, "用时") : 1.5f;
+                    var toP = Commands.FindPawn(c.Get("到"), map, out _);
+                    if (toP != null) { Will.Fly(from, toP, null, secs); break; }
+                    if (Commands.TryParseFloatPair(c.Get("到"), out var tx, out var tz)) Will.Fly(from, null, new Vector3(tx + 0.5f, 0f, tz + 0.5f), secs);
                     break;
                 }
                 case CommandKind.Wind:

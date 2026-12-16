@@ -289,10 +289,31 @@ namespace MemorialDirector
             { "吃", "eat" },
             { "抬臂", "liftarms" }, { "两臂微抬", "liftarms" },
             { "捶胸", "beatchest" }, { "打耳光", "beatchest" }, { "摸索", "grope" }, { "摸", "grope" }, { "捂脸", "coverface" }, { "捂眼", "coverface" }, { "挡眼", "coverface" }, { "挖", "dig" }, { "翻找", "rummage" }, { "叹气", "sigh" }, { "叹息", "sigh" }, { "泄气", "sigh" }, { "找", "rummage" }, { "四处找", "rummage" },
+            { "捂肚", "clutchbelly" }, { "捂肚子", "clutchbelly" }, { "按肚子", "clutchbelly" },
+            { "按胸", "handchest" }, { "手按胸口", "handchest" },
+            { "驼背", "hunch" }, { "弯腰", "hunch" },
+            { "吻手", "kisshand" },
+            { "叠", "fold" }, { "叠毯子", "fold" },
             { "停止", "stop" },
         };
 
         public static string AnimNames => string.Join("、", animNames.Keys);
+
+        /// <summary>&lt;抱住 角色 目标 用时&gt;：两人面对面，抱的人靠过去贴住（被抱的人也微微迎上来），抱着轻晃，用时到了松开。</summary>
+        public static void Hug(Pawn a, ActorState sa, Pawn b, ActorState sb, float seconds)
+        {
+            int now = Find.TickManager.TicksGame;
+            int dur = Mathf.Max(60, Mathf.RoundToInt((seconds > 0f ? seconds : 3f) * 60f));
+            var d = b.DrawPos - a.DrawPos; d.y = 0f;
+            float dist = d.magnitude; if (dist < 0.01f) return;
+            var n = d / dist; float gap = Mathf.Max(0f, dist - 0.35f);
+            var fa = Mathf.Abs(n.x) >= Mathf.Abs(n.z) ? (n.x > 0 ? Rot4.East : Rot4.West) : (n.z > 0 ? Rot4.North : Rot4.South);
+            sa.ClearFacing(); sa.faceDir = fa; a.Rotation = fa;
+            if (sb != null) { sb.ClearFacing(); sb.faceDir = fa.Opposite; b.Rotation = fa.Opposite; }
+            sa.anims.RemoveAll(x => x.type == "hug");
+            sa.anims.Add(new Anim { type = "hug", start = now, dur = dur, dir = n * (gap * 0.8f) });
+            if (sb != null) { sb.anims.RemoveAll(x => x.type == "hug"); sb.anims.Add(new Anim { type = "hug", start = now, dur = dur, dir = -n * (gap * 0.2f) }); }
+        }
 
         public static void StartAnim(Pawn p, ActorState st, string name, float seconds, Rot4 dir)
         {
@@ -331,13 +352,18 @@ namespace MemorialDirector
                 case "coverface": dur = 180; break;
                 case "dig": dur = 120; break;
                 case "sigh": dur = 132; break;
+                case "clutchbelly": dur = 180; break;
+                case "handchest": dur = 120; break;
+                case "kisshand": dur = 72; break;
+                case "fold": dur = 150; break;
+                case "hug": dur = 180; break;
                 default: dur = 0; break; // 抬头、低头：一直保持
             }
             if (seconds > 0f) dur = Mathf.RoundToInt(seconds * 60f);
             // 同类的持续动作只保留一个
             st.anims.RemoveAll(a => a.type == type || ((type == "lookup" || type == "lookdown") && (a.type == "lookup" || a.type == "lookdown")));
             // 有方向的动作（伸手、俯身、扑……）默认朝着自己面向的方向
-            bool forward = type == "extend" || type == "lean" || type == "place" || type == "pick" || type == "interact" || type == "lunge" || type == "stumble";
+            bool forward = type == "kisshand" || type == "fold" || type == "extend" || type == "lean" || type == "place" || type == "pick" || type == "interact" || type == "lunge" || type == "stumble";
             var v = dir.IsValid ? dir.FacingCell.ToVector3() : (forward ? p.Rotation.FacingCell.ToVector3() : Vector3.right);
             st.anims.Add(new Anim { type = type, start = now, dur = dur, dir = v });
         }
@@ -399,6 +425,27 @@ namespace MemorialDirector
                         if (u < 0.35f) o.z += 0.045f * Mathf.Sin(Mathf.PI * u / 0.35f);
                         else o.z -= 0.06f * Mathf.Sin(Mathf.PI * (u - 0.35f) / 0.65f);
                         break;
+                    case "clutchbelly":   // 捂肚：弯下去护着肚子，身子微微发抖
+                    { float h = Mathf.Clamp01(Mathf.Min(u * 5f, (1f - u) * 5f)); o.z -= 0.07f * h; o.x += 0.008f * Mathf.Sin(t * 1.7f) * h; break; }
+                    case "handchest":     // 按胸：手放到胸口，略低头
+                    { float h = Mathf.Clamp01(Mathf.Min(u * 6f, (1f - u) * 6f)); o.z -= 0.035f * h; break; }
+                    case "hunch":         // 驼背：一直弯着；走路时一颠一颠
+                    {
+                        float h = Mathf.Clamp01(t / 20f); o.z -= 0.07f * h;
+                        if (p.pather != null && p.pather.Moving) o.z -= 0.02f * Mathf.Abs(Mathf.Sin(t * 0.25f));
+                        break;
+                    }
+                    case "kisshand": o += a.dir * (0.15f * bell); o.z -= 0.1f * bell; break;   // 弯腰凑过去吻手
+                    case "fold":          // 叠：探身两次对折，再拍平
+                        o += a.dir * (0.12f * Mathf.Clamp01(Mathf.Min(u * 6f, (1f - u) * 6f)));
+                        o.z -= 0.05f * Mathf.Abs(Mathf.Sin(3f * Mathf.PI * u)); break;
+                    case "hug":           // 抱住：靠过去贴住（dir 带着要走的距离），抱着时轻轻晃
+                    {
+                        float h = Mathf.Clamp01(Mathf.Min(t / 18f, (a.dur - t) / 18f));
+                        float k = h * h * (3f - 2f * h);
+                        o += a.dir * k; o.x += 0.015f * Mathf.Sin(t * 0.09f) * k;
+                        break;
+                    }
                     case "dig": o += a.dir * (0.12f * Mathf.Abs(Mathf.Sin(5f * Mathf.PI * u))); o.z -= 0.08f * Mathf.Clamp01(Mathf.Min(u * 5f, (1f - u) * 5f)); break;   // 蹲下一下一下往地里戳
                 }
             }
