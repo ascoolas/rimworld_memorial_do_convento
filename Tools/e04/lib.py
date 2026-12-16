@@ -1,0 +1,64 @@
+# E04 镜头剧本生成器公用部分。配音前读估算时间表 ep04_timeline.json；配音定时版到了以后把 TLFILE 改成 v1.1 并放 words.tsv，重跑 gen*.py 即可。
+import re, json, os, unicodedata
+EP='/mnt/project-files/episodes/ep04/'
+TLFILE=EP+('ep04_timeline_v1.1.json' if os.path.exists(EP+'ep04_timeline_v1.1.json') else 'ep04_timeline.json')
+WORDS=EP+'voiced_v1/words.tsv'
+D='/home/claude/rimworld/Mod/Scripts/EP04/'
+TL=json.load(open(TLFILE))
+SH={s['id']:s for s in TL['shots']}
+NAR={n['id']:n for s in TL['shots'] for n in s['narration']}
+NSHOT={n['id']:s['id'] for s in TL['shots'] for n in s['narration']}
+VOICED=TLFILE.endswith('v1.1.json') and os.path.exists(WORDS)
+WT={}
+if VOICED:
+    for l in open(WORDS,encoding='utf-8').read().split('\n')[1:]:
+        if l.strip():
+            n,i,w,a,b=l.split('\t'); WT.setdefault(n,[]).append((w,float(a),float(b)))
+TAIL=1.5   # 估算版：每条尾巴多留 1.5 秒，拍出来只长不短
+def _norm(s): return ''.join(c for c in unicodedata.normalize('NFD',s.lower()) if c.isalnum())
+def t(nid, word, k=1, end=False):
+    """旁白 nid 里第 k 个含 word 的词开始（end=True 结束）的时刻，相对本镜头开头（秒）。"""
+    n=NAR[nid]; s=SH[NSHOT[nid]]; base=n['start']-s['start']
+    if VOICED:
+        ws=WT[nid]
+        hits=[x for x in ws if _norm(x[0]).startswith(_norm(word))]
+        w=hits[k-1]; return round(base+(w[2] if end else w[1]),2)
+    txt=n['pt']; low=_norm(word); words=txt.split()
+    pos=0; hit=0
+    for w in words:
+        if _norm(w).startswith(low):
+            hit+=1
+            if hit==k:
+                c=pos+(len(w) if end else 0)
+                return round(base+n['dur']*c/len(txt),2)
+        pos+=len(w)+1
+    raise KeyError(f'{nid} 里没有第 {k} 个 “{word}”')
+def nstart(nid): return round(NAR[nid]['start']-SH[NSHOT[nid]]['start'],2)
+def nend(nid): n=NAR[nid]; return round(n['start']+n['dur']-SH[NSHOT[nid]]['start'],2)
+BAL='  <换义肢 秒="0" 角色="巴尔塔萨" 类型="铁钩"/>\n'
+def W(sid,title,save,hour,body,notes='',season='夏',weather='晴',idle='',extra_head='',dur=None):
+    s=dict(SH[re.sub(r'[a-z]$','',sid)]); scene=s['scene'].split('-')[1]
+    d=dur or s['dur']+(0 if VOICED else TAIL)
+    nar='；'.join('%s @%.1f'%(n['id'],n['start']-s['start']) for n in s['narration'])
+    hh='%d:%02d'%(int(hour),round((hour%1)*60))
+    head=f"""E04-{scene}-{sid}  {title}  {d:.2f} 秒（时间线 {s['dur']} 秒{'' if VOICED else '，估算版，尾巴多留 %.1f 秒'%TAIL}）  存档：{save}（{hh}，{season}，{weather}）
+  调度：{s['camera']}
+  动作：{s['action']}"""
+    if notes: head+='\n  '+notes.strip().replace('\n','\n  ')
+    head+=f'\n  旁白：{nar or "无"}'
+    out=f'''<?xml version="1.0" encoding="utf-8"?>
+<!--
+{head}
+-->
+<剧本 名称="E04-{scene}-{sid} {title}" 镜头号="E04_{sid}">
+  <时刻 秒="0" 小时="{hour}"/>
+  <季节 秒="0" 季节="{season}"/>
+  <天气 秒="0" 类型="{weather}"/>
+{extra_head}{idle}{body.strip(chr(10))}
+  <结束 秒="{d:.2f}"/>
+</剧本>
+'''
+    out=re.sub(r'缩放="([0-9.]+)"',lambda m:'缩放="2.5"' if float(m.group(1))<2.5 else m.group(0),out)
+    path=f'{D}{scene}/E04-{scene}-{sid}_{title}.xml'; os.makedirs(os.path.dirname(path),exist_ok=True)
+    open(path,'w',encoding='utf-8').write(out)
+    return path
