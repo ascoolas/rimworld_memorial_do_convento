@@ -5,7 +5,7 @@
   只清并重建：基坑 x84–116 z94–116、爆破线 x78–122 z120–129、土堤 x68–78 z58–92、棚屋 x52–78 z56–78。界碑随基坑一起没了。
   基坑 M6_Cova (100,105)：坑底暗土（MD_Cova|Mud）、四边巴西木支撑柱、坑口木梯 M6_Cova_Escada (100,96)；坑边手推车 ×20、土篮 ×30。
   爆破线 M6_Explosao (100,126) 碎石；土堤 M6_Dique (75,75)；挖土工棚屋两排 + 三堆篝火 + 大木盆，够脏，M6_Barracas (67,62)。
-  号手站位 M6_Corneta_E (120,100)、M6_Corneta_W (80,100)；山顶平台 M6_Plataforma (100,99) 留空给 S06 三人。
+  号手站位 M6_Corneta_E (120,100)、M6_Corneta_W (80,100)；山顶平台 M6_Plataforma (100,92，坑南沿) 给 S06 三人。
   需要确认的物件名：MD_Cova|Mud、MD_Escada_Cova|Column、MD_Carrinho|MD_Carroca、MD_Cesto|MD_Canastra、MD_Tina|MD_Talhas、Filth_RubbleRock|Filth_Dirt、ChunkLimestone|ChunkGranite。
 -->
 <剧本 名称="布景 M6 增量 1716 工地">
@@ -486,6 +486,6 @@
   <锚点 名="M6_Barracas" 到="67,62"/>
   <锚点 名="M6_Corneta_E" 到="120,100"/>
   <锚点 名="M6_Corneta_W" 到="80,100"/>
-  <锚点 名="M6_Plataforma" 到="100,99"/>
+  <锚点 名="M6_Plataforma" 到="100,92"/>
   <结束 秒="1"/>
 </剧本>

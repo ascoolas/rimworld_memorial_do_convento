@@ -119,11 +119,14 @@
     <rotatable>true</rotatable>
     <modExtensions>
       <li Class="MemorialDirector.MDPropLayers">
-        <defaults><li>圣像=A</li></defaults>
-        <stateAliases><li>圣像:无=</li><li>圣像:祝福=A</li><li>圣像:抱书=B</li><li>圣像:合十=C</li></stateAliases>
+        <defaults><li>圣像=A</li><li>基石=_</li><li>瓮=_</li></defaults>
+        <stateAliases><li>圣像:无=</li><li>圣像:祝福=A</li><li>圣像:抱书=B</li><li>圣像:合十=C</li><li>基石:有=</li><li>基石:无=_</li><li>瓮:有=</li><li>瓮:无=_</li></stateAliases>
         <layers>
           <li><texPath>MemorialDirector/Props/Andor/Andor_{rot}</texPath><altitude>Building</altitude><drawSize>(4,4)</drawSize></li>
           <li><name>圣像</name><texPath>MemorialDirector/Props/Santo/Santo_{圣像}</texPath><altitude>ItemImportant</altitude><drawSize>(1.3,1.3)</drawSize><offset>(0,0,0.3)</offset></li>
+          <!-- E04 SH82 奠基：<道具 状态="圣像=无,基石=有,瓮=有"/>：肩舆上抬主基石和碧玉瓮 -->
+          <li><name>基石</name><texPath>MemorialDirector/Props/Pedra_Fundamental{基石}</texPath><altitude>ItemImportant</altitude><drawSize>(1.4,1.4)</drawSize><offset>(-0.3,0,0.25)</offset></li>
+          <li><name>瓮</name><texPath>MemorialDirector/Props/Urna{瓮}</texPath><altitude>ItemImportant</altitude><drawSize>(0.7,0.7)</drawSize><offset>(0.75,0,0.35)</offset></li>
         </layers>
       </li>
     </modExtensions>
