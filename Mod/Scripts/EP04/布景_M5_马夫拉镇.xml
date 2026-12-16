@@ -10,7 +10,7 @@
   子爵府 VC x55–78 z108–128（门 VC_Gate 66,108，两个火盆，客厅 VC_Sala 66,120 两把扶手椅 + 金桌 + 挂毯 + 大键琴）。
   教区长家 PR x88–96 z63–74（门朝东 PR_Door 96,70）。风车 Moinho_1..3。莫雷莱纳草棚 PH x20–30 z18–28（门 PH_Door 30,23，干草堆 PH_Feno 23,25，牛 ×2），房主小屋 (35,23)。
   与剧本坐标不同的地方见 m5_mafra.py 开头（主街让开教堂和教区长家、SS 后院在北面）。
-  需要确认的物件名：MD_Lareira|Campfire、MD_Banco|Stool、MD_Salgadeira|MD_Talhas、MD_Manta|Bedroll、MD_Cabaz_Alho|MD_Canastra、MD_Berco|Crib|Bed、
+  需要确认的物件名：MD_Lareira|Campfire、MD_Banco|Stool、MD_Salgadeira|MD_Talhas、MD_Manta_Cama|Bedroll、MD_Cabaz_Alho|MD_Canastra、MD_Berco|Crib|Bed、
      MD_Manjedoura|FermentingBarrel、MD_Cruz_Madeira|MD_Cruzeiro、MD_Genuflexorio|Stool、MD_Moinho|Column、Dog|Husky、Plant_Cabbage|Plant_Potato。
 -->
 <剧本 名称="布景 M5 马夫拉镇">
@@ -1165,15 +1165,13 @@
   <!-- ===== 主街 x97–101（北口 100,140 往维拉山，南出镇往风车丘与里斯本）、小广场 (99,85)、出镇路 ===== -->
 
   <!-- ===== 七个太阳家 SS x80–93 z79–92：石墙土坯平房两间（西厨房、东父母卧房），前门 SS_Door (86,79) 朝南，后门 (86,92) 通后院 ===== -->
-  <放置 物品="MD_Lareira|Campfire" 到="81,90" 燃料="满"/>
+  <放置 物品="MD_Lareira|Campfire" 到="82,90" 面向="南" 燃料="满"/>
   <放置 物品="Table2x2c" 到="84,83" 面向="北" 材料="WoodLog"/>
-  <放置 物品="MD_Banco|Stool" 到="83,83" 面向="东" 材料="WoodLog"/>
-  <放置 物品="MD_Banco|Stool" 到="86,83" 面向="西" 材料="WoodLog"/>
   <放置 物品="MD_Banco|Stool" 到="83,84" 面向="东" 材料="WoodLog"/>
-  <放置 物品="MD_Banco|Stool" 到="86,84" 面向="西" 材料="WoodLog"/>
+  <放置 物品="MD_Banco|Stool" 到="86,83" 面向="西" 材料="WoodLog"/>
   <放置 物品="MD_Salgadeira|MD_Talhas" 到="81,88" 面向="北"/>
-  <放置 物品="MD_Manta|Bedroll" 到="82,86" 面向="东" 材料="Cloth"/>
-  <放置 物品="MD_Manta|Bedroll" 到="82,87" 面向="东" 材料="Cloth"/>
+  <放置 物品="MD_Manta_Cama|Bedroll" 到="82,86" 面向="东" 材料="Cloth"/>
+  <放置 物品="MD_Manta_Cama|Bedroll" 到="82,87" 面向="东" 材料="Cloth"/>
   <放置 物品="Shelf" 到="85,91" 面向="南" 材料="WoodLog"/>
   <放置 物品="MD_Candelabro_Ferro|TorchLamp" 到="87,90" 燃料="满"/>
   <放置 物品="MD_Cabaz_Alho|MD_Canastra" 到="87,81"/>
@@ -1184,7 +1182,7 @@
   <放置 物品="MD_Candelabro_Ferro|TorchLamp" 到="89,91" 燃料="满"/>
 
   <!-- ===== SS 后院 x80–95 z93–100：干砌矮墙、驴棚 x90–94 z93–98、鸡 ×4（含公鸡）、柴堆、橄榄树 SS_Oliveira (84,96) ===== -->
-  <放置 物品="MD_Manjedoura|FermentingBarrel" 到="94,95"/>
+  <放置 物品="MD_Manjedoura|FermentingBarrel" 到="94,95" 面向="东"/>
 
   <!-- ===== 圣安德肋教堂 IG x103–118 z95–115：石砌小教堂，门 IG_Door (109,95) 朝南，祭台北端 (109,113)，长椅 6 排，圣像、烛台；墓地 IG_Cemit x120–132 z98–110 ===== -->
   <放置 物品="Altar_Small|Table1x2c" 到="109,113" 面向="南" 材料="BlocksMarble"/>
@@ -2613,17 +2611,34 @@
   <放置 物品="MD_Estendal" 到="54,52" 面向="北"/>
   <放置 物品="MD_Estendal" 到="125,145" 面向="北"/>
   <放置 物品="MD_Estendal" 到="54,147" 面向="东"/>
+  <放置 物品="MD_Carrinho|MD_Carroca" 到="51,46" 面向="北"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="112,91" 面向="北"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="146,80" 面向="北"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="49,154" 面向="北"/>
+  <放置 物品="MD_Carrinho|MD_Carroca" 到="55,54" 面向="北"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="104,145" 面向="北"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="106,58" 面向="北"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="149,48" 面向="北"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="122,123" 面向="北"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="162,54" 面向="北"/>
+  <放置 物品="MD_Carrinho|MD_Carroca" 到="47,138" 面向="北"/>
+  <放置 物品="MD_Carrinho|MD_Carroca" 到="162,150" 面向="北"/>
+  <放置 物品="MD_Carrinho|MD_Carroca" 到="52,56" 面向="北"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="150,90" 面向="北"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="41,48" 面向="北"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="105,153" 面向="北"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="58,56" 面向="北"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="47,133" 面向="北"/>
 
   <!-- ===== 镇外：成行橄榄园、菜地、葡萄地（矮灌木成行代）、干砌石墙 ===== -->
 
   <!-- ===== 风车丘 x120–150 z20–40：风车 ×3（MD_Moinho，白墙圆塔 + 四叶帆），出镇路 Road_S (110,30) 从丘下过 ===== -->
-  <放置 物品="MD_Moinho|Column" 到="128,34" 材料="BlocksMarble"/>
-  <放置 物品="MD_Moinho|Column" 到="138,26" 材料="BlocksMarble"/>
-  <放置 物品="MD_Moinho|Column" 到="146,37" 材料="BlocksMarble"/>
+  <放置 物品="MD_Moinho|Column" 到="128,34" 面向="北" 材料="BlocksMarble"/>
+  <放置 物品="MD_Moinho|Column" 到="138,26" 面向="北" 材料="BlocksMarble"/>
+  <放置 物品="MD_Moinho|Column" 到="146,37" 面向="北" 材料="BlocksMarble"/>
 
   <!-- ===== 莫雷莱纳草棚 PH x20–30 z18–28：木棚、干草堆、食槽、牛 ×2，门朝东 (30,23)；房主的小屋在旁边 ===== -->
-  <放置 物品="MD_Manjedoura|FermentingBarrel" 到="28,20"/>
-  <放置 物品="MD_Manjedoura|FermentingBarrel" 到="28,21"/>
+  <放置 物品="MD_Manjedoura|FermentingBarrel" 到="28,21" 面向="东"/>
   <放置 物品="Bed|Bedroll" 到="36,18" 面向="南" 材料="WoodLog"/>
   <放置 物品="Campfire" 到="38,22" 面向="西" 燃料="满"/>
   <放置 物品="Stool" 到="35,17" 材料="WoodLog"/>
@@ -3519,55 +3534,28 @@
   <放置 物品="Filth_Ash" 到="109,119"/>
   <放置 物品="Filth_Vomit|Filth_Dirt" 到="82,139"/>
   <放置 物品="Filth_Ash" 到="160,141"/>
-  <放置 物品="MD_Carrinho|MD_Carroca" 到="51,46"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="95,124"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="146,71"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="112,91"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="146,80"/>
   <放置 物品="MD_Saco_Fechado" 到="60,114"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="49,154"/>
   <放置 物品="MD_Canastra" 到="165,125"/>
   <放置 物品="MD_Saco_Fechado" 到="69,81"/>
-  <放置 物品="MD_Carrinho|MD_Carroca" 到="55,54"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="104,145"/>
   <放置 物品="MD_Canastra" 到="151,100"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="106,58"/>
   <放置 物品="MD_Saco_Fechado" 到="118,132"/>
   <放置 物品="WoodLog" 到="65,111" 数量="11"/>
-  <放置 物品="MD_Carrinho|MD_Carroca" 到="123,74"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="149,48"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="122,123"/>
-  <放置 物品="MD_Carrinho|MD_Carroca" 到="77,129"/>
   <放置 物品="MD_Canastra" 到="139,52"/>
   <放置 物品="MD_Saco_Fechado" 到="63,70"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="162,54"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="163,125"/>
   <放置 物品="MD_Canastra" 到="159,67"/>
   <放置 物品="MD_Saco_Fechado" 到="47,153"/>
   <放置 物品="WoodLog" 到="165,139" 数量="6"/>
   <放置 物品="WoodLog" 到="85,127" 数量="8"/>
   <放置 物品="MD_Canastra" 到="74,125"/>
-  <放置 物品="MD_Carrinho|MD_Carroca" 到="132,84"/>
-  <放置 物品="MD_Carrinho|MD_Carroca" 到="47,138"/>
   <放置 物品="WoodLog" 到="145,143" 数量="14"/>
-  <放置 物品="MD_Carrinho|MD_Carroca" 到="162,150"/>
   <放置 物品="WoodLog" 到="85,69" 数量="10"/>
-  <放置 物品="MD_Carrinho|MD_Carroca" 到="52,56"/>
   <放置 物品="MD_Saco_Fechado" 到="163,74"/>
   <放置 物品="MD_Canastra" 到="148,57"/>
   <放置 物品="MD_Canastra" 到="142,56"/>
-  <放置 物品="MD_Carrinho|MD_Carroca" 到="113,56"/>
   <放置 物品="MD_Canastra" 到="135,59"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="150,90"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="41,48"/>
   <放置 物品="WoodLog" 到="128,85" 数量="17"/>
   <放置 物品="MD_Saco_Fechado" 到="53,128"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="105,153"/>
-  <放置 物品="MD_Carrinho|MD_Carroca" 到="105,49"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="58,56"/>
   <放置 物品="MD_Saco_Fechado" 到="95,135"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="121,82"/>
-  <放置 物品="MD_Carrinho|MD_Carroca" 到="107,104"/>
   <放置 物品="WoodLog" 到="160,52" 数量="7"/>
   <放置 物品="WoodLog" 到="45,140" 数量="18"/>
   <放置 物品="MD_Canastra" 到="163,63"/>
@@ -3575,10 +3563,19 @@
   <放置 物品="MD_Saco_Fechado" 到="93,115"/>
   <放置 物品="WoodLog" 到="74,56" 数量="17"/>
   <放置 物品="MD_Canastra" 到="47,67"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="87,147"/>
-  <放置 物品="MD_Carrinho|MD_Carroca" 到="130,98"/>
   <放置 物品="MD_Canastra" 到="113,129"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="47,133"/>
+  <放置 物品="WoodLog" 到="53,88" 数量="13"/>
+  <放置 物品="MD_Canastra" 到="119,120"/>
+  <放置 物品="MD_Saco_Fechado" 到="133,137"/>
+  <放置 物品="MD_Saco_Fechado" 到="58,86"/>
+  <放置 物品="WoodLog" 到="42,56" 数量="19"/>
+  <放置 物品="MD_Saco_Fechado" 到="52,139"/>
+  <放置 物品="MD_Canastra" 到="106,59"/>
+  <放置 物品="WoodLog" 到="78,91" 数量="12"/>
+  <放置 物品="WoodLog" 到="136,55" 数量="19"/>
+  <放置 物品="MD_Canastra" 到="160,49"/>
+  <放置 物品="MD_Saco_Fechado" 到="46,135"/>
+  <放置 物品="MD_Canastra" 到="87,127"/>
 
   <!-- ===== 镇外：成行橄榄园、菜地、葡萄地（矮灌木成行代）、干砌石墙 ===== -->
 

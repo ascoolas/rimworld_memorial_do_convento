@@ -209,6 +209,8 @@
   <放置 物品="Campfire" 到="76,60" 燃料="满"/>
   <放置 物品="MD_Tina|MD_Talhas" 到="60,62" 面向="北"/>
   <放置 物品="MD_Tina|MD_Talhas" 到="71,62" 面向="北"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="66,59" 面向="北"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="65,58" 面向="北"/>
   <放置 物品="MD_Carrinho|MD_Carroca" 到="108,116" 面向="西"/>
   <放置 物品="MD_Carrinho|MD_Carroca" 到="84,97" 面向="东"/>
   <放置 物品="MD_Carrinho|MD_Carroca" 到="84,109" 面向="北"/>
@@ -401,9 +403,7 @@
   <放置 物品="Filth_Ash" 到="75,75"/>
   <放置 物品="WoodLog" 到="69,61" 数量="15"/>
   <放置 物品="MD_Saco_Fechado" 到="72,59"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="66,59"/>
   <放置 物品="WoodLog" 到="54,59" 数量="11"/>
-  <放置 物品="MD_Talhas|FermentingBarrel" 到="65,58"/>
   <放置 物品="WoodLog" 到="62,61" 数量="27"/>
   <放置 物品="WoodLog" 到="65,64" 数量="17"/>
   <放置 物品="MD_Cesto|MD_Canastra" 到="61,65"/>
@@ -414,7 +414,7 @@
   <放置 物品="WoodLog" 到="74,56" 数量="10"/>
   <放置 物品="MD_Cesto|MD_Canastra" 到="54,60"/>
   <放置 物品="MD_Saco_Fechado" 到="56,65"/>
-  <放置 物品="MD_Saco_Fechado" 到="71,63"/>
+  <放置 物品="MD_Saco_Fechado" 到="76,57"/>
   <放置 物品="Filth_Vomit|Filth_Dirt" 到="53,76"/>
   <放置 物品="Filth_Dirt" 到="58,63"/>
   <放置 物品="Filth_Trash" 到="63,57"/>

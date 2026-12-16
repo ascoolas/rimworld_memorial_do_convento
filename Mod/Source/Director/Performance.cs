@@ -92,7 +92,7 @@ namespace MemorialDirector
             { "…", "MemorialDirector/Bubbles/Reticencias" }, { "...", "MemorialDirector/Bubbles/Reticencias" }, { "无语", "MemorialDirector/Bubbles/Reticencias" },
             { "心", "Things/Mote/Heart" }, { "爱心", "Things/Mote/Heart" },
             { "心形蜡烛", "MemorialDirector/Bubbles/Vela_Coracao" }, { "想念", "MemorialDirector/Bubbles/Vela_Coracao" },
-            { "十字", "MemorialDirector/Bubbles/Cruz" }, { "虔诚", "MemorialDirector/Bubbles/Cruz" },
+            { "十字", "MemorialDirector/Bubbles/Cruz" }, { "虔诚", "MemorialDirector/Bubbles/Cruz" }, { "王冠", "MemorialDirector/Bubbles/Coroa" }, { "国王", "MemorialDirector/Bubbles/Coroa" }, { "金币", "MemorialDirector/Bubbles/Moeda" }, { "钱", "MemorialDirector/Bubbles/Moeda" },
             { "怒火", "MemorialDirector/Bubbles/Ira" }, { "生气", "MemorialDirector/Bubbles/Ira" },
             { "嚎叫", "MemorialDirector/Bubbles/Urro" }, { "尖叫", "MemorialDirector/Bubbles/Urro" },
             { "男孩", "MemorialDirector/Bubbles/Menino" }, { "女孩", "MemorialDirector/Bubbles/Menina" }, { "婴儿", "MemorialDirector/Bubbles/Bebe" },

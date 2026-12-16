@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!--
+    第九批（E04）：贴图 art/batch9（美术指导出图，生成器 art/sets/tools/gen_batch9a/b.py），defName 对照见 art/batch9/README.md。
+    地上道具都带影子。有朝向的家具（凳、炉、槽）用原版 Graphic_Multi：横放时自动换横竖尺寸。
+  -->
+
+
+  <!-- ===== P0 工地：独轮车、筐、坑、梯子 ===== -->
+  <!-- 独轮车 1×2，车把朝“面向”的反方向（人站车把后推）。<道具 状态="空|土|石"/>；可以 <移动道具>。巴尔塔萨那辆左车把有半月缺口 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Carrinho</defName><label>独轮车（片场）</label><description>木头独轮车，铁箍轮。</description>
+    <graphicData><texPath>MemorialDirector/Props/Carrinho/Carrinho_Vazio_south</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.8,0.4,1.6)</volume></shadowData></graphicData>
+    <size>(1,2)</size><rotatable>true</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><defaultState>Vazio</defaultState><stateAliases><li>空=Vazio</li><li>土=Terra</li><li>石=Pedra</li><li>石头=Pedra</li></stateAliases><layers>
+      <li><texPath>MemorialDirector/Props/Carrinho/Carrinho_{state}_{rot}</texPath><altitude>Building</altitude><drawSize>(2,2)</drawSize></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Carrinho_Baltasar</defName><label>巴尔塔萨的独轮车（片场）</label><description>木头独轮车，铁箍轮。</description>
+    <graphicData><texPath>MemorialDirector/Props/Carrinho/Carrinho_Baltasar_Vazio_south</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.8,0.4,1.6)</volume></shadowData></graphicData>
+    <size>(1,2)</size><rotatable>true</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><defaultState>Vazio</defaultState><stateAliases><li>空=Vazio</li><li>土=Terra</li><li>石=Pedra</li><li>石头=Pedra</li></stateAliases><layers>
+      <li><texPath>MemorialDirector/Props/Carrinho/Carrinho_Baltasar_{state}_{rot}</texPath><altitude>Building</altitude><drawSize>(2,2)</drawSize></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Cesto</defName><label>空筐</label><description>编筐，空的。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cesto/Cesto_Vazio</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Cesto_Terra</defName><label>一筐土</label><description>编筐，满满一筐土。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cesto/Cesto_Terra</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+  <!-- 坑边长梯：放在坑沿那一格，梯子往北伸进坑里 8 格（顶亮底暗）。不挡路 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Escada_Cova</defName><label>坑里的长梯（片场）</label><description>三十级的长木梯，从坑沿一直伸到坑底。</description>
+    <graphicData><texPath>MemorialDirector/Props/Escada_Cova_Norte</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.8,0.1,0.8)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Escada_Cova_Norte</texPath><altitude>BuildingOnTop</altitude><drawSize>(2,8)</drawSize><offset>(0,0,3.5)</offset></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <TerrainDef ParentName="FloorBase">
+    <defName>MD_Cova</defName><label>坑底</label><description>挖开的土坑底，湿土和碎石。</description>
+    <texturePath>MemorialDirector/Terrain/Cova</texturePath>
+    <designationCategory IsNull="True"/><costList IsNull="True"/>
+    <statBases><WorkToBuild>0</WorkToBuild></statBases>
+  </TerrainDef>
+
+  <!-- ===== P0 帆布教堂（M6 1717） ===== -->
+  <!-- 帆布墙：<墙 类型="MD_Parede_Lona" …/>，连墙方式同原版墙 -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Parede_Lona</defName><label>帆布墙（片场）</label><description>木框上绷着的帆布。</description>
+    <thingClass>Building</thingClass>
+    <graphicData><texPath>MemorialDirector/Walls/Parede_Lona_Atlas</texPath><graphicClass>Graphic_Single</graphicClass><linkType>Basic</linkType><linkFlags><li>Wall</li></linkFlags></graphicData>
+    <altitudeLayer>Building</altitudeLayer><passability>Impassable</passability><blockWind>true</blockWind><castEdgeShadows>true</castEdgeShadows>
+    <fillPercent>1</fillPercent><coversFloor>true</coversFloor><holdsRoof>true</holdsRoof><blockLight>true</blockLight><staticSunShadowHeight>1.0</staticSunShadowHeight>
+    <rotatable>false</rotatable><neverMultiSelect>true</neverMultiSelect><useHitPoints>false</useHitPoints>
+    <statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building><isInert>true</isInert><claimable>false</claimable><deconstructible>false</deconstructible><ai_chillDestination>false</ai_chillDestination></building>
+  </ThingDef>
+  <TerrainDef ParentName="FloorBase">
+    <defName>MD_Junco</defName><label>铺地灯芯草</label><description>撒在地上的灯芯草。</description>
+    <texturePath>MemorialDirector/Terrain/Junco</texturePath>
+    <designationCategory IsNull="True"/><costList IsNull="True"/>
+    <statBases><WorkToBuild>0</WorkToBuild></statBases>
+  </TerrainDef>
+  <TerrainDef ParentName="FloorBase">
+    <defName>MD_Pano_Verde</defName><label>绿呢地毯</label><description>铺在祭台前的绿呢子。</description>
+    <texturePath>MemorialDirector/Terrain/Pano_Verde</texturePath>
+    <designationCategory IsNull="True"/><costList IsNull="True"/>
+    <statBases><WorkToBuild>0</WorkToBuild></statBases>
+  </TerrainDef>
+  <!-- 唱诗台 2×3（不转向，人站上去） -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Coro</defName><label>唱诗台（片场）</label><description>红布铺面、金边的唱诗台，人站在上面。</description>
+    <graphicData><texPath>MemorialDirector/Props/Coro</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(1.8,0.3,2.8)</volume></shadowData></graphicData>
+    <size>(2,3)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Coro</texPath><altitude>FloorEmplacement</altitude><drawSize>(2,3)</drawSize></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <!-- 管风琴 2×1，立着画（不跟面向转） -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Orgao</defName><label>管风琴（片场）</label><description>一排银管的小管风琴。</description>
+    <graphicData><texPath>MemorialDirector/Props/Orgao</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(1.8,1.2,0.8)</volume></shadowData></graphicData>
+    <size>(2,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Orgao</texPath><altitude>Building</altitude><drawSize>(2,2)</drawSize><offset>(0,0,0.5)</offset></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Banco_Veludo</defName><label>天鹅绒长凳（片场）</label><description>红天鹅绒面的长凳，王室座位。</description>
+    <graphicData><texPath>MemorialDirector/Props/Banco_Veludo/Banco_Veludo</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>(2,1)</drawSize><shadowData><volume>(1.8,0.4,0.6)</volume></shadowData></graphicData>
+    <size>(2,1)</size><rotatable>true</rotatable>
+    <altitudeLayer>Building</altitudeLayer><passability>PassThroughOnly</passability><fillPercent>0.4</fillPercent>
+    <useHitPoints>false</useHitPoints><statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building><isSittable>true</isSittable><claimable>false</claimable><deconstructible>false</deconstructible></building>
+  </ThingDef>
+  <!-- 大十字架：立着（底对齐，高 6 格），躺着 6×2 -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Cruz_Grande</defName><label>大十字架（片场）</label><description>高大的木十字架。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cruz_Grande</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(2,6)</drawSize><drawOffset>(0,0,2.5)</drawOffset><shadowData><volume>(0.5,3,0.5)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <altitudeLayer>Building</altitudeLayer><passability>Impassable</passability><fillPercent>0.4</fillPercent>
+    <useHitPoints>false</useHitPoints><statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building><isSittable>false</isSittable><claimable>false</claimable><deconstructible>false</deconstructible></building>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Cruz_Grande_Deitada</defName><label>放倒的大十字架（片场）</label><description>躺在地上的大木十字架。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cruz_Grande_Deitada</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(5.6,0.3,1.2)</volume></shadowData></graphicData>
+    <size>(6,1)</size><rotatable>true</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Cruz_Grande_Deitada</texPath><altitude>Building</altitude><drawSize>(6,2)</drawSize><rotateWithThing>true</rotateWithThing></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <!-- 脚手架：一层 / 两层，底对齐 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Andaime_1</defName><label>脚手架（一层）（片场）</label><description>木杆绑成的脚手架。</description>
+    <graphicData><texPath>MemorialDirector/Props/Andaime/Andaime_1</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.9,1.5,0.9)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Andaime/Andaime_1</texPath><altitude>BuildingOnTop</altitude><drawSize>(1,2)</drawSize><offset>(0,0,0.5)</offset></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Andaime_2</defName><label>脚手架（两层）（片场）</label><description>木杆绑成的两层脚手架。</description>
+    <graphicData><texPath>MemorialDirector/Props/Andaime/Andaime_2</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.9,2.5,0.9)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Andaime/Andaime_2</texPath><altitude>BuildingOnTop</altitude><drawSize>(1,3)</drawSize><offset>(0,0,1)</offset></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Pedra_Fundamental</defName><label>奠基石（片场）</label><description>刻着字的方石。</description>
+    <graphicData><texPath>MemorialDirector/Props/Pedra_Fundamental</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize><shadowData><volume>(0.8,0.4,0.8)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <altitudeLayer>Building</altitudeLayer><passability>PassThroughOnly</passability><fillPercent>0.4</fillPercent>
+    <useHitPoints>false</useHitPoints><statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building><isSittable>false</isSittable><claimable>false</claimable><deconstructible>false</deconstructible></building>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Igreja_Ruina</defName><label>旧教堂废墟（片场）</label><description>塌了的旧教堂残墙（叠在地上的画）。用道具缩放拉到需要的大小。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cruz_Madeira</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Overlays/Igreja_Ruina</texPath><altitude>FloorEmplacement</altitude><drawSize>(6,6)</drawSize></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <!-- 帆布顶（叠加层，2×2 一块，半透明画在人上面）：<放置 物品="MD_Teto_Tafeta" 到="…"/> 一块块铺，<道具 透明="…"/> 调 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Teto_Tafeta</defName><label>帆布顶（片场）</label><description>教堂上方绷的帆布顶。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cruz_Madeira</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Overlays/Igreja_Teto_Tafeta</texPath><altitude>MoteOverheadLow</altitude><drawSize>(2,2)</drawSize><alpha>0.45</alpha></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Hostia</defName><label>圣体</label><description>一片白色圆饼。</description>
+    <graphicData><texPath>MemorialDirector/Props/Hostia</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.35,0.35)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Patena</defName><label>圣盘</label><description>镀金小圆盘。</description>
+    <graphicData><texPath>MemorialDirector/Props/Patena</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.5,0.5)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Balde_Cal</defName><label>石灰桶</label><description>一桶白石灰浆。</description>
+    <graphicData><texPath>MemorialDirector/Props/Balde_Cal</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.7,0.7)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Balde_Prata</defName><label>银桶</label><description>奠基礼用的银桶。</description>
+    <graphicData><texPath>MemorialDirector/Props/Balde_Prata</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.7,0.7)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Pa_Prata</defName><label>银铲</label><description>奠基礼用的银铲。</description>
+    <graphicData><texPath>MemorialDirector/Props/Pa_Prata</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+
+  <!-- ===== M5 马夫拉镇：七个太阳家、草棚、风车 ===== -->
+  <!-- 灶 2×1，贴墙放，炉口朝“面向”。有火（原版火苗、不耗柴） -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Lareira</defName><label>灶（片场）</label><description>石砌灶台，铁锅吊在火上。</description>
+    <graphicData><texPath>MemorialDirector/Props/Lareira/Lareira</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>(2,1)</drawSize><shadowData><volume>(1.8,0.8,0.8)</volume></shadowData></graphicData>
+    <size>(2,1)</size><rotatable>true</rotatable>
+    <altitudeLayer>Building</altitudeLayer><passability>Impassable</passability><fillPercent>0.4</fillPercent>
+    <useHitPoints>false</useHitPoints><statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building><isSittable>false</isSittable><claimable>false</claimable><deconstructible>false</deconstructible></building>
+    <tickerType>Normal</tickerType><drawerType>MapMeshAndRealTime</drawerType>
+    <comps>
+      <li Class="CompProperties_Refuelable"><fuelConsumptionRate>0</fuelConsumptionRate><fuelCapacity>20</fuelCapacity><fuelFilter><thingDefs><li>WoodLog</li></thingDefs></fuelFilter><initialFuelPercent>1</initialFuelPercent><showAllowAutoRefuelToggle>false</showAllowAutoRefuelToggle><drawOutOfFuelOverlay>false</drawOutOfFuelOverlay><drawFuelGaugeInMap>false</drawFuelGaugeInMap></li>
+      <li Class="CompProperties_FireOverlay"><fireSize>0.5</fireSize><offset>(0,0,0)</offset></li>
+      <li Class="CompProperties_Glower"><glowRadius>6</glowRadius><glowColor>(252,187,113,0)</glowColor></li>
+    </comps>
+  </ThingDef>
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Banco</defName><label>长凳（片场）</label><description>没上漆的木长凳。</description>
+    <graphicData><texPath>MemorialDirector/Props/Banco/Banco</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>(2,1)</drawSize><shadowData><volume>(1.8,0.4,0.6)</volume></shadowData></graphicData>
+    <size>(2,1)</size><rotatable>true</rotatable>
+    <altitudeLayer>Building</altitudeLayer><passability>PassThroughOnly</passability><fillPercent>0.4</fillPercent>
+    <useHitPoints>false</useHitPoints><statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building><isSittable>true</isSittable><claimable>false</claimable><deconstructible>false</deconstructible></building>
+  </ThingDef>
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Manjedoura</defName><label>食槽（片场）</label><description>木头食槽，里面有草。</description>
+    <graphicData><texPath>MemorialDirector/Props/Manjedoura/Manjedoura</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>(2,1)</drawSize><shadowData><volume>(1.8,0.5,0.8)</volume></shadowData></graphicData>
+    <size>(2,1)</size><rotatable>true</rotatable>
+    <altitudeLayer>Building</altitudeLayer><passability>PassThroughOnly</passability><fillPercent>0.4</fillPercent>
+    <useHitPoints>false</useHitPoints><statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building><isSittable>false</isSittable><claimable>false</claimable><deconstructible>false</deconstructible></building>
+  </ThingDef>
+  <!-- 腌缸：<道具 状态="关|开"/> -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Salgadeira</defName><label>腌肉缸（片场）</label><description>陶腌缸，木盖。</description>
+    <graphicData><texPath>MemorialDirector/Props/Salgadeira/Salgadeira_Fechada</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.8,0.6,0.8)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><defaultState>Fechada</defaultState><stateAliases><li>关=Fechada</li><li>盖=Fechada</li><li>开=Aberta</li></stateAliases><layers>
+      <li><texPath>MemorialDirector/Props/Salgadeira/Salgadeira_{state}</texPath><altitude>Building</altitude><drawSize>(1,1)</drawSize></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Toucinho</defName><label>一块腌肉</label><description>一块肥腌肉。</description>
+    <graphicData><texPath>MemorialDirector/Props/Toucinho</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.5,0.5)</drawSize></graphicData>
+  </ThingDef>
+  <!-- 地铺毯子 1×2（人 <躺> 在上面）；叠好的毯子是物品 MD_Manta（能 <拿>） -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Manta_Cama</defName><label>地铺毯子（片场）</label><description>铺在地上的粗毛毯。</description>
+    <graphicData><texPath>MemorialDirector/Props/Manta/Manta_Cama</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.9,0.05,1.9)</volume></shadowData></graphicData>
+    <size>(1,2)</size><rotatable>true</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Manta/Manta_Cama</texPath><altitude>FloorEmplacement</altitude><drawSize>(1,2)</drawSize><rotateWithThing>true</rotateWithThing></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Manta</defName><label>叠好的毯子</label><description>一条叠起来的粗毛毯。</description>
+    <graphicData><texPath>MemorialDirector/Props/Manta/Manta_Item</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+  <!-- 挂在墙上的大蒜辣椒串（无影子） -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Cabaz_Alho</defName><label>大蒜辣椒串（片场）</label><description>挂在墙上的一串大蒜和红辣椒。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cabaz_Alho</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Cabaz_Alho</texPath><altitude>BuildingOnTop</altitude><drawSize>(1,1)</drawSize></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Berco</defName><label>摇篮（片场）</label><description>木头小摇篮。婴儿躺在这一格。</description>
+    <graphicData><texPath>MemorialDirector/Props/Berco</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.8,0.4,0.8)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Berco</texPath><altitude>Building</altitude><drawSize>(1,1)</drawSize></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Cruz_Madeira</defName><label>木十字架（片场）</label><description>坟头的小木十字架。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cruz_Madeira</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1.5)</drawSize><drawOffset>(0,0,0.25)</drawOffset><shadowData><volume>(0.3,0.8,0.3)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <altitudeLayer>Building</altitudeLayer><passability>PassThroughOnly</passability><fillPercent>0.4</fillPercent>
+    <useHitPoints>false</useHitPoints><statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building><isSittable>false</isSittable><claimable>false</claimable><deconstructible>false</deconstructible></building>
+  </ThingDef>
+  <!-- 风车 3×3（底对齐，画高 4 格）：四叶帆每 8 秒转一圈 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Moinho</defName><label>风车（片场）</label><description>白墙圆塔风车，四叶帆。</description>
+    <graphicData><texPath>MemorialDirector/Props/Moinho/Moinho</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(2.6,2.5,2.6)</volume></shadowData></graphicData>
+    <size>(3,3)</size><rotatable>false</rotatable><passability>Impassable</passability><fillPercent>1</fillPercent>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Moinho/Moinho</texPath><altitude>Building</altitude><drawSize>(3,4)</drawSize><offset>(0,0,0.5)</offset></li>
+      <li><name>帆</name><texPath>MemorialDirector/Props/Moinho/Moinho_Velas</texPath><altitude>BuildingOnTop</altitude><drawSize>(2.4,2.4)</drawSize><offset>(0,0,1.09)</offset><spin>45</spin></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Feno</defName><label>干草</label><description>一捆干草。1 = 一小把，多了堆成垛。</description>
+    <graphicData><texPath>MemorialDirector/Props/Feno/Feno</texPath><graphicClass>Graphic_StackCount</graphicClass><drawSize>(1,1)</drawSize></graphicData><stackLimit>30</stackLimit><drawGUIOverlay>true</drawGUIOverlay>
+  </ThingDef>
+  <ThingDef ParentName="BaseFilth">
+    <defName>MD_Filth_Esterco</defName><label>牲口粪</label>
+    <graphicData><texPath>MemorialDirector/Filth/Esterco</texPath><graphicClass>Graphic_Random</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="BaseFilth">
+    <defName>MD_Filth_Teia</defName><label>蜘蛛网</label>
+    <graphicData><texPath>MemorialDirector/Filth/Teia</texPath><graphicClass>Graphic_Random</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Caixao_Pequeno</defName><label>小棺材</label><description>孩子的小白木棺。</description>
+    <graphicData><texPath>MemorialDirector/Props/Caixao_Pequeno</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+  </ThingDef>
+  <!-- 木板 1×2：<道具 状态="正|反"/>（反 = 脏的那面） -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Tabua</defName><label>木板（片场）</label><description>一块长木板。</description>
+    <graphicData><texPath>MemorialDirector/Props/Tabua/Tabua</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.9,0.1,1.9)</volume></shadowData></graphicData>
+    <size>(1,2)</size><rotatable>true</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><defaultState></defaultState><stateAliases><li>正=</li><li>反=_Verso</li><li>脏=_Verso</li></stateAliases><layers>
+      <li><texPath>MemorialDirector/Props/Tabua/Tabua{state}</texPath><altitude>Building</altitude><drawSize>(1,2)</drawSize><rotateWithThing>true</rotateWithThing></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <!-- 柴捆：背着（背包层）<换装 穿="MD_Feixe_Lenha"/>；放在地上的是 MD_Feixe_Lenha_Chao -->
+  <ThingDef ParentName="MD_AlforgeBase">
+    <defName>MD_Feixe_Lenha</defName><label>柴捆（背着）</label><description>绳子捆的一大捆柴。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Feixe_Lenha/Feixe_Lenha_south</texPath></graphicData>
+    <apparel><bodyPartGroups Inherit="False"><li>Torso</li></bodyPartGroups><wornGraphicPath>MemorialDirector/Apparel/Feixe_Lenha/Feixe_Lenha</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Feixe_Lenha_Chao</defName><label>一捆柴</label><description>绳子捆的一大捆柴。</description>
+    <graphicData><texPath>MemorialDirector/Props/Feixe_Lenha</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+  <!-- 石匠锤：腰上挂的（背包层画法，无体型）<服装 物品="MD_Maco"/>；手里拿的是物品 MD_Maco_Mao -->
+  <ThingDef ParentName="MD_AlforgeBase">
+    <defName>MD_Maco</defName><label>石匠锤（挂腰上）</label><description>木柄铁头的石匠锤。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Maco/Maco_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Maco/Maco</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Maco_Mao</defName><label>石匠锤</label><description>木柄铁头的石匠锤。</description>
+    <graphicData><texPath>MemorialDirector/Props/Maco</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.7,0.7)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_HeadclothBase">
+    <defName>MD_Chapeu_Palha</defName><label>草帽</label><description>宽边旧草帽，挖土工戴的。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Chapeu_Palha/Chapeu_Palha_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Chapeu_Palha/Chapeu_Palha</wornGraphicPath></apparel>
+  </ThingDef>
+
+  <!-- ===== P2 ===== -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Tina</defName><label>大木盆（片场）</label><description>箍铁的大木盆。</description>
+    <graphicData><texPath>MemorialDirector/Props/Tina</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(2,2)</drawSize><shadowData><volume>(1.8,0.5,1.8)</volume></shadowData></graphicData>
+    <size>(2,2)</size><rotatable>false</rotatable>
+    <altitudeLayer>Building</altitudeLayer><passability>PassThroughOnly</passability><fillPercent>0.4</fillPercent>
+    <useHitPoints>false</useHitPoints><statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building><isSittable>false</isSittable><claimable>false</claimable><deconstructible>false</deconstructible></building>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Urna</defName><label>陶罐</label><description>带盖的小陶罐。</description>
+    <graphicData><texPath>MemorialDirector/Props/Urna</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.7,0.7)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Chocolate</defName><label>一杯巧克力</label><description>瓷杯里的热巧克力。</description>
+    <graphicData><texPath>MemorialDirector/Props/Chocolate</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.5,0.5)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Bacia</defName><label>铜盆</label><description>一只铜脸盆。</description>
+    <graphicData><texPath>MemorialDirector/Props/Bacia/Bacia</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Bacia_Sangue</defName><label>一盆血水</label><description>铜盆里的血水。</description>
+    <graphicData><texPath>MemorialDirector/Props/Bacia/Bacia_Sangue</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+</Defs>
