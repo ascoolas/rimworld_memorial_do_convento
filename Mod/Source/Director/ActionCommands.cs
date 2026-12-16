@@ -243,7 +243,7 @@ namespace MemorialDirector
                 case CommandKind.MoveProp:
                     Cell("到", true);
                     if (!c.Has("去") && !c.Has("朝向") && !c.Has("摇晃") && !c.Has("跟随")) err("写 去（目标格）、朝向、摇晃 或 跟随 里的至少一个。");
-                    if (c.Has("跟随") && c.Get("跟随") != "无") { Who("跟随"); if (c.Has("方式") && c.Get("方式") != "钩" && c.Get("方式") != "扛") err("方式 写 钩（挂在钩子/手上垂下来）或 扛（横着扛在肩上）。"); }
+                    if (c.Has("跟随") && c.Get("跟随") != "无") { Who("跟随"); if (c.Has("方式") && c.Get("方式") != "钩" && c.Get("方式") != "扛" && c.Get("方式") != "推") err("方式 写 钩（挂在钩子/手上垂下来）、扛（横着扛在肩上）或 推（独轮车推在人前面）。"); }
                     if (c.Has("去") && !Point(c.Get("去"), out _)) err($"去=\"{c.Get("去")}\" 不是坐标或锚点名。");
                     foreach (var part in Split(c.Get("经过"))) if (!Point(part, out _)) err($"经过 里的 {part} 不是坐标或锚点名。");
                     if (c.Has("去") && !c.Has("速度") && !c.Has("用时") && !Commands.IsYesPublic(c.Get("瞬移"))) err("移动道具要写 速度（格/秒）或 用时；想直接摆过去写 瞬移=\"是\"。");
@@ -288,6 +288,18 @@ namespace MemorialDirector
                 case CommandKind.Blast:
                     if (!c.Has("区域") && !c.Has("到")) err("爆炸 要写 区域（x1,z1,x2,z2）或 到（一格）。");
                     if (Float(c, "震", 0f) > 0.1f) err("震 最多 0.1（短促一下，不整段晃）。");
+                    break;
+                case CommandKind.CarryChain:
+                    if (!c.Has("组")) err("搬运链 要写 组（哪组群演来回搬）。");
+                    if (!Commands.IsYesPublic(c.Get("停") ?? "否"))
+                    {
+                        if (!c.Has("起") || !SetDressing.TryParseRect(c.Get("起"), out _)) err("搬运链 要写 起=\"x1,z1,x2,z2\"（装土的地方）。");
+                        if (!c.Has("止") || !SetDressing.TryParseRect(c.Get("止"), out _)) err("搬运链 要写 止=\"x1,z1,x2,z2\"（倒土的地方）。");
+                        if (c.Has("步态") && !Commands.TryGait(c.Get("步态"), out _)) err("步态 写 漫步/慢走/正常/跑。");
+                        if (c.Has("开始") && c.Get("开始") != "空" && c.Get("开始") != "错开") err("开始 写 空（全都空手先去装）或 错开（默认）。");
+                        foreach (var k in new[] { "筐", "空筐", "车型" })
+                            if (c.Has(k) && DefDatabase<ThingDef>.GetNamedSilentFail(c.Get(k)) == null) err($"{k}=\"{c.Get(k)}\" 找不到这个物品。");
+                    }
                     break;
                 case CommandKind.KneelWave:
                     if (!c.Has("区域")) err("跪 要写 区域（哪片群众）。");
@@ -876,6 +888,15 @@ namespace MemorialDirector
                     if (c.Has("区域")) { if (!SetDressing.TryParseRect(c.Get("区域"), out br)) return; }
                     else if (Commands.TryParseCell(c.Get("到"), out var bc)) br = CellRect.SingleCell(bc); else return;
                     Blasts.Start(map, br, Int(c, "次数", 1), Float(c, "间隔", 0.5f), Float(c, "大小", 1.5f), Float(c, "震", 0.05f), Int(c, "种子", 4600));
+                    break;
+                }
+                case CommandKind.CarryChain:
+                {
+                    var g = Crowd.GroupName(Crowd.IsGroupRef(c.Get("组")) ? c.Get("组") : "组:" + c.Get("组"));
+                    if (Commands.IsYesPublic(c.Get("停") ?? "否")) { CarryChain.Stop(g); return; }
+                    if (!SetDressing.TryParseRect(c.Get("起"), out var fr) || !SetDressing.TryParseRect(c.Get("止"), out var tr)) return;
+                    Commands.TryGait(c.Get("步态") ?? "正常", out var gu);
+                    CarryChain.Start(map, stage, g, fr, tr, Float(c, "车", 0.3f), c.Get("筐"), c.Get("空筐"), c.Get("车型"), gu, Int(c, "种子", 4700), c.Get("开始") == "空");
                     break;
                 }
                 case CommandKind.KneelWave:

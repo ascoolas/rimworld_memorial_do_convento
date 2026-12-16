@@ -194,7 +194,7 @@ namespace MemorialDirector
         // ---------------- 移动 ----------------
 
         /// <summary>画面朝向：移动道具可以只在画面上转向（格子朝向不变）。</summary>
-        public Rot4 Facing => faceOverride.IsValid ? faceOverride : !def.rotatable && FixedFront.IsValid ? FixedFront : Rotation;
+        public Rot4 Facing => bearMode == "推" && Bearing ? bearer.Rotation : faceOverride.IsValid ? faceOverride : !def.rotatable && FixedFront.IsValid ? FixedFront : Rotation;
         Rot4 FixedFront
         {
             get
@@ -264,6 +264,7 @@ namespace MemorialDirector
         Pawn bearer; string bearMode = "钩";
         public Pawn Bearer => bearer;
         const float BearScale = 0.72f;
+        float BearK => bearMode == "推" ? 1f : BearScale;   // 推车：车不缩小
 
         /// <summary>挂到人身上跟着走；who = null 放下：留在当前画面位置。</summary>
         public void Bear(Pawn who, string mode)
@@ -273,7 +274,7 @@ namespace MemorialDirector
                 if (bearer != null)
                 {
                     var here = DrawPos; travel = new Vector3(here.x - base.DrawPos.x, 0f, here.z - base.DrawPos.z); routeTicks = 0;
-                    float full = scale; scale = full * BearScale; Tween(full, null, 0.4f);   // 挂回墙上：慢慢恢复原大小
+                    float full = scale; if (bearMode != "推") { scale = full * BearScale; Tween(full, null, 0.4f); }   // 挂回墙上：慢慢恢复原大小
                 }
                 bearer = null; return;
             }
@@ -304,6 +305,15 @@ namespace MemorialDirector
             var bp = bearer.DrawPos;
             bool moving = bearer.pather != null && bearer.pather.Moving;
             float bob = moving ? Mathf.Sin(Find.TickManager.TicksGame * 0.35f) : 0f;
+            if (bearMode == "推")
+            {
+                // 推独轮车：车在人前面一格，车头朝人走的方向（车把冲着人）；人背对镜头时车在人前上方，被人挡住车把
+                var d = r.FacingCell.ToVector3();
+                center = bp + d * 0.95f + new Vector3(0f, 0f, r == Rot4.East || r == Rot4.West ? -0.12f : 0f);
+                angle = 1.5f * bob;
+                behind = r == Rot4.North;
+                return;
+            }
             if (bearMode == "扛")
             {
                 // 横着扛在肩上：长边东西向，压在肩背上；脸朝镜头（朝南）时在身后
@@ -330,7 +340,7 @@ namespace MemorialDirector
                     var ext = Ext; var off = ext != null && ext.layers.Count > 0 ? ext.layers[0].offset : Vector3.zero;
                     float t = BlendT, k = t * t * (3f - 2f * t);
                     var q = Quaternion.AngleAxis(ang * k, Vector3.up);
-                    var d = c - q * (off * Mathf.Lerp(1f, BearScale, k) * scale);
+                    var d = c - q * (off * Mathf.Lerp(1f, BearK, k) * scale);
                     if (k < 1f) d = Vector3.Lerp(blendFromDraw, d, k);
                     d.y = base.DrawPos.y; return d;
                 }
@@ -431,7 +441,7 @@ namespace MemorialDirector
                 BearPose(out _, out var bang, out behindBearer);
                 float t = BlendT, k = t * t * (3f - 2f * t);
                 whole = Quaternion.AngleAxis(bang * k, Vector3.up);
-                scale = savedScale * Mathf.Lerp(1f, BearScale, k);
+                scale = savedScale * Mathf.Lerp(1f, BearK, k);
                 if (k < 0.5f) behindBearer = false;
             }
             try {

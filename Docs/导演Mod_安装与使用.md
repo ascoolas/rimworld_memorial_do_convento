@@ -717,3 +717,7 @@ D:\Memorial\
 - 第九批道具（Defs/Props_Batch9.xml）：独轮车 MD_Carrinho / _Baltasar `<道具 状态="空|土|石">`；筐 MD_Cesto / MD_Cesto_Terra；坑底地形 MD_Cova；坑梯 MD_Escada_Cova（放在坑沿那格，往北伸 8 格）；帆布墙 `<墙 类型="MD_Parede_Lona">`；地形 MD_Junco、MD_Pano_Verde；唱诗台 MD_Coro（2×3）、管风琴 MD_Orgao；天鹅绒长凳 MD_Banco_Veludo、长凳 MD_Banco（2×1，横竖跟 面向）；灶 MD_Lareira（2×1，有火）；食槽 MD_Manjedoura；腌缸 MD_Salgadeira `状态="关|开"`；地铺 MD_Manta_Cama（1×2），叠好的毯子是物品 MD_Manta；风车 MD_Moinho（3×3，帆自己转）；大十字架 MD_Cruz_Grande / _Deitada；脚手架 MD_Andaime_1/_2；奠基石 MD_Pedra_Fundamental；木板 MD_Tabua `状态="正|反"`；柴捆 MD_Feixe_Lenha（背着）/ MD_Feixe_Lenha_Chao（地上）；石匠锤 MD_Maco（挂腰）/ MD_Maco_Mao（手拿）；草帽 MD_Chapeu_Palha；废墟 MD_Igreja_Ruina、帆布顶 MD_Teto_Tafeta（叠加画）；小件 MD_Hostia、MD_Patena、MD_Toucinho、MD_Balde_Cal、MD_Balde_Prata、MD_Pa_Prata、MD_Feno、MD_Urna、MD_Chocolate、MD_Bacia(_Sangue)、MD_Caixao_Pequeno、MD_Berco、MD_Cabaz_Alho、MD_Cruz_Madeira、MD_Tina；污物 MD_Filth_Esterco、MD_Filth_Teia。
 - 大鸟拆散后生锈：`<道具 状态="拆散;锈=有"/>` 加 `<道具 层="船身" 颜色="#B07A5A"/>`。气泡新增 王冠、金币。
 - M5 马夫拉镇、M6 1716 工地布景已按新道具的真实占格重排（长凳、灶、食槽、散放的独轮车和陶罐），要重新跑一遍再存档。
+
+### 2026-12-16 搬运链（E04 SH47–48）
+- `<搬运链 秒 组="运土" 起="x1,z1,x2,z2" 止="x1,z1,x2,z2" 车="0.3" 步态="正常" 开始="空|错开" 种子>`：组里的人在“起”装土、走到“止”倒掉、空手回去，来回不停。三成（车=）推独轮车 MD_Carrinho（车连在人前面，空车/土车自动换），其余手里提筐（MD_Cesto ↔ MD_Cesto_Terra）。可改 筐= 空筐= 车型=。`开始="空"` 全都先空手去装（号声后回来干活）；默认一半满载往外、一半往回，错开。`<搬运链 组 停="是">` 停下。车是临时道具，剧本结束收走。
+- `<移动道具 跟随="某人" 方式="推">`：独轮车推在人前面一格，车头跟着人走的方向转。
