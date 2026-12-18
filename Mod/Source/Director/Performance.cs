@@ -15,6 +15,7 @@ namespace MemorialDirector
         public string type;
         public int start, dur;   // dur <= 0 表示一直持续，直到 停止
         public Vector3 dir;      // 让开等动作的方向
+        public Pawn target; public float share;   // 抱住：抱的是谁、靠过去走多少（按实时位置算，不按开抱那一刻）
     }
 
     /// <summary>
@@ -304,15 +305,21 @@ namespace MemorialDirector
         {
             int now = Find.TickManager.TicksGame;
             int dur = Mathf.Max(60, Mathf.RoundToInt((seconds > 0f ? seconds : 3f) * 60f));
-            var d = b.DrawPos - a.DrawPos; d.y = 0f;
-            float dist = d.magnitude; if (dist < 0.01f) return;
-            var n = d / dist; float gap = Mathf.Max(0f, dist - 0.35f);
-            var fa = Mathf.Abs(n.x) >= Mathf.Abs(n.z) ? (n.x > 0 ? Rot4.East : Rot4.West) : (n.z > 0 ? Rot4.North : Rot4.South);
-            sa.ClearFacing(); sa.faceDir = fa; a.Rotation = fa;
-            if (sb != null) { sb.ClearFacing(); sb.faceDir = fa.Opposite; b.Rotation = fa.Opposite; }
+            // 2026-12-18 SH07：开抱时母亲还卡在门口没走到，按那一刻的距离算的“靠过去”在她走到之后又加了一遍，
+            // 结果画到了巴尔塔萨另一边背对背。现在：谁还在走就先等他站定，靠过去的距离和朝向每帧按两人实时位置算。
             sa.anims.RemoveAll(x => x.type == "hug");
-            sa.anims.Add(new Anim { type = "hug", start = now, dur = dur, dir = n * (gap * 0.8f) });
-            if (sb != null) { sb.anims.RemoveAll(x => x.type == "hug"); sb.anims.Add(new Anim { type = "hug", start = now, dur = dur, dir = -n * (gap * 0.2f) }); }
+            sa.anims.Add(new Anim { type = "hug", start = now, dur = dur, target = b, share = 0.8f });
+            if (sb != null) { sb.anims.RemoveAll(x => x.type == "hug"); sb.anims.Add(new Anim { type = "hug", start = now, dur = dur, target = a, share = 0.2f }); }
+            FaceHug(a, sa, b, sb);
+        }
+
+        static void FaceHug(Pawn a, ActorState sa, Pawn b, ActorState sb)
+        {
+            var d = b.Position.ToVector3Shifted() - a.Position.ToVector3Shifted();
+            if (d.sqrMagnitude < 0.01f) return;
+            var fa = Mathf.Abs(d.x) >= Mathf.Abs(d.z) ? (d.x > 0 ? Rot4.East : Rot4.West) : (d.z > 0 ? Rot4.North : Rot4.South);
+            sa.ClearFacing(); sa.faceDir = fa; if (!a.pather.Moving) a.Rotation = fa;
+            if (sb != null) { sb.ClearFacing(); sb.faceDir = fa.Opposite; if (!b.pather.Moving) b.Rotation = fa.Opposite; }
         }
 
         public static void StartAnim(Pawn p, ActorState st, string name, float seconds, Rot4 dir)
@@ -439,8 +446,16 @@ namespace MemorialDirector
                     case "fold":          // 叠：探身两次对折，再拍平
                         o += a.dir * (0.12f * Mathf.Clamp01(Mathf.Min(u * 6f, (1f - u) * 6f)));
                         o.z -= 0.05f * Mathf.Abs(Mathf.Sin(3f * Mathf.PI * u)); break;
-                    case "hug":           // 抱住：靠过去贴住（dir 带着要走的距离），抱着时轻轻晃
+                    case "hug":           // 抱住：靠过去贴住（按两人此刻的位置算），抱着时轻轻晃
                     {
+                        if (a.target != null)
+                        {
+                            if (p.pather.Moving || a.target.pather.Moving || !a.target.Spawned) { a.start = now; continue; }   // 还在走：等站定再抱
+                            var d = a.target.Position.ToVector3Shifted() - p.Position.ToVector3Shifted(); d.y = 0f;
+                            float dist = d.magnitude;
+                            a.dir = dist > 0.01f ? d / dist * (Mathf.Max(0f, dist - 0.35f) * a.share) : Vector3.zero;
+                            if (t < 2f) { var stg = Stage.Instance; if (stg != null && stg.TryGetState(a.target, out var ts)) FaceHug(p, st, a.target, ts); else FaceHug(p, st, a.target, null); }
+                        }
                         float h = Mathf.Clamp01(Mathf.Min(t / 18f, (a.dur - t) / 18f));
                         float k = h * h * (3f - 2f * h);
                         o += a.dir * k; o.x += 0.015f * Mathf.Sin(t * 0.09f) * k;

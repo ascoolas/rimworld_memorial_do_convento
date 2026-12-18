@@ -15,7 +15,7 @@ namespace MemorialDirector
     /// </summary>
     public static class Ride
     {
-        class Seat { public bool orbit; public Vector3 centre; public Pawn around; public float radius, period, angle0; public bool ccw; public Pawn mount; public Building_MDProp prop; public Vector2 local; public Rot4 face; public Vector3 from; public int start, ticks; public List<Vector3> path; public bool vanish; public Pawn hand; public bool handRight = true; public Pawn lifter; }
+        class Seat { public bool orbit; public Vector3 centre; public Pawn around; public float radius, period, angle0; public bool ccw; public Pawn mount; public Building_MDProp prop; public Vector2 local; public Rot4 face; public Vector3 from; public int start, ticks; public List<Vector3> path; public bool vanish; public Pawn hand; public bool handRight = true; public float handAng, handDist; public Pawn lifter; public bool keepFace, settle; }
 
         static readonly Dictionary<Pawn, Seat> seats = new Dictionary<Pawn, Seat>();
         static readonly Dictionary<Pawn, float> raised = new Dictionary<Pawn, float>();
@@ -74,16 +74,42 @@ namespace MemorialDirector
 
         public static void Detach(Pawn p, IntVec3? to)
         {
-            if (p == null || !seats.Remove(p) || !p.Spawned) return;
+            if (p == null || !seats.TryGetValue(p, out var old) || !p.Spawned) { if (p != null) seats.Remove(p); return; }
             var map = p.Map;
-            var cell = to ?? p.Position;
+            var here = Valid(old) ? SeatPos(old) : p.DrawPos;
+            var cell = to ?? here.ToIntVec3();
             if (!cell.Standable(map)) CellFinder.TryFindRandomCellNear(cell, map, 4, c => c.Standable(map), out cell);
             p.pather?.StopDead();
-            if (cell.IsValid && cell.InBounds(map)) p.Position = cell;
+            if (!cell.IsValid || !cell.InBounds(map)) { seats.Remove(p); Settle(p); return; }
+            // 2026-12-18：松手后从画面上现在的位置走到落脚格（按每秒 2 格，最少 0.25 秒），不瞬移；朝向保持不变
+            var dest = cell.ToVector3Shifted(); dest.y = here.y;
+            float dist = (dest - here).MagnitudeHorizontal();
+            if (dist < 0.05f) { seats.Remove(p); p.Position = cell; Settle(p); return; }
+            seats[p] = new Seat { path = new List<Vector3> { here, dest }, start = Find.TickManager.TicksGame, ticks = Mathf.Max(15, Mathf.RoundToInt(dist / 2f * 60f)), face = Rot4.Invalid, keepFace = true, settle = true };
+        }
+
+        static void Settle(Pawn p)
+        {
             // 坐着时格子是一格一格硬改的，寻路器还记着上船前的位置（例如登场的广场）：
             // 不重置的话，下船后一走路，人会先“嗖”地画回那个旧位置（SH76 老夫妇、巴尔塔萨飞出画面）
             p.Notify_Teleported(false, true);
             p.Drawer?.tweener?.ResetTweenedPosToRoot();
+        }
+
+        static float HandAngle(Pawn lead, bool right)
+        {
+            var v = RightOf(lead.Rotation) * (right ? 1f : -1f);
+            // 身边那格站不了人（过门、贴墙）：改成跟在身后半步
+            var side = (lead.DrawPos + v * 0.6f).ToIntVec3();
+            if (!side.InBounds(lead.Map) || !side.Standable(lead.Map)) v = -lead.Rotation.FacingCell.ToVector3();
+            return Mathf.Atan2(v.z, v.x) * Mathf.Rad2Deg;
+        }
+
+        static void StepHand(Seat s)
+        {
+            // 每刻：角度朝目标转（最多 6°/刻，掉头时绕着对方走半圈），距离朝 0.55 靠
+            s.handAng = Mathf.MoveTowardsAngle(s.handAng, HandAngle(s.hand, s.handRight), 6f);
+            s.handDist = Mathf.MoveTowards(s.handDist, 0.55f, 0.04f);
         }
 
         public static bool IsRiding(Pawn p) => seats.ContainsKey(p);
@@ -133,7 +159,10 @@ namespace MemorialDirector
         public static void HoldHand(Pawn p, Pawn lead, bool right)
         {
             if (p == null || lead == null || p == lead) return;
-            seats[p] = new Seat { hand = lead, handRight = right, from = p.DrawPos, start = Find.TickManager.TicksGame, ticks = 24 };
+            // 2026-12-18 SH06/08：从跟随者此刻的位置开始，绕着牵的人慢慢转到身边（不再一下跳到另一侧）
+            var rel = p.DrawPos - lead.DrawPos; rel.y = 0f;
+            float ang = rel.sqrMagnitude > 0.0001f ? Mathf.Atan2(rel.z, rel.x) * Mathf.Rad2Deg : HandAngle(lead, right);
+            seats[p] = new Seat { hand = lead, handRight = right, handAng = ang, handDist = Mathf.Min(rel.magnitude, 1.6f), from = p.DrawPos, start = Find.TickManager.TicksGame, ticks = 0 };
             p.pather?.StopDead();
             Stage.TryStartHold(p);
             Place(p, seats[p]);
@@ -206,7 +235,7 @@ namespace MemorialDirector
 
         static Vector3 SeatPos(Seat s)
         {
-            if (s.hand != null) return s.hand.DrawPos + RightOf(s.hand.Rotation) * (s.handRight ? 0.55f : -0.55f);
+            if (s.hand != null) { float r = s.handAng * Mathf.Deg2Rad; return s.hand.DrawPos + new Vector3(Mathf.Cos(r), 0f, Mathf.Sin(r)) * s.handDist; }
             if (s.lifter != null)
             {
                 // 挂在钩子上（钩子在左腕）：举到头顶高度，左右轻轻晃
@@ -230,10 +259,12 @@ namespace MemorialDirector
             if (!p.Spawned || !Valid(s)) return;
             // 骑着：格子就是坐骑的格子（不按画面位置算，免得人和坐骑一会儿同格一会儿不同格，触发原版“同格错开”来回抖）
             var cell = s.mount != null ? s.mount.Position : SeatPos(s).ToIntVec3();
-            if (cell.InBounds(p.Map) && p.Position != cell) p.Position = cell;   // 格子跟上（镜头跟随、光照用）
+            bool okCell = s.hand == null || (cell.InBounds(p.Map) && cell.Standable(p.Map) && cell != s.hand.Position);   // 牵手：不挪进墙里、不和对方同格（同格原版会错开抖）
+            if (okCell && cell.InBounds(p.Map) && p.Position != cell) p.Position = cell;   // 格子跟上（镜头跟随、光照用）
             if (s.path != null)
             {
                 GlidePos(s, out var d);
+                if (s.keepFace) return;
                 if (d.sqrMagnitude > 0.0001f) p.Rotation = Mathf.Abs(d.x) >= Mathf.Abs(d.z) * 0.8f ? (d.x > 0 ? Rot4.East : Rot4.West) : (d.z > 0 ? Rot4.North : Rot4.South);
                 var stg1 = Stage.Instance;
                 if (stg1 != null && Stage.IsActor(p)) { var sg = stg1.GetState(p); sg.ClearFacing(); sg.faceDir = p.Rotation; }
@@ -252,6 +283,7 @@ namespace MemorialDirector
             }
             if (s.hand != null)
             {
+                StepHand(s);
                 p.Rotation = s.hand.Rotation;
                 var stgH = Stage.Instance;
                 if (stgH != null && Stage.IsActor(p)) { var sh = stgH.GetState(p); sh.ClearFacing(); sh.faceDir = p.Rotation; }
@@ -298,6 +330,7 @@ namespace MemorialDirector
                 {
                     seats.Remove(p);
                     if (s.vanish) { Birds.Land(p); p.Destroy(DestroyMode.Vanish); }   // 飞出画面：不留在场上
+                    else if (s.settle) Settle(p);
                 }
             }
         }

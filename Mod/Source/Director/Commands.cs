@@ -659,7 +659,7 @@ namespace MemorialDirector
 
         /// <summary>坐标“x,z”，或锚点名（“名字”“名字+dx,dz”）。</summary>
         /// <summary>能站人，或者是床（躺上去的人登场、走到床上）。</summary>
-        public static bool CanStand(IntVec3 c, Map map) => c.InBounds(map) && (c.Standable(map) || c.GetEdifice(map) is Building_Bed);
+        public static bool CanStand(IntVec3 c, Map map) => c.InBounds(map) && (c.Standable(map) || c.GetEdifice(map) is Building_Bed || (c.GetEdifice(map) is Building sb && sb.def.building != null && sb.def.building.isSittable));   // 长凳、椅子上可以坐人
 
         public static bool TryParseCell(string text, out IntVec3 cell)
         {

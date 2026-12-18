@@ -94,7 +94,7 @@
     <defName>MD_Banco_Veludo</defName><label>天鹅绒长凳（片场）</label><description>红天鹅绒面的长凳，王室座位。</description>
     <graphicData><texPath>MemorialDirector/Props/Banco_Veludo/Banco_Veludo</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>(2,1)</drawSize><shadowData><volume>(1.8,0.4,0.6)</volume></shadowData></graphicData>
     <size>(2,1)</size><rotatable>true</rotatable>
-    <altitudeLayer>Building</altitudeLayer><passability>PassThroughOnly</passability><fillPercent>0.4</fillPercent>
+    <altitudeLayer>Building</altitudeLayer><passability>Standable</passability><pathCost>30</pathCost><fillPercent>0.4</fillPercent>
     <useHitPoints>false</useHitPoints><statBases><WorkToBuild>0</WorkToBuild></statBases>
     <building><isSittable>true</isSittable><claimable>false</claimable><deconstructible>false</deconstructible></building>
   </ThingDef>
@@ -198,7 +198,7 @@
     <defName>MD_Banco</defName><label>长凳（片场）</label><description>没上漆的木长凳。</description>
     <graphicData><texPath>MemorialDirector/Props/Banco/Banco</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>(2,1)</drawSize><shadowData><volume>(1.8,0.4,0.6)</volume></shadowData></graphicData>
     <size>(2,1)</size><rotatable>true</rotatable>
-    <altitudeLayer>Building</altitudeLayer><passability>PassThroughOnly</passability><fillPercent>0.4</fillPercent>
+    <altitudeLayer>Building</altitudeLayer><passability>Standable</passability><pathCost>30</pathCost><fillPercent>0.4</fillPercent>
     <useHitPoints>false</useHitPoints><statBases><WorkToBuild>0</WorkToBuild></statBases>
     <building><isSittable>true</isSittable><claimable>false</claimable><deconstructible>false</deconstructible></building>
   </ThingDef>
