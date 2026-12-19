@@ -30,6 +30,27 @@ ZOOMW={'特写','近景','中景','全景','大全景','鸟瞰'}
 def num(s):
     try: return float(s)
     except: return None
+# 布景里的墙、2×2 桌子：剧本头注写了“布景 Scripts/…xml”的，离线查 登场/走 的格子站不站得了人
+_blockcache={}
+def blocked(setpath):
+    if setpath in _blockcache: return _blockcache[setpath]
+    B=set()
+    try: txt=open(os.path.join(os.path.dirname(__file__),'../../Mod/',setpath),encoding='utf-8').read()
+    except Exception: _blockcache[setpath]=B; return B
+    for m in re.finditer(r'<墙 ([^>]*)/>',txt):
+        a=dict(re.findall(r'(\S+?)="([^"]*)"',m.group(1)))
+        try: x0,z0,x1,z1=map(int,a['区域'].split(','))
+        except Exception: continue
+        doors={tuple(map(int,d.split(','))) for d in a.get('门','').split(';') if d.count(',')==1}
+        for x in range(x0,x1+1):
+            for z in range(z0,z1+1):
+                if (x in (x0,x1) or z in (z0,z1)) and (x,z) not in doors: B.add((x,z))
+    for m in re.finditer(r'<放置 ([^>]*)/>',txt):
+        a=dict(re.findall(r'(\S+?)="([^"]*)"',m.group(1)))
+        if a.get('物品','').split('|')[0].startswith('Table2x2') and '到' in a:
+            x,z=map(int,a['到'].split(',')[:2]); B|={(x,z),(x+1,z),(x,z+1),(x+1,z+1)}
+    # 后面的 <清场>/<墙> 改动不细算：只当提醒
+    _blockcache[setpath]=B; return B
 bad=0
 shots=[]   # (排序键, 文件, 第一个镜头缩放, 最后一个镜头缩放)
 def P(f,msg):
@@ -38,6 +59,8 @@ for f in sys.argv[1:]:
     try: root=ET.parse(f).getroot()
     except Exception as e: P(f,'XML 解析失败 '+str(e)); continue
     end=None; placed=set(); held={}; bub={}; cellDef={}
+    _sm=re.search(r'布景 (Scripts/\S+?\.xml)',open(f,encoding='utf-8').read())
+    BL=blocked(_sm.group(1)) if _sm else set()
     zs=[num(e.get('缩放')) for e in root if e.tag=='镜头' and num(e.get('缩放')) is not None]
     m=re.search(r'SH(\d+)([a-z]?)',os.path.basename(f))
     if m and zs: shots.append(((int(m.group(1)),m.group(2)),f,zs[0],zs[-1],root.get('存档') or os.path.dirname(f)))
@@ -50,6 +73,8 @@ for f in sys.argv[1:]:
         for x in a:
             if x not in ok: P(f,f'{el.tag} 不认识的属性 {x}')
         if end is not None and t>end+0.01: P(f,f'{el.tag} 秒={t} 在 结束 {end} 之后')
+        if BL and el.tag in ('登场','走') and re.fullmatch(r'\d+,\d+',a.get('到','')) and tuple(map(int,a['到'].split(','))) in BL:
+            P(f,f'{el.tag} 到={a["到"]}：布景里这格是墙或桌子，站不了人')
         if '缩放' in a and el.tag=='镜头':
             z=a['缩放']
             if z not in ZOOMW and (num(z) is None or not 2.5<=num(z)<=80): P(f,f'镜头 缩放={z}：只能写 特写…鸟瞰 或 2.5–80')
