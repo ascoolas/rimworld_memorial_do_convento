@@ -470,15 +470,19 @@ namespace MemorialDirector
     {
         public static void Execute(Map map, IntVec3 cell, string what, int count, string group, int seed)
         {
-            var b = cell.GetThingList(map).OfType<Building>().FirstOrDefault() ??
+            // 2026-12-19 SH29：原版石块（ChunkGranite 等，是物品不是建筑）也能砸；石块碎成原版灰色碎石 + 灰色尘土，不出陶片
+            Thing chunk = cell.GetThingList(map).FirstOrDefault(x => x.def.thingCategories != null && x.def.thingCategories.Contains(ThingCategoryDefOf.StoneChunks));
+            Thing b = (Thing)cell.GetThingList(map).OfType<Building>().FirstOrDefault() ?? chunk ??
                     map.listerThings.AllThings.OfType<Building_MDProp>().FirstOrDefault(x => x.OccupiedRect().Contains(cell));
+            bool stone = b != null && b == chunk;
             Vector3 center = b != null ? b.TrueCenter() : cell.ToVector3Shifted();
             if (b != null && !b.Destroyed) b.Destroy(DestroyMode.Vanish);
             var rnd = new System.Random(seed);
-            var filth = DefDatabase<ThingDef>.GetNamedSilentFail("MD_Filth_Barro") ?? ThingDefOf.Filth_RubbleRock;
+            var filth = stone ? ThingDefOf.Filth_RubbleRock : DefDatabase<ThingDef>.GetNamedSilentFail("MD_Filth_Barro") ?? ThingDefOf.Filth_RubbleRock;
+            var dust = stone ? new Color(0.42f, 0.39f, 0.44f) : new Color(0.72f, 0.45f, 0.30f);
             foreach (var c in GenRadial.RadialCellsAround(cell, 2.2f, true).Where(x => x.InBounds(map) && x.Standable(map)).OrderBy(_ => rnd.Next()).Take(9))
                 FilthMaker.TryMakeFilth(c, map, filth, 1);
-            for (int i = 0; i < 6; i++) FleckMaker.ThrowDustPuffThick(center + new Vector3((float)rnd.NextDouble() * 1.6f - 0.8f, 0, (float)rnd.NextDouble() * 1.6f - 0.8f), map, 1.6f, new Color(0.72f, 0.45f, 0.30f));
+            for (int i = 0; i < 6; i++) FleckMaker.ThrowDustPuffThick(center + new Vector3((float)rnd.NextDouble() * 1.6f - 0.8f, 0, (float)rnd.NextDouble() * 1.6f - 0.8f), map, 1.6f, dust);
             what = (what ?? "").Trim();
             if (what == "兔子" || what == "野兔" || what == "Hare")
             {
