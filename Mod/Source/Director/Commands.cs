@@ -291,7 +291,8 @@ namespace MemorialDirector
                 }
 
                 case CommandKind.Exit:
-                    RequirePawn(c, "角色", map, Err);
+                    // 有演员卡的角色：不在地图上也不算错（退场=保证上一镜留下的人不在画面里）
+                    if (!c.Has("角色") || ActorLibrary.Find(c.Get("角色"), out _) == null) RequirePawn(c, "角色", map, Err);
                     break;
 
                 case CommandKind.Clear:

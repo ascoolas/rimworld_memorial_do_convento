@@ -15,7 +15,7 @@ namespace MemorialDirector
     /// </summary>
     public static class Ride
     {
-        class Seat { public bool orbit; public Vector3 centre; public Pawn around; public float radius, period, angle0; public bool ccw; public Pawn mount; public Building_MDProp prop; public Vector2 local; public Rot4 face; public Vector3 from; public int start, ticks; public List<Vector3> path; public bool vanish; public Pawn hand; public bool handRight = true; public float handAng, handDist; public Pawn lifter; public bool keepFace, settle; }
+        class Seat { public bool orbit; public Vector3 centre; public Pawn around; public float radius, period, angle0; public bool ccw; public Pawn mount; public Building_MDProp prop; public Vector2 local; public Rot4 face; public Vector3 from; public int start, ticks; public List<Vector3> path; public bool vanish; public Pawn hand; public bool handRight = true; public float handAng, handDist; public Pawn lifter; public bool hip; public bool keepFace, settle; }
 
         static readonly Dictionary<Pawn, Seat> seats = new Dictionary<Pawn, Seat>();
         static readonly Dictionary<Pawn, float> raised = new Dictionary<Pawn, float>();
@@ -169,10 +169,13 @@ namespace MemorialDirector
         }
 
         /// <summary>举起：child 挂在 lifter 的钩子上举高，左右晃（SH18–19 外甥）。</summary>
-        public static void LiftUp(Pawn child, Pawn lifter)
+        /// hip=抱在身侧（大人抱着走）；否则=举过头顶左右晃。2026-12-19：两岁小孩原版算婴儿=倒地，会躺着画、和大人穿模，
+        /// 被举/被抱时一律按站姿画（GetPosture 补丁），并画在大人前面一层。
+        public static void LiftUp(Pawn child, Pawn lifter, bool hip = false)
         {
             if (child == null || lifter == null || child == lifter) return;
-            seats[child] = new Seat { lifter = lifter, from = child.DrawPos, start = Find.TickManager.TicksGame, ticks = 30 };
+            var from = seats.TryGetValue(child, out var old) && Valid(old) ? SeatPos(old) : child.DrawPos;   // 从别人手里接过来：从那人的位置滑过来，不跳
+            seats[child] = new Seat { lifter = lifter, hip = hip, from = from, start = Find.TickManager.TicksGame, ticks = 30 };
             child.pather?.StopDead();
             Stage.TryStartHold(child);
             Place(child, seats[child]);
@@ -187,6 +190,13 @@ namespace MemorialDirector
         static bool Valid(Seat s) => s.hand != null ? s.hand.Spawned && !s.hand.Dead : s.lifter != null ? s.lifter.Spawned && !s.lifter.Dead : s.path != null ? true : s.orbit && s.around == null ? true : s.around != null ? s.around.Spawned && !s.around.Dead : s.mount != null ? s.mount.Spawned && !s.mount.Dead : s.prop != null && s.prop.Spawned;
 
         /// <summary>补丁：Pawn.Swimming —— 坐在船上的人在水面格子上也不算游泳（不画成游泳姿势）。</summary>
+        /// <summary>补丁：PawnUtility.GetPosture —— 被举起/抱着的孩子（哪怕原版算倒地的婴儿）一律按站姿画，不躺。</summary>
+        public static void GetPosture_Postfix(Pawn __0, ref PawnPosture __result)
+        {
+            var p = __0; if (seats.Count == 0 || p == null || __result == PawnPosture.Standing) return;
+            if (seats.TryGetValue(p, out var s) && s.lifter != null && Valid(s)) __result = PawnPosture.Standing;
+        }
+
         public static bool Swimming_Prefix(Pawn __instance, ref bool __result)
         {
             if (seats.Count == 0 || !seats.ContainsKey(__instance)) return true;
@@ -240,9 +250,15 @@ namespace MemorialDirector
             {
                 // 挂在钩子上（钩子在左腕）：举到头顶高度，左右轻轻晃
                 var lp = s.lifter.DrawPos; var r = s.lifter.Rotation;
+                if (s.hip)
+                {
+                    // 抱在身侧：腰的高度，稍微靠朝向前方；面朝北（背对镜头）时孩子被大人身子挡在后面
+                    var fwd = r.FacingCell.ToVector3() * 0.16f;
+                    return lp + new Vector3(fwd.x, r == Rot4.North ? -0.06f : 0.06f, 0.12f + fwd.z * 0.3f);
+                }
                 var side = -RightOf(r) * 0.22f;
                 float sway = 0.07f * Mathf.Sin(Find.TickManager.TicksGame / 60f * Mathf.PI * 2f * 0.6f);
-                return lp + side + new Vector3(sway, 0f, 0.6f);
+                return lp + side + new Vector3(sway, 0.05f, 0.6f);   // 举起来的孩子画在大人前面一层（不和大人互相穿插）
             }
             if (s.path != null) return GlidePos(s, out _);
             if (s.orbit)
@@ -360,6 +376,7 @@ namespace MemorialDirector
                     if (t < 1f) w = Vector3.Lerp(s.from, w, t * t * (3f - 2f * t)); else s.ticks = 0;   // 走上座位，不跳
                 }
                 __result.x = w.x; __result.z = w.z;
+                if (s.lifter != null) __result.y = w.y;   // 前/后层由 SeatPos 定
                 if (s.mount != null) __result.y = s.mount.DrawPos.y + 0.04f;   // 画在马上面
             }
             if (raised.TryGetValue(p, out var h)) __result.z += h;

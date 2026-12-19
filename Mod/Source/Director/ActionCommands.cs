@@ -948,7 +948,7 @@ namespace MemorialDirector
                     var child = Commands.FindPawn(c.Get("目标"), map, out _);
                     if (Commands.IsYesPublic(c.Get("停") ?? "否")) { if (child != null) Ride.Detach(child, Commands.TryParseCell(c.Get("到"), out var lc) ? lc : (IntVec3?)null); break; }
                     if (lifter == null || child == null) return;
-                    Ride.LiftUp(child, lifter);
+                    Ride.LiftUp(child, lifter, c.Get("用") == "抱");
                     break;
                 }
                 case CommandKind.WillFly:

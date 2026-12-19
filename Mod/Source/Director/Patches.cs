@@ -136,6 +136,14 @@ namespace MemorialDirector
                 if (m != null) h.Patch(m, prefix: new HarmonyMethod(typeof(Ride), nameof(Ride.Swimming_Prefix)));
             }
             catch (Exception e) { Log.Error("[导演] 安装补丁 Pawn.Swimming 失败：" + e); }
+            // 被举起/抱着的婴儿按站姿画（婴儿原版算倒地，会躺着和大人穿模）
+            try
+            {
+                var m = new Func<Pawn, PawnPosture>(PawnUtility.GetPosture).Method;   // 写成委托：版本里没有这个方法就编译不过
+                if (m != null) h.Patch(m, postfix: new HarmonyMethod(typeof(Ride), nameof(Ride.GetPosture_Postfix)));
+                else Log.Error("[导演] 找不到 PawnUtility.GetPosture");
+            }
+            catch (Exception e) { Log.Error("[导演] 安装补丁 GetPosture 失败：" + e); }
             // 拖尸体：尸体画在拖的人身后
             try
             {
