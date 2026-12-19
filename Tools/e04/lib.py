@@ -62,3 +62,9 @@ def W(sid,title,save,hour,body,notes='',season='夏',weather='晴',idle='',extra
     path=f'{D}{scene}/E04-{scene}-{sid}_{title}.xml'; os.makedirs(os.path.dirname(path),exist_ok=True)
     open(path,'w',encoding='utf-8').write(out)
     return path
+
+def spd(a, b, secs):
+    """从 a 走到 b（"x,z"）在 secs 秒内走完的固定速度（格/秒）：两人并肩走用同一种算法，速度恒定、不忽快忽慢。"""
+    ax,az=map(float,a.split(',')); bx,bz=map(float,b.split(','))
+    dx,dz=abs(bx-ax),abs(bz-az); d=max(dx,dz)+0.414*min(dx,dz)
+    return round(max(0.3,d/max(0.5,secs)),2)
