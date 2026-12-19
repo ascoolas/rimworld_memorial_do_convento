@@ -32,6 +32,7 @@ def num(s):
     except: return None
 # 布景里的墙、2×2 桌子：剧本头注写了“布景 Scripts/…xml”的，离线查 登场/走 的格子站不站得了人
 _blockcache={}
+DOORS=set()
 def blocked(setpath):
     if setpath in _blockcache: return _blockcache[setpath]
     B=set()
@@ -42,6 +43,7 @@ def blocked(setpath):
         try: x0,z0,x1,z1=map(int,a['区域'].split(','))
         except Exception: continue
         doors={tuple(map(int,d.split(','))) for d in a.get('门','').split(';') if d.count(',')==1}
+        DOORS.update(doors)
         for x in range(x0,x1+1):
             for z in range(z0,z1+1):
                 if (x in (x0,x1) or z in (z0,z1)) and (x,z) not in doors: B.add((x,z))
@@ -75,6 +77,8 @@ for f in sys.argv[1:]:
         if end is not None and t>end+0.01: P(f,f'{el.tag} 秒={t} 在 结束 {end} 之后')
         if BL and el.tag in ('登场','走') and re.fullmatch(r'\d+,\d+',a.get('到','')) and tuple(map(int,a['到'].split(','))) in BL:
             P(f,f'{el.tag} 到={a["到"]}：布景里这格是墙或桌子，站不了人')
+        if BL and el.tag=='登场' and re.fullmatch(r'\d+,\d+',a.get('到','')) and tuple(map(int,a['到'].split(','))) in DOORS:
+            P(f,f'登场 到={a["到"]}：这格是门，开场门还关着/正在开，人会被门压住；站门里或门外一格')
         if '缩放' in a and el.tag=='镜头':
             z=a['缩放']
             if z not in ZOOMW and (num(z) is None or not 2.5<=num(z)<=80): P(f,f'镜头 缩放={z}：只能写 特写…鸟瞰 或 2.5–80')
