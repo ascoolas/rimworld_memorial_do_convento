@@ -171,6 +171,12 @@ namespace MemorialDirector
             }
             foreach (var cue in cues)
             {
+                if (cue.kind != CommandKind.Place || !cue.Has("物品")) continue;
+                foreach (var dn in cue.Get("物品").Split('|'))
+                    if (!Commands.plannedPlacements.TryGetValue(dn.Trim(), out var t0) || cue.tick < t0) Commands.plannedPlacements[dn.Trim()] = cue.tick;
+            }
+            foreach (var cue in cues)
+            {
                 try { Commands.Check(cue, map, errors); }
                 catch (Exception e) { errors.Add($"{cue.Where}：检查时出错 {e.Message}"); }
             }

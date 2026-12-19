@@ -173,8 +173,10 @@ namespace MemorialDirector
 
         /// <summary>检查时用：剧本里每个 &lt;登场&gt; 的角色名 → 最早登场的时刻。</summary>
         public static Dictionary<string, int> plannedEntrances = new Dictionary<string, int>();
+        /// <summary>检查时：本剧本里 <放置> 的物品 defName → 最早放置的时刻（后面的指令可以用它，不算“场上还没有”）。</summary>
+        public static Dictionary<string, int> plannedPlacements = new Dictionary<string, int>();
         static int checkingTick = -1;
-        public static void EndChecking() { checkingTick = -1; plannedEntrances.Clear(); Anchors.planned.Clear(); Crowd.plannedGroups.Clear(); }
+        public static void EndChecking() { checkingTick = -1; plannedEntrances.Clear(); plannedPlacements.Clear(); Anchors.planned.Clear(); Crowd.plannedGroups.Clear(); }
 
         public static bool TryDirection(string text, out Rot4 rot) => directions.TryGetValue(text?.Trim() ?? "", out rot);
         public static string DirectionNames => "北、南、东、西";
@@ -498,6 +500,7 @@ namespace MemorialDirector
                     var st = stage.GetState(p);
                     st.ClearFacing();
                     st.faceDir = rot;
+                    if (st.posture != PawnPosture.Standing) { st.posture = PawnPosture.Standing; st.poseOffset = Vector3.zero; }   // 上一镜的躺/坐不带进来
                     st.hideLabel = IsNoPublic(c.Get("名牌")) || c.Get("名牌") == "隐藏";
                     break;
                 }

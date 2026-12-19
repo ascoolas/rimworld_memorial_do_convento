@@ -483,6 +483,9 @@ namespace MemorialDirector
         {
             p.jobs?.StopAll();
             p.pather?.StopDead();
+            // 2026-12-19 SH74：上一镜躺着/睡着的人，登场第一秒还是躺着画。登场一律先站起来、醒着（本镜要躺的，后面的 <姿势> 会再躺下）
+            if (p.jobs != null) p.jobs.posture = PawnPosture.Standing;
+            if (!p.Awake()) RestUtility.WakeUp(p);
             p.Position = cell;
             p.Notify_Teleported();
             if (rot.IsValid) p.Rotation = rot;

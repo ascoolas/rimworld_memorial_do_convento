@@ -302,7 +302,7 @@ namespace MemorialDirector
             {
                 var dn = o.Substring(3).Trim();
                 if (DefDatabase<ThingDef>.GetNamedSilentFail(dn) == null) err($"没有物品 {dn}。");
-                else if (FindThing(map, o) == null) err($"（提醒）检查时场上还没有 {dn}；要在这条透视之前放好或拿在手里。");
+                else if (FindThing(map, o) == null && !(Commands.plannedPlacements.TryGetValue(dn, out var pt) && pt <= c.tick)) err($"（提醒）检查时场上还没有 {dn}；要在这条透视之前放好或拿在手里。");
                 return;
             }
             if (c.Has("地下")) { if (st == "开" && !c.Has("到")) err("地下透视要写 到（埋东西的格子）。"); return; }
