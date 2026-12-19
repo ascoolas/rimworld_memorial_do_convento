@@ -67,6 +67,7 @@ def W(sid,title,save,hour,body,notes='',season='夏',weather='晴',idle='',extra
 # 所有缩放吸到固定档位，任意两档至少差 1.8 倍；中间值偏向推近（不需要环境就推上去）。
 ZOOM_TIERS=[(3.3,'2.5'),(5.5,'4.5'),(11.5,'8.5'),(22,'16'),(42,'30'),(1e9,'60')]
 def snapzoom(z):
+    if z>=22: return f'{z:g}'   # 大远景按剧本写的走（要同时框住远处两样东西），和相邻近景本来就差很多
     for lim,v in ZOOM_TIERS:
         if z<=lim: return v
 

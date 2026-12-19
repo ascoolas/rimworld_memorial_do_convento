@@ -49,6 +49,8 @@ def blocked(setpath):
                 if (x in (x0,x1) or z in (z0,z1)) and (x,z) not in doors: B.add((x,z))
     for m in re.finditer(r'<放置 ([^>]*)/>',txt):
         a=dict(re.findall(r'(\S+?)="([^"]*)"',m.group(1)))
+        if a.get('物品','').split('|')[0].startswith('Chunk') and '到' in a:
+            B.add(tuple(map(int,a['到'].split(',')[:2])))
         if a.get('物品','').split('|')[0].startswith('Table2x2') and '到' in a:
             x,z=map(int,a['到'].split(',')[:2]); B|={(x,z),(x+1,z),(x,z+1),(x+1,z+1)}
     # 后面的 <清场>/<墙> 改动不细算：只当提醒
@@ -76,7 +78,7 @@ for f in sys.argv[1:]:
             if x not in ok: P(f,f'{el.tag} 不认识的属性 {x}')
         if end is not None and t>end+0.01: P(f,f'{el.tag} 秒={t} 在 结束 {end} 之后')
         if BL and el.tag in ('登场','走') and re.fullmatch(r'\d+,\d+',a.get('到','')) and tuple(map(int,a['到'].split(','))) in BL:
-            P(f,f'{el.tag} 到={a["到"]}：布景里这格是墙或桌子，站不了人')
+            P(f,f'{el.tag} 到={a["到"]}：布景里这格是墙、桌子或石块，站不了人')
         if BL and el.tag=='登场' and re.fullmatch(r'\d+,\d+',a.get('到','')) and tuple(map(int,a['到'].split(','))) in DOORS:
             P(f,f'登场 到={a["到"]}：这格是门，开场门还关着/正在开，人会被门压住；站门里或门外一格')
         if '缩放' in a and el.tag=='镜头':

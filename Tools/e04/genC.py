@@ -247,13 +247,12 @@ W('SH61','我看见了',SAVE,6.1,sh61(),notes=NOTE,idle=PIT_IDLE,**DAWN)
 
 def sh62():
     bz=t('N063','benze'); ag=t('N063','Agora')
-    return s06b(f'''  <透视 秒="0" 状态="开" 对象="{P}" 意志="显示"/>
-  <透视 秒="0.4" 状态="关"/>
+    return s06b(f'''  <透视 秒="0" 状态="关"/>  <!-- 本镜不透视（原来开 0.4 秒再关，画面上会闪一下） -->
   <镜头 秒="0" 对准="101,92.3" 缩放="3"/>
   <气泡 秒="{bz:.1f}" 角色="{P}" 类型="十字" 用时="{ag-bz:.1f}"/>
   <!-- 'Agora posso voar'（{ag}）：举起双臂 -->
   <动作 秒="{ag:.1f}" 角色="{P}" 类型="抬臂" 用时="2.2"/>''')
-W('SH62','现在可以飞了',SAVE,6.15,sh62(),notes=NOTE+'\n透视开场 0.4 秒后关（剪辑可从关之后进）。拥抱留到 SH66。',idle=PIT_IDLE,**DAWN)
+W('SH62','现在可以飞了',SAVE,6.15,sh62(),notes=NOTE+'\n本镜不透视（开场明确关掉）。拥抱留到 SH66。',idle=PIT_IDLE,**DAWN)
 
 def sh63():
     ti=t('N064','Tira'); fr=t('N064','frasco'); lv=t('N064','Leva'); ab=t('N064','abre')
