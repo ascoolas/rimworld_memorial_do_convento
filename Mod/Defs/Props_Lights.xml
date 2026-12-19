@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 2026-12-19 Arend：夜里室内必须有看得见的光源。桌上的陶烛台（带光），放在桌子/箱子/地上都行：<放置 物品="MD_Vela_Mesa" 到="x,z" 临时="是"/> -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Vela_Mesa</defName>
+    <label>陶烛台</label>
+    <description>平民家桌上的一截蜡烛，插在带把的陶托里。</description>
+    <graphicData><texPath>MemorialDirector/Props/Vela/Vela_Mesa</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.7,0.7)</drawSize><shadowData><volume>(0.3,0.4,0.25)</volume></shadowData></graphicData>
+    <comps><li Class="CompProperties_Glower"><glowRadius>5</glowRadius><glowColor>(255,175,85,0)</glowColor></li></comps>
+  </ThingDef>
+  <!-- 看不见的烛光：给本身不发光的蜡烛道具（MD_Cirio 等）补上光，放在同一格 -->
+  <ThingDef ParentName="MD_LuarBase">
+    <defName>MD_Luz_Vela</defName>
+    <label>烛光（片场补光）</label>
+    <description>看不见的暖黄小光源，放在蜡烛同一格。</description>
+    <comps><li Class="CompProperties_Glower"><glowRadius>4.5</glowRadius><glowColor>(255,175,85,0)</glowColor></li></comps>
+  </ThingDef>
+</Defs>
