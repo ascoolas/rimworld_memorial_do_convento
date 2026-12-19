@@ -10,7 +10,7 @@ namespace MemorialDirector
     /// “意志密云”（E04 首秀；E05、E06、E08、E10 复用）：透视时在被看的人胃上方、心下方画一团深灰紫的云（Vontade）。
     /// · 只在 &lt;透视 … 意志="显示"&gt; 时画，跟着透视图层淡入淡出；巴尔塔萨不可透视，所以他的云永远不画。
     /// · 大小 0.25–0.45 格（每人固定，按演员名/编号），鼓动 0.95↔1.05 周期 3 秒，不旋转；每 6 人里 1 团慢慢上浮 0.3 格再回落。
-    /// · 物品版（圣体 MD_Hostia）：物品上方一团 0.12 格的小云；物品被人拿着也跟着走。
+    /// · 物品版（圣体 MD_Hostia）：冷光晕 + 0.36 格的云（淡紫边）0.8 秒里长出来、鼓动；物品被人拿着也跟着走。
     /// · &lt;意志 飞入 从=人 到=人|格子&gt;：云离开人体，沿上拱弧线 1.5 秒飘进瓶口（拖尾 Vontade_Rasto），瓶里暗一档。
     /// 挂点按美术 art/xray/out_e04/Vontade_Anchor.json（格，相对透视画布中心 = DrawPos + 0.2）。
     /// </summary>
@@ -25,11 +25,12 @@ namespace MemorialDirector
         static readonly List<Flight> flights = new List<Flight>();
         static readonly HashSet<Pawn> gone = new HashSet<Pawn>();   // 云已经飞走的人
 
-        public static void Clear() { shown.Clear(); viewAll = false; things.Clear(); bottle.Clear(); flights.Clear(); gone.Clear(); }
+        public static void Clear() { shown.Clear(); viewAll = false; things.Clear(); thingStart.Clear(); bottle.Clear(); flights.Clear(); gone.Clear(); }
         public static void Show(Pawn p, bool on) { if (p == null) return; if (on) shown.Add(p); else shown.Remove(p); }
         public static void ShowView(bool on) => viewAll = on;
-        public static void ShowThing(Thing t, bool on) { if (t == null) return; if (on) things.Add(t); else things.Remove(t); }
-        public static void HideAll() { shown.Clear(); viewAll = false; things.Clear(); }
+        public static void ShowThing(Thing t, bool on) { if (t == null) return; if (on) { if (things.Add(t)) thingStart[t] = Find.TickManager.TicksGame; } else { things.Remove(t); thingStart.Remove(t); } }
+        static readonly Dictionary<Thing, int> thingStart = new Dictionary<Thing, int>();
+        public static void HideAll() { shown.Clear(); viewAll = false; things.Clear(); thingStart.Clear(); }
         public static bool Shows(Pawn p) => p != null && !gone.Contains(p) && !Xray.Forbidden(p) && (shown.Contains(p) || viewAll);
 
         // ---------------- 挂点、大小、动态 ----------------
@@ -75,23 +76,48 @@ namespace MemorialDirector
         static Texture2D Cloud => cloud ?? (cloud = ContentFinder<Texture2D>.Get("MemorialDirector/Flecks/Vontade", false));
         static Texture2D Trail => trail ?? (trail = ContentFinder<Texture2D>.Get("MemorialDirector/Flecks/Vontade_Rasto", false));
         static readonly Dictionary<int, Material> mats = new Dictionary<int, Material>();
-        static Material Mat(Texture2D tex, float alpha)
+        static readonly Color Rim = new Color(200 / 255f, 175 / 255f, 235 / 255f);   // 物品版云外圈的淡紫边
+        static Material Mat(Texture2D tex, float alpha) => Mat(tex, alpha, Tint);
+        static Material Mat(Texture2D tex, float alpha, Color tint)
         {
             int a = Mathf.Clamp(Mathf.RoundToInt(alpha * 20f), 0, 20);
-            int key = tex.GetInstanceID() * 32 + a;
+            int key = (tex.GetInstanceID() * 32 + a) * 3 + (tint == Tint ? 0 : 1);
             if (!mats.TryGetValue(key, out var m))
             {
-                m = MaterialPool.MatFrom(new MaterialRequest(tex, ShaderDatabase.Transparent, new Color(Tint.r, Tint.g, Tint.b, a / 20f)));
+                m = MaterialPool.MatFrom(new MaterialRequest(tex, ShaderDatabase.Transparent, new Color(tint.r, tint.g, tint.b, a / 20f)));
                 mats[key] = m;
             }
             return m;
         }
 
-        static void DrawCloud(Vector3 pos, float size, float alpha)
+        static void DrawCloud(Vector3 pos, float size, float alpha) => DrawCloud(pos, size, alpha, Tint);
+        static void DrawCloud(Vector3 pos, float size, float alpha, Color tint)
         {
-            var tex = Cloud; if (tex == null || alpha < 0.02f) return;
-            pos.y = AltitudeLayer.PawnState.AltitudeFor() + 0.03f;   // 画在透视人体图层、病灶层之上
-            Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(size, 1f, size)), Mat(tex, alpha), 0);
+            var tex = Cloud; if (tex == null || alpha < 0.02f || size < 0.01f) return;
+            pos.y = AltitudeLayer.PawnState.AltitudeFor() + (tint == Tint ? 0.03f : 0.028f);   // 画在透视人体图层、病灶层之上；淡紫边垫在云下面
+            Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(size, 1f, size)), Mat(tex, alpha, tint), 0);
+        }
+
+        // 物品版的冷光晕（和人体透视同一种冷白蓝），程序生成的柔边圆
+        static Texture2D halo; static Material haloMat;
+        static void DrawHalo(Vector3 pos, float size, float strength)
+        {
+            if (strength < 0.02f) return;
+            if (halo == null)
+            {
+                const int N = 64; halo = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
+                {
+                    float dx = (x + 0.5f) / N * 2f - 1f, dy = (y + 0.5f) / N * 2f - 1f;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy); float a = Mathf.Clamp01(1f - r); a = a * a;
+                    halo.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+                halo.Apply();
+            }
+            if (haloMat == null) haloMat = MaterialPool.MatFrom(new MaterialRequest(halo, ShaderDatabase.MoteGlow, new Color(0.78f, 0.95f, 1f, 1f)));
+            pos.y = AltitudeLayer.PawnState.AltitudeFor() + 0.026f;
+            var mpb = new MaterialPropertyBlock(); mpb.SetColor(ShaderPropertyIDs.Color, new Color(0.78f * strength, 0.95f * strength, strength, strength));
+            Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(size, 1f, size)), haloMat, 0, null, 0, mpb);
         }
 
         /// <summary>透视图层画完以后，给这个人画云（Xray.Draw 调）。</summary>
@@ -137,7 +163,15 @@ namespace MemorialDirector
             {
                 if (t.Destroyed) { things.Remove(t); continue; }
                 var pos = ThingPos(t); if (pos == Vector3.zero) continue;
-                DrawCloud(pos + new Vector3(0f, 0f, 0.02f), 0.12f * Pulse(t.thingIDNumber), 1f);
+                // 2026-12-19 Arend：圣体上的云原来 0.12 格，看着像屏幕上的污点。改成：冷光晕先亮起，云 0.8 秒里从圆片里“长”出来（0.36 格），
+                // 外面一圈淡紫边把它和黑衣服分开，持续明显鼓动。
+                float age = (Find.TickManager.TicksGame - (thingStart.TryGetValue(t, out var st0) ? st0 : 0)) / 60f;
+                float grow = Mathf.Clamp01(age / 0.8f); grow = grow * grow * (3f - 2f * grow);
+                float beat = 1f + 0.12f * Mathf.Sin(Find.TickManager.TicksGame / 60f * Mathf.PI * 2f / 1.6f);
+                var c = pos + new Vector3(0f, 0f, 0.05f);
+                DrawHalo(c, 1.1f * (0.6f + 0.4f * grow) * beat, 0.75f * Mathf.Clamp01(age / 0.4f));
+                DrawCloud(c, 0.46f * grow * beat, 0.7f, Rim);
+                DrawCloud(c, 0.36f * grow * beat, 1f);
             }
             foreach (var kv in bottle.ToList())
             {
