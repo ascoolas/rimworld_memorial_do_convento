@@ -58,10 +58,17 @@ def W(sid,title,save,hour,body,notes='',season='夏',weather='晴',idle='',extra
   <结束 秒="{d:.2f}"/>
 </剧本>
 '''
-    out=re.sub(r'缩放="([0-9.]+)"',lambda m:'缩放="2.5"' if float(m.group(1))<2.5 else m.group(0),out)
+    out=re.sub(r'缩放="([0-9.]+)"',lambda m:f'缩放="{snapzoom(float(m.group(1)))}"',out)
     path=f'{D}{scene}/E04-{scene}-{sid}_{title}.xml'; os.makedirs(os.path.dirname(path),exist_ok=True)
     open(path,'w',encoding='utf-8').write(out)
     return path
+
+# 2026-12-19 Arend：同一场相邻镜头景别要么一样、要么差得很大（主机位+特写）。
+# 所有缩放吸到固定档位，任意两档至少差 1.8 倍；中间值偏向推近（不需要环境就推上去）。
+ZOOM_TIERS=[(3.3,'2.5'),(5.5,'4.5'),(11.5,'8.5'),(22,'16'),(42,'30'),(1e9,'60')]
+def snapzoom(z):
+    for lim,v in ZOOM_TIERS:
+        if z<=lim: return v
 
 def spd(a, b, secs):
     """从 a 走到 b（"x,z"）在 secs 秒内走完的固定速度（格/秒）：两人并肩走用同一种算法，速度恒定、不忽快忽慢。"""
