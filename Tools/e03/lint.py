@@ -31,12 +31,16 @@ def num(s):
     try: return float(s)
     except: return None
 bad=0
+shots=[]   # (排序键, 文件, 第一个镜头缩放, 最后一个镜头缩放)
 def P(f,msg):
     global bad; bad+=1; print(os.path.basename(f),msg)
 for f in sys.argv[1:]:
     try: root=ET.parse(f).getroot()
     except Exception as e: P(f,'XML 解析失败 '+str(e)); continue
     end=None; placed=set(); held={}; bub={}; cellDef={}
+    zs=[num(e.get('缩放')) for e in root if e.tag=='镜头' and num(e.get('缩放')) is not None]
+    m=re.search(r'SH(\d+)([a-z]?)',os.path.basename(f))
+    if m and zs: shots.append(((int(m.group(1)),m.group(2)),f,zs[0],zs[-1],root.get('存档') or os.path.dirname(f)))
     for el in root:
         if el.tag=='结束': end=num(el.get('秒'))
     for el in root:
@@ -65,5 +69,11 @@ for f in sys.argv[1:]:
             if t>0.3 and it in placed and '从' not in a:
                 print(os.path.basename(f),f'（提醒）拿 {it}（{t} 秒）：场上放着这件东西——人要先走到两格内（或写 从=格子），拿起的才是那一件')
             held[a.get('角色')]=it
+# 2026-12-19 Arend：相邻镜头景别要么同一机位，要么拉开很大（主机位+特写）；差一点又不一样最跳
+shots.sort()
+for (k0,f0,_,z0,s0),(k1,f1,z1,_,s1) in zip(shots,shots[1:]):
+    if k1[0]-k0[0]>1 or s0!=s1: continue   # 只比同一场（同一存档/同一场次）里接着的两镜
+    r=max(z0,z1)/min(z0,z1)
+    if 1.05<r<1.8: print(os.path.basename(f1),f'（提醒）和上一镜 {os.path.basename(f0)[:16]} 景别太近（缩放 {z0:g}→{z1:g}）：同机位就写一样，换机位至少差 1.8 倍（不需要环境就推近）')
 print('问题',bad)
 sys.exit(1 if bad else 0)
