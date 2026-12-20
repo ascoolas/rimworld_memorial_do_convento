@@ -257,7 +257,7 @@ namespace MemorialDirector
                     else if (TryParseCell(c.Get("到"), out var cell))
                     {
                         if (!cell.InBounds(map)) Err($"坐标 {c.Get("到")} 在地图外。地图大小是 {map.Size.x}×{map.Size.z}。");
-                        else if (!CanStand(cell, map)) Err($"坐标 {c.Get("到")} 站不了人（有墙、树或其它障碍）。");
+                        else if (!CanStand(cell, map)) Err($"坐标 {c.Get("到")} 站不了人{Blocker(cell, map)}。");
                     }
                     else CheckSpot(c.Get("到"), map, Err, allowDirection: false);
                     if (c.Has("步态") && !gaits.ContainsKey(c.Get("步态")))
@@ -287,7 +287,7 @@ namespace MemorialDirector
                     if (!c.Has("到")) { Err("缺少 到=\"x,z\"。"); break; }
                     if (!TryParseCell(c.Get("到"), out var at)) Err("登场的 到 只能写坐标 x,z。");
                     else if (!at.InBounds(map)) Err($"坐标 {c.Get("到")} 在地图外。");
-                    else if (!CanStand(at, map)) Err($"坐标 {c.Get("到")} 站不了人。");
+                    else if (!CanStand(at, map)) Err($"坐标 {c.Get("到")} 站不了人{Blocker(at, map)}。");
                     if (c.Has("面向") && !directions.ContainsKey(c.Get("面向"))) Err("登场的 面向 只能写 北/南/东/西。");
                     break;
                 }
@@ -663,6 +663,17 @@ namespace MemorialDirector
 
         /// <summary>坐标“x,z”，或锚点名（“名字”“名字+dx,dz”）。</summary>
         /// <summary>能站人，或者是床（躺上去的人登场、走到床上）。</summary>
+        /// <summary>说清楚那格被什么占着，方便改坐标（如“（被 橄榄树 占着）”）。</summary>
+        public static string Blocker(IntVec3 c, Map map)
+        {
+            if (!c.InBounds(map)) return "";
+            var names = new List<string>();
+            foreach (var t in c.GetThingList(map))
+                if (t.def.passability != Traversability.Standable && !names.Contains(t.LabelNoCount)) names.Add(t.LabelNoCount);
+            if (names.Count == 0 && c.GetTerrain(map)?.passability == Traversability.Impassable) names.Add(c.GetTerrain(map).label);
+            return names.Count == 0 ? "" : $"（被 {string.Join("、", names)} 占着）";
+        }
+
         public static bool CanStand(IntVec3 c, Map map) => c.InBounds(map) && (c.Standable(map) || c.GetEdifice(map) is Building_Bed || (c.GetEdifice(map) is Building sb && sb.def.building != null && sb.def.building.isSittable));   // 长凳、椅子上可以坐人
 
         public static bool TryParseCell(string text, out IntVec3 cell)
