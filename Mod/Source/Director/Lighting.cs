@@ -18,11 +18,12 @@ namespace MemorialDirector
 
         public static void Set(float value, float seconds)
         {
-            from = active ? cur : value;
+            // 2026-12-19 SH30：第一次设亮度时也要从画面现在的亮度渐变过去（原来直接跳到目标值，像硬切）
+            from = active ? cur : Mathf.Clamp01(Find.CurrentMap?.skyManager?.CurSkyGlow ?? value);
             to = Mathf.Clamp01(value);
             startTick = Find.TickManager.TicksGame;
             durTicks = Mathf.RoundToInt(seconds * 60f);
-            if (!active) cur = to;
+            cur = from;
             if (durTicks <= 0) cur = to;
             active = true;
         }
