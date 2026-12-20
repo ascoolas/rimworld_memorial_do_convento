@@ -502,13 +502,23 @@ namespace MemorialDirector
                 // 按时到达：每 10 tick 根据剩下的路和剩下的时间重新算速度
                 if (st.arriveTick > 0 && now % 10 == 0)
                 {
-                    if (!p.pather.Moving) { st.arriveTick = 0; st.ticksPerCell = st.fixedTicksPerCell; }
+                    if (!p.pather.Moving) { st.arriveTick = 0; st.arriveBase = 0f; st.ticksPerCell = st.fixedTicksPerCell; }
                     else
                     {
+                        // 2026-12-20 SH54：原来每 10 tick 按剩下的路重算，路一变长（绕土堤）或快到点就猛加速、像瞬移。
+                        // 现在：第一次拿到真实路径时定一个匀速；之后只在 ±15% 内慢慢微调，到点没到也不冲刺（宁可晚一点）。
                         float left = PathUnitsLeft(p);
                         int remain = st.arriveTick - now;
-                        if (left > 0.01f && remain > 0) st.ticksPerCell = Mathf.Clamp(remain / left, 3f, 600f);
-                        else if (remain <= 0) st.ticksPerCell = 3f;
+                        if (left > 0.01f && remain > 0)
+                        {
+                            float want = Mathf.Clamp(remain / left, 3f, 600f);
+                            if (st.arriveBase <= 0f) { st.ticksPerCell = want; if (p.pather.curPath != null && p.pather.curPath.Found) st.arriveBase = want; }
+                            else
+                            {
+                                want = Mathf.Clamp(want, st.arriveBase * 0.85f, st.arriveBase * 1.15f);
+                                st.ticksPerCell = Mathf.Lerp(st.ticksPerCell, want, 0.1f);
+                            }
+                        }
                     }
                 }
 

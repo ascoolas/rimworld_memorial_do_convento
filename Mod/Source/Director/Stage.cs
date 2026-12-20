@@ -28,6 +28,7 @@ namespace MemorialDirector
         public Rot4 lookRot = Rot4.Invalid; public int lookUntil;   // 环顾等动作临时改朝向                        // 登场 名牌="隐藏"：这条戏里不显示名字
         public List<Anim> anims = new List<Anim>();
         public float ticksPerCell, fixedTicksPerCell; // >0：导演指定的每格用时
+        public float arriveBase;                      // 按时到达：路算出来那一刻定下的每格用时（之后只许小幅微调，不许突然加速）
         public int arriveTick;                        // >0：要在这个 tick 走到
         public Pawn yieldTo; public float yieldDist = 1.6f; public int yieldCooldown; public int yieldLookUntil;
         public CellRect? wanderRect; public int wanderUntil, wanderNext = -1;

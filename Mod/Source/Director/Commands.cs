@@ -570,7 +570,7 @@ namespace MemorialDirector
             // 速度：每秒几格（固定）；到达：在剧本第几秒走到（导演边走边调速）
             st.fixedTicksPerCell = c.Has("速度") && float.TryParse(c.Get("速度"), NumberStyles.Float, CultureInfo.InvariantCulture, out float cps) && cps > 0f ? 60f / cps : 0f;
             st.ticksPerCell = st.fixedTicksPerCell;
-            st.arriveTick = 0;
+            st.arriveTick = 0; st.arriveBase = 0f;
             if (c.Has("到达") && Script.TryParseSeconds(c.Get("到达"), out float arrive) && stage.runner != null)
             {
                 int arriveAt = Find.TickManager.TicksGame + Mathf.Max(1, Mathf.RoundToInt(arrive * 60f) - stage.runner.elapsed);
