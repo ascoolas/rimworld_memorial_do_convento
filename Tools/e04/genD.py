@@ -43,15 +43,16 @@ W('SH76','暴风',RUIN,16,sh76(),notes=RNOTE,idle=EMPTY,season=AUT,weather='暴�
 
 def sh77():
     # 2026-12-20 Arend：原来一上来就 2.5 倍盯着地面 8 秒。改成接 SH76 同机位的废墟全景，暴风里推到倒着的白界碑。
-    inf=t('N078','informado'); co=t('N078','concordou')
-    return DOWN+f"""  <道具 秒="0" 到="96,100" 倾斜="90"/>  <!-- 废墟布景里那根白界碑 IGM_Ruina_Marco，放倒横躺 -->
+    inf=t('N078','informado'); en=t('N078','não'); co=t('N078','concordou')
+    return DOWN+f"""  <道具 秒="0" 到="96,100" 倾斜="0"/>  <!-- 废墟布景里那根白界碑 IGM_Ruina_Marco：开场还立着（教堂倒了它还没倒） -->
   <风 秒="0" 强度="狂风"/>
   <镜头 秒="0" 对准="100,104" 缩放="8.5"/>  <!-- 接 SH76 同机位 -->
   <!-- 'O vento, como se vê, foi finalmente informado'（{inf}）：推到倒在废墟里的白界碑（回扣 E03 SH110） -->
   <镜头 秒="0.4" 对准="96,100" 缩放="2.5" 用时="{inf+0.4:.1f}"/>
-  <!-- 'E não concordou'（{co}）：风再掀它一下 -->
-  <道具 秒="{co:.1f}" 到="96,100" 抖="4,2"/>"""
-W('SH77','风接到通知了',RUIN,16,sh77(),notes=RNOTE+' 界碑是废墟布景里的 IGM_Ruina_Marco (96,100)，用 <道具 倾斜=90> 放倒。',idle=EMPTY,season=AUT,weather='暴风',extra_head=NS)
+  <!-- E não（{en}）前一秒：风来了，界碑晃几下；'concordou'（{co}）：被吹倒，横躺在地 -->
+  <道具 秒="{en-1.0:.1f}" 到="96,100" 抖="6,3"/>
+  <道具 秒="{co:.1f}" 到="96,100" 倾斜="90" 用时="0.6"/>"""
+W('SH77','风接到通知了',RUIN,16,sh77(),notes=RNOTE+' 界碑是废墟布景里的 IGM_Ruina_Marco (96,100)：开场立着，E não 时晃，concordou 时 0.6 秒倒成横躺。',idle=EMPTY,season=AUT,weather='暴风',extra_head=NS)
 
 # SH78 跳切成两条：a 废墟上国王撒金币；b 两天后教堂重新立起
 CUT78=t('N079','Chamaram')
