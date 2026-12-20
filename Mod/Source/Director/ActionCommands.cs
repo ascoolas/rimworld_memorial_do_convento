@@ -1142,11 +1142,21 @@ namespace MemorialDirector
                 ?? map.listerThings.AllThings.OfType<Building_Pyre>().Where(b => b.OccupiedRect().ExpandedBy(1).Contains(cell)).FirstOrDefault();
         }
 
+        /// <summary>墙、门各自要的材料：不用材料的给 null；用材料的先用剧本写的（这个东西能用才用），否则木头/原版默认。
+        /// （石头墙类型不用材料而门要材料时，原来把 null 传给门，游戏报红字 Door is madeFromStuff but stuff=null。）</summary>
+        static ThingDef StuffFor(ThingDef def, string want)
+        {
+            if (!def.MadeFromStuff) return null;
+            var s = FindStuff(want);
+            if (s != null && GenStuff.AllowedStuffsFor(def).Contains(s)) return s;
+            if (GenStuff.AllowedStuffsFor(def).Contains(ThingDefOf.WoodLog)) return ThingDefOf.WoodLog;
+            return GenStuff.DefaultStuffFor(def);
+        }
+
         static void BuildWalls(Cue c, Map map)
         {
             if (!SetDressing.TryParseRect(c.Get("区域"), out var rect)) return;
             var wallDef = ActorFactory.PickDef(c.Get("类型") ?? "Wall") ?? ThingDefOf.Wall;
-            var stuff = wallDef.MadeFromStuff ? (FindStuff(c.Get("材料")) ?? ThingDefOf.WoodLog) : null;
             var doorDef = ActorFactory.PickDef(c.Get("门类型") ?? "Door") ?? ThingDefOf.Door;
             var doors = new HashSet<IntVec3>();
             foreach (var part in Split(c.Get("门"))) if (Commands.TryParseCell(part, out var d)) doors.Add(d);
@@ -1159,7 +1169,7 @@ namespace MemorialDirector
                 bool edge = onlyLine || cell.x == rect.minX || cell.x == rect.maxX || cell.z == rect.minZ || cell.z == rect.maxZ;
                 if (!edge) continue;
                 var def = doors.Contains(cell) ? doorDef : wallDef;
-                var thing = ThingMaker.MakeThing(def, def.MadeFromStuff ? stuff : null);
+                var thing = ThingMaker.MakeThing(def, StuffFor(def, c.Get("材料")));
                 if (thing.def.CanHaveFaction) thing.SetFaction(Faction.OfPlayer);
                 GenSpawn.Spawn(thing, cell, map, Rot4.North, WipeMode.Vanish);
                 // 涂色：整圈墙刷色；墙裙：只刷最下面（南边）那一排，镜头从上往下看时就是房子正面的墙脚

@@ -23,6 +23,7 @@ namespace MemorialDirector
             foreach (var t in map.listerThings.AllThings.Where(t => t.def.EverHaulable && !(t is Pawn)).ToList())
                 if (!t.Destroyed) { t.Destroy(DestroyMode.Vanish); removed++; }
             removed += FilmSet.Purge(map, false);
+            removed += FilmSet.RemoveAncient(map);
             Log.Message($"[导演] 片场：地图清理完毕，移走 {removed} 件东西。");
         }
 
@@ -108,6 +109,29 @@ namespace MemorialDirector
         }
 
         /// <summary>地热喷泉、虚空巨石这类游戏不让“摧毁”的东西：直接从地图上拿走。返回拿走的数量。</summary>
+        /// <summary>地图自带的“远古”遗物（远古围墙、远古重炮机兽躯体/腿、远古集装箱……）不该出现在片场：整张图找出来全部拿走。
+        /// 按 defName 含 Ancient 或中文名含“远古”认；人（含机械体）不在这里管，导演自己的 MD_ 道具不动。</summary>
+        public static int RemoveAncient(Map map)
+        {
+            if (map == null) return 0;
+            int n = 0; var names = new Dictionary<string, int>();
+            foreach (var t in map.listerThings.AllThings.ToList())
+            {
+                if (t == null || t.Destroyed || t is Pawn || t.def.defName.StartsWith("MD_")) continue;
+                bool ancient = t.def.defName.IndexOf("Ancient", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    || (t.def.label ?? "").Contains("远古");
+                if (!ancient) continue;
+                try
+                {
+                    if (t.def.destroyable) t.Destroy(DestroyMode.Vanish); else if (t.Spawned) t.DeSpawn();
+                    n++; var k = t.def.label ?? t.def.defName; names[k] = names.TryGetValue(k, out var c) ? c + 1 : 1;
+                }
+                catch (System.Exception e) { Log.Warning($"[导演] 移走远古遗物 {t.def.defName} 失败：{e.Message}"); }
+            }
+            if (n > 0) Log.Message($"[导演] 片场：清掉 {n} 件远古遗物：" + string.Join("、", names.Select(kv => kv.Key + "×" + kv.Value)));
+            return n;
+        }
+
         public static int RemoveIndestructibles(Map map, CellRect rect)
         {
             int n = 0;

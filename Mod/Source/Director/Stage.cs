@@ -294,6 +294,8 @@ namespace MemorialDirector
             var name = runner?.script.name;
             runner = null;
             Log.Message("[导演] 剧本播放完毕：" + name);
+            // 布景剧本跑完：地图自带的远古遗物（围墙、机兽残骸……）清场清不掉的，这里整张图再扫一遍全部拿走
+            if (name != null && name.StartsWith("布景")) FilmSet.RemoveAncient(Find.CurrentMap);
             if (Recorder.state == Recorder.State.Rolling)
             {
                 Recorder.ScriptFinished(); // 继续录后余量，镜头照常跟随，余量录完再暂停
