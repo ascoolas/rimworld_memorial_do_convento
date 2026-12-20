@@ -115,6 +115,16 @@ namespace MemorialDirector
                 else h.Patch(sky, postfix: new HarmonyMethod(typeof(Lighting), nameof(Lighting.SkyTarget_Postfix)));
             }
             catch (Exception e) { Log.Error("[导演] 安装补丁 SkyManager.CurrentSkyTarget 失败：" + e); }
+            // 琥珀一闪：光叠在东西本身被画出来的位置（手里的东西走 DrawNowAt）
+            try
+            {
+                foreach (var t in new[] { typeof(Thing), typeof(ThingWithComps) })
+                {
+                    var m = AccessTools.DeclaredMethod(t, "DrawNowAt");
+                    if (m != null) h.Patch(m, postfix: new HarmonyMethod(typeof(Patches), nameof(Glint_Postfix)));
+                }
+            }
+            catch (Exception e) { Log.Error("[导演] 安装补丁 DrawNowAt 失败：" + e); }
             // 持械：不征召也画出手里的武器
             try
             {
@@ -164,6 +174,8 @@ namespace MemorialDirector
         }
 
         static bool FilmSet_Prefix() => !ScenPart_FilmSet.Active;
+
+        static void Glint_Postfix(Thing __instance, UnityEngine.Vector3 __0) => Glint.DrawAt_Postfix(__instance, __0);
 
         static void CarryWeapon_Postfix(Pawn pawn, ref bool __result)
         {

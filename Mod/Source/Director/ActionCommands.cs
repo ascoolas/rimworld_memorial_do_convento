@@ -190,6 +190,11 @@ namespace MemorialDirector
                     if (c.Has("角色")) Who(); else if (!Commands.TryParseFloatPair(c.Get("到"), out _, out _)) Cell("到", true);
                     if (c.Has("间隔") && Float(c, "间隔", -1f) < 0.05f) err("间隔 写几秒冒一次，例如 0.8。");
                     if (c.Has("用时") && !c.Has("间隔")) err("持续粒子要写 间隔（几秒冒一次）和 用时（冒多久，不写就到这条剧本结束）。");
+                    if (FindFleck(c.Get("类型"))?.defName == "MD_Brilho_Ambar")
+                    {
+                        if (!c.Has("角色")) err("琥珀一闪 要写 角色=（谁手里的东西闪），它只闪在这人手里拿着的东西上。");
+                        else if (c.Has("间隔") || c.Has("数量")) err("琥珀一闪 每条只闪一次，不写 间隔/数量；要闪几次就写几条。");
+                    }
                     break;
                 case CommandKind.Shake:
                     if (!c.Has("强度")) err("缺少 强度（0.5 轻，2 重）。");
@@ -482,6 +487,14 @@ namespace MemorialDirector
                 case CommandKind.Fleck:
                 {
                     var def = FindFleck(c.Get("类型")); if (def == null) return;
+                    // 琥珀一闪：不发粒子，光叠在这人手里那件东西被画出来的地方（Glint）；手里没东西就不闪
+                    if (def.defName == "MD_Brilho_Ambar")
+                    {
+                        var gp = P(); if (gp == null) return;
+                        Held.Recover(gp);
+                        Glint.Start(gp.carryTracker?.CarriedThing);
+                        break;
+                    }
                     // 挂在人身上、会变成气泡的持续粒子（泪、祈祷……）：不再每隔几秒重冒（会闪），改成一个气泡一直挂到 用时 结束
                     if (c.Has("间隔") && c.Has("角色") && Performance.FleckAsBubble(c.Get("类型")) is string hold)
                     {
@@ -505,9 +518,7 @@ namespace MemorialDirector
                     if (c.Has("角色"))
                     {
                         var p = P(); if (p == null) return;
-                        // 琥珀一闪：闪在这人手里拿着的东西上（瓶子），不是头顶
-                        var held = def != null && def.defName == "MD_Brilho_Ambar" ? p.carryTracker?.CarriedThing : null;
-                        pos = held != null ? Will.ThingPos(held) : p.DrawPos + new Vector3(0, 0, 0.6f);
+                        pos = p.DrawPos + new Vector3(0, 0, 0.6f);
                     }
                     else if (Commands.TryParseFloatPair(c.Get("到"), out var fx, out var fz)) pos = new Vector3(fx + 0.5f, 0f, fz + 0.5f);
                     else if (Commands.TryParseCell(c.Get("到"), out var cell)) pos = cell.ToVector3Shifted();
