@@ -81,6 +81,8 @@ for f in sys.argv[1:]:
             P(f,f'{el.tag} 到={a["到"]}：布景里这格是墙、桌子或石块，站不了人')
         if BL and el.tag=='登场' and re.fullmatch(r'\d+,\d+',a.get('到','')) and tuple(map(int,a['到'].split(','))) in DOORS:
             P(f,f'登场 到={a["到"]}：这格是门，开场门还关着/正在开，人会被门压住；站门里或门外一格')
+        if num(a.get('秒','0')) is None or (num(a.get('秒','0')) or 0)<0: P(f,f'{el.tag} 秒={a.get("秒")}：不能是负数')
+        if el.tag=='粒子' and '用时' in a and '间隔' not in a: P(f,'粒子 写了 用时 就是持续粒子，要同时写 间隔；只冒一次就别写 用时')
         if '缩放' in a and el.tag=='镜头':
             z=a['缩放']
             if z not in ZOOMW and (num(z) is None or not 2.5<=num(z)<=80): P(f,f'镜头 缩放={z}：只能写 特写…鸟瞰 或 2.5–80')
