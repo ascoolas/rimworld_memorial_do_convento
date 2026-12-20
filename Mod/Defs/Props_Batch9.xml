@@ -148,6 +148,15 @@
       <li><texPath>MemorialDirector/Overlays/Igreja_Ruina</texPath><altitude>FloorEmplacement</altitude><drawSize>(6,6)</drawSize></li>
     </layers></li></modExtensions>
   </ThingDef>
+  <!-- 帆布顶整张（2026-12-20 取代 2×2 半透明块：不透明，九张船帆，边缘在桅杆间垂成弧，带柔影）。<放置 物品="MD_Teto_Velas" 到="100,107" 临时="是"/> 一块盖满教堂 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Teto_Velas</defName><label>帆布顶（整张）</label><description>教堂上方绷的九张船帆。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cruz_Madeira</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(26,24)</drawSize></graphicData>  <!-- drawSize 只为镜头边上不被裁掉，底图不画 -->
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Overlays/Igreja_Teto_Velas</texPath><altitude>MoteOverheadLow</altitude><drawSize>(26,24)</drawSize><offset>(0,0,0)</offset></li>
+    </layers></li></modExtensions>
+  </ThingDef>
   <!-- 帆布顶（叠加层，2×2 一块，半透明画在人上面）：<放置 物品="MD_Teto_Tafeta" 到="…"/> 一块块铺，<道具 透明="…"/> 调 -->
   <ThingDef ParentName="MD_LayeredPropBase">
     <defName>MD_Teto_Tafeta</defName><label>帆布顶（片场）</label><description>教堂上方绷的帆布顶。</description>

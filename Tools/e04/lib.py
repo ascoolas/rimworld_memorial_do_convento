@@ -1,7 +1,7 @@
 # E04 镜头剧本生成器公用部分。配音前读估算时间表 ep04_timeline.json；配音定时版到了以后把 TLFILE 改成 v1.1 并放 words.tsv，重跑 gen*.py 即可。
 import re, json, os, unicodedata
 EP='/mnt/project-files/episodes/ep04/'
-TLFILE=next(EP+f for f in ('ep04_timeline_v1.2.json','ep04_timeline_v1.1.json','ep04_timeline.json') if os.path.exists(EP+f))
+TLFILE=next(EP+f for f in ('ep04_timeline_v1.3.json','ep04_timeline_v1.2.json','ep04_timeline_v1.1.json','ep04_timeline.json') if os.path.exists(EP+f))
 WORDS=EP+'voiced_v1/words.tsv'
 D='/home/claude/rimworld/Mod/Scripts/EP04/'
 TL=json.load(open(TLFILE))

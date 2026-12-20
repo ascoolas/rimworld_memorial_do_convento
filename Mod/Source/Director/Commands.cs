@@ -97,7 +97,7 @@ namespace MemorialDirector
             { CommandKind.Enter, new[] { "角色", "到", "面向", "名牌" } },
             { CommandKind.Exit, new[] { "角色" } },
             { CommandKind.Prosthetic, new[] { "角色", "类型", "部位" } },
-            { CommandKind.Clear, new[] { "区域", "保留植物", "保留屋顶" } },
+            { CommandKind.Clear, new[] { "区域", "保留植物", "保留屋顶", "只清" } },
             { CommandKind.Roof, new[] { "区域", "到", "状态", "类型" } },
             { CommandKind.Terrain, new[] { "区域", "类型" } },
             { CommandKind.Plant, new[] { "区域", "植物", "密度", "种子" } },
@@ -299,6 +299,7 @@ namespace MemorialDirector
 
                 case CommandKind.Clear:
                     SetDressing.CheckRect(c, map, Err);
+                    if (c.Has("只清") && c.Get("只清") != "岩石") Err("只清 目前只能写“岩石”（只拿掉天然岩石、矿脉、压埋钢材和远古遗物，布景都不动）。");
                     break;
 
                 case CommandKind.Roof:

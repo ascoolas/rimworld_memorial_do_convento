@@ -147,6 +147,7 @@ namespace MemorialDirector
             bool keepPlants = c.Get("保留植物") == "是";
             bool keepRoof = c.Get("保留屋顶") == "是";
             var rect = Rect(c, map);
+            if (c.Get("只清") == "岩石") { ClearRocks(map, rect); return; }
             FilmSet.RemoveIndestructibles(map, rect); // 地热喷泉、虚空巨石等：直接拿走
             FilmSet.RemoveWildAnimals(map, rect);
             foreach (var cell in rect)
@@ -161,6 +162,26 @@ namespace MemorialDirector
                 if (!keepRoof) map.roofGrid.SetRoof(cell, null);
                 map.snowGrid.SetDepth(cell, 0f);
             }
+        }
+
+        /// <summary>只清岩石：地图种子自带的天然岩石、矿脉（大理石、砂岩、压埋的钢材……）和远古遗物（布景摆的石块 Chunk 不动），布景本身一件不动。
+        /// 用在已经存好的布景存档上，把挡路的石头拿掉再另存。</summary>
+        public static void ClearRocks(Map map, CellRect rect)
+        {
+            int n = 0; var seen = new HashSet<Thing>();
+            foreach (var cell in rect)
+                foreach (var t in cell.GetThingList(map).ToList())
+                {
+                    if (t is Pawn || t.Destroyed || !seen.Add(t) || t.def.defName.StartsWith("MD_")) continue;
+                    var d = t.def;
+                    bool rock = (d.building != null && (d.building.isNaturalRock || d.building.isResourceRock || d.mineable))
+                        || d.mineable
+                        || d.defName.IndexOf("Ancient", System.StringComparison.OrdinalIgnoreCase) >= 0 || (d.label ?? "").Contains("远古");
+                    if (!rock) continue;
+                    if (d.destroyable) t.Destroy(DestroyMode.Vanish); else if (t.Spawned) t.DeSpawn();
+                    n++;
+                }
+            Log.Message($"[导演] 清掉天然岩石/矿脉/远古遗物 {n} 件（区域 {rect.minX},{rect.minZ}–{rect.maxX},{rect.maxZ}）。");
         }
 
         public static RoofDef RoofDefOf(string kind)
