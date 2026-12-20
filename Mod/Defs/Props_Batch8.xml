@@ -120,6 +120,13 @@
     <fadeInTime>0.3</fadeInTime><solidTime>8</solidTime><fadeOutTime>1.0</fadeOutTime>
   </FleckDef>
 
+  <!-- 琥珀一闪（2026-12-20 SH65）：瓶子里一下亮光，半秒内淡掉，不留到下一镜。<粒子 类型="琥珀一闪" 角色="布里蒙达"/> 闪在她手里拿的东西上 -->
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Brilho_Ambar</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Sol_Dourado</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>MoteGlow</shaderType><drawSize>(0.35,0.35)</drawSize></graphicData>
+    <fadeInTime>0.12</fadeInTime><solidTime>0.15</solidTime><fadeOutTime>0.5</fadeOutTime>
+  </FleckDef>
+
   <!-- 节庆木拱门 5×1（中心格 = 到），画高 3 格；人能从下面走过。柱上两盏小灯：<灯 到="…" 状态="关"/> -->
   <ThingDef ParentName="BuildingBase">
     <defName>MD_Arco_Festa</defName>

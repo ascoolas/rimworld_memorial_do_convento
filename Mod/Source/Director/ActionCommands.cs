@@ -36,7 +36,7 @@ namespace MemorialDirector
             { "海豚", "MD_Golfinho" }, { "水光", "MD_Brilho_Agua" }, { "波光", "MD_Brilho_Agua" }, { "缆绳", "MD_Cabo" },
             { "十字", "MD_Cruz_Bencao" }, { "祝福", "MD_Cruz_Bencao" }, { "滴水", "MD_Gota" }, { "水滴", "MD_Gota" }, { "铃铛", "MD_Sino" },
             { "血十字", "MD_Cruz_Sangue" }, { "海鸥", "MD_Gaivota_a" }, { "嗝", "MD_Arroto" }, { "打嗝", "MD_Arroto" },
-            { "金太阳", "MD_Sol_Dourado" }, { "鸽子", "MD_Pomba_Voo" }, { "鸽群", "MD_Pomba_Voo" }, { "鞭炮", "MD_Foguete" }, { "爆竹", "MD_Foguete" }, { "小金太阳", "MD_Sol_Dourado" }, { "绿光", "MD_Olho_Verde" }, { "眼睛绿光", "MD_Olho_Verde" }, { "脓滴", "MD_Gota_Pus" }, { "滴脓", "MD_Gota_Pus" }, { "黄影子", "MD_Sombra_Amarela" }, { "虫影", "MD_Sombra_Amarela" },
+            { "金太阳", "MD_Sol_Dourado" }, { "鸽子", "MD_Pomba_Voo" }, { "鸽群", "MD_Pomba_Voo" }, { "鞭炮", "MD_Foguete" }, { "爆竹", "MD_Foguete" }, { "小金太阳", "MD_Sol_Dourado" }, { "琥珀一闪", "MD_Brilho_Ambar" }, { "闪光", "MD_Brilho_Ambar" }, { "绿光", "MD_Olho_Verde" }, { "眼睛绿光", "MD_Olho_Verde" }, { "脓滴", "MD_Gota_Pus" }, { "滴脓", "MD_Gota_Pus" }, { "黄影子", "MD_Sombra_Amarela" }, { "虫影", "MD_Sombra_Amarela" },
             { "意志", "MD_Vontade" }, { "密云", "MD_Vontade" }, { "意志拖尾", "MD_Vontade_Rasto" },
         };
 
@@ -502,7 +502,13 @@ namespace MemorialDirector
                     // 挂在人头上的“心情”粒子（祈祷、心、嘘、嚎叫……）一律改成原版头顶气泡
                     if (c.Has("角色") && Performance.FleckAsBubble(c.Get("类型")) is string bt)
                     { var bp = P(); if (bp != null) Performance.Bubble(bp, bt, null); break; }
-                    if (c.Has("角色")) { var p = P(); if (p == null) return; pos = p.DrawPos + new Vector3(0, 0, 0.6f); }
+                    if (c.Has("角色"))
+                    {
+                        var p = P(); if (p == null) return;
+                        // 琥珀一闪：闪在这人手里拿着的东西上（瓶子），不是头顶
+                        var held = def != null && def.defName == "MD_Brilho_Ambar" ? p.carryTracker?.CarriedThing : null;
+                        pos = held != null ? Will.ThingPos(held) : p.DrawPos + new Vector3(0, 0, 0.6f);
+                    }
                     else if (Commands.TryParseFloatPair(c.Get("到"), out var fx, out var fz)) pos = new Vector3(fx + 0.5f, 0f, fz + 0.5f);
                     else if (Commands.TryParseCell(c.Get("到"), out var cell)) pos = cell.ToVector3Shifted();
                     else return;
