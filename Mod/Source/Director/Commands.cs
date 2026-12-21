@@ -8,6 +8,20 @@ using Verse.AI;
 
 namespace MemorialDirector
 {
+    /// <summary>天气按秒渐变：原版 TransitionLerpFactor = 天气年龄 / 4000 tick，这里每 tick 多加年龄，让过渡在给定秒数内走完。</summary>
+    public static class WeatherFade
+    {
+        static Map map; static float perTick; static int until;
+        public static void Start(Map m, float seconds) { map = m; perTick = 4000f / Mathf.Max(0.2f, seconds) / 60f; until = Find.TickManager.TicksGame + Mathf.CeilToInt(seconds * 60f) + 2; }
+        public static void Clear() { map = null; }
+        public static void Tick()
+        {
+            if (map == null) return;
+            if (Find.TickManager.TicksGame > until || map.weatherManager == null) { map = null; return; }
+            map.weatherManager.curWeatherAge += Mathf.Max(0, Mathf.RoundToInt(perTick) - 1);
+        }
+    }
+
     public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow, Animals, Shoot, Heal, Scatter, Rot, Orbit, Idle, Throw, Prints, Dance, Bind, Procession, Xray, Tail, Rename, Break, Roof, Sprinkle, Fly, Burn, Wind, WillFly, Hug, HandHold, LiftChild, Blast, KneelWave, CarryChain, Planks }
 
     /// <summary>
@@ -452,7 +466,14 @@ namespace MemorialDirector
                 {
                     var def = FindWeather(c.Get("类型"));
                     var wm = map.weatherManager;
-                    if (IsYes(c.Get("渐变")))
+                    float fadeSecs = c.Has("渐变") && float.TryParse(c.Get("渐变"), NumberStyles.Float, CultureInfo.InvariantCulture, out var fs) ? fs : 0f;
+                    if (fadeSecs > 0f)
+                    {
+                        // 渐变=秒数：原版过渡要 4000 tick（一分多钟），这里按秒数加速，雨慢慢下大，不一下子出现
+                        wm.TransitionTo(def);
+                        WeatherFade.Start(map, fadeSecs);
+                    }
+                    else if (IsYes(c.Get("渐变")))
                     {
                         wm.TransitionTo(def);
                     }

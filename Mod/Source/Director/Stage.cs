@@ -254,7 +254,7 @@ namespace MemorialDirector
             Effects.Clear();
             Drag.Clear();
             Ride.Clear();
-            E02.Clear(); Stake.Clear(); Performance.ClearBubbles(); Xray.Clear(); Tail.Clear(); Rename.Clear(); Sprinkle.Clear(); Birds.Clear(); Burning.Clear(); Wind.Clear(); MemorialDirector.Will.Clear(); Blasts.Clear(); KneelWave.Clear(); CarryChain.Clear(); Planks.Clear();
+            E02.Clear(); Stake.Clear(); Performance.ClearBubbles(); Xray.Clear(); Tail.Clear(); Rename.Clear(); Sprinkle.Clear(); WeatherFade.Clear(); Birds.Clear(); Burning.Clear(); Wind.Clear(); MemorialDirector.Will.Clear(); Blasts.Clear(); KneelWave.Clear(); CarryChain.Clear(); Planks.Clear();
             Held.Clear(); Glint.Clear();
             TempProps.Clear(map);
             SetDressing.FixUpright(map);
@@ -325,7 +325,7 @@ namespace MemorialDirector
             Drag.Tick();
             Ride.Tick();
             Stake.Tick();
-            E02.Tick(Find.CurrentMap); Performance.TickBubbles(); Extras.Tick(Find.CurrentMap); Tail.Tick(this); Sprinkle.Tick(this); Blasts.Tick(); KneelWave.Tick(this); CarryChain.Tick(this); Planks.Tick(this);
+            E02.Tick(Find.CurrentMap); Performance.TickBubbles(); Extras.Tick(Find.CurrentMap); Tail.Tick(this); Sprinkle.Tick(this); WeatherFade.Tick(); Blasts.Tick(); KneelWave.Tick(this); CarryChain.Tick(this); Planks.Tick(this);
             TorchLights.Tick(Find.CurrentMap);
             Held.Tick();
             TickTethers();
