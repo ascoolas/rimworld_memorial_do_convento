@@ -38,4 +38,17 @@
     <defaultKeyCodeA>F8</defaultKeyCodeA>
   </KeyBindingDef>
 
+  <!-- <昏倒>：原版倒地不起（不能爬），不疼、不致命；导演每镜开拍时拿掉 -->
+  <HediffDef>
+    <defName>MD_Desmaio</defName>
+    <label>昏厥</label>
+    <description>突然昏倒，倒地不起。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <defaultLabelColor>(0.8, 0.8, 0.8)</defaultLabelColor>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <scenarioCanAdd>false</scenarioCanAdd>
+    <forceDowned>true</forceDowned>
+    <preventsCrawling>true</preventsCrawling>
+  </HediffDef>
 </Defs>

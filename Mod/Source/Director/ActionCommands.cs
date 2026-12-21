@@ -294,6 +294,10 @@ namespace MemorialDirector
                     if (!c.Has("区域") && !c.Has("到")) err("爆炸 要写 区域（x1,z1,x2,z2）或 到（一格）。");
                     if (Float(c, "震", 0f) > 0.1f) err("震 最多 0.1（短促一下，不整段晃）。");
                     break;
+                case CommandKind.Faint:
+                    Who(); if (c.Has("状态") && c.Get("状态") != "倒" && c.Get("状态") != "起") err("昏倒 的 状态 写 倒（默认）或 起。");
+                    if (DefDatabase<HediffDef>.GetNamedSilentFail("MD_Desmaio") == null) err("Mod 里缺 MD_Desmaio（昏厥）定义，请更新 Mod。");
+                    break;
                 case CommandKind.Planks:
                     Who();
                     if (!Commands.IsYesPublic(c.Get("停") ?? "否"))
@@ -914,6 +918,12 @@ namespace MemorialDirector
                     if (c.Has("区域")) { if (!SetDressing.TryParseRect(c.Get("区域"), out br)) return; }
                     else if (Commands.TryParseCell(c.Get("到"), out var bc)) br = CellRect.SingleCell(bc); else return;
                     Blasts.Start(map, br, Int(c, "次数", 1), Float(c, "间隔", 0.5f), Float(c, "大小", 1.5f), Float(c, "震", 0.05f), Int(c, "种子", 4600));
+                    break;
+                }
+                case CommandKind.Faint:
+                {
+                    var p = P(); if (p == null) return;
+                    if (c.Get("状态") == "起") Faint.Up(p); else Faint.Down(p);
                     break;
                 }
                 case CommandKind.Planks:
