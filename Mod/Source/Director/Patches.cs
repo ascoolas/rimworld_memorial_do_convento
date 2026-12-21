@@ -125,6 +125,14 @@ namespace MemorialDirector
                 }
             }
             catch (Exception e) { Log.Error("[导演] 安装补丁 DrawNowAt 失败：" + e); }
+            // 昏倒：带 MD_Desmaio 的人原版一律算倒地（不靠 hediff 的 forceDowned 字段自己生效，2026-12-21 SH36 加了 hediff 人没倒）
+            try
+            {
+                var m = AccessTools.Method(typeof(Pawn_HealthTracker), "ShouldBeDowned");
+                if (m != null) h.Patch(m, postfix: new HarmonyMethod(typeof(Patches), nameof(Faint_ShouldBeDowned)));
+                else Log.Error("[导演] 找不到 Pawn_HealthTracker.ShouldBeDowned，<昏倒> 可能不起作用。");
+            }
+            catch (Exception e) { Log.Error("[导演] 安装补丁 ShouldBeDowned 失败：" + e); }
             // 持械：不征召也画出手里的武器
             try
             {
@@ -174,6 +182,8 @@ namespace MemorialDirector
         }
 
         static bool FilmSet_Prefix() => !ScenPart_FilmSet.Active;
+
+        static void Faint_ShouldBeDowned(Pawn ___pawn, ref bool __result) { if (!__result && Faint.IsFainted(___pawn)) __result = true; }
 
         static void Glint_Postfix(Thing __instance, UnityEngine.Vector3 __0) => Glint.DrawAt_Postfix(__instance, __0);
 
