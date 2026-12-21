@@ -296,6 +296,16 @@
     <defName>MD_Caixao_Pequeno</defName><label>小棺材</label><description>孩子的小白木棺。</description>
     <graphicData><texPath>MemorialDirector/Props/Caixao_Pequeno</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize></graphicData>
   </ThingDef>
+  <!-- 灵车上的黑天鹅绒棺罩 + 深红小棺材（一张图，Tools/art/gen_esquife.py）：放在空地，<上道具 道具="这格" 到="矮车" 座位="0,-0.31"/> 盖在矮车车板上，车走它跟着走（E04 SH23） -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Esquife</defName><label>棺罩与小棺材（片场）</label><description>黑天鹅绒棺罩，金流苏，上面放着王子的深红小棺材。</description>
+    <graphicData><texPath>MemorialDirector/Props/Esquife</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(2.5,2)</drawSize><shadowData><volume>(2.2,0.3,1.6)</volume></shadowData></graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Esquife</texPath><altitude>BuildingOnTop</altitude><drawSize>(2.5,2)</drawSize></li>
+    </layers></li></modExtensions>
+  </ThingDef>
   <!-- 木板 1×2：<道具 状态="正|反"/>（反 = 脏的那面） -->
   <ThingDef ParentName="MD_LayeredPropBase">
     <defName>MD_Tabua</defName><label>木板（片场）</label><description>一块长木板。</description>

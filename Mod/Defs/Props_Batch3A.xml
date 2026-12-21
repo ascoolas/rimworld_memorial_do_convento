@@ -144,6 +144,8 @@
       <li Class="MemorialDirector.MDPropLayers">
         <layers>
           <li><texPath>MemorialDirector/Props/Coche/Coche_{rot}</texPath><altitude>PawnUnused</altitude><drawSize>(4,4)</drawSize></li>
+          <!-- 挽具（2026-12-21）：<道具 状态="马=2"/> 才画，借矮车的拉索/横杠/挽绳贴图，接在辕杆头（中心前 1.97 格）；马的座位 ±0.55,2.7。只有东/西两面（西面自动镜像），车头朝南北时不画 -->
+          <li><name>挽具</name><texPath>MemorialDirector/Props/Carroca_Tiro_{马}_{rot}</texPath><altitude>Building</altitude><drawSize>(5.1,1.7)</drawSize><offset>(0,0,4.27)</offset></li>
         </layers>
       </li>
     </modExtensions>

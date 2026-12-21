@@ -27,8 +27,8 @@ namespace MemorialDirector
         public static Building_MDProp FindProp(Map map, IntVec3 cell)
         {
             if (map == null) return null;
-            // 同一格有好几件时，用最新放的那件
-            var all = map.listerThings.AllThings.OfType<Building_MDProp>().OrderByDescending(b => b.thingIDNumber).ToList();
+            // 同一格有好几件时，用最新放的那件；放在别的道具上的（车上的棺罩、船上的桨）排最后，免得“移动道具 到=车”抓到车上的东西
+            var all = map.listerThings.AllThings.OfType<Building_MDProp>().OrderBy(b => b.Carrier != null).ThenByDescending(b => b.thingIDNumber).ToList();
             return all.FirstOrDefault(b => b.DrawPos.ToIntVec3() == cell)
                 ?? all.FirstOrDefault(b => b.VisualRect.Contains(cell))
                 ?? all.FirstOrDefault(b => b.OccupiedRect().Contains(cell));

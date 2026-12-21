@@ -58,7 +58,8 @@ def W(sid,title,save,hour,body,notes='',season='夏',weather='晴',idle='',extra
   <结束 秒="{d:.2f}"/>
 </剧本>
 '''
-    out=re.sub(r'缩放="([0-9.]+)"',lambda m:f'缩放="{snapzoom(float(m.group(1)))}"',out)
+    # 只吸镜头的缩放（<镜头>/<跟随>）；<道具 缩放> 是道具放大倍数，不能吸（2026-12-21 SH23 灵车 1.5 被吸成 2.5 变巨车）
+    out=re.sub(r'<(镜头|跟随)\b[^>]*>',lambda t:re.sub(r'缩放="([0-9.]+)"',lambda m:f'缩放="{snapzoom(float(m.group(1)))}"',t.group(0)),out)
     path=f'{D}{scene}/E04-{scene}-{sid}_{title}.xml'; os.makedirs(os.path.dirname(path),exist_ok=True)
     open(path,'w',encoding='utf-8').write(out)
     return path

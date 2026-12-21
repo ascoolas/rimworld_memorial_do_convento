@@ -23,9 +23,11 @@ namespace MemorialDirector
             torchDef = torchDef ?? DefDatabase<ThingDef>.GetNamedSilentFail("MD_Tocha");
             lightDef = lightDef ?? DefDatabase<ThingDef>.GetNamedSilentFail("MD_Luz_Tocha");
             if (torchDef == null || lightDef == null) return;
+            // 白天（天光 ≥ 0.6）火把照不亮地面：不放光。否则开拍那几帧光一冒出来，半边画面忽然变暖（E04 SH23）
+            bool day = map.skyManager != null && map.skyManager.CurSkyGlow >= 0.6f;
             foreach (var p in map.mapPawns.AllPawnsSpawned)
             {
-                if (!p.RaceProps.Humanlike || p.Dead || !HasTorch(p)) continue;
+                if (day || !p.RaceProps.Humanlike || p.Dead || !HasTorch(p)) continue;
                 lights.TryGetValue(p, out var l);
                 if (l != null && !l.Destroyed && l.Position == p.Position && l.Map == map) continue;
                 // 格子上已有别的建筑（门、桌、道具）就先不挪，免得新放的光把它挤掉；走过去再跟上
@@ -36,7 +38,7 @@ namespace MemorialDirector
             foreach (var kv in lights.ToList())
             {
                 var p = kv.Key;
-                if (p != null && p.Spawned && p.Map == map && !p.Dead && HasTorch(p)) continue;
+                if (!day && p != null && p.Spawned && p.Map == map && !p.Dead && HasTorch(p)) continue;
                 if (kv.Value != null && !kv.Value.Destroyed) kv.Value.Destroy(DestroyMode.Vanish);
                 lights.Remove(p);
             }
