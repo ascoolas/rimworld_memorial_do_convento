@@ -296,6 +296,14 @@ namespace MemorialDirector
             { "吻手", "kisshand" },
             { "叠", "fold" }, { "叠毯子", "fold" },
             { "停止", "stop" },
+            // ---- E05 新增（全身偏移做法，和以前的动作一样：画面上看人在动，手不单独画） ----
+            { "弹琴", "play" }, { "中速弹琴", "play" }, { "慢弹", "playslow" }, { "慢弹琴", "playslow" }, { "快弹", "playfast" }, { "快弹琴", "playfast" }, { "空弹", "playair" }, { "空手弹琴", "playair" },
+            { "锤", "hammer" }, { "打铁", "hammer" }, { "敲鼓", "drum" }, { "砍", "chop" }, { "劈", "chop" }, { "刮", "scrape" }, { "刮皮", "scrape" },
+            { "锄", "hoe" }, { "锄草", "hoe" }, { "画", "draw" }, { "画画", "draw" }, { "蘸", "dip" },
+            { "掐", "strangle" }, { "掐脖子", "strangle" }, { "扇耳光", "slap" }, { "扇风", "fan" }, { "敲门", "knock" },
+            { "写", "write" }, { "写字", "write" }, { "读", "read" }, { "看书", "read" }, { "持枪礼", "salute" }, { "刺", "lunge" },
+            { "开窗", "extend" }, { "关窗", "extend" }, { "解布条", "untie" }, { "按额", "coverface" }, { "抱头", "coverface" },
+            { "抖", "tremble" }, { "仰头", "lookup" }, { "倚靠", "leanhold" }, { "靠着", "leanhold" },
         };
 
         public static string AnimNames => string.Join("、", animNames.Keys);
@@ -364,13 +372,30 @@ namespace MemorialDirector
                 case "kisshand": dur = 72; break;
                 case "fold": dur = 150; break;
                 case "hug": dur = 180; break;
+                case "play": case "playslow": case "playfast": case "playair": dur = 0; break;   // 弹琴：一直弹，<动作 停止> 或 用时 结束
+                case "hammer": dur = 162; break;   // 三下，每下 0.9 秒
+                case "drum": dur = 180; break;
+                case "chop": dur = 180; break;
+                case "scrape": dur = 180; break;
+                case "hoe": dur = 240; break;
+                case "draw": dur = 300; break;
+                case "dip": dur = 72; break;
+                case "strangle": dur = 120; break;
+                case "slap": dur = 24; break;
+                case "fan": dur = 180; break;
+                case "knock": dur = 60; break;
+                case "write": dur = 0; break;
+                case "read": dur = 0; break;
+                case "salute": dur = 120; break;
+                case "untie": dur = 90; break;
+                case "leanhold": dur = 0; break;
                 default: dur = 0; break; // 抬头、低头：一直保持
             }
             if (seconds > 0f) dur = Mathf.RoundToInt(seconds * 60f);
             // 同类的持续动作只保留一个
             st.anims.RemoveAll(a => a.type == type || ((type == "lookup" || type == "lookdown") && (a.type == "lookup" || a.type == "lookdown")));
             // 有方向的动作（伸手、俯身、扑……）默认朝着自己面向的方向
-            bool forward = type == "kisshand" || type == "fold" || type == "extend" || type == "lean" || type == "place" || type == "pick" || type == "interact" || type == "lunge" || type == "stumble";
+            bool forward = type == "play" || type == "playslow" || type == "playfast" || type == "hammer" || type == "drum" || type == "chop" || type == "scrape" || type == "hoe" || type == "draw" || type == "dip" || type == "strangle" || type == "knock" || type == "write" || type == "read" || type == "leanhold" || type == "kisshand" || type == "fold" || type == "extend" || type == "lean" || type == "place" || type == "pick" || type == "interact" || type == "lunge" || type == "stumble";
             var v = dir.IsValid ? dir.FacingCell.ToVector3() : (forward ? p.Rotation.FacingCell.ToVector3() : Vector3.right);
             st.anims.Add(new Anim { type = type, start = now, dur = dur, dir = v });
         }
@@ -461,6 +486,63 @@ namespace MemorialDirector
                         o += a.dir * k; o.x += 0.015f * Mathf.Sin(t * 0.09f) * k;
                         break;
                     }
+                    case "play": case "playslow": case "playfast": case "playair":
+                    {
+                        // 弹琴：身子微微前倾到琴键上，左右小幅移动（手在键盘上找音），一下一下轻轻往下按。慢=公主（慢且不匀），快=斯卡拉蒂
+                        float hz = a.type == "playslow" ? 1.3f : a.type == "playfast" ? 4.2f : 2.6f;
+                        float sec = t / 60f, h = Mathf.Clamp01(t / 15f);
+                        float irregular = a.type == "playslow" ? (0.6f + 0.4f * Mathf.Sin(sec * 2.3f + 1f)) : 1f;
+                        if (a.type != "playair") o += a.dir * (0.06f * h);
+                        var side = new Vector3(a.dir.z, 0f, -a.dir.x);
+                        o += side * (0.035f * Mathf.Sin(sec * 0.9f * Mathf.PI) * h);
+                        o.z -= 0.022f * Mathf.Abs(Mathf.Sin(sec * hz * Mathf.PI)) * irregular * h;
+                        if (a.type == "playair") o.z += 0.04f * h;
+                        break;
+                    }
+                    case "hammer": case "drum":
+                    {
+                        // 锤：抬起（身子往后上）再猛地砸下去（往前下），每下 0.9 秒；敲鼓更快更轻
+                        float per = a.type == "drum" ? 24f : 54f;
+                        float ph = (t % per) / per;
+                        float k = a.type == "drum" ? 0.5f : 1f;
+                        if (ph < 0.6f) { float r = ph / 0.6f; o.z += 0.06f * k * r; o -= a.dir * (0.04f * k * r); }
+                        else { float r = (ph - 0.6f) / 0.4f; float hit = 1f - r * r; o.z += 0.06f * k * (1f - r) - 0.03f * k * Mathf.Sin(Mathf.PI * r); o += a.dir * (0.08f * k * r) - a.dir * (0.04f * k * hit * 0f); }
+                        break;
+                    }
+                    case "chop":
+                    {
+                        float ph = (t % 60f) / 60f;
+                        if (ph < 0.55f) { float r = ph / 0.55f; o.z += 0.09f * r; o -= a.dir * (0.05f * r); }
+                        else { float r = (ph - 0.55f) / 0.45f; o.z += 0.09f * (1f - r) - 0.05f * Mathf.Sin(Mathf.PI * r); o += a.dir * (0.12f * Mathf.Sin(Mathf.PI * r)); }
+                        break;
+                    }
+                    case "scrape":   // 刮皮：探身，一下一下往自己这边刮（向前伸 → 拉回）
+                    { float ph = (t % 45f) / 45f; float reach = Mathf.Clamp01(Mathf.Min(u * 6f, (1f - u) * 6f)); o += a.dir * ((0.08f + 0.1f * (1f - ph)) * reach); o.z -= 0.03f * reach; break; }
+                    case "hoe":      // 锄草：弯腰，锄头往前抡下再往回拉
+                    { float ph = (t % 66f) / 66f; float bend = Mathf.Clamp01(Mathf.Min(u * 6f, (1f - u) * 6f)); o.z -= 0.06f * bend; o += a.dir * (0.14f * Mathf.Sin(Mathf.PI * ph) * bend); if (ph < 0.3f) o.z += 0.05f * Mathf.Sin(Mathf.PI * ph / 0.3f) * bend; break; }
+                    case "draw":     // 在墙上画：手伸到墙上，慢慢上下左右移动
+                    {
+                        var side = new Vector3(a.dir.z, 0f, -a.dir.x);
+                        float reach = Mathf.Clamp01(Mathf.Min(u * 8f, (1f - u) * 8f));
+                        float sec = t / 60f;
+                        o += a.dir * (0.16f * reach) + side * (0.12f * Mathf.Sin(sec * 1.1f) * reach);
+                        o.z += 0.06f * Mathf.Sin(sec * 1.7f + 0.8f) * reach;
+                        break;
+                    }
+                    case "dip": o += a.dir * (0.16f * Mathf.Abs(Mathf.Sin(2f * Mathf.PI * u))); o.z -= 0.03f * bell; break;   // 蘸两下
+                    case "strangle": // 掐：扑上去、掐住、发抖用力
+                    { float h = Mathf.Clamp01(Mathf.Min(t / 8f, (a.dur - t) / 12f)); o += a.dir * (0.3f * h); o.x += 0.02f * Mathf.Sin(t * 2.1f) * h; o.z -= 0.02f * h; break; }
+                    case "slap": { var side = new Vector3(a.dir.z, 0f, -a.dir.x); if (side.sqrMagnitude < 0.01f) side = Vector3.right; o += side * (0.09f * bell); break; }
+                    case "fan": o.x += 0.025f * Mathf.Sin(t * 0.7f); o.z += 0.015f; break;   // 扇风：手在脸边来回扇
+                    case "knock": o += a.dir * (0.07f * Mathf.Abs(Mathf.Sin(3f * Mathf.PI * u))); break;   // 敲三下门
+                    case "write":    // 写字：低头伏在桌上，手一点点往旁边移、回行
+                    { var side = new Vector3(a.dir.z, 0f, -a.dir.x); float h = Mathf.Clamp01(t / 20f); float sec = t / 60f; o += a.dir * (0.05f * h) + side * (0.03f * ((sec * 0.5f) % 1f) * h); o.z -= 0.035f * h + 0.006f * Mathf.Sin(sec * 9f) * h; break; }
+                    case "read":     // 读：低头看着手里的东西，偶尔点一下
+                    { float h = Mathf.Clamp01(t / 20f); o += a.dir * (0.03f * h); o.z -= 0.03f * h + 0.01f * Mathf.Abs(Mathf.Sin(t / 60f * 0.8f)) * h; break; }
+                    case "salute": o.z += 0.06f * Mathf.Clamp01(Mathf.Min(u * 5f, (1f - u) * 5f)); break;   // 持枪礼：挺直，枪举起
+                    case "untie":    // 解布条：双手举到头上，解开，放下
+                    { float h = Mathf.Clamp01(Mathf.Min(u * 4f, (1f - u) * 4f)); o.z += 0.07f * h; o.x += 0.012f * Mathf.Sin(t * 0.8f) * h; break; }
+                    case "leanhold": o += a.dir * (0.14f * Mathf.Clamp01(t / 25f)); o.z -= 0.03f * Mathf.Clamp01(t / 25f); break;   // 倚靠：身子靠过去一直靠着
                     case "dig": o += a.dir * (0.12f * Mathf.Abs(Mathf.Sin(5f * Mathf.PI * u))); o.z -= 0.08f * Mathf.Clamp01(Mathf.Min(u * 5f, (1f - u) * 5f)); break;   // 蹲下一下一下往地里戳
                 }
             }

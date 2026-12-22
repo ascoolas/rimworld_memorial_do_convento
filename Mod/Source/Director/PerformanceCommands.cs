@@ -268,7 +268,16 @@ namespace MemorialDirector
                         break;
                     }
                     Commands.TryDirection(c.Get("方向"), out var dir);
-                    Performance.StartAnim(p, st, c.Get("类型"), Commands.SecondsOf(c, "用时"), c.Has("方向") ? dir : Rot4.Invalid);
+                    var animName = c.Get("类型");
+                    // <动作 类型="弹琴" 速度="慢|中|快"/>
+                    if ((animName == "弹琴" || animName == "空弹") && c.Has("速度")) animName = c.Get("速度") == "慢" ? "慢弹" : c.Get("速度") == "快" ? "快弹" : animName;
+                    // <动作 类型="掐" 目标="狱卒"/>：先转向对方
+                    if (c.Has("目标") && Commands.FindPawn(c.Get("目标"), map, out _) is Pawn tgt && tgt != p)
+                    {
+                        var dv = tgt.Position - p.Position;
+                        if (dv.x != 0 || dv.z != 0) { var fr = Mathf.Abs(dv.x) >= Mathf.Abs(dv.z) ? (dv.x > 0 ? Rot4.East : Rot4.West) : (dv.z > 0 ? Rot4.North : Rot4.South); st.ClearFacing(); st.faceDir = fr; p.Rotation = fr; if (!c.Has("方向")) { dir = fr; } }
+                    }
+                    Performance.StartAnim(p, st, animName, Commands.SecondsOf(c, "用时"), c.Has("方向") || c.Has("目标") ? dir : Rot4.Invalid);
                     break;
                 }
 
