@@ -29,6 +29,18 @@ def files(sid, title, batch):
     return [f'{sc}/E05-{sc}-{i}_{title}.xml' for i in ids]
 
 import re, glob
+def rec_len(f):
+    """剧本里写的录制时长（<结束 秒>），没写剧本返回 None。"""
+    p = os.path.join(SCRIPTS, f)
+    if not os.path.exists(p): return None
+    m = re.search(r'<结束 秒="([0-9.]+)"', open(p, encoding='utf-8').read())
+    return float(m.group(1)) if m else None
+def shot_len(sid, b, fs):
+    ls = [rec_len(f) for f in fs]
+    if all(x is not None for x in ls): return sum(ls), ls
+    d = shot[sid]['dur'] + TAIL
+    if sid == 'SH55': d = d / 4 * len(SH55_PARTS[b]) + TAIL
+    return d, None
 ART = '/mnt/project-files/art/sets/'
 _defs = None
 def mod_defs():
@@ -98,7 +110,7 @@ w(f'**最后更新：{today}**（这份文件由 `Tools/e05/plan.py` 自动生�
 w('')
 w(f'- 剧本：`episodes/ep05/ep05_调度剧本_v2.txt`。时间表：`{os.path.basename(lib.TLFILE)}`（{"正式配音" if lib.VOICED else "估算，还没配音"}）。')
 w('- 正式配音要等 ElevenLabs 额度重置。配音到了以后，镜头剧本会按真实时长全部重新生成，文件名不变，到时这份计划也会一起更新。')
-w('- 每条镜头剧本里的“录制时长”已经多留了 1.5 秒尾巴，按剧本跑完再停录就行。')
+w('- “录制”一栏是剧本自己写的时长（剧本里的 <结束>，已含 1.5 秒尾巴，有几条为了让人走完出画多留了几秒），按剧本跑完再停录就行。拆成几条的写成“4 + 9 秒”，依次录。')
 w('')
 w('## 一、总览')
 w('')
@@ -112,8 +124,7 @@ for b, save, desc in BATCHES:
     for sid, _, title, note, deps in rows:
         fs = files(sid, title, b); nfiles += len(fs)
         written += sum(os.path.exists(os.path.join(SCRIPTS, f)) for f in fs)
-        d = shot[sid]['dur'] + TAIL
-        if sid == 'SH55': d = d / 4 * len(SH55_PARTS[b]) + TAIL
+        d, _ = shot_len(sid, b, fs)
         total += d
         miss |= set(missing(deps))
     okS, why = save_state(save)
@@ -148,10 +159,12 @@ for b, save, desc in BATCHES:
     for i, (sid, _, title, note, deps) in enumerate(rows_by_batch[b], 1):
         fs = files(sid, title, b)
         ok = all(os.path.exists(os.path.join(SCRIPTS, f)) for f in fs)
-        d = shot[sid]['dur'] + TAIL
-        if sid == 'SH55': dtxt = f'每段约 {shot[sid]["dur"] / 4 + TAIL:.0f} 秒'
-        elif len(fs) > 1: dtxt = f'共 {d:.0f} 秒，分 {len(fs)} 条'
-        else: dtxt = f'{d:.0f} 秒'
+        d, ls = shot_len(sid, b, fs)
+        if ls and len(fs) > 1: dtxt = ' + '.join(f'{x:.0f}' for x in ls) + ' 秒'
+        elif ls: dtxt = f'{d:.0f} 秒'
+        elif sid == 'SH55': dtxt = f'每段约 {shot[sid]["dur"] / 4 + TAIL:.0f} 秒'
+        elif len(fs) > 1: dtxt = f'共约 {d:.0f} 秒，分 {len(fs)} 条'
+        else: dtxt = f'约 {d:.0f} 秒'
         m = missing(deps)
         w(f'| {i} | {sid} | ' + '<br>'.join(f'`{f}`' for f in fs) + f' | {"✓" if ok else ""} | {dtxt} | {note} | {"；".join(m)} |')
 w('')

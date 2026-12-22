@@ -24,10 +24,14 @@ def t(nid, word, k=1, end=False):
         hits=[x for x in ws if _norm(x[0]).startswith(_norm(word))]
         w=hits[k-1]; return round(base+(w[2] if end else w[1]),2)
     txt=n['pt']; low=_norm(word); words=txt.split()
+    if os.environ.get('T_STRICT'):
+        hs=[w for w in words if _norm(w).startswith(low)]
+        if len(hs)>1: print(f'  多处 {nid} “{word}” 取第{k}个：{hs}')
     pos=0; hit=0
     for w in words:
         if _norm(w).startswith(low):
             hit+=1
+            if _norm(w)!=low and os.environ.get('T_STRICT'): print(f'  注意 {nid} “{word}” 第{hit}个命中的是 “{w}”')
             if hit==k:
                 c=pos+(len(w) if end else 0)
                 return round(base+n['dur']*c/len(txt),2)
