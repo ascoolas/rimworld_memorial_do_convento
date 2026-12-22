@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+
+  布景 M4 增量：E05 工坊（美术指导 2026-12-22，由 art/sets/tools/m4_e05.py 生成，别手改）
+  用法：读 M4_阿威罗_E04_荒废 → 运行本文件 → 另存 M4_阿威罗_E05_工坊。
+  仓库 ARM 内部 x41–78 z36–64 整个清场（保留屋顶）再重建：大鸟 M4_ARM_Concha (58,50)（占 x55–60 z46–54，阶段由镜头剧本切）、
+     工作台 (52,42)（2×2），三张矮凳用原版 Stool：(51,42)(54,42)(54,43)【剧本写 MD_Banco，但第九批 MD_Banco 是 2×1 长凳，放不下】；
+     天鹅绒木箱在“家”(46,40)（E03 起就在这里），锚点 M4_ARM_Arca 改到 (46,40)。
+  “家”x41–50 z36–45 原样（床 42,37、毯子 42,38、油灯 44,41、布帘 x=48）。
+  北墙材料五类码齐 x46–68 z61–64（铁片、铁丝、木条、藤条、帆布）；其余 ARM_DENSE 原样。
+  铁匠区：炉 MD_Forja (72,61) x72–73 z61–62、风箱 MD_Fole (74,61)、铁砧 MD_Bigorna (71,58)、淬火槽 MD_Pia_Temperar (74,58) z58–59、
+     皮架 MD_Cavalete (66,58)+生皮、墙画 MD_Desenho_Fole 北墙 x70–75 z64、油灯 MD_Vela_Mesa (71,63)【剧本写 72,63，那格是炉后，挪一格】；
+     打铁站位 M4_Ferreiro (72,59)，x70–73 z57–60 留空；地上一圈煤灰。
+  门外：大石头 MD_Pedra_Banco M4_Pedra_Porta (82,47)–(83,47)；驴拴桩（原版木栅一格）M4_Burro_Estaca (84,53)；手推车 M4_Carrinho (88,60)。
+  院子：<清场 只清=污渍>、<清场 只清=高草>（需要总导演支持这两个值），再种矮草。屋顶：<屋顶 盖> 整间。
+  窗口月光 MD_Luar_Fraco 照床由镜头剧本放（SH58 夜）。
+-->
+<剧本 名称="布景 M4 增量 E05 工坊">
+
+  <!-- ######## 清场 ######## -->
+  <清场 秒="0" 区域="41,36,78,64" 保留屋顶="是"/>
+  <清场 秒="0" 区域="20,20,110,130" 只清="污渍"/>
+  <清场 秒="0" 区域="20,20,110,130" 只清="高草"/>
+
+  <!-- ######## 地形 ######## -->
+
+  <!-- ===== 一、仓库原样：m4_v3 里的大鸟、工作台、货架、裁缝台、油灯和 ARM_DENSE（北墙、东北角除外） ===== -->
+
+  <!-- ===== 二、E03 “家”原样（床、席子、矮凳、木箱、陶罐、面包小袋、背袋、油灯、布帘）+ E04 床尾毯子；第二盏油灯 ===== -->
+
+  <!-- ===== 三、北墙材料重新码整齐：五类各一块（铁片、铁丝、木条、藤条、帆布），x46–68 ===== -->
+
+  <!-- ===== 四、东北角铁匠区：炉、风箱、铁砧、淬火槽、皮架、墙上风箱图、油灯；地上一圈煤灰 ===== -->
+
+  <!-- ===== 五、门外：门边大石头（坐人）、驴的拴桩、手推车停在院子 ===== -->
+
+  <!-- ===== 六、院子草割短：重新种矮草（还不整洁） ===== -->
+
+  <!-- ######## 墙 ######## -->
+
+  <!-- ===== 一、仓库原样：m4_v3 里的大鸟、工作台、货架、裁缝台、油灯和 ARM_DENSE（北墙、东北角除外） ===== -->
+
+  <!-- ===== 二、E03 “家”原样（床、席子、矮凳、木箱、陶罐、面包小袋、背袋、油灯、布帘）+ E04 床尾毯子；第二盏油灯 ===== -->
+
+  <!-- ===== 三、北墙材料重新码整齐：五类各一块（铁片、铁丝、木条、藤条、帆布），x46–68 ===== -->
+
+  <!-- ===== 四、东北角铁匠区：炉、风箱、铁砧、淬火槽、皮架、墙上风箱图、油灯；地上一圈煤灰 ===== -->
+
+  <!-- ===== 五、门外：门边大石头（坐人）、驴的拴桩、手推车停在院子 ===== -->
+
+  <!-- ===== 六、院子草割短：重新种矮草（还不整洁） ===== -->
+
+  <!-- ######## 家具 ######## -->
+
+  <!-- ===== 一、仓库原样：m4_v3 里的大鸟、工作台、货架、裁缝台、油灯和 ARM_DENSE（北墙、东北角除外） ===== -->
+  <放置 物品="MD_Passarola" 到="58,50" 面向="北"/>
+  <放置 物品="Table2x2c" 到="52,42" 面向="北" 材料="WoodLog"/>
+  <放置 物品="MD_Candelabro_Ferro|TorchLamp" 到="51,43" 燃料="满"/>
+  <放置 物品="Shelf" 到="76,62" 面向="西" 材料="WoodLog"/>
+  <放置 物品="HandTailoringBench" 到="66,37" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Table1x2c" 到="72,37" 面向="北" 材料="WoodLog"/>
+  <放置 物品="FermentingBarrel|MD_Talhas" 到="77,37" 面向="北"/>
+  <放置 物品="FermentingBarrel|MD_Talhas" 到="77,39" 面向="北"/>
+  <放置 物品="FermentingBarrel|MD_Talhas" 到="61,37" 面向="北"/>
+
+  <!-- ===== 二、E03 “家”原样（床、席子、矮凳、木箱、陶罐、面包小袋、背袋、油灯、布帘）+ E04 床尾毯子；第二盏油灯 ===== -->
+  <放置 物品="MD_Cama_Tabuas|DoubleBed" 到="42,37" 面向="南" 材料="WoodLog"/>
+  <放置 物品="MD_Esteira|Bedroll" 到="45,43" 面向="北" 材料="Cloth"/>
+  <放置 物品="Stool" 到="45,38" 材料="WoodLog"/>
+  <放置 物品="MD_VelvetChest" 到="46,40" 面向="北"/>
+  <放置 物品="MD_Talhas|FermentingBarrel" 到="41,44" 面向="北"/>
+  <放置 物品="MD_Saco_Pao|MD_Saco_Aberto" 到="41,39"/>
+  <放置 物品="MD_Candelabro_Ferro|TorchLamp" 到="44,41" 燃料="满"/>
+  <放置 物品="MD_Cortina|MD_Estendal" 到="48,37" 面向="东" 颜色="#D8D0BC"/>
+  <放置 物品="MD_Cortina|MD_Estendal" 到="48,40" 面向="东" 颜色="#D8D0BC"/>
+  <放置 物品="MD_Candelabro_Ferro|TorchLamp" 到="66,48" 燃料="满"/>
+
+  <!-- ===== 三、北墙材料重新码整齐：五类各一块（铁片、铁丝、木条、藤条、帆布），x46–68 ===== -->
+
+  <!-- ===== 四、东北角铁匠区：炉、风箱、铁砧、淬火槽、皮架、墙上风箱图、油灯；地上一圈煤灰 ===== -->
+  <放置 物品="MD_Forja|Campfire" 到="72,61" 面向="北" 材料="BlocksGranite"/>
+  <放置 物品="MD_Fole|MD_Bigorna" 到="74,61" 面向="西"/>
+  <放置 物品="MD_Bigorna" 到="71,58"/>
+  <放置 物品="MD_Pia_Temperar|MD_Talhas" 到="74,58" 面向="北"/>
+  <放置 物品="MD_Cavalete|Stool" 到="66,58" 材料="WoodLog"/>
+  <放置 物品="MD_Desenho_Fole" 到="72,64" 面向="南"/>
+  <放置 物品="MD_Vela_Mesa|TorchLamp" 到="71,63" 燃料="满"/>
+
+  <!-- ===== 五、门外：门边大石头（坐人）、驴的拴桩、手推车停在院子 ===== -->
+  <放置 物品="MD_Pedra_Banco|ChunkGranite" 到="82,47" 面向="北" 材料="BlocksGranite"/>
+  <放置 物品="Fence" 到="84,53" 材料="WoodLog"/>
+  <放置 物品="MD_Carrinho|MD_Carroca" 到="88,60" 面向="东"/>
+
+  <!-- ===== 六、院子草割短：重新种矮草（还不整洁） ===== -->
+
+  <!-- ######## 物品 ######## -->
+
+  <!-- ===== 一、仓库原样：m4_v3 里的大鸟、工作台、货架、裁缝台、油灯和 ARM_DENSE（北墙、东北角除外） ===== -->
+  <放置 物品="Steel|Cloth" 到="72,37" 数量="20"/>
+  <放置 物品="MD_Saco_Fechado" 到="75,44" 数量="20"/>
+  <放置 物品="WoodLog" 到="76,45" 数量="20"/>
+  <放置 物品="WoodLog" 到="64,45" 数量="20"/>
+  <放置 物品="Filth_Dirt" 到="71,36"/>
+  <放置 物品="Filth_Dirt" 到="75,48"/>
+  <放置 物品="Filth_Dirt" 到="74,40"/>
+  <放置 物品="Filth_Dirt" 到="57,53"/>
+  <放置 物品="Filth_Dirt" 到="56,49"/>
+  <放置 物品="Filth_Dirt" 到="49,45"/>
+  <放置 物品="Filth_Dirt" 到="63,43"/>
+  <放置 物品="Filth_Dirt" 到="59,56"/>
+  <放置 物品="Filth_Dirt" 到="61,48"/>
+  <放置 物品="Filth_Dirt" 到="73,51"/>
+  <放置 物品="Filth_Dirt" 到="67,46"/>
+  <放置 物品="Filth_Dirt" 到="53,38"/>
+  <放置 物品="Filth_Dirt" 到="41,45"/>
+  <放置 物品="Filth_Dirt" 到="73,52"/>
+  <放置 物品="Filth_Dirt" 到="45,61"/>
+  <放置 物品="Filth_Dirt" 到="78,45"/>
+  <放置 物品="Filth_Dirt" 到="70,50"/>
+  <放置 物品="Filth_Dirt" 到="75,52"/>
+  <放置 物品="Filth_Dirt" 到="44,55"/>
+  <放置 物品="Filth_Dirt" 到="59,42"/>
+  <放置 物品="Filth_Dirt" 到="57,55"/>
+  <放置 物品="MD_Material_Ripa" 到="41,47"/>
+  <放置 物品="MD_Material_Ripa" 到="42,47"/>
+  <放置 物品="WoodLog" 到="43,47" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,48"/>
+  <放置 物品="MD_Material_Ripa" 到="42,48"/>
+  <放置 物品="WoodLog" 到="43,48" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,49"/>
+  <放置 物品="MD_Material_Ripa" 到="42,49"/>
+  <放置 物品="WoodLog" 到="43,49" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,50"/>
+  <放置 物品="MD_Material_Ripa" 到="42,50"/>
+  <放置 物品="WoodLog" 到="43,50" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,51"/>
+  <放置 物品="MD_Material_Ripa" 到="42,51"/>
+  <放置 物品="WoodLog" 到="43,51" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,52"/>
+  <放置 物品="MD_Material_Ripa" 到="42,52"/>
+  <放置 物品="WoodLog" 到="43,52" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,53"/>
+  <放置 物品="MD_Material_Ripa" 到="42,53"/>
+  <放置 物品="WoodLog" 到="43,53" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,54"/>
+  <放置 物品="MD_Material_Ripa" 到="42,54"/>
+  <放置 物品="WoodLog" 到="43,54" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,55"/>
+  <放置 物品="MD_Material_Ripa" 到="42,55"/>
+  <放置 物品="WoodLog" 到="43,55" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,56"/>
+  <放置 物品="MD_Material_Ripa" 到="42,56"/>
+  <放置 物品="WoodLog" 到="43,56" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,57"/>
+  <放置 物品="MD_Material_Ripa" 到="42,57"/>
+  <放置 物品="WoodLog" 到="43,57" 数量="75"/>
+  <放置 物品="MD_Material_Ripa" 到="41,58"/>
+  <放置 物品="MD_Material_Ripa" 到="42,58"/>
+  <放置 物品="WoodLog" 到="43,58" 数量="75"/>
+  <放置 物品="MD_Material_Lona" 到="46,48"/>
+  <放置 物品="MD_Material_Lona" 到="47,48"/>
+  <放置 物品="MD_Material_Arame" 到="49,48"/>
+  <放置 物品="MD_Material_Arame" 到="50,48"/>
+  <放置 物品="MD_Material_Lona" 到="46,49"/>
+  <放置 物品="MD_Material_Lona" 到="47,49"/>
+  <放置 物品="MD_Material_Arame" 到="49,49"/>
+  <放置 物品="MD_Material_Arame" 到="50,49"/>
+  <放置 物品="MD_Material_Lona" 到="46,50"/>
+  <放置 物品="MD_Material_Lona" 到="47,50"/>
+  <放置 物品="MD_Material_Arame" 到="49,50"/>
+  <放置 物品="MD_Material_Arame" 到="50,50"/>
+  <放置 物品="MD_Material_Lona" 到="46,51"/>
+  <放置 物品="MD_Material_Lona" 到="47,51"/>
+  <放置 物品="MD_Material_Arame" 到="49,51"/>
+  <放置 物品="MD_Material_Arame" 到="50,51"/>
+  <放置 物品="MD_Material_Lona" 到="46,52"/>
+  <放置 物品="MD_Material_Lona" 到="47,52"/>
+  <放置 物品="MD_Material_Arame" 到="49,52"/>
+  <放置 物品="MD_Material_Arame" 到="50,52"/>
+  <放置 物品="MD_Material_Vime" 到="46,53"/>
+  <放置 物品="MD_Material_Vime" 到="47,53"/>
+  <放置 物品="MD_Material_Chapa" 到="49,53"/>
+  <放置 物品="MD_Material_Chapa" 到="50,53"/>
+  <放置 物品="MD_Material_Vime" 到="46,54"/>
+  <放置 物品="MD_Material_Vime" 到="47,54"/>
+  <放置 物品="MD_Material_Chapa" 到="49,54"/>
+  <放置 物品="MD_Material_Chapa" 到="50,54"/>
+  <放置 物品="MD_Material_Vime" 到="46,55"/>
+  <放置 物品="MD_Material_Vime" 到="47,55"/>
+  <放置 物品="MD_Material_Chapa" 到="49,55"/>
+  <放置 物品="MD_Material_Chapa" 到="50,55"/>
+  <放置 物品="MD_Material_Vime" 到="46,56"/>
+  <放置 物品="MD_Material_Vime" 到="47,56"/>
+  <放置 物品="MD_Material_Chapa" 到="49,56"/>
+  <放置 物品="MD_Material_Chapa" 到="50,56"/>
+  <放置 物品="MD_Material_Vime" 到="46,57"/>
+  <放置 物品="MD_Material_Vime" 到="47,57"/>
+  <放置 物品="MD_Material_Chapa" 到="49,57"/>
+  <放置 物品="MD_Material_Chapa" 到="50,57"/>
+  <放置 物品="WoodLog" 到="53,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="53,37"/>
+  <放置 物品="WoodLog" 到="54,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="54,37"/>
+  <放置 物品="WoodLog" 到="55,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="55,37"/>
+  <放置 物品="WoodLog" 到="56,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="56,37"/>
+  <放置 物品="WoodLog" 到="57,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="57,37"/>
+  <放置 物品="WoodLog" 到="58,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="58,37"/>
+  <放置 物品="WoodLog" 到="59,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="59,37"/>
+  <放置 物品="WoodLog" 到="60,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="60,37"/>
+  <放置 物品="WoodLog" 到="62,36" 数量="75"/>
+  <放置 物品="WoodLog" 到="63,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="63,37"/>
+  <放置 物品="WoodLog" 到="64,36" 数量="75"/>
+  <放置 物品="MD_Material_Chapa" 到="64,37"/>
+  <放置 物品="WoodLog" 到="65,36" 数量="75"/>
+  <放置 物品="MD_Saco_Fechado" 到="68,41"/>
+  <放置 物品="MD_Material_Ripa" 到="68,42"/>
+  <放置 物品="MD_Saco_Fechado" 到="69,41"/>
+  <放置 物品="MD_Material_Vime" 到="69,42"/>
+  <放置 物品="MD_Saco_Fechado" 到="70,41"/>
+  <放置 物品="MD_Material_Vime" 到="70,42"/>
+  <放置 物品="MD_Material_Vime" 到="71,41"/>
+  <放置 物品="MD_Material_Vime" 到="71,42"/>
+  <放置 物品="MD_Saco_Fechado" 到="72,41"/>
+  <放置 物品="MD_Material_Ripa" 到="72,42"/>
+  <放置 物品="MD_Material_Vime" 到="73,41"/>
+  <放置 物品="MD_Saco_Fechado" 到="73,42"/>
+  <放置 物品="MD_Material_Ripa" 到="74,41"/>
+  <放置 物品="MD_Material_Vime" 到="74,42"/>
+  <放置 物品="MD_Saco_Fechado" 到="75,41"/>
+  <放置 物品="MD_Saco_Fechado" 到="75,42"/>
+  <放置 物品="MD_Saco_Fechado" 到="76,41"/>
+  <放置 物品="MD_Material_Vime" 到="76,42"/>
+  <放置 物品="MD_Material_Vime" 到="77,41"/>
+  <放置 物品="MD_Saco_Fechado" 到="77,42"/>
+
+  <!-- ===== 二、E03 “家”原样（床、席子、矮凳、木箱、陶罐、面包小袋、背袋、油灯、布帘）+ E04 床尾毯子；第二盏油灯 ===== -->
+  <放置 物品="MD_Alforge_Vazio|MD_Saco_Fechado" 到="44,37"/>
+  <放置 物品="MD_Manta|Cloth" 到="42,38"/>
+
+  <!-- ===== 三、北墙材料重新码整齐：五类各一块（铁片、铁丝、木条、藤条、帆布），x46–68 ===== -->
+  <放置 物品="MD_Material_Chapa" 到="46,61"/>
+  <放置 物品="MD_Material_Chapa" 到="46,62"/>
+  <放置 物品="MD_Material_Chapa" 到="46,63"/>
+  <放置 物品="MD_Material_Chapa" 到="46,64"/>
+  <放置 物品="MD_Material_Chapa" 到="47,61"/>
+  <放置 物品="MD_Material_Chapa" 到="47,62"/>
+  <放置 物品="MD_Material_Chapa" 到="47,63"/>
+  <放置 物品="MD_Material_Chapa" 到="47,64"/>
+  <放置 物品="MD_Material_Chapa" 到="48,61"/>
+  <放置 物品="MD_Material_Chapa" 到="48,62"/>
+  <放置 物品="MD_Material_Chapa" 到="48,63"/>
+  <放置 物品="MD_Material_Chapa" 到="48,64"/>
+  <放置 物品="MD_Material_Chapa" 到="49,61"/>
+  <放置 物品="MD_Material_Chapa" 到="49,62"/>
+  <放置 物品="MD_Material_Chapa" 到="49,63"/>
+  <放置 物品="MD_Material_Chapa" 到="49,64"/>
+  <放置 物品="MD_Material_Chapa" 到="50,61"/>
+  <放置 物品="MD_Material_Chapa" 到="50,62"/>
+  <放置 物品="MD_Material_Chapa" 到="50,63"/>
+  <放置 物品="MD_Material_Chapa" 到="50,64"/>
+  <放置 物品="MD_Material_Arame" 到="51,61"/>
+  <放置 物品="MD_Material_Arame" 到="51,62"/>
+  <放置 物品="MD_Material_Arame" 到="51,63"/>
+  <放置 物品="MD_Material_Arame" 到="51,64"/>
+  <放置 物品="MD_Material_Arame" 到="52,61"/>
+  <放置 物品="MD_Material_Arame" 到="52,62"/>
+  <放置 物品="MD_Material_Arame" 到="52,63"/>
+  <放置 物品="MD_Material_Arame" 到="52,64"/>
+  <放置 物品="MD_Material_Arame" 到="53,61"/>
+  <放置 物品="MD_Material_Arame" 到="53,62"/>
+  <放置 物品="MD_Material_Arame" 到="53,63"/>
+  <放置 物品="MD_Material_Arame" 到="53,64"/>
+  <放置 物品="MD_Material_Arame" 到="54,61"/>
+  <放置 物品="MD_Material_Arame" 到="54,62"/>
+  <放置 物品="MD_Material_Arame" 到="54,63"/>
+  <放置 物品="MD_Material_Arame" 到="54,64"/>
+  <放置 物品="MD_Material_Arame" 到="55,61"/>
+  <放置 物品="MD_Material_Arame" 到="55,62"/>
+  <放置 物品="MD_Material_Arame" 到="55,63"/>
+  <放置 物品="MD_Material_Arame" 到="55,64"/>
+  <放置 物品="MD_Material_Ripa" 到="56,61"/>
+  <放置 物品="MD_Material_Ripa" 到="56,62"/>
+  <放置 物品="MD_Material_Ripa" 到="56,63"/>
+  <放置 物品="MD_Material_Ripa" 到="56,64"/>
+  <放置 物品="MD_Material_Ripa" 到="57,61"/>
+  <放置 物品="MD_Material_Ripa" 到="57,62"/>
+  <放置 物品="MD_Material_Ripa" 到="57,63"/>
+  <放置 物品="MD_Material_Ripa" 到="57,64"/>
+  <放置 物品="MD_Material_Ripa" 到="58,61"/>
+  <放置 物品="MD_Material_Ripa" 到="58,62"/>
+  <放置 物品="MD_Material_Ripa" 到="58,63"/>
+  <放置 物品="MD_Material_Ripa" 到="58,64"/>
+  <放置 物品="MD_Material_Ripa" 到="59,61"/>
+  <放置 物品="MD_Material_Ripa" 到="59,62"/>
+  <放置 物品="MD_Material_Ripa" 到="59,63"/>
+  <放置 物品="MD_Material_Ripa" 到="59,64"/>
+  <放置 物品="MD_Material_Vime" 到="60,61"/>
+  <放置 物品="MD_Material_Vime" 到="60,62"/>
+  <放置 物品="MD_Material_Vime" 到="60,63"/>
+  <放置 物品="MD_Material_Vime" 到="60,64"/>
+  <放置 物品="MD_Material_Vime" 到="61,61"/>
+  <放置 物品="MD_Material_Vime" 到="61,62"/>
+  <放置 物品="MD_Material_Vime" 到="61,63"/>
+  <放置 物品="MD_Material_Vime" 到="61,64"/>
+  <放置 物品="MD_Material_Vime" 到="62,61"/>
+  <放置 物品="MD_Material_Vime" 到="62,62"/>
+  <放置 物品="MD_Material_Vime" 到="62,63"/>
+  <放置 物品="MD_Material_Vime" 到="62,64"/>
+  <放置 物品="MD_Material_Vime" 到="63,61"/>
+  <放置 物品="MD_Material_Vime" 到="63,62"/>
+  <放置 物品="MD_Material_Vime" 到="63,63"/>
+  <放置 物品="MD_Material_Vime" 到="63,64"/>
+  <放置 物品="MD_Material_Vime" 到="64,61"/>
+  <放置 物品="MD_Material_Vime" 到="64,62"/>
+  <放置 物品="MD_Material_Vime" 到="64,63"/>
+  <放置 物品="MD_Material_Vime" 到="64,64"/>
+  <放置 物品="MD_Material_Lona" 到="65,61"/>
+  <放置 物品="MD_Material_Lona" 到="65,62"/>
+  <放置 物品="MD_Material_Lona" 到="65,63"/>
+  <放置 物品="MD_Material_Lona" 到="65,64"/>
+  <放置 物品="MD_Material_Lona" 到="66,61"/>
+  <放置 物品="MD_Material_Lona" 到="66,62"/>
+  <放置 物品="MD_Material_Lona" 到="66,63"/>
+  <放置 物品="MD_Material_Lona" 到="66,64"/>
+  <放置 物品="MD_Material_Lona" 到="67,61"/>
+  <放置 物品="MD_Material_Lona" 到="67,62"/>
+  <放置 物品="MD_Material_Lona" 到="67,63"/>
+  <放置 物品="MD_Material_Lona" 到="67,64"/>
+  <放置 物品="MD_Material_Lona" 到="68,61"/>
+  <放置 物品="MD_Material_Lona" 到="68,62"/>
+  <放置 物品="MD_Material_Lona" 到="68,63"/>
+  <放置 物品="MD_Material_Lona" 到="68,64"/>
+
+  <!-- ===== 四、东北角铁匠区：炉、风箱、铁砧、淬火槽、皮架、墙上风箱图、油灯；地上一圈煤灰 ===== -->
+  <放置 物品="MD_Pele|Leather_Plain" 到="67,58"/>
+  <放置 物品="MD_Ferro_Lamina|Steel" 到="76,59"/>
+  <放置 物品="MD_Vimes|MD_Material_Vime" 到="76,60"/>
+  <放置 物品="MD_Pedra|ChunkGranite" 到="70,60"/>
+  <放置 物品="Filth_Ash" 到="69,56"/>
+  <放置 物品="Filth_Ash" 到="72,56"/>
+  <放置 物品="Filth_Ash" 到="73,56"/>
+  <放置 物品="Filth_Ash" 到="74,56"/>
+  <放置 物品="Filth_Ash" 到="77,56"/>
+  <放置 物品="Filth_Ash" 到="69,57"/>
+  <放置 物品="Filth_Ash" 到="70,57"/>
+  <放置 物品="Filth_Ash" 到="71,57"/>
+  <放置 物品="Filth_Ash" 到="76,57"/>
+  <放置 物品="Filth_Ash" 到="74,58"/>
+  <放置 物品="Filth_Ash" 到="76,58"/>
+  <放置 物品="Filth_Ash" 到="70,59"/>
+  <放置 物品="Filth_Ash" 到="73,59"/>
+  <放置 物品="Filth_Ash" 到="77,59"/>
+  <放置 物品="Filth_Ash" 到="69,60"/>
+  <放置 物品="Filth_Ash" 到="70,60"/>
+  <放置 物品="Filth_Ash" 到="71,60"/>
+  <放置 物品="Filth_Ash" 到="72,60"/>
+  <放置 物品="Filth_Ash" 到="73,60"/>
+  <放置 物品="Filth_Ash" 到="73,61"/>
+  <放置 物品="Filth_Ash" 到="74,61"/>
+  <放置 物品="Filth_Ash" 到="75,61"/>
+  <放置 物品="Filth_Ash" 到="70,62"/>
+  <放置 物品="Filth_Ash" 到="71,62"/>
+  <放置 物品="Filth_Ash" 到="73,62"/>
+  <放置 物品="Filth_Ash" 到="76,62"/>
+  <放置 物品="Filth_Ash" 到="77,62"/>
+  <放置 物品="Filth_Ash" 到="69,63"/>
+  <放置 物品="Filth_Ash" 到="71,63"/>
+  <放置 物品="Filth_Ash" 到="73,63"/>
+  <放置 物品="Filth_Ash" 到="74,63"/>
+  <放置 物品="Filth_Ash" 到="75,63"/>
+  <放置 物品="Filth_Ash" 到="69,64"/>
+  <放置 物品="Filth_Ash" 到="71,64"/>
+  <放置 物品="Filth_Ash" 到="74,64"/>
+
+  <!-- ===== 五、门外：门边大石头（坐人）、驴的拴桩、手推车停在院子 ===== -->
+
+  <!-- ===== 六、院子草割短：重新种矮草（还不整洁） ===== -->
+
+  <!-- ######## 植物 ######## -->
+
+  <!-- ===== 一、仓库原样：m4_v3 里的大鸟、工作台、货架、裁缝台、油灯和 ARM_DENSE（北墙、东北角除外） ===== -->
+
+  <!-- ===== 二、E03 “家”原样（床、席子、矮凳、木箱、陶罐、面包小袋、背袋、油灯、布帘）+ E04 床尾毯子；第二盏油灯 ===== -->
+
+  <!-- ===== 三、北墙材料重新码整齐：五类各一块（铁片、铁丝、木条、藤条、帆布），x46–68 ===== -->
+
+  <!-- ===== 四、东北角铁匠区：炉、风箱、铁砧、淬火槽、皮架、墙上风箱图、油灯；地上一圈煤灰 ===== -->
+
+  <!-- ===== 五、门外：门边大石头（坐人）、驴的拴桩、手推车停在院子 ===== -->
+
+  <!-- ===== 六、院子草割短：重新种矮草（还不整洁） ===== -->
+  <种植 区域="21,21,39,129" 植物="Plant_Grass" 密度="0.35" 种子="5060"/>
+  <种植 区域="40,21,83,34" 植物="Plant_Grass" 密度="0.35" 种子="5061"/>
+  <种植 区域="40,66,83,94" 植物="Plant_Grass" 密度="0.35" 种子="5062"/>
+  <种植 区域="71,95,83,129" 植物="Plant_Grass" 密度="0.35" 种子="5063"/>
+  <种植 区域="84,35,109,94" 植物="Plant_Grass" 密度="0.35" 种子="5064"/>
+
+  <!-- ######## 锚点 ######## -->
+  <锚点 名="M4_Forja" 到="72,61"/>
+  <锚点 名="M4_Fole" 到="74,61"/>
+  <锚点 名="M4_Bigorna" 到="71,58"/>
+  <锚点 名="M4_Pia" 到="74,58"/>
+  <锚点 名="M4_Cavalete" 到="66,58"/>
+  <锚点 名="M4_Desenho_Fole" 到="72,64"/>
+  <锚点 名="M4_Ferreiro" 到="72,59"/>
+  <锚点 名="M4_ARM_Arca" 到="46,40"/>
+  <锚点 名="M4_Pedra_Porta" 到="82,47"/>
+  <锚点 名="M4_Burro_Estaca" 到="84,53"/>
+  <锚点 名="M4_Carrinho" 到="88,60"/>
+  <锚点 名="M4_Casa_Cama" 到="42,37"/>
+  <锚点 名="M4_Casa_Manta" 到="42,38"/>
+  <锚点 名="M4_Casa_Luz" 到="44,41"/>
+  <屋顶 秒="0" 区域="41,36,78,64" 状态="盖"/>
+  <镜头 秒="0.5" 对准="60,50" 缩放="10"/>
+  <结束 秒="1"/>
+</剧本>

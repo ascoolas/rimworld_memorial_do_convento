@@ -1,0 +1,611 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+
+  布景 M1 增量：E05 圣体节 + 音乐室 + 神父住处 + 斯卡拉蒂住处 + 回廊挂毯（美术指导 2026-12-22，由 art/sets/tools/m1_e05.py 生成，别手改）
+  用法：读 M1_王宫_E02 → 运行本文件 → 另存 M1_王宫_E05_CorpoDeus（S02、S03、S04 的 M1 镜头都用这个存档）。
+  游行路线（红沙 MD_Areia_Vermelha|Sand + 野草 MD_Erva_Rua）：南门 M1_Procissao (105,108) → 连接段 x103–107 z101–109 → 北段 z97–100（x85–188）
+     → 东段 x185–188（z42–100）→ 南段 z42–45 → 西段 x85–88 → 回北段。四角锚点 M1_Proc_NE/SE/SW/NW。
+  柱廊：z=103 x89–190 共 61 根 MD_Coluna_Seda（门前 x102–108 留口），篷子画在柱子贴图顶上（没有单独的 MD_Toldo）。
+  拱门 MD_Arco_Festa 不能转向，只能横跨南北走向的路：M1_Arco_1 (105,104) 王宫门前、_2 (186,85)、_3 (186,60) 东段、_4 (86,85) 西段。
+     剧本写的 (110,100)(140,100)(170,100) 在东西走向的北段上，会顺着路摆、人从旁边过，不像拱门，所以改了位置。
+  窗口锦缎 MD_Damasco_Janela：东北楼房南立面 8 扇窗 + 王宫南立面东段 6 扇窗（放在窗前格 z109，自动贴墙）。
+  窗口贵妇 M1_Janela_1–6 = 东北楼房窗后 (142,111)(147,111)(172,111)(176,111)(180,111)(187,111)；M1_Janela_7–10 = 王宫南立面东段窗后 (136,111)(133,112)(130,112)(118,111)（其余窗后被室内家具占着）。
+  店门口黑奴 M1_Loja_1–6 = 六家临街店门东侧一格 (144,109)(163,109)(169,109)(177,109)(184,109)(193,109)。
+  火盆 ×6 沿路；炮台 M1_Bateria (190,35) 两门 MD_Canhao|Turret_Mortar（摆设）；河面大船 MD_Navio M1_Navio_Festa (130,15)；
+     两主角站位 M1_Par (84,62)；夜散步暗处 M1_Noite (88,72)、火盆 (90,73)；假斗牛空地 M1_Tourada_Falsa (150,70)（x145–155 z65–75 留空）。
+  音乐室 MU = 王宫西翼 x70–85 z124–138（宴会厅南隔壁）：大键琴 MU_Cravo (77,136)（1×3，x77 z135–137，键盘朝南）、琴凳 MD_Banco MU_Banco (77,134)、
+     老师 MU_Mestre (78,135)、琴盖边 MU_Tampa (76,136)、国王 MU_Rei (76,128)、王后 MU_Rainha (78,128)（FACE N）、侍从 MU_Corte_1–24（两侧 x72/x83 z126–136 + (74,126)(81,126)）；
+     三个门：国王 MU_Porta_Rei (85,131)、王后 MU_Porta_Rainha (85,135)、公主 MU_Porta_Princesa (81,138)（从宴会厅进）。南墙是内墙没有窗，窗光从西墙三扇窗进。
+  神父住处 PC = 原肉店那栋 x150–161 z110–119（E05 存档里肉店改成住处）：卧室 PC_Quarto (156,113)、床 PC_Cama (159,115)、桌 PC_Mesa (152,114)+长凳+烛+纸、书架、圣像；
+     内门 PC_Porta (155,117)，门外走廊 PC_Porta_Fora (155,118)（寡妇敲门站这里，从后门 PC_Porta_Rua (155,119) 进来）；
+     南门 PC_Porta_Varanda (155,110) 出去是木栏阳台 PC_Varanda (155,108)（x153–157 z107–109），越过柱廊和广场看得到河。
+  斯卡拉蒂住处 SC = 后街 x182–188 z123–131：大键琴 SC_Cravo (185,129)、琴凳 SC_Banco (185,127)、门 SC_Door (185,123) 朝南开向后街 SC_Rua (185,121)、烛台、床、桌。
+  大键琴按总导演的 1×3 琴身摆（MD_Cravo 没有原版退路），琴凳用 MD_Banco 放在键盘那头外一格。
+  回廊 G 北墙内侧整排重排（挂毯 3 格宽）：亚历山大 (97,172)(100,172)(104,172)、圣像 (107)(110)、多俾亚 (114,172)(117,172)、第三幅 G_Tobias_3 (120,172)（剧本写 121,173 是墙格）、圣像 (123)；门内格 102/112 留空。
+  需要确认的物件名：MD_Areia_Vermelha|Sand、MD_Erva_Rua|Filth_Dirt、MD_Coluna_Seda|Column、MD_Damasco_Janela|MD_Bandeirola、MD_Canhao|Turret_Mortar、
+     MD_Tapecaria_Alexandre_1–3 / _Tobias_1–3|MD_Tapecaria。
+-->
+<剧本 名称="布景 M1 增量 E05 圣体节">
+
+  <!-- ######## 清场 ######## -->
+  <清场 秒="0" 区域="85,97,188,100" 保留屋顶="是"/>
+  <清场 秒="0" 区域="185,42,188,100" 保留屋顶="是"/>
+  <清场 秒="0" 区域="85,42,188,45" 保留屋顶="是"/>
+  <清场 秒="0" 区域="85,42,88,100" 保留屋顶="是"/>
+  <清场 秒="0" 区域="103,101,107,109" 保留屋顶="是"/>
+  <清场 秒="0" 区域="89,103,190,103" 保留屋顶="是"/>
+  <清场 秒="0" 区域="186,33,194,37" 保留屋顶="是"/>
+  <清场 秒="0" 区域="122,11,138,19" 保留屋顶="是"/>
+  <清场 秒="0" 区域="71,125,84,137" 保留屋顶="是"/>
+  <清场 秒="0" 区域="85,135,85,135" 保留屋顶="是"/>
+  <清场 秒="0" 区域="81,138,81,138" 保留屋顶="是"/>
+  <清场 秒="0" 区域="151,111,160,118" 保留屋顶="是"/>
+  <清场 秒="0" 区域="153,106,157,109" 保留屋顶="是"/>
+  <清场 秒="0" 区域="155,119,155,119" 保留屋顶="是"/>
+  <清场 秒="0" 区域="183,124,187,130" 保留屋顶="是"/>
+  <清场 秒="0" 区域="96,172,124,172" 保留屋顶="是"/>
+
+  <!-- ######## 地形 ######## -->
+
+  <!-- ===== 一、游行路线 M1_Procissao：王宫南门 (105,108) → z97–100 往东 → x185–188 往南 → z42–45 往西 → x85–88 往北 → 回南门。红沙 + 撒路的野草 ===== -->
+  <地形 区域="85,97,188,100" 类型="MD_Areia_Vermelha|Sand"/>
+  <地形 区域="185,42,188,100" 类型="MD_Areia_Vermelha|Sand"/>
+  <地形 区域="85,42,188,45" 类型="MD_Areia_Vermelha|Sand"/>
+  <地形 区域="85,42,88,100" 类型="MD_Areia_Vermelha|Sand"/>
+  <地形 区域="103,101,107,109" 类型="MD_Areia_Vermelha|Sand"/>
+
+  <!-- ===== 二、柱廊：北段外侧 z=103，x89–190，61 根包绸缎的柱子（柱顶篷子画在柱子贴图里，连起来成一条）；王宫门前 x103–107 留口 ===== -->
+
+  <!-- ===== 三、四座节庆拱门（5×1、人从下面走；不能转向，所以都放在南北走向的路段上横跨路面） ===== -->
+
+  <!-- ===== 四、沿路火盆 ×6、炮台两门礼炮、河面挂彩旗的大船 ===== -->
+
+  <!-- ===== 五、东北临街楼房：窗口挂暗红锦缎（贴墙物件放在窗前格，自动贴墙） ===== -->
+
+  <!-- ===== 六、两主角站位、夜里散步的暗处和火盆、假斗牛场地（空地） ===== -->
+
+  <!-- ===== 七、音乐室 MU：西翼 x71–84 z125–137（宴会厅南隔壁）；大键琴靠北墙、公主凳、老师站位、国王王后椅、两列侍从；三个门；窗光从西窗进 ===== -->
+  <地形 区域="71,125,84,137" 类型="WoodPlankFloor"/>
+  <地形 区域="74,126,80,133" 类型="CarpetRed"/>
+
+  <!-- ===== 八、神父住处 PC：原肉店整栋改成住处（E05 存档里不再有肉店）。北边一条走廊（后门 155,119 进），卧室在南，南门出去是临广场的阳台 ===== -->
+  <地形 区域="151,111,160,118" 类型="WoodPlankFloor"/>
+  <地形 区域="153,107,157,109" 类型="WoodPlankFloor"/>
+
+  <!-- ===== 九、斯卡拉蒂住处 SC：后街一间，第二台大键琴、烛台、床、桌；门 (185,123) 开向南边那条后街 z120–122 ===== -->
+  <地形 区域="183,124,187,130" 类型="WoodPlankFloor"/>
+
+  <!-- ===== 十、回廊 G 北墙内侧：亚历山大 ×3（西段）、多俾亚 ×3（东段，第三幅 SH62 特写） ===== -->
+
+  <!-- ######## 墙 ######## -->
+
+  <!-- ===== 一、游行路线 M1_Procissao：王宫南门 (105,108) → z97–100 往东 → x185–188 往南 → z42–45 往西 → x85–88 往北 → 回南门。红沙 + 撒路的野草 ===== -->
+
+  <!-- ===== 二、柱廊：北段外侧 z=103，x89–190，61 根包绸缎的柱子（柱顶篷子画在柱子贴图里，连起来成一条）；王宫门前 x103–107 留口 ===== -->
+
+  <!-- ===== 三、四座节庆拱门（5×1、人从下面走；不能转向，所以都放在南北走向的路段上横跨路面） ===== -->
+
+  <!-- ===== 四、沿路火盆 ×6、炮台两门礼炮、河面挂彩旗的大船 ===== -->
+
+  <!-- ===== 五、东北临街楼房：窗口挂暗红锦缎（贴墙物件放在窗前格，自动贴墙） ===== -->
+
+  <!-- ===== 六、两主角站位、夜里散步的暗处和火盆、假斗牛场地（空地） ===== -->
+
+  <!-- ===== 七、音乐室 MU：西翼 x71–84 z125–137（宴会厅南隔壁）；大键琴靠北墙、公主凳、老师站位、国王王后椅、两列侍从；三个门；窗光从西窗进 ===== -->
+  <墙 区域="85,135,85,135" 类型="Wall" 材料="BlocksLimestone" 门="85,135" 门类型="Door" 涂色="白"/>
+  <墙 区域="81,138,81,138" 类型="Wall" 材料="BlocksLimestone" 门="81,138" 门类型="Door" 涂色="白"/>
+
+  <!-- ===== 八、神父住处 PC：原肉店整栋改成住处（E05 存档里不再有肉店）。北边一条走廊（后门 155,119 进），卧室在南，南门出去是临广场的阳台 ===== -->
+  <墙 区域="155,119,155,119" 类型="Wall" 材料="BlocksMarble" 门="155,119" 门类型="Door" 涂色="白"/>
+  <墙 区域="150,117,161,117" 类型="Wall" 材料="BlocksMarble" 门="155,117" 门类型="Door" 涂色="白"/>
+
+  <!-- ===== 九、斯卡拉蒂住处 SC：后街一间，第二台大键琴、烛台、床、桌；门 (185,123) 开向南边那条后街 z120–122 ===== -->
+
+  <!-- ===== 十、回廊 G 北墙内侧：亚历山大 ×3（西段）、多俾亚 ×3（东段，第三幅 SH62 特写） ===== -->
+
+  <!-- ######## 家具 ######## -->
+
+  <!-- ===== 一、游行路线 M1_Procissao：王宫南门 (105,108) → z97–100 往东 → x185–188 往南 → z42–45 往西 → x85–88 往北 → 回南门。红沙 + 撒路的野草 ===== -->
+
+  <!-- ===== 二、柱廊：北段外侧 z=103，x89–190，61 根包绸缎的柱子（柱顶篷子画在柱子贴图里，连起来成一条）；王宫门前 x103–107 留口 ===== -->
+  <放置 物品="MD_Coluna_Seda|Column" 到="89,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="90,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="91,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="92,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="93,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="94,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="95,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="96,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="97,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="98,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="99,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="101,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="109,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="111,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="113,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="114,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="116,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="118,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="119,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="121,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="123,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="124,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="126,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="128,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="129,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="131,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="133,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="134,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="136,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="138,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="139,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="141,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="143,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="145,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="146,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="148,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="150,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="151,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="153,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="155,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="156,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="158,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="160,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="161,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="163,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="165,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="166,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="168,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="170,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="171,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="173,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="175,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="177,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="178,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="180,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="182,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="183,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="185,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="187,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="188,103" 材料="BlocksMarble"/>
+  <放置 物品="MD_Coluna_Seda|Column" 到="190,103" 材料="BlocksMarble"/>
+
+  <!-- ===== 三、四座节庆拱门（5×1、人从下面走；不能转向，所以都放在南北走向的路段上横跨路面） ===== -->
+  <放置 物品="MD_Arco_Festa" 到="105,104" 面向="北"/>
+  <放置 物品="MD_Arco_Festa" 到="186,85" 面向="北"/>
+  <放置 物品="MD_Arco_Festa" 到="186,60" 面向="北"/>
+  <放置 物品="MD_Arco_Festa" 到="86,85" 面向="北"/>
+
+  <!-- ===== 四、沿路火盆 ×6、炮台两门礼炮、河面挂彩旗的大船 ===== -->
+  <放置 物品="Brazier|TorchLamp" 到="90,96" 燃料="满"/>
+  <放置 物品="Brazier|TorchLamp" 到="120,96" 燃料="满"/>
+  <放置 物品="Brazier|TorchLamp" 到="150,96" 燃料="满"/>
+  <放置 物品="Brazier|TorchLamp" 到="184,96" 燃料="满"/>
+  <放置 物品="Brazier|TorchLamp" 到="184,50" 燃料="满"/>
+  <放置 物品="Brazier|TorchLamp" 到="89,50" 燃料="满"/>
+  <放置 物品="MD_Canhao|Turret_Mortar" 到="188,35" 面向="南"/>
+  <放置 物品="MD_Canhao|Turret_Mortar" 到="192,35" 面向="南"/>
+  <放置 物品="MD_Navio" 到="130,15" 面向="东"/>
+
+  <!-- ===== 五、东北临街楼房：窗口挂暗红锦缎（贴墙物件放在窗前格，自动贴墙） ===== -->
+  <放置 物品="MD_Damasco_Janela|MD_Bandeirola" 到="142,109" 颜色="#7A1E28"/>
+  <放置 物品="MD_Damasco_Janela|MD_Bandeirola" 到="147,109" 颜色="#7A1E28"/>
+  <放置 物品="MD_Damasco_Janela|MD_Bandeirola" 到="172,109" 颜色="#7A1E28"/>
+  <放置 物品="MD_Damasco_Janela|MD_Bandeirola" 到="176,109" 颜色="#7A1E28"/>
+  <放置 物品="MD_Damasco_Janela|MD_Bandeirola" 到="180,109" 颜色="#7A1E28"/>
+  <放置 物品="MD_Damasco_Janela|MD_Bandeirola" 到="187,109" 颜色="#7A1E28"/>
+  <放置 物品="MD_Damasco_Janela|MD_Bandeirola" 到="191,109" 颜色="#7A1E28"/>
+  <放置 物品="MD_Damasco_Janela|MD_Bandeirola" 到="196,109" 颜色="#7A1E28"/>
+  <放置 物品="MD_Damasco_Janela|MD_Bandeirola" 到="127,109" 颜色="#7A1E28"/>
+  <放置 物品="MD_Damasco_Janela|MD_Bandeirola" 到="130,109" 颜色="#7A1E28"/>
+  <放置 物品="MD_Damasco_Janela|MD_Bandeirola" 到="133,109" 颜色="#7A1E28"/>
+  <放置 物品="MD_Damasco_Janela|MD_Bandeirola" 到="136,109" 颜色="#7A1E28"/>
+  <放置 物品="MD_Damasco_Janela|MD_Bandeirola" 到="109,109" 颜色="#7A1E28"/>
+  <放置 物品="MD_Damasco_Janela|MD_Bandeirola" 到="112,109" 颜色="#7A1E28"/>
+
+  <!-- ===== 六、两主角站位、夜里散步的暗处和火盆、假斗牛场地（空地） ===== -->
+  <放置 物品="Brazier|TorchLamp" 到="90,73" 燃料="满"/>
+
+  <!-- ===== 七、音乐室 MU：西翼 x71–84 z125–137（宴会厅南隔壁）；大键琴靠北墙、公主凳、老师站位、国王王后椅、两列侍从；三个门；窗光从西窗进 ===== -->
+  <放置 物品="MD_Cravo" 到="77,136" 面向="北" 材料="WoodLog"/>
+  <放置 物品="MD_Banco|Stool" 到="77,134" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Armchair|DiningChair" 到="76,128" 材料="DevilstrandCloth|Cloth"/>
+  <放置 物品="Armchair|DiningChair" 到="78,128" 材料="DevilstrandCloth|Cloth"/>
+  <放置 物品="MD_Candelabro|TorchLamp" 到="71,137"/>
+  <放置 物品="MD_Candelabro|TorchLamp" 到="84,137"/>
+  <放置 物品="MD_Candelabro|TorchLamp" 到="71,125"/>
+  <放置 物品="MD_Candelabro|TorchLamp" 到="84,125"/>
+  <放置 物品="MD_Tapecaria|SculptureSmall" 到="73,137" 面向="北"/>
+  <放置 物品="SculptureSmall" 到="75,137" 材料="BlocksMarble"/>
+
+  <!-- ===== 八、神父住处 PC：原肉店整栋改成住处（E05 存档里不再有肉店）。北边一条走廊（后门 155,119 进），卧室在南，南门出去是临广场的阳台 ===== -->
+  <放置 物品="Fence" 到="153,106" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="154,106" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="155,106" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="156,106" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="157,106" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="153,107" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="157,107" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="153,108" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="157,108" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="153,109" 材料="WoodLog"/>
+  <放置 物品="Fence" 到="157,109" 材料="WoodLog"/>
+  <放置 物品="Bed" 到="159,115" 面向="南" 材料="WoodLog"/>
+  <放置 物品="Table1x2c" 到="152,114" 面向="北" 材料="WoodLog"/>
+  <放置 物品="MD_Banco|Stool" 到="153,113" 面向="东" 材料="WoodLog"/>
+  <放置 物品="MD_Vela_Mesa|TorchLamp" 到="151,116" 燃料="满"/>
+  <放置 物品="Bookcase|Shelf" 到="151,112" 面向="东" 材料="WoodLog"/>
+  <放置 物品="MD_Santo_A" 到="160,111"/>
+  <放置 物品="Dresser|EndTable" 到="160,112" 面向="西" 材料="WoodLog"/>
+
+  <!-- ===== 九、斯卡拉蒂住处 SC：后街一间，第二台大键琴、烛台、床、桌；门 (185,123) 开向南边那条后街 z120–122 ===== -->
+  <放置 物品="MD_Cravo" 到="185,129" 面向="北" 材料="WoodLog"/>
+  <放置 物品="MD_Banco|Stool" 到="185,127" 面向="北" 材料="WoodLog"/>
+  <放置 物品="MD_Candelabro|TorchLamp" 到="187,130"/>
+  <放置 物品="MD_Candelabro|TorchLamp" 到="183,125"/>
+  <放置 物品="Bed" 到="183,129" 面向="北" 材料="WoodLog"/>
+  <放置 物品="Table1x2c" 到="187,125" 面向="北" 材料="WoodLog"/>
+
+  <!-- ===== 十、回廊 G 北墙内侧：亚历山大 ×3（西段）、多俾亚 ×3（东段，第三幅 SH62 特写） ===== -->
+  <放置 物品="MD_Tapecaria_Alexandre_1|MD_Tapecaria" 到="97,172" 面向="北"/>
+  <放置 物品="MD_Tapecaria_Alexandre_2|MD_Tapecaria" 到="100,172" 面向="北"/>
+  <放置 物品="MD_Tapecaria_Alexandre_3|MD_Tapecaria" 到="104,172" 面向="北"/>
+  <放置 物品="MD_Tapecaria_Tobias_1|MD_Tapecaria" 到="114,172" 面向="北"/>
+  <放置 物品="MD_Tapecaria_Tobias_2|MD_Tapecaria" 到="117,172" 面向="北"/>
+  <放置 物品="MD_Tapecaria_Tobias_3|MD_Tapecaria" 到="120,172" 面向="北"/>
+  <放置 物品="MD_Santo_B" 到="107,172"/>
+  <放置 物品="MD_Santo_C" 到="110,172"/>
+  <放置 物品="MD_Santo_A" 到="123,172"/>
+
+  <!-- ######## 物品 ######## -->
+
+  <!-- ===== 一、游行路线 M1_Procissao：王宫南门 (105,108) → z97–100 往东 → x185–188 往南 → z42–45 往西 → x85–88 往北 → 回南门。红沙 + 撒路的野草 ===== -->
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="98,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="99,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="102,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="103,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="105,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="106,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="116,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="117,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="131,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="137,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="144,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="148,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="152,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="158,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="160,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="164,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="167,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="98,98"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="106,98"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="125,98"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="133,98"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="134,98"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="142,98"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="146,98"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="147,98"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="163,98"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="167,98"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="174,98"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="175,98"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="176,98"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="177,98"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="182,98"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="101,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="112,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="115,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="126,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="127,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="131,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="149,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="156,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="162,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="165,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="174,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="178,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="181,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="183,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="188,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="87,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="88,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="94,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="95,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="98,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="99,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="103,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="109,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="111,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="114,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="125,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="129,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="149,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="157,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="165,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="173,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="179,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="183,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="186,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="185,46"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="188,46"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="186,47"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="187,47"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="187,51"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="188,51"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="185,52"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="187,53"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="187,56"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="188,57"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="188,58"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="185,59"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="186,59"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="185,64"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="186,64"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="186,65"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="187,65"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="188,65"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="185,67"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="188,68"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="185,69"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="188,69"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="185,70"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="188,73"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="185,74"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="185,76"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="188,76"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="185,84"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="186,86"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="185,87"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="187,87"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="185,90"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="187,90"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="188,90"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="187,92"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="185,95"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="188,95"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="187,98"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="187,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="188,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="86,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="88,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="92,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="93,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="107,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="114,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="117,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="123,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="126,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="129,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="133,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="136,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="137,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="143,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="150,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="155,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="157,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="161,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="162,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="165,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="167,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="171,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="179,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="180,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="188,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="93,43"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="98,43"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="99,43"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="110,43"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="117,43"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="122,43"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="124,43"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="135,43"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="153,43"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="166,43"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="172,43"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="177,43"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="89,44"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="102,44"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="104,44"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="126,44"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="128,44"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="129,44"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="131,44"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="138,44"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="153,44"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="167,44"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="173,44"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="174,44"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="175,44"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="176,44"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="182,44"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="85,45"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="92,45"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="102,45"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="109,45"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="115,45"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="120,45"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="135,45"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="144,45"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="148,45"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="161,45"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="176,45"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="180,45"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="181,45"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="187,45"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="87,42"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="86,43"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="88,44"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="86,46"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="85,48"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="88,48"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="87,49"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="86,50"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="87,50"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="88,51"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="88,52"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="86,53"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="87,53"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="86,56"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="85,57"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="86,57"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="87,57"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="86,59"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="85,60"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="85,63"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="85,64"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="87,64"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="86,65"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="88,65"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="85,69"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="86,69"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="88,71"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="87,72"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="88,72"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="88,75"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="87,76"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="85,77"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="86,77"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="85,80"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="86,83"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="88,85"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="85,93"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="87,93"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="87,95"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="85,96"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="87,96"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="86,97"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="85,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="88,99"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="87,100"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="104,103"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="107,103"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="103,104"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="104,104"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="104,105"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="104,106"/>
+  <放置 物品="MD_Erva_Rua|Filth_Dirt" 到="106,109"/>
+
+  <!-- ===== 二、柱廊：北段外侧 z=103，x89–190，61 根包绸缎的柱子（柱顶篷子画在柱子贴图里，连起来成一条）；王宫门前 x103–107 留口 ===== -->
+
+  <!-- ===== 三、四座节庆拱门（5×1、人从下面走；不能转向，所以都放在南北走向的路段上横跨路面） ===== -->
+
+  <!-- ===== 四、沿路火盆 ×6、炮台两门礼炮、河面挂彩旗的大船 ===== -->
+
+  <!-- ===== 五、东北临街楼房：窗口挂暗红锦缎（贴墙物件放在窗前格，自动贴墙） ===== -->
+
+  <!-- ===== 六、两主角站位、夜里散步的暗处和火盆、假斗牛场地（空地） ===== -->
+
+  <!-- ===== 七、音乐室 MU：西翼 x71–84 z125–137（宴会厅南隔壁）；大键琴靠北墙、公主凳、老师站位、国王王后椅、两列侍从；三个门；窗光从西窗进 ===== -->
+
+  <!-- ===== 八、神父住处 PC：原肉店整栋改成住处（E05 存档里不再有肉店）。北边一条走廊（后门 155,119 进），卧室在南，南门出去是临广场的阳台 ===== -->
+  <放置 物品="MD_Papel|Cloth" 到="152,115"/>
+
+  <!-- ===== 九、斯卡拉蒂住处 SC：后街一间，第二台大键琴、烛台、床、桌；门 (185,123) 开向南边那条后街 z120–122 ===== -->
+  <放置 物品="MD_Papel|Cloth" 到="187,126"/>
+
+  <!-- ===== 十、回廊 G 北墙内侧：亚历山大 ×3（西段）、多俾亚 ×3（东段，第三幅 SH62 特写） ===== -->
+
+  <!-- ######## 植物 ######## -->
+
+  <!-- ===== 一、游行路线 M1_Procissao：王宫南门 (105,108) → z97–100 往东 → x185–188 往南 → z42–45 往西 → x85–88 往北 → 回南门。红沙 + 撒路的野草 ===== -->
+
+  <!-- ===== 二、柱廊：北段外侧 z=103，x89–190，61 根包绸缎的柱子（柱顶篷子画在柱子贴图里，连起来成一条）；王宫门前 x103–107 留口 ===== -->
+
+  <!-- ===== 三、四座节庆拱门（5×1、人从下面走；不能转向，所以都放在南北走向的路段上横跨路面） ===== -->
+
+  <!-- ===== 四、沿路火盆 ×6、炮台两门礼炮、河面挂彩旗的大船 ===== -->
+
+  <!-- ===== 五、东北临街楼房：窗口挂暗红锦缎（贴墙物件放在窗前格，自动贴墙） ===== -->
+
+  <!-- ===== 六、两主角站位、夜里散步的暗处和火盆、假斗牛场地（空地） ===== -->
+
+  <!-- ===== 七、音乐室 MU：西翼 x71–84 z125–137（宴会厅南隔壁）；大键琴靠北墙、公主凳、老师站位、国王王后椅、两列侍从；三个门；窗光从西窗进 ===== -->
+
+  <!-- ===== 八、神父住处 PC：原肉店整栋改成住处（E05 存档里不再有肉店）。北边一条走廊（后门 155,119 进），卧室在南，南门出去是临广场的阳台 ===== -->
+
+  <!-- ===== 九、斯卡拉蒂住处 SC：后街一间，第二台大键琴、烛台、床、桌；门 (185,123) 开向南边那条后街 z120–122 ===== -->
+
+  <!-- ===== 十、回廊 G 北墙内侧：亚历山大 ×3（西段）、多俾亚 ×3（东段，第三幅 SH62 特写） ===== -->
+
+  <!-- ######## 锚点 ######## -->
+  <锚点 名="M1_Procissao" 到="105,108"/>
+  <锚点 名="M1_Proc_NE" 到="186,98"/>
+  <锚点 名="M1_Proc_SE" 到="186,43"/>
+  <锚点 名="M1_Proc_SW" 到="86,43"/>
+  <锚点 名="M1_Proc_NW" 到="86,98"/>
+  <锚点 名="M1_Arco_1" 到="105,104"/>
+  <锚点 名="M1_Arco_2" 到="186,85"/>
+  <锚点 名="M1_Arco_3" 到="186,60"/>
+  <锚点 名="M1_Arco_4" 到="86,85"/>
+  <锚点 名="M1_Par" 到="84,62"/>
+  <锚点 名="M1_Noite" 到="88,72"/>
+  <锚点 名="M1_Noite_Fogo" 到="90,73"/>
+  <锚点 名="M1_Tourada_Falsa" 到="150,70"/>
+  <锚点 名="M1_Bateria" 到="190,35"/>
+  <锚点 名="M1_Navio_Festa" 到="130,15"/>
+  <锚点 名="M1_Janela_1" 到="142,111"/>
+  <锚点 名="M1_Janela_2" 到="147,111"/>
+  <锚点 名="M1_Janela_3" 到="172,111"/>
+  <锚点 名="M1_Janela_4" 到="176,111"/>
+  <锚点 名="M1_Janela_5" 到="180,111"/>
+  <锚点 名="M1_Janela_6" 到="187,111"/>
+  <锚点 名="M1_Janela_7" 到="136,111"/>
+  <锚点 名="M1_Janela_8" 到="133,112"/>
+  <锚点 名="M1_Janela_9" 到="130,112"/>
+  <锚点 名="M1_Janela_10" 到="118,111"/>
+  <锚点 名="M1_Loja_1" 到="144,109"/>
+  <锚点 名="M1_Loja_2" 到="163,109"/>
+  <锚点 名="M1_Loja_3" 到="169,109"/>
+  <锚点 名="M1_Loja_4" 到="177,109"/>
+  <锚点 名="M1_Loja_5" 到="184,109"/>
+  <锚点 名="M1_Loja_6" 到="193,109"/>
+  <锚点 名="MU_Cravo" 到="77,136"/>
+  <锚点 名="MU_Banco" 到="77,134"/>
+  <锚点 名="MU_Mestre" 到="78,135"/>
+  <锚点 名="MU_Tampa" 到="76,136"/>
+  <锚点 名="MU_Rei" 到="76,128"/>
+  <锚点 名="MU_Rainha" 到="78,128"/>
+  <锚点 名="MU_Porta_Rei" 到="85,131"/>
+  <锚点 名="MU_Porta_Rainha" 到="85,135"/>
+  <锚点 名="MU_Porta_Princesa" 到="81,138"/>
+  <锚点 名="MU_Corte_1" 到="72,126"/>
+  <锚点 名="MU_Corte_2" 到="72,127"/>
+  <锚点 名="MU_Corte_3" 到="72,128"/>
+  <锚点 名="MU_Corte_4" 到="72,129"/>
+  <锚点 名="MU_Corte_5" 到="72,130"/>
+  <锚点 名="MU_Corte_6" 到="72,131"/>
+  <锚点 名="MU_Corte_7" 到="72,132"/>
+  <锚点 名="MU_Corte_8" 到="72,133"/>
+  <锚点 名="MU_Corte_9" 到="72,134"/>
+  <锚点 名="MU_Corte_10" 到="72,135"/>
+  <锚点 名="MU_Corte_11" 到="72,136"/>
+  <锚点 名="MU_Corte_12" 到="83,126"/>
+  <锚点 名="MU_Corte_13" 到="83,127"/>
+  <锚点 名="MU_Corte_14" 到="83,128"/>
+  <锚点 名="MU_Corte_15" 到="83,129"/>
+  <锚点 名="MU_Corte_16" 到="83,130"/>
+  <锚点 名="MU_Corte_17" 到="83,131"/>
+  <锚点 名="MU_Corte_18" 到="83,132"/>
+  <锚点 名="MU_Corte_19" 到="83,133"/>
+  <锚点 名="MU_Corte_20" 到="83,134"/>
+  <锚点 名="MU_Corte_21" 到="83,135"/>
+  <锚点 名="MU_Corte_22" 到="83,136"/>
+  <锚点 名="MU_Corte_23" 到="74,126"/>
+  <锚点 名="MU_Corte_24" 到="81,126"/>
+  <锚点 名="PC_Varanda" 到="155,108"/>
+  <锚点 名="PC_Porta_Varanda" 到="155,110"/>
+  <锚点 名="PC_Quarto" 到="156,113"/>
+  <锚点 名="PC_Cama" 到="159,115"/>
+  <锚点 名="PC_Mesa" 到="152,114"/>
+  <锚点 名="PC_Porta" 到="155,117"/>
+  <锚点 名="PC_Porta_Fora" 到="155,118"/>
+  <锚点 名="PC_Porta_Rua" 到="155,119"/>
+  <锚点 名="SC_Cravo" 到="185,129"/>
+  <锚点 名="SC_Banco" 到="185,127"/>
+  <锚点 名="SC_Door" 到="185,123"/>
+  <锚点 名="SC_Candelabro" 到="187,130"/>
+  <锚点 名="SC_Rua" 到="185,121"/>
+  <锚点 名="G_Tobias_3" 到="120,172"/>
+  <镜头 秒="0.5" 对准="135,75" 缩放="60"/>
+  <结束 秒="1"/>
+</剧本>

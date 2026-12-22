@@ -40,17 +40,35 @@ def mod_defs():
             _defs |= set(re.findall(r'<defName>([^<]+)</defName>', open(f, encoding='utf-8', errors='ignore').read()))
     return _defs
 
+PARENT = {S_1720: S_GONG}
+import shutil
+def sync_sets():
+    """美术的布景文件同步进 Mod/Scripts/EP05（Arend 从 Mod 里跑）。"""
+    for sv in SAVES:
+        if not sv[2] or not os.path.exists(ART + sv[2]): continue
+        dst = os.path.join(SCRIPTS, os.path.basename(sv[2]))
+        if not os.path.exists(dst) or open(dst, 'rb').read() != open(ART + sv[2], 'rb').read():
+            shutil.copyfile(ART + sv[2], dst); print('同步布景', dst)
+
+def set_defs(save):
+    sv = [x for x in SAVES if x[0] == save][0]
+    txt = re.sub(r'<!--.*?-->', '', open(ART + sv[2], encoding='utf-8').read(), flags=re.S)
+    hard = sorted({d for d in re.findall(r'\b(MD_[A-Za-z0-9_]+)(?![A-Za-z0-9_|])', txt) if d not in mod_defs()})
+    soft = sorted({d for d in re.findall(r'\b(MD_[A-Za-z0-9_]+)\|', txt) if d not in mod_defs()})
+    return hard, soft
+
 def save_state(save):
     """(能不能建档, 说明)"""
     sv = [x for x in SAVES if x[0] == save][0]
     if sv[2] is None: return True, '已有'
-    path = ART + sv[2]
-    if not os.path.exists(path): return False, '布景文件美术还没交'
-    used = set(re.findall(r'\b(MD_[A-Za-z0-9_]+)', open(path, encoding='utf-8').read()))
-    miss = sorted(d for d in used if d not in mod_defs())
-    if miss: return False, f'布景文件已交，但其中 {len(miss)} 件新道具 Mod 里还没有（{"、".join(miss)}），等美术贴图到了导演接上 def 才能建档'
+    if not os.path.exists(ART + sv[2]): return False, '布景文件美术还没交'
+    hard, soft = set_defs(save)
+    if save in PARENT and not save_state(PARENT[save])[0]: return False, f'要先建好 {PARENT[save]}'
+    if hard: return False, f'布景文件已交，但其中 {len(hard)} 件新道具 Mod 里还没有（{"、".join(hard)}），等美术贴图到了、导演接上 def 才能建档'
+    if soft: return True, f'**可以先建档试拍**，但有 {len(soft)} 件新道具暂时用原版东西代替（{"、".join(soft)}）。贴图到了以后要重跑布景、重新另存'
     return True, '布景文件已交，道具齐全，可以建档'
 
+sync_sets()
 SET_KEYS = {'M4工坊': S_GONG, 'M4_1720': S_1720, 'M1圣体节': S_M1, 'M2地牢': S_M2}
 for k, sv in SET_KEYS.items():
     ok_, why_ = save_state(sv)
