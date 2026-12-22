@@ -78,6 +78,8 @@ namespace MemorialDirector
                     if (c.Has("速度") && F(c, "速度", -1f) <= 0f) err("速度 写每秒走几格，例如 0.8。");
                     if (c.Has("间距") && F(c, "间距", -1f) <= 0f) err("间距 写前后两排隔几格，例如 1.5。");
                     if (c.Has("列") && (F(c, "列", -1f) < 1f || F(c, "列", -1f) > 6f)) err("列 写一排几个人（1–6）。");
+                    if (c.Has("排法") && c.Get("排法") != "原地") err("排法 只能写 原地（开场站哪儿就从哪儿走，不重排队形）。");
+                    if (c.Get("排法") == "原地" && c.Has("列")) err("排法=原地 时不要写 列：队形就是开场摆好的样子。");
                     if (c.Has("反应"))
                         foreach (var part in c.Get("反应").Split(new[] { ';', '；', '|' }, StringSplitOptions.RemoveEmptyEntries))
                         {
@@ -140,7 +142,7 @@ namespace MemorialDirector
                     if (!Procession.TryParseRoute(c.Get("路线"), out var route)) return;
                     var pawns = Procession.ParseQueue(c.Get("队列"), map);
                     var watchers = c.Has("反应") ? Procession.ParseQueue(c.Get("反应"), map) : new List<Pawn>();
-                    Procession.Start(map, name, pawns, route, F(c, "速度", 0.8f), F(c, "间距", 1.5f), Mathf.RoundToInt(F(c, "列", 2f)), F(c, "起点", 0f), watchers);
+                    Procession.Start(map, name, pawns, route, F(c, "速度", 0.8f), F(c, "间距", 1.5f), Mathf.RoundToInt(F(c, "列", 2f)), F(c, "起点", 0f), watchers, c.Get("排法") == "原地");
                     break;
                 }
             }

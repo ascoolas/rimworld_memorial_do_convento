@@ -294,6 +294,17 @@ namespace MemorialDirector
                     if (!c.Has("区域") && !c.Has("到")) err("爆炸 要写 区域（x1,z1,x2,z2）或 到（一格）。");
                     if (Float(c, "震", 0f) > 0.1f) err("震 最多 0.1（短促一下，不整段晃）。");
                     break;
+                case CommandKind.CarryPawn:
+                    Who();
+                    if (Commands.IsYesPublic(c.Get("停") ?? "否")) { if (c.Has("到")) Cell("到", false); }
+                    else if (!c.Has("人")) err("搬运 要写 人（被抱起来的人）；放下写 停=\"是\"。");
+                    else Who("人");
+                    break;
+                case CommandKind.Eyes:
+                    Who();
+                    if (c.Has("状态") && c.Get("状态") != "发白" && c.Get("状态") != "正常") err("眼睛 的 状态 写 发白（默认）或 正常。");
+                    if (c.Has("强度") && !new[] { "弱", "中", "强" }.Contains(c.Get("强度")) && !float.TryParse(c.Get("强度"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out _)) err("强度 写 弱 / 中 / 强。");
+                    break;
                 case CommandKind.Faint:
                     Who(); if (c.Has("状态") && c.Get("状态") != "倒" && c.Get("状态") != "起") err("昏倒 的 状态 写 倒（默认）或 起。");
                     if (DefDatabase<HediffDef>.GetNamedSilentFail("MD_Desmaio") == null) err("Mod 里缺 MD_Desmaio（昏厥）定义，请更新 Mod。");
@@ -324,7 +335,8 @@ namespace MemorialDirector
                     if (!c.Has("触发")) err("跪 要写 触发（游行队伍的组，如 组:游行）。");
                     break;
                 case CommandKind.Hug:
-                    Who(); if (!c.Has("目标")) err("抱住 要写 目标（被抱的人）。"); else if (Commands.FindPawn(c.Get("目标"), map, out var he) == null && he != null) err(he);
+                    Who(); if (c.Has("方式") && c.Get("方式") != "怀抱" && c.Get("方式") != "侧搂") err("抱住 的 方式 写 怀抱（面对面，默认）或 侧搂（并排搂腰，都朝前看）。");
+                    if (!c.Has("目标")) err("抱住 要写 目标（被抱的人）。"); else if (Commands.FindPawn(c.Get("目标"), map, out var he) == null && he != null) err(he);
                     break;
                 case CommandKind.HandHold:
                     Who(); if (!Commands.IsYesPublic(c.Get("停") ?? "否") && !c.Has("目标")) err("牵手 要写 目标（被牵着走的那个人，牵手的人跟在他身边）。");
@@ -917,7 +929,20 @@ namespace MemorialDirector
                     CellRect br;
                     if (c.Has("区域")) { if (!SetDressing.TryParseRect(c.Get("区域"), out br)) return; }
                     else if (Commands.TryParseCell(c.Get("到"), out var bc)) br = CellRect.SingleCell(bc); else return;
-                    Blasts.Start(map, br, Int(c, "次数", 1), Float(c, "间隔", 0.5f), Float(c, "大小", 1.5f), Float(c, "震", 0.05f), Int(c, "种子", 4600));
+                    Blasts.Start(map, br, Int(c, "次数", 1), Float(c, "间隔", 0.5f), Float(c, "大小", 1.5f), Commands.IsYesPublic(c.Get("只烟") ?? "否") ? 0f : Float(c, "震", 0.05f), Int(c, "种子", 4600), Commands.IsYesPublic(c.Get("只烟") ?? "否"));
+                    break;
+                }
+                case CommandKind.CarryPawn:
+                {
+                    var p = P(); if (p == null) return;
+                    if (Commands.IsYesPublic(c.Get("停") ?? "否")) CarryPawn.Put(p, Commands.TryParseCell(c.Get("到"), out var pc) ? pc : (IntVec3?)null);
+                    else CarryPawn.Pick(p, P("人"));
+                    break;
+                }
+                case CommandKind.Eyes:
+                {
+                    var p = P(); if (p == null) return;
+                    Eyes.Set(p, c.Get("状态") != "正常", Eyes.StrengthOf(c.Get("强度")), Float(c, "用时", 0f));
                     break;
                 }
                 case CommandKind.Faint:
@@ -956,7 +981,7 @@ namespace MemorialDirector
                 {
                     var a = Commands.FindPawn(c.Get("角色"), map, out _); var b = Commands.FindPawn(c.Get("目标"), map, out _);
                     if (a == null || b == null || stage == null) return;
-                    Performance.Hug(a, stage.GetState(a), b, Stage.IsActor(b) || stage.TryGetState(b, out _) ? stage.GetState(b) : null, Commands.SecondsOf(c, "用时"));
+                    Performance.Hug(a, stage.GetState(a), b, Stage.IsActor(b) || stage.TryGetState(b, out _) ? stage.GetState(b) : null, Commands.SecondsOf(c, "用时"), c.Get("方式") == "侧搂");
                     stage.AnyPerformance = true;
                     break;
                 }

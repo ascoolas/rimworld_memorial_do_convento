@@ -255,7 +255,7 @@ namespace MemorialDirector
             Drag.Clear();
             Ride.Clear();
             E02.Clear(); Stake.Clear(); Performance.ClearBubbles(); Xray.Clear(); Tail.Clear(); Rename.Clear(); Sprinkle.Clear(); WeatherFade.Clear(); Birds.Clear(); Burning.Clear(); Wind.Clear(); MemorialDirector.Will.Clear(); Blasts.Clear(); KneelWave.Clear(); CarryChain.Clear(); Planks.Clear();
-            Held.Clear(); Glint.Clear(); Faint.Clear(map);
+            Held.Clear(); Glint.Clear(); CarryPawn.Clear(map); Faint.Clear(map); Eyes.Clear();
             TempProps.Clear(map);
             SetDressing.FixUpright(map);
             // 上一镜留下的血迹槽（御床床单上的血）每镜开头清掉，要的镜头自己再设
@@ -359,6 +359,7 @@ namespace MemorialDirector
             Ride.Draw();
             E02.Draw();
             Xray.Draw();
+            Eyes.Draw();
             MemorialDirector.Will.Draw();
 
             bool hide = Busy && S.hideCursor;

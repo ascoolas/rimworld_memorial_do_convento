@@ -343,7 +343,7 @@ namespace MemorialDirector
         }
 
         /// <summary>开始一支游行。start = 队首从路线起点往前走了多少格开始（队伍已经在半路上时用）。</summary>
-        public static void Start(Map map, string name, List<Pawn> pawns, List<Vector3> route, float speed, float spacing, int cols, float start, List<Pawn> watchers)
+        public static void Start(Map map, string name, List<Pawn> pawns, List<Vector3> route, float speed, float spacing, int cols, float start, List<Pawn> watchers, bool keepPlace = false)
         {
             Stop(name);
             var r = new Run { name = name, speed = speed, head = start, watchers = watchers ?? new List<Pawn>() };
@@ -360,6 +360,13 @@ namespace MemorialDirector
                 foreach (var other in runs) other.members.RemoveAll(m => m.p == p);
                 int row = i / cols, col = i % cols;
                 var mem = new Member { p = p, back = row * spacing, side = (col - (cols - 1) / 2f) * 1.0f };
+                if (keepPlace)
+                {
+                    // 排法=原地（E05 起默认用这个）：大家开场站在哪儿就从哪儿走，队形就是剧本摆好的样子，绝不瞬间换位。
+                    // 把每个人的位置投到路线上：沿路线走了多远 = s，偏离路线多远 = side（右正）。back 先记 -s，后面统一换算。
+                    Project(r, p.DrawPos, out float s0, out float sd);
+                    mem.back = -s0; mem.side = sd;
+                }
                 r.members.Add(mem);
                 byPawn[p] = r; memberOf[p] = mem;
                 p.pather?.StopDead();
@@ -370,9 +377,41 @@ namespace MemorialDirector
                     p.jobs.StartJob(job, JobCondition.InterruptForced);
                 }
             }
+            if (keepPlace && r.members.Count > 0)
+            {
+                float headS = r.members.Max(m => -m.back);
+                r.head = headS + start;
+                foreach (var m in r.members) m.back = headS + m.back;   // 队首 back=0，后面的人 back = 比队首落后多少格
+                float maxSide = r.members.Max(m => Mathf.Abs(m.side));
+                cols = Mathf.Max(1, Mathf.CeilToInt(maxSide * 2f) + 1);
+            }
             runs.Add(r);
             ClearCorridor(map, r, cols);
             Place(r);
+        }
+
+        /// <summary>点 v 投到路线上：s = 沿路线的距离，side = 在前进方向右侧多远（左为负）。</summary>
+        static void Project(Run r, Vector3 v, out float s, out float side)
+        {
+            s = 0f; side = 0f; float best = float.MaxValue;
+            for (int i = 1; i < r.pts.Count; i++)
+            {
+                var a = r.pts[i - 1]; var ab = r.pts[i] - a; ab.y = 0f;
+                float L = ab.magnitude; if (L < 0.001f) continue;
+                var dir = ab / L;
+                var av = v - a; av.y = 0f;
+                float t = Vector3.Dot(av, dir);
+                bool first = i == 1;
+                float tc = first ? Mathf.Min(t, L) : Mathf.Clamp(t, 0f, L);   // 第一段往后延长：起点后面排队的人
+                var foot = a + dir * tc;
+                var d = v - foot; d.y = 0f;
+                if (d.sqrMagnitude < best)
+                {
+                    best = d.sqrMagnitude; s = r.cum[i - 1] + tc;
+                    var right = new Vector3(dir.z, 0f, -dir.x);
+                    side = Vector3.Dot(d, right);
+                }
+            }
         }
 
         public static void Stop(string name)
@@ -426,7 +465,12 @@ namespace MemorialDirector
             float s = r.head - m.back;
             if (!r.loop && s > r.len) s = r.len - 0.01f;
             At(r, s, out var pos, out dir);
-            var right = new Vector3(dir.z, 0f, -dir.x);
+            if (Mathf.Abs(m.side) < 0.01f) return pos;
+            // 拐角：侧边的人不能在拐点一下子横跳过去。用前后各 0.9 格的方向取平均，侧向在 1.8 格里慢慢转过来
+            At(r, s - 0.9f, out _, out var d0); At(r, s + 0.9f, out _, out var d1);
+            var avg = (d0 + d1); avg.y = 0f;
+            if (avg.sqrMagnitude < 0.0001f) avg = dir; else avg.Normalize();
+            var right = new Vector3(avg.z, 0f, -avg.x);
             return pos + right * m.side;
         }
 

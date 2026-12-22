@@ -14,14 +14,14 @@ namespace MemorialDirector
     /// </summary>
     public static class Blasts
     {
-        class Run { public Map map; public CellRect rect; public int left, every, next; public float size, shake; public System.Random rng; }
+        class Run { public Map map; public CellRect rect; public int left, every, next; public float size, shake; public bool smoke; public System.Random rng; }
         static readonly List<Run> runs = new List<Run>();
         public static void Clear() => runs.Clear();
 
-        public static void Start(Map map, CellRect rect, int count, float every, float size, float shake, int seed)
+        public static void Start(Map map, CellRect rect, int count, float every, float size, float shake, int seed, bool smokeOnly = false)
         {
             int now = Find.TickManager.TicksGame;
-            runs.Add(new Run { map = map, rect = rect, left = Mathf.Max(1, count), every = Mathf.Max(1, Mathf.RoundToInt(every * 60f)), next = now, size = size, shake = Mathf.Min(shake, 0.1f), rng = new System.Random(seed) });
+            runs.Add(new Run { map = map, rect = rect, left = Mathf.Max(1, count), every = Mathf.Max(1, Mathf.RoundToInt(every * 60f)), next = now,  size = size, shake = Mathf.Min(shake, 0.1f), smoke = smokeOnly, rng = new System.Random(seed) });
         }
 
         public static void Tick()
@@ -33,16 +33,25 @@ namespace MemorialDirector
                 var r = runs[i];
                 if (now < r.next) continue;
                 var c = new IntVec3(r.rect.minX + r.rng.Next(r.rect.Width), 0, r.rect.minZ + r.rng.Next(r.rect.Height));
-                Boom(r.map, c, r.size * (0.8f + 0.4f * (float)r.rng.NextDouble()), r.shake);
+                Boom(r.map, c, r.size * (0.8f + 0.4f * (float)r.rng.NextDouble()), r.shake, r.smoke);
                 r.left--; r.next = now + Mathf.RoundToInt(r.every * (0.7f + 0.6f * (float)r.rng.NextDouble()));   // 不齐，像一声一声的放炮
                 if (r.left <= 0) runs.RemoveAt(i);
             }
         }
 
-        public static void Boom(Map map, IntVec3 c, float size, float shake)
+        public static void Boom(Map map, IntVec3 c, float size, float shake, bool smokeOnly = false)
         {
             if (map == null || !c.InBounds(map)) return;
             var v = c.ToVector3Shifted();
+            if (smokeOnly)
+            {
+                // 礼炮（E05 SH39）：炮口一闪 + 一大团白烟慢慢散开，不扬土、不落碎石、不震屏
+                FleckMaker.Static(v, map, FleckDefOf.ShotFlash, size * 3f);
+                for (int k = 0; k < 4; k++) FleckMaker.ThrowSmoke(v + new Vector3(Rand.Range(-0.4f, 0.4f) * size, 0f, Rand.Range(-0.3f, 0.3f) * size), map, Rand.Range(1.6f, 2.6f) * size);
+                for (int k = 0; k < 2; k++) FleckMaker.ThrowDustPuffThick(v, map, Rand.Range(1.2f, 1.8f) * size, new Color(0.92f, 0.92f, 0.9f));
+                DamageDefOf.Bomb.soundExplosion?.PlayOneShot(new TargetInfo(c, map));
+                return;
+            }
             FleckMaker.Static(v, map, FleckDefOf.ExplosionFlash, size * 5f);
             for (int k = 0; k < 4; k++) FleckMaker.ThrowDustPuffThick(v + new Vector3(Rand.Range(-0.6f, 0.6f) * size, 0f, Rand.Range(-0.6f, 0.6f) * size), map, Rand.Range(1.5f, 2.6f) * size, new Color(0.55f, 0.48f, 0.4f));
             for (int k = 0; k < 2; k++) FleckMaker.ThrowSmoke(v, map, Rand.Range(1.2f, 2f) * size);

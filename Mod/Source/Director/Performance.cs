@@ -309,10 +309,18 @@ namespace MemorialDirector
         public static string AnimNames => string.Join("、", animNames.Keys);
 
         /// <summary>&lt;抱住 角色 目标 用时&gt;：两人面对面，抱的人靠过去贴住（被抱的人也微微迎上来），抱着轻晃，用时到了松开。</summary>
-        public static void Hug(Pawn a, ActorState sa, Pawn b, ActorState sb, float seconds)
+        public static void Hug(Pawn a, ActorState sa, Pawn b, ActorState sb, float seconds, bool side = false)
         {
             int now = Find.TickManager.TicksGame;
             int dur = Mathf.Max(60, Mathf.RoundToInt((seconds > 0f ? seconds : 3f) * 60f));
+            if (side)
+            {
+                // 侧搂（E05 SH31）：两人并排站着、都朝原来的方向看（看游行），搂的人往对方那边靠一点，被搂的人也稍稍靠过来；不转身、不晃
+                sa.anims.RemoveAll(x => x.type == "hug" || x.type == "sidehug");
+                sa.anims.Add(new Anim { type = "sidehug", start = now, dur = dur, target = b, share = 0.6f });
+                if (sb != null) { sb.anims.RemoveAll(x => x.type == "hug" || x.type == "sidehug"); sb.anims.Add(new Anim { type = "sidehug", start = now, dur = dur, target = a, share = 0.4f }); }
+                return;
+            }
             // 2026-12-18 SH07：开抱时母亲还卡在门口没走到，按那一刻的距离算的“靠过去”在她走到之后又加了一遍，
             // 结果画到了巴尔塔萨另一边背对背。现在：谁还在走就先等他站定，靠过去的距离和朝向每帧按两人实时位置算。
             sa.anims.RemoveAll(x => x.type == "hug");
@@ -372,6 +380,7 @@ namespace MemorialDirector
                 case "kisshand": dur = 72; break;
                 case "fold": dur = 150; break;
                 case "hug": dur = 180; break;
+                case "sidehug": dur = 180; break;
                 case "play": case "playslow": case "playfast": case "playair": dur = 0; break;   // 弹琴：一直弹，<动作 停止> 或 用时 结束
                 case "hammer": dur = 162; break;   // 三下，每下 0.9 秒
                 case "drum": dur = 180; break;
@@ -471,6 +480,19 @@ namespace MemorialDirector
                     case "fold":          // 叠：探身两次对折，再拍平
                         o += a.dir * (0.12f * Mathf.Clamp01(Mathf.Min(u * 6f, (1f - u) * 6f)));
                         o.z -= 0.05f * Mathf.Abs(Mathf.Sin(3f * Mathf.PI * u)); break;
+                    case "sidehug":
+                    {
+                        if (a.target != null)
+                        {
+                            if (p.pather.Moving || a.target.pather.Moving || !a.target.Spawned) { a.start = now; continue; }
+                            var d = a.target.Position.ToVector3Shifted() - p.Position.ToVector3Shifted(); d.y = 0f;
+                            float dist = d.magnitude;
+                            a.dir = dist > 0.01f ? d / dist * (Mathf.Max(0f, dist - 0.55f) * a.share) : Vector3.zero;   // 两人之间留半格：肩并肩，不叠在一起
+                        }
+                        float h = Mathf.Clamp01(Mathf.Min(t / 24f, (a.dur - t) / 24f));
+                        o += a.dir * (h * h * (3f - 2f * h));
+                        break;
+                    }
                     case "hug":           // 抱住：靠过去贴住（按两人此刻的位置算），抱着时轻轻晃
                     {
                         if (a.target != null)
