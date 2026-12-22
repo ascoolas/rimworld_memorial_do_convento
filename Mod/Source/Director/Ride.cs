@@ -115,10 +115,11 @@ namespace MemorialDirector
         public static bool IsRiding(Pawn p) => seats.ContainsKey(p);
 
         /// <summary>骑马：人坐在马背上，马走到哪人跟到哪，朝向跟马。</summary>
-        public static void MountOn(Pawn rider, Pawn mount)
+        public static void MountOn(Pawn rider, Pawn mount, float seconds = 0f)
         {
             if (rider == null || mount == null || rider == mount) return;
-            seats[rider] = new Seat { mount = mount, from = rider.DrawPos, start = Find.TickManager.TicksGame, ticks = 0 };
+            // 用时>0：从站的地方滑上鞍（镜头里上马，不瞬移）；开场 秒=0 摆好的直接坐上
+            seats[rider] = new Seat { mount = mount, from = rider.DrawPos, start = Find.TickManager.TicksGame, ticks = Mathf.RoundToInt(Mathf.Max(0f, seconds) * 60f) };
             rider.pather?.StopDead();
             Stage.TryStartHold(rider);
             Place(rider, seats[rider]);

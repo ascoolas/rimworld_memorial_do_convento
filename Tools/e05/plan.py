@@ -11,7 +11,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SCRIPTS = os.path.join(ROOT, 'Mod', 'Scripts', 'EP05')
 OUT = '/mnt/project-files/shoot/E05_拍摄计划.md'
 TAIL = 1.5
-PARTS = {'SH07': 'ab', 'SH21': 'abc', 'SH95': 'ab', 'SH60': 'ab'}
+PARTS = {'SH07': 'ab', 'SH64': 'ab', 'SH21': 'abc', 'SH95': 'ab', 'SH60': 'ab'}
 SH55_PARTS = {'D': '①②③', 'E': '④'}
 
 tl = json.load(open(lib.TLFILE, encoding='utf-8'))

@@ -152,7 +152,7 @@ namespace MemorialDirector
             { CommandKind.Board, new[] { "角色", "道具", "到", "座位", "面向", "用时", "范围" } },
             { CommandKind.Alight, new[] { "角色", "到", "范围" } },
             { CommandKind.Raise, new[] { "角色", "高度", "高跷", "范围" } },
-            { CommandKind.Mount, new[] { "角色", "坐骑", "范围" } },
+            { CommandKind.Mount, new[] { "角色", "坐骑", "用时", "范围" } },
             { CommandKind.Snow, new[] { "区域", "深度" } },
             { CommandKind.Animals, new[] { "区域", "状态" } },
             { CommandKind.Scatter, new[] { "区域", "种子", "动", "保留" } },

@@ -31,11 +31,10 @@ def num(s):
     try: return float(s)
     except: return None
 # 布景里的墙、2×2 桌子：剧本头注写了“布景 Scripts/…xml”的，离线查 登场/走 的格子站不站得了人
-_blockcache={}
-DOORS=set()
+_blockcache={}; _doorcache={}
 def blocked(setpath):
     if setpath in _blockcache: return _blockcache[setpath]
-    B=set()
+    B=set(); DOORS=_doorcache.setdefault(setpath,set())
     try: txt=open(os.path.join(os.path.dirname(__file__),'../../Mod/',setpath),encoding='utf-8').read()
     except Exception: _blockcache[setpath]=B; return B
     for m in re.finditer(r'<墙 ([^>]*)/>',txt):
@@ -63,8 +62,10 @@ for f in sys.argv[1:]:
     try: root=ET.parse(f).getroot()
     except Exception as e: P(f,'XML 解析失败 '+str(e)); continue
     end=None; placed=set(); held={}; bub={}; cellDef={}
-    _sm=re.search(r'布景 (Scripts/\S+?\.xml)',open(f,encoding='utf-8').read())
-    BL=blocked(_sm.group(1)) if _sm else set()
+    # 头注可以写好几个“布景 Scripts/…xml”（底图 + 增量）：墙和门都并起来查；门只算这几个布景自己的
+    _sets=re.findall(r'布景 (Scripts/\S+?\.xml)',open(f,encoding='utf-8').read())
+    BL=set().union(*[blocked(x) for x in _sets]) if _sets else set()
+    DOORS=set().union(*[_doorcache.get(x,set()) for x in _sets]) if _sets else set()
     zs=[num(e.get('缩放')) for e in root if e.tag=='镜头' and num(e.get('缩放')) is not None]
     m=re.search(r'SH(\d+)([a-z]?)',os.path.basename(f))
     if m and zs: shots.append(((int(m.group(1)),m.group(2)),f,zs[0],zs[-1],root.get('存档') or os.path.dirname(f)))

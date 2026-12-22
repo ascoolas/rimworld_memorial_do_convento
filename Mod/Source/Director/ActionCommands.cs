@@ -262,7 +262,7 @@ namespace MemorialDirector
                     break;
                 case CommandKind.Alight: Who(); Cell("到", false); break;
                 case CommandKind.Raise: Who(); break;
-                case CommandKind.Mount: Who(); Who("坐骑"); break;
+                case CommandKind.Mount: Who(); Who("坐骑"); if (c.Has("用时") && Float(c, "用时", -1f) < 0f) err("用时 写秒数：多久滑上鞍（镜头里上马写 0.8）。"); break;
                 case CommandKind.Snow:
                     if (!SetDressing.TryParseRect(c.Get("区域"), out _)) err("区域 写 \"x1,z1,x2,z2\"。");
                     break;
@@ -1117,7 +1117,7 @@ namespace MemorialDirector
                         horse = herd.Count > 0 ? herd[Math.Min(Math.Max(c.index, 0), herd.Count - 1)] : null;
                     }
                     else horse = P("坐骑");
-                    Ride.MountOn(p, horse);
+                    Ride.MountOn(p, horse, Float(c, "用时", 0f));
                     break;
                 }
                 case CommandKind.Raise:
