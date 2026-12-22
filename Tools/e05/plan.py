@@ -111,6 +111,7 @@ w('')
 w(f'- 剧本：`episodes/ep05/ep05_调度剧本_v2.txt`。时间表：`{os.path.basename(lib.TLFILE)}`（{"正式配音" if lib.VOICED else "估算，还没配音"}）。')
 w('- 正式配音要等 ElevenLabs 额度重置。配音到了以后，镜头剧本会按真实时长全部重新生成，文件名不变，到时这份计划也会一起更新。')
 w('- “录制”一栏是剧本自己写的时长（剧本里的 <结束>，已含 1.5 秒尾巴，有几条为了让人走完出画多留了几秒），按剧本跑完再停录就行。拆成几条的写成“4 + 9 秒”，依次录。')
+w('- 第五集新的 9 张演员卡（斯卡拉蒂、公主-8岁、圣乔治、小侍从、房东寡妇、宗教裁判所囚犯、狱卒、发烧的男人、巴尔塔萨-34）和 9 个群演模板是美术初稿：第一次在镜头里出现时看一眼外貌，满意就“存为演员卡”锁定，不满意告诉我或美术。')
 w('')
 w('## 一、总览')
 w('')
@@ -170,12 +171,15 @@ for b, save, desc in BATCHES:
 w('')
 w('## 四、还没做好的东西')
 w('')
-w('| 东西 | 谁做 | 用在哪些镜头 |')
-w('|---|---|---|')
-for k, (desc, who, st) in FEATURES.items():
-    if st == '有': continue
-    used = [x[0] for x in SHOTS if k in x[4]]
-    w(f'| {desc} | {who} | {ranges(used)} |')
+todo = [(k, v) for k, v in FEATURES.items() if v[2] != '有']
+if not todo:
+    w('没有：所有镜头要用的道具、演员卡、群演模板、动作和布景都已经进 Mod。')
+else:
+    w('| 东西 | 谁做 | 用在哪些镜头 |')
+    w('|---|---|---|')
+    for k, (desc, who, st) in todo:
+        used = [x[0] for x in SHOTS if k in x[4]]
+        w(f'| {desc} | {who} | {ranges(used)} |')
 w('')
 w('已经做好的：' + '；'.join(v[0] for v in FEATURES.values() if v[2] == '有') + '。')
 w('')
