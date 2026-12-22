@@ -28,7 +28,7 @@ namespace MemorialDirector
         public static readonly Dictionary<string, string> poseNames = new Dictionary<string, string>
         {
             { "站", "stand" }, { "站立", "stand" },
-            { "坐", "sit" }, { "坐下", "sit" },
+            { "坐", "sit" }, { "坐下", "sit" }, { "坐起", "sit" }, { "坐起来", "sit" },
             { "跪", "kneel" }, { "跪下", "kneel" },
             { "躺", "lie" }, { "仰卧", "lie" }, { "躺下", "lie" },
             { "俯卧", "prone" }, { "趴", "prone" },

@@ -1,0 +1,152 @@
+# -*- coding: utf-8 -*-
+"""生成 /mnt/project-files/shoot/E05_拍摄计划.md。
+所有镜头、存档、文件名、依赖都从 shots.py 和时间线读，状态（剧本写没写、还缺什么）每次运行自动刷新。
+改计划只改 shots.py / 本文件，再跑一次；不要手改 md。"""
+import json, os, sys, datetime
+sys.path.insert(0, os.path.dirname(__file__))
+from shots import *
+import lib
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+SCRIPTS = os.path.join(ROOT, 'Mod', 'Scripts', 'EP05')
+OUT = '/mnt/project-files/shoot/E05_拍摄计划.md'
+TAIL = 1.5
+PARTS = {'SH07': 'ab', 'SH21': 'abc', 'SH95': 'ab', 'SH60': 'ab'}
+SH55_PARTS = {'D': '①②③', 'E': '④'}
+
+tl = json.load(open(lib.TLFILE, encoding='utf-8'))
+shot = {s['id']: s for s in tl['shots']}
+scene_code = lambda sid: shot[sid]['scene'].split('-')[1]   # S01
+
+def files(sid, title, batch):
+    sc = scene_code(sid)
+    if sid == 'SH55':
+        ids = ['SH55' + {'①':'a','②':'b','③':'c','④':'d'}[c] for c in SH55_PARTS[batch]]
+    elif sid in PARTS:
+        ids = [sid + c for c in PARTS[sid]]
+    else:
+        ids = [sid]
+    return [f'{sc}/E05-{sc}-{i}_{title}.xml' for i in ids]
+
+import re, glob
+ART = '/mnt/project-files/art/sets/'
+_defs = None
+def mod_defs():
+    global _defs
+    if _defs is None:
+        _defs = set()
+        for f in glob.glob(os.path.join(ROOT, 'Mod', '**', '*.xml'), recursive=True):
+            if '/Scripts/' in f: continue
+            _defs |= set(re.findall(r'<defName>([^<]+)</defName>', open(f, encoding='utf-8', errors='ignore').read()))
+    return _defs
+
+def save_state(save):
+    """(能不能建档, 说明)"""
+    sv = [x for x in SAVES if x[0] == save][0]
+    if sv[2] is None: return True, '已有'
+    path = ART + sv[2]
+    if not os.path.exists(path): return False, '布景文件美术还没交'
+    used = set(re.findall(r'\b(MD_[A-Za-z0-9_]+)', open(path, encoding='utf-8').read()))
+    miss = sorted(d for d in used if d not in mod_defs())
+    if miss: return False, f'布景文件已交，但其中 {len(miss)} 件新道具 Mod 里还没有（{"、".join(miss)}），等美术贴图到了导演接上 def 才能建档'
+    return True, '布景文件已交，道具齐全，可以建档'
+
+SET_KEYS = {'M4工坊': S_GONG, 'M4_1720': S_1720, 'M1圣体节': S_M1, 'M2地牢': S_M2}
+for k, sv in SET_KEYS.items():
+    ok_, why_ = save_state(sv)
+    n_ = why_.count('、') + 1 if '件新道具' in why_ else 0
+    FEATURES[k] = (FEATURES[k][0] + '（存档 ' + sv + '）', ('布景文件美术已交；缺 %d 件新道具的贴图（美术）和 def（导演）' % n_) if n_ else FEATURES[k][1], '有' if ok_ else '缺')
+
+def ranges(ids):
+    nums = sorted(dict.fromkeys(int(i[2:]) for i in ids)); out = []; i = 0
+    while i < len(nums):
+        j = i
+        while j + 1 < len(nums) and nums[j + 1] == nums[j] + 1: j += 1
+        out.append(f'SH{nums[i]:02d}' + (f'–{nums[j]:02d}' if j > i else '')); i = j + 1
+    return '、'.join(out)
+
+def missing(deps):
+    return [FEATURES[k][0] for k in deps if FEATURES[k][2] != '有' and k not in SET_KEYS]
+
+def mmss(sec):
+    sec = int(round(sec)); return f'{sec // 60}:{sec % 60:02d}'
+
+today = datetime.date.today().isoformat()
+L = []
+w = L.append
+w(f'# 第五集《圣体与大键琴》拍摄计划')
+w('')
+w(f'**最后更新：{today}**（这份文件由 `Tools/e05/plan.py` 自动生成，每次有变化都整份重写，不在文末追加更正。）')
+w('')
+w(f'- 剧本：`episodes/ep05/ep05_调度剧本_v2.txt`。时间表：`{os.path.basename(lib.TLFILE)}`（{"正式配音" if lib.VOICED else "估算，还没配音"}）。')
+w('- 正式配音要等 ElevenLabs 额度重置。配音到了以后，镜头剧本会按真实时长全部重新生成，文件名不变，到时这份计划也会一起更新。')
+w('- 每条镜头剧本里的“录制时长”已经多留了 1.5 秒尾巴，按剧本跑完再停录就行。')
+w('')
+w('## 一、总览')
+w('')
+w('| 批次 | 存档 | 镜头数 | 录制合计 | 现在能拍吗 |')
+w('|---|---|---|---|---|')
+rows_by_batch = {}
+for b, save, desc in BATCHES:
+    rows = [x for x in SHOTS if x[1] == b]
+    rows_by_batch[b] = rows
+    total = 0.0; nfiles = 0; written = 0; miss = set()
+    for sid, _, title, note, deps in rows:
+        fs = files(sid, title, b); nfiles += len(fs)
+        written += sum(os.path.exists(os.path.join(SCRIPTS, f)) for f in fs)
+        d = shot[sid]['dur'] + TAIL
+        if sid == 'SH55': d = d / 4 * len(SH55_PARTS[b]) + TAIL
+        total += d
+        miss |= set(missing(deps))
+    okS, why = save_state(save)
+    if not okS: ready = '不能：存档还建不了（见第二节）'
+    elif written < nfiles: ready = f'不能：镜头剧本还没写（{written}/{nfiles}）'
+    elif miss: ready = f'能拍，但有 {len(miss)} 样东西还没做，会用剧本里的后备方案'
+    else: ready = '**能拍**'
+    w(f'| {b} | {save} | {nfiles} 条 | 约 {mmss(total)} | {ready} |')
+w('')
+w('后期（不用拍）：' + '；'.join(f'{a} {t}' for a, t in POST) + '；以及各处年份字卡。')
+w('')
+w('## 二、开拍前要准备的存档（按顺序做）')
+w('')
+w('每个布景剧本跑完先点“检查”，零报错再另存。开拍前照旧：OBS 应用音频对准 RimWorld.exe，再加桌面音频备份，先录 3 秒试听。')
+w('')
+w('| 顺序 | 存档名 | 怎么做 | 现在的状态 | 备注 |')
+w('|---|---|---|---|---|')
+for i, (name, how, st, note) in enumerate(SAVES, 1):
+    w(f'| {i} | **{name}** | {how} | {save_state(name)[1]} | {note} |')
+w('')
+w('## 三、各批次镜头（表里的顺序就是建议的实拍顺序）')
+w('')
+w('剧本文件都在 `Mod/Scripts/EP05/` 下面。“剧本”一栏：✓ 已写好，空着就是还没写。“还缺”一栏列出这一条要用、但还没做好的东西。')
+for b, save, desc in BATCHES:
+    w('')
+    w(f'### {b} 批：{save}')
+    w('')
+    w(desc + '。')
+    w('')
+    w('| # | 镜头 | 剧本文件 | 剧本 | 录制 | 说明 | 还缺 |')
+    w('|---|---|---|---|---|---|---|')
+    for i, (sid, _, title, note, deps) in enumerate(rows_by_batch[b], 1):
+        fs = files(sid, title, b)
+        ok = all(os.path.exists(os.path.join(SCRIPTS, f)) for f in fs)
+        d = shot[sid]['dur'] + TAIL
+        if sid == 'SH55': dtxt = f'每段约 {shot[sid]["dur"] / 4 + TAIL:.0f} 秒'
+        elif len(fs) > 1: dtxt = f'共 {d:.0f} 秒，分 {len(fs)} 条'
+        else: dtxt = f'{d:.0f} 秒'
+        m = missing(deps)
+        w(f'| {i} | {sid} | ' + '<br>'.join(f'`{f}`' for f in fs) + f' | {"✓" if ok else ""} | {dtxt} | {note} | {"；".join(m)} |')
+w('')
+w('## 四、还没做好的东西')
+w('')
+w('| 东西 | 谁做 | 用在哪些镜头 |')
+w('|---|---|---|')
+for k, (desc, who, st) in FEATURES.items():
+    if st == '有': continue
+    used = [x[0] for x in SHOTS if k in x[4]]
+    w(f'| {desc} | {who} | {ranges(used)} |')
+w('')
+w('已经做好的：' + '；'.join(v[0] for v in FEATURES.values() if v[2] == '有') + '。')
+w('')
+open(OUT, 'w', encoding='utf-8').write('\n'.join(L))
+print('写入', OUT, len(L), '行')

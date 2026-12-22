@@ -148,6 +148,7 @@ namespace MemorialDirector
             bool keepRoof = c.Get("保留屋顶") == "是";
             var rect = Rect(c, map);
             if (c.Get("只清") == "岩石") { ClearRocks(map, rect); return; }
+            if (c.Get("只清") == "污渍" || c.Get("只清") == "高草") { ClearOnly(map, rect, c.Get("只清")); return; }
             FilmSet.RemoveIndestructibles(map, rect); // 地热喷泉、虚空巨石等：直接拿走
             FilmSet.RemoveWildAnimals(map, rect);
             foreach (var cell in rect)
@@ -182,6 +183,23 @@ namespace MemorialDirector
                     n++;
                 }
             Log.Message($"[导演] 清掉天然岩石/矿脉/远古遗物 {n} 件（区域 {rect.minX},{rect.minZ}–{rect.maxX},{rect.maxZ}）。");
+        }
+
+        /// <summary>只清污渍（灰尘、碎石、血迹、煤灰……所有 filth）或只清高草（野草、高草、灌木丛；树、作物、布景植物不动）。E05 工坊：院子收拾干净。</summary>
+        public static void ClearOnly(Map map, CellRect rect, string what)
+        {
+            int n = 0; var seen = new HashSet<Thing>();
+            foreach (var cell in rect)
+                foreach (var t in cell.GetThingList(map).ToList())
+                {
+                    if (t is Pawn || t.Destroyed || !seen.Add(t)) continue;
+                    bool hit;
+                    if (what == "污渍") hit = t is Filth;
+                    else hit = t is Plant pl && !pl.def.plant.IsTree && !t.def.defName.StartsWith("MD_") && !(pl.def.plant.Sowable && pl.def.plant.harvestedThingDef != null && pl.def.plant.harvestedThingDef.IsNutritionGivingIngestible);
+                    if (!hit) continue;
+                    t.Destroy(DestroyMode.Vanish); n++;
+                }
+            Log.Message($"[导演] 只清{what}：{n} 件（区域 {rect.minX},{rect.minZ}–{rect.maxX},{rect.maxZ}）。");
         }
 
         public static RoofDef RoofDefOf(string kind)
