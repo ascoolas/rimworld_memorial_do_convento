@@ -35,7 +35,7 @@ namespace MemorialDirector
             { "臭虫", "MD_Percevejo" }, { "虱子", "MD_Percevejo" }, { "念珠", "MD_Rosario" }, { "香气", "MD_Aroma" }, { "心形蜡烛", "MD_Vela_Coracao" },
             { "海豚", "MD_Golfinho" }, { "水光", "MD_Brilho_Agua" }, { "波光", "MD_Brilho_Agua" }, { "缆绳", "MD_Cabo" },
             { "十字", "MD_Cruz_Bencao" }, { "祝福", "MD_Cruz_Bencao" }, { "滴水", "MD_Gota" }, { "水滴", "MD_Gota" }, { "铃铛", "MD_Sino" },
-            { "血十字", "MD_Cruz_Sangue" }, { "海鸥", "MD_Gaivota_a" }, { "嗝", "MD_Arroto" }, { "打嗝", "MD_Arroto" },
+            { "血十字", "MD_Cruz_Sangue" }, { "海鸥", "MD_Gaivota_a" }, { "蚊子", "MD_Mosquito" }, { "嗝", "MD_Arroto" }, { "打嗝", "MD_Arroto" },
             { "金太阳", "MD_Sol_Dourado" }, { "鸽子", "MD_Pomba_Voo" }, { "鸽群", "MD_Pomba_Voo" }, { "鞭炮", "MD_Foguete" }, { "爆竹", "MD_Foguete" }, { "小金太阳", "MD_Sol_Dourado" }, { "琥珀一闪", "MD_Brilho_Ambar" }, { "绿光", "MD_Olho_Verde" }, { "眼睛绿光", "MD_Olho_Verde" }, { "脓滴", "MD_Gota_Pus" }, { "滴脓", "MD_Gota_Pus" }, { "黄影子", "MD_Sombra_Amarela" }, { "虫影", "MD_Sombra_Amarela" },
             { "意志", "MD_Vontade" }, { "密云", "MD_Vontade" }, { "意志拖尾", "MD_Vontade_Rasto" },
         };

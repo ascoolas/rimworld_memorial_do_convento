@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：圣体节游行扛行会大旗的人（MD_Estandarte_Oficio 4 人一面）。短上衣、白衬衫、黑三角帽，各行会配色（木匠蓝、红、绿、紫，对上大旗 1–4） 美术指导 2026-12-22（E05）。 -->
+<群演模板 名="行会旗手" 男性比例="100" 年龄="20-50">
+  <男装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#2A2420"/><服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="#E8E2D2"/><服装 物品="Apparel_Jacket|Apparel_Duster" 材料="Cloth"/><服装 物品="MD_Tricornio" 材料="Cloth" 颜色="#16161A"/></套>
+  </男装>
+  <配色>#2C4A7A #7A1E28 #3E5A3A #6A3A7A</配色>
+  <发色>#1A1612 #2B1E16 #3B2A1E #4A3626 #8A8A84</发色>
+  <肤色>#C89A74 #B9875F #D2A882 #E0B896</肤色>
+</群演模板>

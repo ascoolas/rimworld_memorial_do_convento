@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 圣体节游行里扮圣乔治的骑士（S04，骑白马）。30 岁，原版板甲染银 + 头盔染银；白羽毛原版没有，远景看不出，先不加（若要特写可让我加一张头盔羽毛层）。执旗用 MD_Estandarte_Cristo|MD_Estandarte_Oficio_2，标枪用 MD_Lanca_Madeira，由剧本 <持械> 给。美术指导 2026-12-22（E05）。初稿：在游戏里调好后“存为演员卡”锁定。 -->
+<演员 名="圣乔治" 昵称="圣乔治" 性别="男" 年龄="30" 种子="1720503">
+  <外貌 体型="Male" 头型="Male_AverageNormal" 发型="Mop" 发色="0.3,0.2,0.12" 肤色="0.93,0.8,0.66" 胡子="Full" />
+  <服装 物品="Apparel_Pants" 材料="Cloth" 颜色="0.86,0.86,0.88" />
+  <服装 物品="Apparel_PlateArmor" 材料="Steel" 颜色="0.84,0.86,0.9" />
+  <服装 物品="Apparel_PlateHelmet|Apparel_SimpleHelmet" 材料="Steel" 颜色="0.84,0.86,0.9" />
+  <服装 物品="Apparel_Cape|Apparel_Duster" 材料="Cloth" 颜色="0.96,0.96,0.94" />
+</演员>

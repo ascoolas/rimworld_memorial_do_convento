@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 巴尔塔萨 1720 年 34 岁（剧本 3.1：胡子更白一点、背更驼一点）。在 26 岁卡上只改年龄和发色：深灰夹白；驼背用 低头 姿势表现。美术指导 2026-12-22（E05）。初稿：在游戏里调好后“存为演员卡”锁定。 -->
+<演员 名="巴尔塔萨" 姓="马特乌斯" 昵称="巴尔塔萨" 性别="男" 年龄="34" 种子="1711" 童年="MD_Child_MafraFarmBoy" 成年="MD_Adult_VeteranInfantry">
+  <外貌 体型="Male" 头型="Male_NarrowNormal" 发型="VHE_Dean" 发色="0.3,0.29,0.28" 肤色="0.76,0.58,0.43" 胡子="Full" />
+  <服装 物品="Apparel_Pants" 材料="Cloth" 颜色="0.33,0.28,0.22" />
+  <服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="0.72,0.67,0.56" />
+  <服装 物品="Apparel_Duster" 材料="Cloth" 颜色="0.21,0.26,0.4" />
+  <伤病 类型="MissingBodyPart" 部位="left hand" />
+</演员>

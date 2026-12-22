@@ -77,3 +77,18 @@ def spd(a, b, secs):
     ax,az=map(float,a.split(',')); bx,bz=map(float,b.split(','))
     dx,dz=abs(bx-ax),abs(bz-az); d=max(dx,dz)+0.414*min(dx,dz)
     return round(max(0.3,d/max(0.5,secs)),2)
+
+def dist(a,b):
+    ax,az=map(float,a.split(',')); bx,bz=map(float,b.split(','))
+    dx,dz=abs(bx-ax),abs(bz-az); return max(dx,dz)+0.414*min(dx,dz)
+
+def walkpath(who, pts, t0, speed, face=None):
+    """沿几个点连续走，固定速度：每段到点时间按距离/速度算好，下一段在到点那一刻接上（不停顿、不加速）。返回 (xml, 到达时刻)。"""
+    out=''; t=t0
+    for i,(a,b) in enumerate(zip(pts,pts[1:])):
+        f=f' 面向="{face}"' if face and i==len(pts)-2 else ''
+        out+=f'  <走 秒="{t:.2f}" 角色="{who}" 到="{b}" 速度="{speed}"{f}/>\n'
+        t+=dist(a,b)/speed
+    return out,round(t,2)
+
+def pathlen(pts): return sum(dist(a,b) for a,b in zip(pts,pts[1:]))

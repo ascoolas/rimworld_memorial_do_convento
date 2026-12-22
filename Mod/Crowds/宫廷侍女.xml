@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：公主身边、王宫窗口的宫廷侍女。Royalty/VFE 礼服，一律长卷发（Arend 2026-12-15：贵妇不要寸头、光头），可戴高发髻 MD_Peruca_Alta（第十批头饰层）。颜色比王后素一档 美术指导 2026-12-22（E05）。 -->
+<群演模板 名="宫廷侍女" 男性比例="0" 年龄="16-40">
+  <女装>
+    <套><服装 物品="VFEM2_Apparel_DameDress|Apparel_RobeRoyal" 材料="Cloth"/></套>
+    <套><服装 物品="VFEM2_Apparel_DameDress|Apparel_RobeRoyal" 材料="Cloth"/><服装 物品="MD_Peruca_Alta" 材料="Cloth" 颜色="#ECE6DA"/></套>
+  </女装>
+  <配色>#3C4A7A #6A3A5A #3E5A4A #8A6A3A #A84060</配色>
+  <女发型>VHE_Beautiful VHE_Long Victoria Wavy Frozen Curly Princess Cleopatra VHE_Curly VHE_Elegant VHE_Lady</女发型>
+  <发色>#1A1612 #2B1E16 #4A3626 #8A6A42 #C8A45A</发色>
+  <肤色>#F0D0B4 #F4DCC4 #EAC6A6</肤色>
+</群演模板>

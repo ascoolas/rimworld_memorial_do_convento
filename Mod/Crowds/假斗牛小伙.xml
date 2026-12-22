@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：街头假斗牛的少年（一个举 MD_Tabua_Cornos 当牛，其余当斗牛士，手拿红布 DevilstrandCloth 或 MD_Lanca_Madeira）。年龄 13–18，短褂、光头巾，颜色杂 美术指导 2026-12-22（E05）。 -->
+<群演模板 名="假斗牛小伙" 男性比例="100" 年龄="13-18">
+  <男装>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#4A3E30"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#E8E2D2"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#2A2420"/><服装 物品="Apparel_Jacket" 材料="Cloth"/></套>
+  </男装>
+  <配色>#8E1E22 #2C4A7A #C9A23A #3E6A3A #C8BCA0</配色>
+  <发色>#1A1612 #2B1E16 #3B2A1E</发色>
+  <肤色>#B9875F #A87650 #C89A74</肤色>
+</群演模板>

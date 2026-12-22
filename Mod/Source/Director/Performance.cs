@@ -97,7 +97,7 @@ namespace MemorialDirector
             { "怒火", "MemorialDirector/Bubbles/Ira" }, { "生气", "MemorialDirector/Bubbles/Ira" },
             { "嚎叫", "MemorialDirector/Bubbles/Urro" }, { "尖叫", "MemorialDirector/Bubbles/Urro" },
             { "男孩", "MemorialDirector/Bubbles/Menino" }, { "女孩", "MemorialDirector/Bubbles/Menina" }, { "婴儿", "MemorialDirector/Bubbles/Bebe" },
-            { "太阳", "MemorialDirector/Bubbles/Sol" }, { "痛", "MemorialDirector/Bubbles/Dor" }, { "疼", "MemorialDirector/Bubbles/Dor" },
+            { "太阳", "MemorialDirector/Bubbles/Sol" }, { "金星", "MemorialDirector/Bubbles/Venus" }, { "维纳斯", "MemorialDirector/Bubbles/Venus" }, { "痛", "MemorialDirector/Bubbles/Dor" }, { "疼", "MemorialDirector/Bubbles/Dor" },
         };
 
         // <粒子 角色=…> 的这些类型 → 气泡类型（嘘声 = 原版辱骂对话气泡）

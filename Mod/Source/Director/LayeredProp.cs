@@ -55,6 +55,8 @@ namespace MemorialDirector
         public bool swings;
         /// <summary>贴图跟着道具朝向一起转。</summary>
         public bool rotateWithThing;
+        /// <summary>长方形贴图配 {rot}：东/西两面画成横的，drawSize 按北面写，转到东西时自动对调宽高（淬火槽 1×2）。</summary>
+        public bool rotSize;
         /// <summary>自转（度/秒），例如圆球里的意志暗云。</summary>
         public float spin;
         /// <summary>升空：&lt;道具 高度="…"/&gt; 时这层在画面上往上抬 高度×lift 格（纸气球 1）。</summary>
@@ -466,6 +468,7 @@ namespace MemorialDirector
                 if (l.name != null && layerOffset.TryGetValue(l.name, out var lo)) off += lo;
                 var pos = center + whole * (off * scale);
                 var size = l.drawSize * scale;
+                if (l.rotSize && (rotName == "east" || rotName == "west")) size = new Vector2(size.y, size.x);
                 if (l.lift != 0f || l.liftShadow)
                 {
                     float h = Height;

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 地牢狱卒。35 岁，皮背心（Apparel_Jacket 染皮色）、腰挂钥匙 MD_Chave（由剧本 <拿> 或放腰间）。美术指导 2026-12-22（E05）。初稿：在游戏里调好后“存为演员卡”锁定。 -->
+<演员 名="狱卒" 昵称="狱卒" 性别="男" 年龄="35" 种子="1720507">
+  <外貌 体型="Fat" 头型="Male_AverageWide" 发型="Shaved" 发色="0.15,0.12,0.1" 肤色="0.84,0.68,0.52" 胡子="Full" />
+  <服装 物品="Apparel_Pants" 材料="Cloth" 颜色="0.2,0.18,0.16" />
+  <服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="0.55,0.5,0.42" />
+  <服装 物品="Apparel_Jacket|Apparel_Duster" 材料="Leather_Plain" 颜色="0.36,0.24,0.14" />
+</演员>
