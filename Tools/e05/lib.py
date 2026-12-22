@@ -15,10 +15,32 @@ if VOICED:
         if l.strip():
             n,i,w,a,b=l.split('\t'); WT.setdefault(n,[]).append((w,float(a),float(b)))
 TAIL=1.5   # 估算版：每条尾巴多留 1.5 秒，拍出来只长不短
+# ---------- 一镜到底：一条剧本跨几个镜头号 ----------
+# with take('SH11','SH12',…) as T: 里面的 t()/nstart()/nend() 都从这条长镜头的开头算；T.at('SH12') = 原来的 SH12 从第几秒开始；T.len = 总长（不含尾巴）。
+# off：从第一个镜头里的第 off 秒才开始（前半已经在别的一条里）；cut：最后一个镜头只录到它的第 cut 秒。
+_TK=None
+class take:
+    def __init__(self,*ids,off=0.0,cut=None):
+        self.ids=ids; self.off=off; self.cut=cut
+        self.org=SH[ids[0]]['start']+off
+        last=SH[ids[-1]]
+        self.end=last['start']+(cut if cut is not None else last['dur'])
+        self.len=round(self.end-self.org,2)
+        for a,b in zip(ids,ids[1:]): assert abs(SH[a]['start']+SH[a]['dur']-SH[b]['start'])<0.03,(a,b,'时间线上不相连')
+    def at(self,sid): return round(max(0.0,SH[sid]['start']-self.org),2)
+    def __enter__(self):
+        global _TK; _TK=self; return self
+    def __exit__(self,*a):
+        global _TK; _TK=None
+def _base(nid):
+    s=NSHOT[nid]
+    if _TK is not None:
+        assert s in _TK.ids,(nid,s,'不在这条长镜头里'); return _TK.org
+    return SH[s]['start']
 def _norm(s): return ''.join(c for c in unicodedata.normalize('NFD',s.lower()) if c.isalnum())
 def t(nid, word, k=1, end=False):
     """旁白 nid 里第 k 个含 word 的词开始（end=True 结束）的时刻，相对本镜头开头（秒）。"""
-    n=NAR[nid]; s=SH[NSHOT[nid]]; base=n['start']-s['start']
+    n=NAR[nid]; base=n['start']-_base(nid)
     if VOICED:
         ws=WT[nid]
         hits=[x for x in ws if _norm(x[0]).startswith(_norm(word))]
@@ -37,17 +59,27 @@ def t(nid, word, k=1, end=False):
                 return round(base+n['dur']*c/len(txt),2)
         pos+=len(w)+1
     raise KeyError(f'{nid} 里没有第 {k} 个 “{word}”')
-def nstart(nid): return round(NAR[nid]['start']-SH[NSHOT[nid]]['start'],2)
-def nend(nid): n=NAR[nid]; return round(n['start']+n['dur']-SH[NSHOT[nid]]['start'],2)
+def nstart(nid): return round(NAR[nid]['start']-_base(nid),2)
+def nend(nid): n=NAR[nid]; return round(n['start']+n['dur']-_base(nid),2)
 BAL='  <换义肢 秒="0" 角色="巴尔塔萨" 类型="铁钩"/>\n'
 def W(sid,title,save,hour,body,notes='',season='夏',weather='晴',idle='',extra_head='',dur=None):
     s=dict(SH[re.sub(r'[a-z]$','',sid)]); scene=s['scene'].split('-')[1]
+    T=_TK
+    if T:   # 长镜头：时长、旁白、调度从几个镜头拼起来
+        ss=[SH[i] for i in T.ids]
+        s['dur']=T.len
+        s['narration']=[n for x in ss for n in x['narration'] if n['start']+n['dur']>T.org+0.05 and n['start']<T.end-0.05]
+        title+='（一镜到底）'
     d=dur or s['dur']+(0 if VOICED else TAIL)
-    nar='；'.join('%s @%.1f'%(n['id'],n['start']-s['start']) for n in s['narration'])
+    nar='；'.join('%s @%.1f'%(n['id'],n['start']-(T.org if T else s['start'])) for n in s['narration'])
     hh='%d:%02d'%(int(hour),round((hour%1)*60))
     head=f"""E05-{scene}-{sid}  {title}  {d:.2f} 秒（时间线 {s['dur']} 秒{'' if VOICED else '，估算版，尾巴多留 %.1f 秒'%TAIL}）  存档：{save}（{hh}，{season}，{weather}）
-  调度：{s['camera']}
-  动作：{s['action']}"""
+"""
+    if T:
+        head+='  一镜到底，合并：'+'；'.join(f"{i} 从 {T.at(i):.1f} 秒" for i in T.ids)+'。人物走位连续，镜头只推、拉、移，中间没有硬切。'
+        cuts=re.findall(r'<镜头 (?![^>]*用时)[^>]*秒="([0-9.]+)"',body)
+        assert all(float(c)==0 for c in cuts),(sid,'长镜头里有硬切',cuts)
+    else: head+=f"  调度：{s['camera']}\n  动作：{s['action']}"
     if notes: head+='\n  '+notes.strip().replace('\n','\n  ')
     head+=f'\n  旁白：{nar or "无"}'
     out=f'''<?xml version="1.0" encoding="utf-8"?>

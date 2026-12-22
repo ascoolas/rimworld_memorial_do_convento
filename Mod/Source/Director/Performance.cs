@@ -713,7 +713,9 @@ namespace MemorialDirector
             var stage = Stage.Instance;
             if (stage == null) return;
             var p = rendererPawn(__instance);
-            if (p == null || !stage.TryGetState(p, out var st) || !st.layFace.IsValid || st.posture == PawnPosture.Standing) return;
+            if (p == null || !stage.TryGetState(p, out var st) || st.posture == PawnPosture.Standing) return;
+            if (st.layHead.IsValid) { __result = Rot4.South; return; }   // 头向：仰面，露出脸；身子往哪边由 BodyAngle 转
+            if (!st.layFace.IsValid) return;
             __result = st.layFace;
         }
 
@@ -723,7 +725,14 @@ namespace MemorialDirector
             var stage = Stage.Instance;
             if (stage == null) return;
             var p = rendererPawn(__instance);
-            if (p == null || p.RaceProps.Humanlike || p.Dead || p.Downed || !stage.TryGetState(p, out var st)) return;
+            if (p == null || p.Dead || p.Downed || !stage.TryGetState(p, out var st)) return;
+            if (p.RaceProps.Humanlike)
+            {
+                // 人躺在地上：原版身子的角度 = LayingFacing 的角度，“面向 东”画出来是侧脸朝下趴着，南/北是头朝下倒着（E04 SH69 的毛病）。
+                // 写 头向=东/西/北/南：脸朝上仰卧，头在那一边，脚在另一边。床上的人由床决定，不改。
+                if (st.layHead.IsValid && st.posture != PawnPosture.Standing && !st.posture.InBed()) __result = st.layHead.AsAngle;
+                return;
+            }
             if (st.posture == PawnPosture.Standing || !st.layFace.IsValid) return;
             __result = st.layFace == Rot4.West ? 270f : st.layFace == Rot4.East ? 90f : 180f;
         }

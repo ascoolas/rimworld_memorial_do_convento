@@ -117,7 +117,8 @@ namespace MemorialDirector
             if (n > 0)
             {
                 lapse.acc -= n; lapse.left -= n;
-                Find.TickManager.DebugSetTicksGame(Find.TickManager.TicksGame + n);
+                // 只拨“日历”（gameStartAbsTick），不动 TicksGame：以前拨 TicksGame，快进时挂着的气泡、动作、滑上鞍都按跳过的 tick 提前结束
+                Find.TickManager.gameStartAbsTick += n;
             }
             if (lapse.left <= 0) lapse = null;
         }
@@ -278,7 +279,7 @@ namespace MemorialDirector
         static readonly HashSet<IntVec3> corridor = new HashSet<IntVec3>();
         public static bool InCorridor(IntVec3 c) => corridor.Count > 0 && corridor.Contains(c);
 
-        static void ClearCorridor(Map map, Run r, int cols)
+        static void ClearCorridor(Map map, Run r, int cols, bool keepScripted)
         {
             float half = cols / 2f + 1.0f;
             var cells = new HashSet<IntVec3>();
@@ -301,6 +302,8 @@ namespace MemorialDirector
             foreach (var p in map.mapPawns.AllPawnsSpawned.ToList())
             {
                 if (members.Contains(p) || !cells.Contains(p.Position) || byPawn.ContainsKey(p) || Ride.IsRiding(p)) continue;
+                // 排法=原地：剧本自己摆的人（路边的主角、观众）站哪儿就是哪儿，不能在镜头里被瞬间挪走；只清没点名的闲人
+                if (keepScripted && Stage.IsActor(p)) continue;
                 IntVec3 dest = IntVec3.Invalid;
                 for (int i = 1; i < GenRadial.NumCellsInRadius(12f); i++)
                 {
@@ -386,7 +389,7 @@ namespace MemorialDirector
                 cols = Mathf.Max(1, Mathf.CeilToInt(maxSide * 2f) + 1);
             }
             runs.Add(r);
-            ClearCorridor(map, r, cols);
+            ClearCorridor(map, r, cols, keepPlace);
             Place(r);
         }
 

@@ -61,6 +61,7 @@ namespace MemorialDirector
                     RequireWho(c, map, err);
                     if (!Performance.poseNames.ContainsKey(c.Get("类型") ?? "")) err($"类型 可以写：{string.Join("、", Performance.poseNames.Keys)}。");
                     if (c.Has("面向") && !Commands.TryDirection(c.Get("面向"), out _)) err($"面向 只能写 {Commands.DirectionNames}。");
+                    if (c.Has("头向") && !Commands.TryDirection(c.Get("头向"), out _)) err($"头向 只能写 {Commands.DirectionNames}：躺在地上时头朝哪边，脸朝上。");
                     if (c.Has("活动") && c.Get("活动") != "路人" && c.Get("活动") != "围观") err("活动 写 路人（各忙各的、陆续走开）或 围观（站着看，默认）。");
                     if (c.Has("偏移") && !Commands.TryParseFloatPair(c.Get("偏移"), out _, out _)) err("偏移 写 \"dx,dz\"（格，可带小数），把人画得挪开一点，例如从车底露出头。");
                     break;
@@ -154,6 +155,7 @@ namespace MemorialDirector
             if (c.Has("面向") && Commands.TryDirection(c.Get("面向"), out var rot)) { st.ClearFacing(); st.faceDir = rot; p.Rotation = rot; }
             Performance.SetPose(p, st, c.Get("类型"));
             st.layFace = st.posture != PawnPosture.Standing && c.Has("面向") && Commands.TryDirection(c.Get("面向"), out var lf) ? (lf == Rot4.North ? Rot4.South : lf) : Rot4.Invalid;   // 躺：东/西＝侧身朝那边；南/北＝仰面
+            st.layHead = st.posture != PawnPosture.Standing && c.Has("头向") && Commands.TryDirection(c.Get("头向"), out var hd) ? hd : Rot4.Invalid;
             if (c.Has("偏移") && Commands.TryParseFloatPair(c.Get("偏移"), out var px, out var pz)) st.poseOffset += new Vector3(px, 0f, pz);
         }
 
@@ -314,7 +316,7 @@ namespace MemorialDirector
                     }
                     // 镜头剧本（不是布景）里放自制物件：先清掉前几条 take 留在旁边的同一件（断手、托盘被挤到隔壁格的情况）
                     if (def.defName.StartsWith("MD_") && def.size.x == 1 && def.size.z == 1 && stage?.runner != null && Recorder.ShotIdOf(stage.runner.script) != null)
-                        foreach (var old in GenRadial.RadialDistinctThingsAround(at, map, 1.5f, true).Where(t => t.def == def && t.Position != at).ToList())
+                        foreach (var old in GenRadial.RadialDistinctThingsAround(at, map, 1.5f, true).Where(t => t.def == def && t.Position != at && !TempProps.Has(t)).ToList())   // 这一条自己刚放的（桌上并排两盏灯）不算
                             if (!old.Destroyed) old.Destroy(DestroyMode.Vanish);
                     int count = int.TryParse(c.Get("数量") ?? "", out var cnt) ? Mathf.Max(1, cnt) : 1;
                     if (def.category == ThingCategory.Item)

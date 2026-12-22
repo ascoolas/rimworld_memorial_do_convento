@@ -19,6 +19,9 @@ namespace MemorialDirector
             if (t is Building_MDProp b) b.scriptOnly = true;
         }
 
+        /// <summary>这一条剧本自己放的东西。</summary>
+        public static bool Has(Thing t) => t != null && things.Contains(t);
+
         public static void Clear(Map map)
         {
             foreach (var t in things) if (t != null && !t.Destroyed) t.Destroy(DestroyMode.Vanish);

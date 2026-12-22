@@ -11,7 +11,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SCRIPTS = os.path.join(ROOT, 'Mod', 'Scripts', 'EP05')
 OUT = '/mnt/project-files/shoot/E05_拍摄计划.md'
 TAIL = 1.5
-PARTS = {'SH07': 'ab', 'SH64': 'ab', 'SH21': 'abc', 'SH95': 'ab', 'SH60': 'ab'}
+PARTS = {'SH21': 'abc'}
 SH55_PARTS = {'D': '①②③', 'E': '④'}
 
 tl = json.load(open(lib.TLFILE, encoding='utf-8'))
@@ -26,6 +26,7 @@ def files(sid, title, batch):
         ids = [sid + c for c in PARTS[sid]]
     else:
         ids = [sid]
+    if sid in TAKES: title += '（一镜到底）'
     return [f'{sc}/E05-{sc}-{i}_{title}.xml' for i in ids]
 
 import re, glob
@@ -35,6 +36,21 @@ def rec_len(f):
     if not os.path.exists(p): return None
     m = re.search(r'<结束 秒="([0-9.]+)"', open(p, encoding='utf-8').read())
     return float(m.group(1)) if m else None
+def covers(sid, fs):
+    """一镜到底的剧本里每个镜头号从第几秒开始（读剧本头注，和生成器一致）。"""
+    if sid not in TAKES: return ''
+    p = os.path.join(SCRIPTS, fs[0])
+    if not os.path.exists(p): return '、'.join(TAKES[sid])
+    got = re.findall(r'(SH\d+) 从 ([0-9.]+) 秒', open(p, encoding='utf-8').read().split('-->')[0])
+    assert [g[0] for g in got][:len(TAKES[sid])] == TAKES[sid], (sid, got)
+    return '<br>'.join(f'{a}：{int(float(b)) // 60}:{float(b) % 60:04.1f} 起' for a, b in got)
+def check_all():
+    """时间线上每个镜头号都要有着落；剧本文件和总表一一对应。"""
+    have = {m for x in SHOTS for m in TAKES.get(x[0], [x[0]])} | {a for a, _ in POST}
+    miss = [i for i in shot if i not in have]; assert not miss, ('没有剧本覆盖', miss)
+    want = {f for x in SHOTS for f in files(x[0], x[2], x[1])}
+    disk = {os.path.relpath(f, SCRIPTS) for f in glob.glob(os.path.join(SCRIPTS, 'S0*', '*.xml'))}
+    assert disk <= want, ('多出来的旧剧本', sorted(disk - want))
 def shot_len(sid, b, fs):
     ls = [rec_len(f) for f in fs]
     if all(x is not None for x in ls): return sum(ls), ls
@@ -80,7 +96,7 @@ def save_state(save):
     if soft: return True, f'**可以先建档试拍**，但有 {len(soft)} 件新道具暂时用原版东西代替（{"、".join(soft)}）。贴图到了以后要重跑布景、重新另存'
     return True, '布景文件已交，道具齐全，可以建档'
 
-sync_sets()
+sync_sets(); check_all()
 SET_KEYS = {'M4工坊': S_GONG, 'M4_1720': S_1720, 'M1圣体节': S_M1, 'M2地牢': S_M2}
 for k, sv in SET_KEYS.items():
     ok_, why_ = save_state(sv)
@@ -111,6 +127,10 @@ w('')
 w(f'- 剧本：`episodes/ep05/ep05_调度剧本_v2.txt`。时间表：`{os.path.basename(lib.TLFILE)}`（{"正式配音" if lib.VOICED else "估算，还没配音"}）。')
 w('- 正式配音要等 ElevenLabs 额度重置。配音到了以后，镜头剧本会按真实时长全部重新生成，文件名不变，到时这份计划也会一起更新。')
 w('- “录制”一栏是剧本自己写的时长（剧本里的 <结束>，已含 1.5 秒尾巴，有几条为了让人走完出画多留了几秒），按剧本跑完再停录就行。拆成几条的写成“4 + 9 秒”，依次录。')
+_covered = {m for x in SHOTS for m in TAKES.get(x[0], [x[0]])}
+_files = {f for x in SHOTS for f in files(x[0], x[2], x[1])}
+w(f'- **能一条录完的都合成了一镜到底**：同一场、同一地点、时间连着的镜头不再分开录。{len(_covered)} 个镜头号，现在只要录 {len(_files)} 条。剧本名字带“（一镜到底）”的就是合并的，文件用第一个镜头号命名。')
+w('- “包含镜头”一栏写明这一条里每个镜头号从第几秒开始，剪辑按这个对时间线，中间不用剪。一条没录好就整条重录，不要接。')
 w('- 第五集新的 9 张演员卡（斯卡拉蒂、公主-8岁、圣乔治、小侍从、房东寡妇、宗教裁判所囚犯、狱卒、发烧的男人、巴尔塔萨-34）和 9 个群演模板是美术初稿：第一次在镜头里出现时看一眼外貌，满意就“存为演员卡”锁定，不满意告诉我或美术。')
 w('')
 w('## 一、总览')
@@ -155,8 +175,8 @@ for b, save, desc in BATCHES:
     w('')
     w(desc + '。')
     w('')
-    w('| # | 镜头 | 剧本文件 | 剧本 | 录制 | 说明 | 还缺 |')
-    w('|---|---|---|---|---|---|---|')
+    w('| # | 镜头 | 剧本文件 | 剧本 | 录制 | 包含镜头 | 说明 | 还缺 |')
+    w('|---|---|---|---|---|---|---|---|')
     for i, (sid, _, title, note, deps) in enumerate(rows_by_batch[b], 1):
         fs = files(sid, title, b)
         ok = all(os.path.exists(os.path.join(SCRIPTS, f)) for f in fs)
@@ -167,7 +187,9 @@ for b, save, desc in BATCHES:
         elif len(fs) > 1: dtxt = f'共约 {d:.0f} 秒，分 {len(fs)} 条'
         else: dtxt = f'约 {d:.0f} 秒'
         m = missing(deps)
-        w(f'| {i} | {sid} | ' + '<br>'.join(f'`{f}`' for f in fs) + f' | {"✓" if ok else ""} | {dtxt} | {note} | {"；".join(m)} |')
+        w(f'| {i} | {sid} | ' + '<br>'.join(f'`{f}`' for f in fs) + f' | {"✓" if ok else ""} | {dtxt} | {covers(sid, fs)} | {note} | {"；".join(m)} |')
+w('')
+w('没有合并的镜头，原因都是下面几种：换了存档或地点；时间跳了（SH08 → SH09、SH85 → SH86）；本来就是蒙太奇，要的就是切（SH21 四季、SH55 夜蒙太奇）；圣体节前一天到黎明每条都在城里不同的地方（SH24–29）；或者前后都是别的场，自己单独一条（SH06、SH18、SH41、SH54、SH56–58、SH80、SH97）。')
 w('')
 w('## 四、还没做好的东西')
 w('')
