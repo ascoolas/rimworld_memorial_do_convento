@@ -168,13 +168,13 @@
     <graphicData><texPath>MemorialDirector/Props/Sardinha</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.7,0.7)</drawSize></graphicData>
   </ThingDef>
   <ThingDef ParentName="MD_ItemBase">
-    <defName>MD_Venda_Mao</defName><label>蒙眼布</label><description>解下来的一条黑布。</description>
+    <defName>MD_Venda_Mao</defName><label>蒙眼布</label><description>解下来的一条米白布。</description>
     <graphicData><texPath>MemorialDirector/Props/Venda</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
   </ThingDef>
 
   <!-- 头上的：蒙眼布、樱桃耳环（眼部层，和头巾、帽子不冲突）；学位方帽、扑粉高发髻（头顶层） -->
   <ThingDef ParentName="MD_HeadclothBase">
-    <defName>MD_Venda</defName><label>蒙眼布（戴着）</label><description>蒙在眼睛上的黑布。</description>
+    <defName>MD_Venda</defName><label>蒙眼布（戴着）</label><description>蒙在眼睛上的米白布。</description>
     <graphicData><texPath>MemorialDirector/Apparel/Venda/Venda_south</texPath></graphicData>
     <apparel><wornGraphicPath>MemorialDirector/Apparel/Venda/Venda</wornGraphicPath><bodyPartGroups Inherit="False"><li>Eyes</li></bodyPartGroups><layers Inherit="False"><li>EyeCover</li></layers></apparel>
   </ThingDef>
