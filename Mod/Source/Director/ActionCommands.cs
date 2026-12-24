@@ -721,9 +721,7 @@ namespace MemorialDirector
                     if (!Commands.TryParseCell(c.Get("到"), out var cell)) return;
                     if (!(cell.GetEdifice(map) is Building_Door door)) return;
                     bool open = c.Get("状态")?.Trim() == "开";
-                    AccessTools.Field(typeof(Building_Door), "holdOpenInt")?.SetValue(door, open);
-                    if (open) AccessTools.Method(typeof(Building_Door), "DoorOpen")?.Invoke(door, new object[] { 60 });
-                    else AccessTools.Method(typeof(Building_Door), "DoorTryClose")?.Invoke(door, null);
+                    WayClear.SetHeldOpen(door, open);
                     break;
                 }
                 case CommandKind.Light:

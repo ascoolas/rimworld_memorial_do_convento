@@ -37,18 +37,35 @@ def check(f):
     cams=[]    # (t0,t1,(x,z,zoom) or 跟随)
     for e in evs:
         if e.tag in('镜头','跟随'): cams.append(e)
+    # 牲口（一个组只有一头的）和骑着它的人：位置跟着算
+    solo={}; ride={}
+    for e in evs:
+        if e.tag=='群演' and e.get('动物'): solo.setdefault(e.get('组'),[]).append(e)
+    solo={'组:'+g:es[0] for g,es in solo.items() if len(es)==1 and es[0].get('数量','1')=='1'}
+    for g,e in solo.items():
+        z=[float(v) for v in e.get('区域').split(',')]; tr[g]=[(T(e),(z[0],z[1]),T(e),(z[0],z[1]))]
+    def at(a,t):   # 骑着的人 = 坐骑的位置
+        m=[r for r in ride.get(a,[]) if r[0]<=t+1e-6]
+        return pos(m[-1][1],t) if m and m[-1][1] else pos(a,t)
     # 先建走位
     for e in evs:
         a=e.get('角色','') or ''; t=T(e)
-        if a.startswith('组:'): continue
+        if a.startswith('组:') and a not in solo: continue
         if e.tag=='登场': tr.setdefault(a,[]).append((t,xz(e.get('到')),t,xz(e.get('到')))); skip.pop(a,None)
         elif e.tag=='走':
             p,q=pos(a,t),xz(e.get('到'))
             if p and q:
                 if e.get('速度') : tr[a].append((t,p,t+octi(p,q)/float(e.get('速度')),q))
-        elif e.tag in('骑','上道具','登上','绕'): skip[a]=t
+        elif e.tag in('骑','上道具','登上','绕'):
+            skip[a]=t
+            if e.tag=='骑' and e.get('坐骑') in solo: ride.setdefault(a,[]).append((t,e.get('坐骑')))
         elif e.tag=='搬运' and e.get('人'): skip[e.get('人')]=t
         elif e.tag=='下马':
+            m=at(a,t); q=xz(e.get('到'))
+            mt=[r[1] for r in ride.get(a,[]) if r[0]<=t+1e-6]
+            if m and q and math.hypot(m[0]-q[0],m[1]+0.3-q[1])>2.8: say(t,f'下马 {a}：坐骑在 {m}，落脚格 {q} 太远，会平移飘过去')
+            if mt and mt[-1] in tr and walking(mt[-1],t-0.35): say(t,f'下马 {a}：坐骑还没停')
+            ride.setdefault(a,[]).append((t,None))
             skip.pop(a,None); tr.setdefault(a,[]).append((t,xz(e.get('到')),t,xz(e.get('到'))))
         elif e.tag=='游行':
             for n in re.split(r'[;，,、 ]+',e.get('队列','')): 
@@ -64,7 +81,7 @@ def check(f):
                 if not q: cur=None; continue
                 g=(q[0],q[1],float(e.get('缩放')))
             else:
-                p=pos(e.get('角色'),t); o=xz(e.get('偏移') or '0,0')
+                p=at(e.get('角色'),t); o=xz(e.get('偏移') or '0,0')
                 if not p: cur=None; continue
                 g=(p[0]+o[0],p[1]+o[1],float(e.get('缩放')))
             if d and t<t0+d and cur:
@@ -118,7 +135,13 @@ def check(f):
                 if w[2]>t+0.35: say(t,f'{a} 上一段路没走完（约 {w[2]:.1f} 到）就改道')
             busy=act.get(a)
             if busy and busy[0]>t+0.3: say(t,f'{a} 边做 {busy[1]}（到 {busy[0]:.1f}）边走')
-    names=list(tr); hit=set(); k=0
+    ms=list(solo); near=set()
+    for k in range(int(end*5)):
+        for i,a in enumerate(ms):
+            for b in ms[i+1:]:
+                p,q=pos(a,k*0.2),pos(b,k*0.2)
+                if (a,b) not in near and p and q and math.hypot(p[0]-q[0],p[1]-q[1])<1.2: near.add((a,b)); say(k*0.2,f'{a} 和 {b} 叠在一起（{p}），会穿模')
+    names=[a for a in tr if a not in solo]; hit=set(); k=0
     while k*0.5<=end:
         t=k*0.5; k+=1
         for i,a in enumerate(names):

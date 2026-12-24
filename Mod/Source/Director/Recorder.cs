@@ -195,6 +195,7 @@ namespace MemorialDirector
         /// <summary>每帧（真实时间）调用。</summary>
         public static void Update(Stage stage)
         {
+            WayClear.Update(stage);
             if (failMessage != null)
             {
                 var msg = failMessage;

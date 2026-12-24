@@ -54,6 +54,19 @@ def blocked(setpath):
             x,z=map(int,a['到'].split(',')[:2]); B|={(x,z),(x+1,z),(x,z+1),(x+1,z+1)}
     # 后面的 <清场>/<墙> 改动不细算：只当提醒
     _blockcache[setpath]=B; return B
+def reach(a,b,wall,shut):
+    """从 a 走到 b（四邻格）：返回 None=能到，否则说明卡在哪。"""
+    if b in shut: return '目标格是关着的门'
+    seen={a}; q=[a]
+    while q:
+        nq=[]
+        for x,z in q:
+            for n in ((x+1,z),(x-1,z),(x,z+1),(x,z-1)):
+                if n in seen or n in wall or n in shut or not(0<=n[0]<250 and 0<=n[1]<250): continue
+                if n==b: return None
+                seen.add(n); nq.append(n)
+        q=nq
+    return None if a==b else '中间隔着墙或关着的门'
 bad=0
 shots=[]   # (排序键, 文件, 第一个镜头缩放, 最后一个镜头缩放)
 def P(f,msg):
@@ -71,6 +84,19 @@ for f in sys.argv[1:]:
     if m and zs: shots.append(((int(m.group(1)),m.group(2)),f,zs[0],zs[-1],root.get('存档') or os.path.dirname(f)))
     for el in root:
         if el.tag=='结束': end=num(el.get('秒'))
+    # 牲口（和骑着它的人）自己开不了门：剧本里没先写 <门 状态=开> 就过不去，会原地站住、后面的骡子穿过前面的人（2026-12-24 SH63）
+    herd={}; opened=set()
+    for el in sorted(root,key=lambda e:num(e.get('秒','0')) or 0):
+        c=tuple(map(int,el.get('到').split(','))) if re.fullmatch(r'\d+,\d+',el.get('到') or '') else None
+        if el.tag=='门' and c: (opened.add if el.get('状态')=='开' else opened.discard)(c)
+        if el.tag=='群演' and el.get('动物'):
+            r=re.findall(r'\d+',el.get('区域') or '')
+            if len(r)==4: herd['组:'+el.get('组','')]=(int(r[0]),int(r[1]))
+        if el.tag=='走' and el.get('角色') in herd and c:
+            why=reach(herd[el.get('角色')],c,BL,DOORS-opened) if BL else None
+            if c in DOORS: P(f,f'走 {el.get("角色")} 到={el.get("到")}：折点别放在门格上')
+            if why: P(f,f'走 {el.get("角色")} 到={el.get("到")}（{el.get("秒")} 秒）：牲口走不过去，{why}；先写 <门 状态="开">')
+            herd[el.get('角色')]=c
     for el in root:
         a=el.attrib; t=num(a.get('秒','0')) or 0
         if el.tag not in tags: P(f,'未知标签 '+el.tag); continue

@@ -604,9 +604,11 @@ namespace MemorialDirector
             }
             if (c.Has("面向")) SetFacing(st, c.Get("面向"), map);
 
+            // 动物开不了门：沿路关着的门先替它打开（骑着人的骡子过大门）
+            if (!p.RaceProps.Humanlike && !p.CanReach(dest, PathEndMode.OnCell, Danger.Deadly)) WayClear.OpenDoors(p.Position, dest, map);
             if (!p.CanReach(dest, PathEndMode.OnCell, Danger.Deadly))
             {
-                Log.Warning($"[导演] {c.Where}：{p.LabelShort} 走不到 {dest.x},{dest.z}（路被挡住了）。");
+                WayClear.Problem($"{c.Where}：{p.LabelShort} 走不到 {dest.x},{dest.z}（路被挡住了），留在原地没动。");
                 return;
             }
 

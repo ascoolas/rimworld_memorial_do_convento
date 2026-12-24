@@ -72,6 +72,8 @@ namespace MemorialDirector
             }
         }
 
+        const float MaxStepOff = 3f;   // 下马、松手、放下：最多一步滑这么远（格）
+
         public static void Detach(Pawn p, IntVec3? to)
         {
             if (p == null || !seats.TryGetValue(p, out var old) || !p.Spawned) { if (p != null) seats.Remove(p); return; }
@@ -81,6 +83,15 @@ namespace MemorialDirector
             if (!cell.Standable(map)) CellFinder.TryFindRandomCellNear(cell, map, 4, c => c.Standable(map), out cell);
             p.pather?.StopDead();
             if (!cell.IsValid || !cell.InBounds(map)) { seats.Remove(p); Settle(p); return; }
+            // 落脚格离得远（坐骑没走到位）：绝不从半路平移飘过去，就近下来（2026-12-24 SH63）
+            if ((cell.ToVector3Shifted() - here).MagnitudeHorizontal() > MaxStepOff)
+            {
+                var near = here.ToIntVec3();
+                var want = cell;
+                var spots = GenRadial.RadialCellsAround(near, 1.9f, true).Where(c => c != near && c.InBounds(map) && c.Standable(map) && c.GetFirstPawn(map) == null).ToList();
+                cell = spots.Count > 0 ? spots.OrderBy(c => c.DistanceToSquared(want)).First() : near;
+                WayClear.Problem($"{p.LabelShort} 下来的地方离落脚格 {want.x},{want.z} 太远，改在旁边 {cell.x},{cell.z} 落地。");
+            }
             // 2026-12-18：松手后从画面上现在的位置走到落脚格（按每秒 2 格，最少 0.25 秒），不瞬移；朝向保持不变
             var dest = cell.ToVector3Shifted(); dest.y = here.y;
             float dist = (dest - here).MagnitudeHorizontal();
@@ -366,7 +377,8 @@ namespace MemorialDirector
                 var w = SeatPos(s);
                 if (s.path != null)
                 {
-                    float lift = Mathf.Clamp(__result.z - p.Position.ToVector3Shifted().z, 0f, 1.5f);   // 原版飞行时往上抬的那一截
+                    // 原版飞行时往上抬的那一截：只有鸟才有。人下马时格子一换，这个差值会跳，人就往上弹一下（SH63）
+                    float lift = p.RaceProps.Humanlike || s.settle ? 0f : Mathf.Clamp(__result.z - p.Position.ToVector3Shifted().z, 0f, 1.5f);
                     __result.x = w.x; __result.z = w.z + lift;
                     if (raised.TryGetValue(p, out var hg)) __result.z += hg;
                     return;
