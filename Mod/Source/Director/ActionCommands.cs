@@ -219,7 +219,11 @@ namespace MemorialDirector
                     break;
                 case CommandKind.Arm:
                     Who();
-                    if (c.Has("武器") && !Commands.IsNoPublic(c.Get("武器"))) Item("武器", true);
+                    if (c.Has("武器") && !Commands.IsNoPublic(c.Get("武器")))
+                    {
+                        Item("武器", true);
+                        if (ActorFactory.PickDef(c.Get("武器")) is ThingDef wd && !wd.HasComp(typeof(CompEquippable))) err($"{wd.defName} 是普通物品，不是武器，不能 <持械>；用 <拿>。");
+                    }
                     break;
                 case CommandKind.Apparel:
                     Who();
@@ -689,7 +693,7 @@ namespace MemorialDirector
                     if (c.Has("武器"))
                     {
                         p.equipment.DestroyAllEquipment();
-                        if (!Commands.IsNoPublic(c.Get("武器")) && MakeItem(c.Get("武器"), c.Get("材料"), 1) is ThingWithComps w)
+                        if (!Commands.IsNoPublic(c.Get("武器")) && MakeItem(c.Get("武器"), c.Get("材料"), 1) is ThingWithComps w && w.TryGetComp<CompEquippable>() != null)
                             p.equipment.AddEquipment(w);
                     }
                     st.showWeapon = !Commands.IsNoPublic(c.Get("显示")) && p.equipment.Primary != null;

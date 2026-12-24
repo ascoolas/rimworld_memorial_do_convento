@@ -97,12 +97,23 @@
     <defName>MD_Enxada</defName><label>锄头</label><description>木柄铁锄。</description>
     <graphicData><texPath>MemorialDirector/Weapons/Enxada</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
   </ThingDef>
-  <ThingDef ParentName="MD_ItemBase">
+  <!-- 要 <持械> 的一定继承 BaseWeapon（带“可装备”组件）：写成普通物品，一装上手就报错，人每一刻都报错（2026-12-24 SH22） -->
+  <ThingDef Name="MD_BastaoBase" ParentName="BaseWeapon" Abstract="True">
+    <techLevel>Medieval</techLevel>
+    <tradeability>None</tradeability>
+    <useHitPoints>false</useHitPoints>
+    <equippedAngleOffset>-65</equippedAngleOffset>
+    <statBases><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability><Mass>1</Mass><MarketValue>5</MarketValue></statBases>
+    <tools><li><label>杆</label><capacities><li>Blunt</li></capacities><power>3</power><cooldownTime>2</cooldownTime></li></tools>
+    <smeltable>false</smeltable>
+  </ThingDef>
+  <ThingDef ParentName="MD_BastaoBase">
     <defName>MD_Lanca_Madeira</defName><label>木扎枪</label><description>削尖的木棍。</description>
     <graphicData><texPath>MemorialDirector/Weapons/Lanca_Madeira</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize></graphicData>
   </ThingDef>
-  <ThingDef ParentName="MD_ItemBase">
+  <ThingDef ParentName="MD_BastaoBase">
     <defName>MD_Pau</defName><label>棍子</label><description>门卫的木棍。</description>
+    <equippedAngleOffset>-98</equippedAngleOffset>   <!-- 贴图斜着画，转正：竖着拄在身前 -->
     <graphicData><texPath>MemorialDirector/Weapons/Pau</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
   </ThingDef>
   <ThingDef ParentName="MD_ItemBase">

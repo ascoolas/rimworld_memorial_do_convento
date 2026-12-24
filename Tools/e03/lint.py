@@ -22,6 +22,8 @@ for fn in os.listdir(DEFS):
         if d.tag=='ThingDef' and d.findtext('defName'): THINGS.add(d.findtext('defName'))
         if not n: continue
         _par[n]=d.get('ParentName'); _cls[n]=d.findtext('thingClass') or ''
+def weapon(n,depth=0):   # MD_ 武器必须一路继承到原版 BaseWeapon，否则 <持械> 会报错
+    return n is not None and depth<10 and (n=='BaseWeapon' or weapon(_par.get(n),depth+1))
 def layered(n,depth=0):
     if n is None or depth>10: return False
     if 'Building_MDProp' in _cls.get(n,'') or n=='MD_LayeredPropBase': return True
@@ -111,6 +113,8 @@ for f in sys.argv[1:]:
             P(f,f'登场 到={a["到"]}：这格是门，开场门还关着/正在开，人会被门压住；站门里或门外一格')
         if num(a.get('秒','0')) is None or (num(a.get('秒','0')) or 0)<0: P(f,f'{el.tag} 秒={a.get("秒")}：不能是负数')
         if el.tag=='粒子' and '用时' in a and '间隔' not in a: P(f,'粒子 写了 用时 就是持续粒子，要同时写 间隔；只冒一次就别写 用时')
+        for o in a.get('武器','').split('|'):
+            if o.strip().startswith('MD_') and not weapon(o.strip()): P(f,f'{el.tag} 武器={o}：不是武器 def（没继承 BaseWeapon），一持械就报错')
         for key in ('物品','穿','脱','道具'):
             opts=[o.strip() for o in re.split(r'[|;，,]',a.get(key,''))]
             if opts[0].startswith('MD_') and not any(o in THINGS or not o.startswith('MD_') for o in opts):
