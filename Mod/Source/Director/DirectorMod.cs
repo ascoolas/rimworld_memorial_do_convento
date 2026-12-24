@@ -30,7 +30,7 @@ namespace MemorialDirector
         public int obsPort = 4455;
         public string obsPassword = "";
         public string footageRoot = @"D:\Memorial";
-        public float preRoll = 1f;
+        public float preRoll = 2f;
         public float postRoll = 1f;
 
         public override void ExposeData()
@@ -54,7 +54,7 @@ namespace MemorialDirector
             Scribe_Values.Look(ref obsPort, "obsPort", 4455);
             Scribe_Values.Look(ref obsPassword, "obsPassword", "");
             Scribe_Values.Look(ref footageRoot, "footageRoot", @"D:\Memorial");
-            Scribe_Values.Look(ref preRoll, "preRoll", 1f);
+            Scribe_Values.Look(ref preRoll, "preRoll", 2f);
             Scribe_Values.Look(ref postRoll, "postRoll", 1f);
         }
 
@@ -86,8 +86,8 @@ namespace MemorialDirector
             obsPassword = l.TextEntryLabeled("OBS 密码：", obsPassword);
             var portText = l.TextEntryLabeled("OBS 端口：", obsPort.ToString());
             if (int.TryParse(portText, out var port) && port > 0 && port < 65536) obsPort = port;
-            l.Label($"前余量 {preRoll:0.0} 秒，后余量 {postRoll:0.0} 秒");
-            preRoll = Mathf.Round(l.Slider(preRoll, 0f, 3f) * 2f) / 2f;
+            l.Label($"前余量（热身，至少 2 秒）{Mathf.Max(2f, preRoll):0.0} 秒，后余量 {postRoll:0.0} 秒");
+            preRoll = Mathf.Round(l.Slider(Mathf.Max(2f, preRoll), 2f, 4f) * 2f) / 2f;
             postRoll = Mathf.Round(l.Slider(postRoll, 0f, 3f) * 2f) / 2f;
             if (l.ButtonText("测试 OBS 连接"))
             {

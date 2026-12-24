@@ -89,6 +89,18 @@ namespace MemorialDirector
 
         // ---------------- 流程 ----------------
 
+        /// <summary>热身最短秒数：开录后游戏恢复运转时会卡一下、声音“咔”一声，都要落在剧本 0 秒之前。</summary>
+        const float MinPreRoll = 2f;
+        /// <summary>热身最长秒数：机器一直卡也不无限等。</summary>
+        const float MaxWarmUp = 5f;
+        /// <summary>一帧超过这么久算卡顿；最后一次卡顿过去 CalmSeconds 秒以后才开始走剧本。</summary>
+        const float HitchSeconds = 0.2f, CalmSeconds = 0.5f;
+        static float lastHitch;
+        static float PreRollSeconds => Mathf.Max(MinPreRoll, S.preRoll);
+
+        /// <summary>这个剧本开拍后会不会自动录制（和 Begin 的判断一致）。</summary>
+        public static bool WillRecord(Script script) => S.obsRecord && ShotIdOf(script) != null;
+
         /// <summary>开拍时调用。返回 false 表示这个剧本不录（没有镜头号或没开自动录制）。</summary>
         public static bool Begin(Script script)
         {
@@ -208,17 +220,23 @@ namespace MemorialDirector
             {
                 case State.Preparing:
                     if (!Find.TickManager.Paused) Find.TickManager.Pause();
-                    phaseStart = Time.realtimeSinceStartup;
+                    phaseStart = lastHitch = Time.realtimeSinceStartup;
                     break;
                 case State.PreRoll:
-                    if (!Find.TickManager.Paused) Find.TickManager.Pause();
-                    if (Time.realtimeSinceStartup - phaseStart >= S.preRoll)
+                {
+                    // 热身：游戏照常运转，剧本时钟不走（HoldingScript），0 秒的动作还压着。
+                    // 以前这里一直暂停，到剧本 0 秒才恢复，恢复那一下的卡顿和“咔”声正好落在剧本开头。
+                    if (Find.TickManager.CurTimeSpeed != TimeSpeed.Normal) Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
+                    float now = Time.realtimeSinceStartup, warm = now - phaseStart;
+                    if (Time.unscaledDeltaTime > HitchSeconds) lastHitch = now;
+                    if (warm >= PreRollSeconds && (now - lastHitch >= CalmSeconds || warm >= MaxWarmUp))
                     {
                         state = State.Rolling;
-                        Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
                         QueryDuration(v => scriptStartSec = v);
+                        stage.runner?.ReleaseHeld();
                     }
                     break;
+                }
                 case State.PostRoll:
                     if (Time.realtimeSinceStartup - phaseStart >= S.postRoll)
                     {
@@ -240,7 +258,7 @@ namespace MemorialDirector
                 switch (state)
                 {
                     case State.Preparing: return $"正在连接 OBS，准备录制 {fileBase}……";
-                    case State.PreRoll: return $"● 录制中 {fileBase}（前余量）";
+                    case State.PreRoll: return $"● 录制中 {fileBase}（热身）";
                     case State.Rolling: return $"● 录制中 {fileBase}";
                     case State.PostRoll: return $"● 录制中 {fileBase}（后余量）";
                     case State.Stopping: return $"正在停止录制 {fileBase}……";
@@ -307,7 +325,7 @@ namespace MemorialDirector
             {
                 shot, "t" + take, Csv(file), status, startedAt.ToString("yyyy-MM-dd HH:mm:ss"),
                 F(scriptStartSec), F(scriptEndSec),
-                F(S.preRoll), F(S.postRoll), Csv(scriptName), Csv(Path.GetFileName(scriptFile ?? ""))
+                F(PreRollSeconds), F(S.postRoll), Csv(scriptName), Csv(Path.GetFileName(scriptFile ?? ""))
             }));
             File.AppendAllText(path, sb.ToString(), new UTF8Encoding(isNew));
         }

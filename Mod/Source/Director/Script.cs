@@ -211,9 +211,13 @@ namespace MemorialDirector
         readonly Stage stage;
         public int elapsed;
         int next;
+        readonly List<Cue> held = new List<Cue>();   // 自动录制的热身期里先压住的 0 秒动作
+        bool holdMotion;
 
-        public ScriptRunner(Script script, Map map, Stage stage)
+        /// <param name="holdMotion">要自动录制：0 秒的布置（登场、姿势、镜头机位……）马上执行，会动的（走、动作、气泡、推镜……）压到热身结束才执行。</param>
+        public ScriptRunner(Script script, Map map, Stage stage, bool holdMotion = false)
         {
+            this.holdMotion = holdMotion;
             this.script = script;
             this.map = map;
             this.stage = stage;
@@ -224,17 +228,66 @@ namespace MemorialDirector
             while (next < script.cues.Count && script.cues[next].tick <= elapsed)
             {
                 var cue = script.cues[next++];
-                try
-                {
-                    Commands.Execute(cue, map, stage);
-                }
-                catch (Exception e)
-                {
-                    Log.Error($"[导演] {script.name} {cue.Where} 执行失败：{e}");
-                }
+                if (holdMotion && IsMotion(cue)) { held.Add(cue); continue; }
+                Run(cue);
                 if (stage.runner != this) return; // 被 <结束> 停掉了
             }
             if (elapsed >= script.endTick && stage.runner == this) stage.FinishScript();
+        }
+
+        /// <summary>热身结束、剧本 0 秒：把压住的 0 秒动作按原来的顺序执行。</summary>
+        public void ReleaseHeld()
+        {
+            holdMotion = false;
+            foreach (var cue in held)
+            {
+                Run(cue);
+                if (stage.runner != this) break;
+            }
+            held.Clear();
+        }
+
+        void Run(Cue cue)
+        {
+            try
+            {
+                Commands.Execute(cue, map, stage);
+            }
+            catch (Exception e)
+            {
+                Log.Error($"[导演] {script.name} {cue.Where} 执行失败：{e}");
+            }
+        }
+
+        /// <summary>执行以后会随时间往前走的指令。致死、昏倒、道具瞬移这类写在 0 秒就是“开场已经这样”，算布置，不压。</summary>
+        static bool IsMotion(Cue c)
+        {
+            switch (c.kind)
+            {
+                case CommandKind.Walk:
+                case CommandKind.Anim:
+                case CommandKind.Bubble:
+                case CommandKind.Fleck:
+                case CommandKind.Shake:
+                case CommandKind.Eat:
+                case CommandKind.Attack:
+                case CommandKind.Shoot:
+                case CommandKind.Throw:
+                case CommandKind.Blast:
+                case CommandKind.Orbit:
+                case CommandKind.Procession:
+                case CommandKind.Wander:
+                case CommandKind.Tail:
+                case CommandKind.Prints:
+                case CommandKind.Dance:
+                case CommandKind.Planks:
+                case CommandKind.Sprinkle:
+                    return true;
+                case CommandKind.MoveProp:
+                    return c.Has("用时") || c.Has("速度");
+                default:
+                    return c.Has("用时");
+            }
         }
     }
 }

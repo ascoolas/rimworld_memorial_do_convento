@@ -265,13 +265,13 @@ namespace MemorialDirector
             // 上一镜/拍摄间隙里有人精神崩溃（红名、乱跑）：开拍前一律恢复正常
             foreach (var mp in map.mapPawns.AllPawnsSpawned.ToList())
                 if (mp.InMentalState) { mp.MentalState.RecoverFromState(); mp.jobs?.StopAll(); }
-            runner = new ScriptRunner(script, map, this);
+            runner = new ScriptRunner(script, map, this, Recorder.WillRecord(script));
             Extras.Begin(script);
             if (S.hideOverlays) Find.Selector.ClearSelection(); // 选择框和选中信息栏都不出现在画面里
             if (S.autoScreenshotMode) SetScreenshotMode(true);
             Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
             runner.Process(); // 0 秒的指令立即执行，第一帧镜头就到位
-            // 自动录制：先暂停在第一帧，等 OBS 开录并录完前余量，再开始走剧本
+            // 自动录制：先暂停在第一帧，等 OBS 开录；开录后游戏先空跑热身（剧本不走、演员在开场位置不动），画面和声音稳了再走剧本
             if (runner != null && Recorder.Begin(script)) Find.TickManager.Pause();
             return true;
         }
