@@ -22,6 +22,9 @@ namespace MemorialDirector
         /// <summary>“中文=English”（默认槽）或“槽:中文=English”。</summary>
         public List<string> stateAliases = new List<string>();
 
+        /// <summary>能躺人的床：每个枕头一个位置（x = 横向，y = 从床中心往床头方向），人的身子中心放这里，头就枕在枕头上。</summary>
+        public List<Vector2> sleepSlots = new List<Vector2>();
+
         public string Resolve(string slot, string s)
         {
             s = s?.Trim() ?? "";

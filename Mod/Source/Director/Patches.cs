@@ -76,6 +76,8 @@ namespace MemorialDirector
             }
             catch (Exception e) { Log.Warning("[导演] 着火补丁没装上：" + e.Message); }
             // 躺着的动物（车上的死牛）：身子侧倒，不是站着
+            try { h.Patch(((System.Func<Thing, float, UnityEngine.Vector2>)GenMapUI.LabelDrawPosFor).Method, postfix: new HarmonyMethod(typeof(Performance), nameof(Performance.LabelDrawPos_Postfix))); }
+            catch (System.Exception e) { Log.Warning("[导演] 床上名字位置补丁失败：" + e.Message); }
             try { h.Patch(AccessTools.Method(typeof(PawnRenderer), "BodyAngle"), postfix: new HarmonyMethod(typeof(Performance), nameof(Performance.BodyAngle_Postfix))); }
             catch (Exception e) { Log.Warning("[导演] 动物躺姿补丁没装上：" + e.Message); }
             // 原版鸟：导演让它飞着时一直飞，不中途落地

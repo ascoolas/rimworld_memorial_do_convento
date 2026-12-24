@@ -177,6 +177,8 @@
       <li Class="MemorialDirector.MDPropLayers">
         <defaultState>Coberta</defaultState>
         <stateAliases><li>盖=Coberta</li><li>掀=Livre</li><li>无=Livre</li></stateAliases>
+        <!-- 两个枕头：<姿势 躺> 的人头朝床头、脸朝上，头枕在枕头上（枕头中心离床中心 0.56 格，头比身子中心再往前 0.34） -->
+        <sleepSlots><li>(-0.42,0.2)</li><li>(0.42,0.2)</li></sleepSlots>
         <layers>
           <li><name>床</name><texPath>MemorialDirector/Props/Cama_Tabuas/Cama_Tabuas</texPath><altitude>Building</altitude><drawSize>(2,2)</drawSize><rotateWithThing>true</rotateWithThing></li>
           <li><name>毯子</name><texPath>MemorialDirector/Props/Cama_Tabuas/Cama_Manta</texPath><altitude>PawnUnused</altitude><drawSize>(2,2)</drawSize><onlyIn><li>Coberta</li></onlyIn><rotateWithThing>true</rotateWithThing></li>

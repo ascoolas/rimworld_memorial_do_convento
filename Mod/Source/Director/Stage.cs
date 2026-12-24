@@ -22,6 +22,7 @@ namespace MemorialDirector
         public PawnPosture posture = PawnPosture.Standing;
         public Vector3 poseOffset;
         public Rot4 layHead = Rot4.Invalid;            // 躺在地上时头朝哪边（仰面，看得见脸）；写了它就不看 layFace
+        public bool inPropBed;                         // 躺在片场床上（不是原版 Building_Bed）：头枕枕头，脸朝上
         public Rot4 layFace = Rot4.Invalid;            // 躺着时朝哪边（原版按角色编号随便定，导演写了 面向 就按导演的）
         public bool sway;
         public bool hideLabel;

@@ -64,6 +64,39 @@ namespace MemorialDirector
             }
         }
 
+        /// <summary>片场床（木板床等带 sleepSlots 的多层道具）不是原版的床，原来躺上去按“躺地上”画：身子横在床上、脸朝下、看不见脸。
+        /// 这里把人摆到离他最近的枕头上：头朝床头、脸朝上。面向 东/西 = 躺着把脸转向画面的那一边。</summary>
+        public static void LieInPropBed(Pawn p, ActorState st)
+        {
+            st.inPropBed = false;
+            if (!p.Spawned) return;
+            foreach (var t in p.Position.GetThingList(p.Map))
+            {
+                var slots = t.def.GetModExtension<MDPropLayers>()?.sleepSlots;
+                if (slots == null || slots.Count == 0) continue;
+                var rot = Quaternion.AngleAxis(t.Rotation.AsAngle, Vector3.up);
+                var cell = p.Position.ToVector3Shifted();
+                Vector3 best = Vector3.zero; float bestD = float.MaxValue;
+                foreach (var s in slots)
+                {
+                    var d = t.TrueCenter() + rot * new Vector3(s.x, 0f, s.y) - cell; d.y = 0f;
+                    if (d.sqrMagnitude < bestD) { bestD = d.sqrMagnitude; best = d; }
+                }
+                st.poseOffset = best;
+                st.layHead = t.Rotation;
+                st.inPropBed = true;
+                return;
+            }
+        }
+
+        /// <summary>头朝画面下方躺在片场床上的人：名字往下挪，别压在脸上。</summary>
+        public static void LabelDrawPos_Postfix(Thing __0, ref Vector2 __result)
+        {
+            var stage = Stage.Instance;
+            if (stage == null || !(__0 is Pawn p) || !stage.TryGetState(p, out var st) || !st.inPropBed || st.posture == PawnPosture.Standing || st.layHead != Rot4.South) return;
+            __result.y += 0.45f * Find.CameraDriver.CellSizePixels;
+        }
+
         // ---------------- 气泡 ----------------
 
         static readonly Dictionary<string, string> bubbleDefs = new Dictionary<string, string>
@@ -714,6 +747,13 @@ namespace MemorialDirector
             if (stage == null) return;
             var p = rendererPawn(__instance);
             if (p == null || !stage.TryGetState(p, out var st) || st.posture == PawnPosture.Standing) return;
+            if (st.inPropBed && st.layHead.IsValid && st.layFace.IsValid && st.layFace.IsHorizontal)
+            {
+                // 整个人会按床头方向转过去，贴图朝向要反着转回来，脸才朝画面上写的那一边
+                var f = new Rot4((st.layFace.AsInt - st.layHead.AsInt + 4) % 4);
+                __result = f.IsHorizontal ? f : Rot4.South;
+                return;
+            }
             if (st.layHead.IsValid) { __result = Rot4.South; return; }   // 头向：仰面，露出脸；身子往哪边由 BodyAngle 转
             if (!st.layFace.IsValid) return;
             __result = st.layFace;
