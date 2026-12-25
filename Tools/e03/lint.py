@@ -70,6 +70,55 @@ def reach(a,b,wall,shut):
                 seen.add(n); nq.append(n)
         q=nq
     return None if a==b else '中间隔着墙或关着的门'
+# 布景家具占格（2026-12-25 SH36：国王登场在火盆格上，游戏里“检查”才报出来）。自制道具的占格和能不能站从 Defs 读；原版的列在这里
+_vsize={"Bed":(1,2),"DoubleBed":(2,2),"Bedroll":(1,2),"Table1x2c":(1,2),"Table2x2c":(2,2),"Table2x4c":(2,4),"Table3x3c":(3,3),
+ "Dresser":(2,1),"Shelf":(2,1),"Bookcase":(2,1),"FueledStove":(3,1),"FueledSmithy":(3,1),"HandTailoringBench":(3,1),"TableButcher":(3,1),
+ "Brewery":(3,1),"TableSculpting":(3,1),"Altar_Small":(2,1),"Altar_Medium":(3,2),"Harpsichord":(2,2),"Piano":(3,2),"SculptureLarge":(2,2),"SculptureGrand":(3,3)}
+_vsolid=set(_vsize)-{"Bed","DoubleBed","Bedroll"}|{"Brazier","TorchLamp","Campfire","EndTable","ShelfSmall","Column","SculptureSmall","PlantPot","FermentingBarrel","Lectern"}
+_md={}
+for _fn in os.listdir(DEFS):
+    if _fn.endswith('.xml'):
+        for _d in ET.parse(DEFS+_fn).getroot():
+            _n=_d.findtext('defName') or _d.get('Name')
+            if _n: _md[_n]=_d
+def mdget(n,key,depth=0):
+    d=_md.get(n)
+    if d is None or depth>10: return None
+    return d.findtext(key) or mdget(d.get('ParentName'),key,depth+1)
+def footprint(n):
+    """(宽,深) 或 None（能站人/不占地）"""
+    if n.startswith('MD_'):
+        if mdget(n,'category')=='Item' or (mdget(n,'passability') or 'Standable')=='Standable' : return None
+        m=re.findall(r'\d+',mdget(n,'size') or '1,1'); return int(m[0]),int(m[1])
+    return _vsize.get(n,(1,1)) if n in _vsolid else None
+def occ(x,z,size,rot):   # 同 GenAdj.OccupiedRect
+    sx,sz=size
+    if (sx,sz)==(1,1): return x,z,x,z
+    if rot in ('东','西'): sx,sz=sz,sx
+    if rot in ('东','南') and sz%2==0: z-=1
+    if rot in ('南','西') and sx%2==0: x-=1
+    x1,z1=x-(sx-1)//2,z-(sz-1)//2; return x1,z1,x1+sx-1,z1+sz-1
+_furn={}
+def furniture(sets):
+    """按顺序跑一遍布景（后面的 <清场> 会拿掉前面的东西），返回 {格子: 物件名}"""
+    if sets in _furn: return _furn[sets]
+    F={}
+    for p in sets:
+        try: root=ET.parse(os.path.join(os.path.dirname(__file__),'../../Mod/',p)).getroot()
+        except Exception: continue
+        for e in root:
+            if e.tag=='清场' and '只清' not in e.attrib:
+                m=[int(v) for v in re.findall(r'\d+',e.get('区域',''))]
+                if len(m)==4:
+                    gone={F[c][1] for c in F if m[0]<=c[0]<=m[2] and m[1]<=c[1]<=m[3]}
+                    F={c:v for c,v in F.items() if v[1] not in gone}
+            if e.tag=='放置' and re.fullmatch(r'\d+,\d+',e.get('到','')):
+                n=next((o for o in e.get('物品','').split('|') if not o.startswith('MD_') or o in _md),''); fp=footprint(n)
+                if fp:
+                    x,z=map(int,e.get('到').split(',')); r=occ(x,z,fp,e.get('面向','北')); k=(n,x,z)
+                    for a in range(r[0],r[2]+1):
+                        for b in range(r[1],r[3]+1): F[(a,b)]=(n,k)
+    _furn[sets]=F; return F
 bad=0
 shots=[]   # (排序键, 文件, 第一个镜头缩放, 最后一个镜头缩放)
 def P(f,msg):
@@ -87,6 +136,16 @@ for f in sys.argv[1:]:
     if m and zs: shots.append(((int(m.group(1)),m.group(2)),f,zs[0],zs[-1],root.get('存档') or os.path.dirname(f)))
     for el in root:
         if el.tag=='结束': end=num(el.get('秒'))
+    F=furniture(tuple(_sets)) if _sets else {}
+    for el in root:
+        c=el.get('到','')
+        if el.tag in ('登场','走') and re.fullmatch(r'\d+,\d+',c): c=tuple(map(int,c.split(',')))
+        elif el.tag=='群演':
+            m=[int(v) for v in re.findall(r'\d+',el.get('区域',''))]
+            if len(m)!=4 or m[:2]!=m[2:]: continue
+            c=(m[0],m[1])
+        else: continue
+        if c in F: P(f,f'{el.tag} {el.get("角色") or el.get("组")} 到={c[0]},{c[1]}：被布景里的 {F[c][0]}（{F[c][1][1]},{F[c][1][2]}）占着，站不了人')
     # 牲口（和骑着它的人）自己开不了门：剧本里没先写 <门 状态=开> 就过不去，会原地站住、后面的骡子穿过前面的人（2026-12-24 SH63）
     herd={}; opened=set()
     for el in sorted(root,key=lambda e:num(e.get('秒','0')) or 0):
