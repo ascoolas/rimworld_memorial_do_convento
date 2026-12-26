@@ -1,0 +1,679 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+
+  布景 M4 增量：E06 拆顶（美术指导 2026-12-26，由 art/sets/tools/m4_e06.py 生成，别手改）
+  用法：读 M4_阿威罗_E06_完工 → 运行本文件 → 另存 M4_阿威罗_E06_拆顶。
+  屋顶：<屋顶 拆> x40–79 z35–65 整间（真阳光）；覆盖层 MD_Telhado_ARM 由镜头剧本设 状态=无。
+  地上：碎瓦 MD_Telha_Caco_a–d、断板条 MD_Ripa_Partida（污渍，第十一批）满地，掉下的梁 MD_Trave_Caida 3×1 五根、几块整瓦 MD_Telha（物品）；
+     留干净能走：大鸟一圈 x53–64 z44–56、大鸟到门 z49–51、琴前 x55–60 z37–42、床前、桌边、“家”的走道。大鸟、琴、床、炉子原位。墙外一圈也落了碎瓦（门口留空）。
+  东段田（SH87）：x146–166 z80–90 拔菜换麦茬 MD_Restolho（污渍）+ 三行草捆 Hay；M4_Campo_Restolho (160,88) 周围 x157–163 z86–90 留空给那一对男女。
+-->
+<剧本 名称="布景 M4 增量 E06 拆顶">
+
+  <!-- ######## 清场 ######## -->
+  <清场 秒="0" 区域="146,80,166,90"/>
+
+  <!-- ######## 地形 ######## -->
+
+  <!-- ===== 一、屋顶全拆（真屋顶，阳光落进来）；覆盖层由镜头剧本设 无 ===== -->
+
+  <!-- ===== 二、碎瓦、断椽、板条满地（走道和大鸟周围留干净） ===== -->
+
+  <!-- ===== 三、墙外：瓦片也飞到墙外一圈 ===== -->
+
+  <!-- ===== 四、东段收割后的田（SH87）：x146–166 z80–90 拔掉菜，换成麦茬 + 一行行草捆；农民 ×6 由镜头剧本放 ===== -->
+  <地形 区域="146,80,166,90" 类型="Soil"/>
+
+  <!-- ######## 墙 ######## -->
+
+  <!-- ===== 一、屋顶全拆（真屋顶，阳光落进来）；覆盖层由镜头剧本设 无 ===== -->
+
+  <!-- ===== 二、碎瓦、断椽、板条满地（走道和大鸟周围留干净） ===== -->
+
+  <!-- ===== 三、墙外：瓦片也飞到墙外一圈 ===== -->
+
+  <!-- ===== 四、东段收割后的田（SH87）：x146–166 z80–90 拔掉菜，换成麦茬 + 一行行草捆；农民 ×6 由镜头剧本放 ===== -->
+
+  <!-- ######## 家具 ######## -->
+
+  <!-- ===== 一、屋顶全拆（真屋顶，阳光落进来）；覆盖层由镜头剧本设 无 ===== -->
+
+  <!-- ===== 二、碎瓦、断椽、板条满地（走道和大鸟周围留干净） ===== -->
+  <放置 物品="MD_Trave_Caida|WoodLog" 到="67,39" 面向="北" 材料="WoodLog"/>
+  <放置 物品="MD_Trave_Caida|WoodLog" 到="70,44" 面向="北" 材料="WoodLog"/>
+  <放置 物品="MD_Trave_Caida|WoodLog" 到="76,38" 面向="东" 材料="WoodLog"/>
+
+  <!-- ===== 三、墙外：瓦片也飞到墙外一圈 ===== -->
+
+  <!-- ===== 四、东段收割后的田（SH87）：x146–166 z80–90 拔掉菜，换成麦茬 + 一行行草捆；农民 ×6 由镜头剧本放 ===== -->
+
+  <!-- ######## 物品 ######## -->
+
+  <!-- ===== 一、屋顶全拆（真屋顶，阳光落进来）；覆盖层由镜头剧本设 无 ===== -->
+
+  <!-- ===== 二、碎瓦、断椽、板条满地（走道和大鸟周围留干净） ===== -->
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="41,36"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="41,37"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="41,41"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="41,44"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="41,46"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="41,47"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="41,48"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="41,51"/>
+  <放置 物品="Filth_Dirt" 到="41,52"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="41,56"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="41,57"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="41,58"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="41,59"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="41,60"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="41,62"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="42,43"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="42,45"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="42,47"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="42,57"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="42,64"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="43,36"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="43,38"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="43,48"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="43,49"/>
+  <放置 物品="Filth_Dirt" 到="43,52"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="43,53"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="43,54"/>
+  <放置 物品="Filth_Dirt" 到="43,55"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="43,58"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="43,59"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="43,60"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="43,61"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="43,62"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="43,63"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="43,64"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="44,37"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="44,38"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="44,43"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="44,45"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="44,47"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="44,49"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="44,50"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="44,52"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="44,54"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="44,55"/>
+  <放置 物品="Filth_Dirt" 到="44,57"/>
+  <放置 物品="Filth_Dirt" 到="44,59"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="44,64"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="45,36"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="45,37"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="45,45"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="45,47"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="45,48"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="45,49"/>
+  <放置 物品="Filth_Dirt" 到="45,55"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="45,59"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="45,62"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="45,63"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="46,36"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="46,37"/>
+  <放置 物品="Filth_Dirt" 到="46,43"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="46,44"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="46,45"/>
+  <放置 物品="Filth_Dirt" 到="46,46"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="46,48"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="46,49"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="46,52"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="46,53"/>
+  <放置 物品="Filth_Dirt" 到="46,54"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="46,61"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="46,62"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="47,37"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="47,38"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="47,46"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="47,51"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="47,52"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="47,53"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="47,54"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="47,58"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="47,60"/>
+  <放置 物品="Filth_Dirt" 到="47,62"/>
+  <放置 物品="Filth_Dirt" 到="48,36"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="48,38"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="48,45"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="48,49"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="48,51"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="48,52"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="48,54"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="48,56"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="48,59"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="48,60"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="48,61"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="48,62"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="49,46"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="49,47"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="49,48"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="49,49"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="49,50"/>
+  <放置 物品="Filth_Dirt" 到="49,54"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="49,59"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="49,60"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="49,61"/>
+  <放置 物品="Filth_Dirt" 到="49,62"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="49,63"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="49,64"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="50,46"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="50,49"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="50,51"/>
+  <放置 物品="Filth_Dirt" 到="50,52"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="50,54"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="50,56"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="50,57"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="50,58"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="50,60"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="50,63"/>
+  <放置 物品="Filth_Dirt" 到="50,64"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="51,39"/>
+  <放置 物品="Filth_Dirt" 到="51,46"/>
+  <放置 物品="Filth_Dirt" 到="51,48"/>
+  <放置 物品="Filth_Dirt" 到="51,50"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="51,54"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="51,55"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="51,56"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="51,57"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="51,58"/>
+  <放置 物品="Filth_Dirt" 到="51,59"/>
+  <放置 物品="Filth_Dirt" 到="51,61"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="52,36"/>
+  <放置 物品="Filth_Dirt" 到="52,37"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="52,38"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="52,39"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="52,40"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="52,45"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="52,46"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="52,49"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="52,50"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="52,52"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="52,55"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="52,56"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="52,57"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="52,58"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="52,59"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="52,62"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="52,63"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="53,37"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="53,39"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="53,57"/>
+  <放置 物品="Filth_Dirt" 到="53,58"/>
+  <放置 物品="Filth_Dirt" 到="53,61"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="53,64"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="54,37"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="54,38"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="54,58"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="54,59"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="54,61"/>
+  <放置 物品="Filth_Dirt" 到="54,62"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="54,63"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="54,64"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="55,57"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="55,59"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="55,60"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="55,62"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="56,36"/>
+  <放置 物品="Filth_Dirt" 到="56,43"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="56,57"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="56,58"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="56,59"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="56,60"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="56,62"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="56,63"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="57,36"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="57,43"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="57,57"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="57,58"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="58,36"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="58,43"/>
+  <放置 物品="Filth_Dirt" 到="58,57"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="58,63"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="58,64"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="59,58"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="59,61"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="59,63"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="60,57"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="60,58"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="60,60"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="60,63"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="61,38"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="61,40"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="61,41"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="61,43"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="61,59"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="61,63"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="61,64"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="62,38"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="62,39"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="62,41"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="62,42"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="62,43"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="62,57"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="62,60"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="62,62"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="63,36"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="63,39"/>
+  <放置 物品="Filth_Dirt" 到="63,40"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="63,41"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="63,57"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="63,58"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="63,60"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="63,61"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="63,63"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="63,64"/>
+  <放置 物品="Filth_Dirt" 到="64,36"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="64,38"/>
+  <放置 物品="Filth_Dirt" 到="64,41"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="64,43"/>
+  <放置 物品="Filth_Dirt" 到="64,57"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="64,62"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="64,64"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="65,36"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="65,39"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="65,40"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="65,46"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="65,47"/>
+  <放置 物品="Filth_Dirt" 到="65,53"/>
+  <放置 物品="Filth_Dirt" 到="65,54"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="65,60"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="65,61"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="65,62"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="65,64"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="66,36"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="66,39"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="66,40"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="66,41"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="66,42"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="66,46"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="66,52"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="66,53"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="66,55"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="66,56"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="66,62"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="67,36"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="67,38"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="67,40"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="67,44"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="67,46"/>
+  <放置 物品="Filth_Dirt" 到="67,47"/>
+  <放置 物品="Filth_Dirt" 到="67,53"/>
+  <放置 物品="Filth_Dirt" 到="67,54"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="67,56"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="67,58"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="67,60"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="67,63"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="67,64"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="68,36"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="68,37"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="68,38"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="68,47"/>
+  <放置 物品="Filth_Dirt" 到="68,48"/>
+  <放置 物品="Filth_Dirt" 到="68,52"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="68,53"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="68,54"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="68,56"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="68,59"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="68,60"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="69,37"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="69,43"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="69,45"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="69,47"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="69,48"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="69,53"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="69,55"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="69,58"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="69,60"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="70,37"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="70,38"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="70,39"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="70,40"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="70,41"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="70,45"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="70,46"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="70,47"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="70,48"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="70,55"/>
+  <放置 物品="Filth_Dirt" 到="70,56"/>
+  <放置 物品="Filth_Dirt" 到="70,57"/>
+  <放置 物品="Filth_Dirt" 到="70,59"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="70,60"/>
+  <放置 物品="Filth_Dirt" 到="70,61"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="70,62"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="70,63"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="71,36"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="71,38"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="71,39"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="71,40"/>
+  <放置 物品="Filth_Dirt" 到="71,46"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="71,56"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="71,57"/>
+  <放置 物品="Filth_Dirt" 到="71,61"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="72,36"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="72,46"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="72,47"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="72,52"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="72,54"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="72,55"/>
+  <放置 物品="Filth_Dirt" 到="72,56"/>
+  <放置 物品="Filth_Dirt" 到="72,57"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="72,59"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="72,60"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="72,62"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="72,63"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="73,37"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="73,38"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="73,44"/>
+  <放置 物品="Filth_Dirt" 到="73,45"/>
+  <放置 物品="Filth_Dirt" 到="73,46"/>
+  <放置 物品="Filth_Dirt" 到="73,47"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="73,53"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="73,55"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="74,38"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="74,39"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="74,40"/>
+  <放置 物品="Filth_Dirt" 到="74,41"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="74,44"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="74,45"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="74,46"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="74,47"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="74,48"/>
+  <放置 物品="Filth_Dirt" 到="74,52"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="74,55"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="74,60"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="75,36"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="75,37"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="75,39"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="75,40"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="75,41"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="75,42"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="75,43"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="75,44"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="75,45"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="75,46"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="75,48"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="75,52"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="75,54"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="75,55"/>
+  <放置 物品="Filth_Dirt" 到="75,57"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="75,60"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="75,61"/>
+  <放置 物品="Filth_Dirt" 到="75,64"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="76,37"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="76,39"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="76,40"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="76,42"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="76,45"/>
+  <放置 物品="Filth_Dirt" 到="76,48"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="76,52"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="76,55"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="76,58"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="76,60"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="76,62"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="77,39"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="77,40"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="77,41"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="77,42"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="77,46"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="77,54"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="77,56"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="77,59"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="77,61"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="77,62"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="77,64"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="78,40"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="78,41"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="78,42"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="78,43"/>
+  <放置 物品="Filth_Dirt" 到="78,44"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="78,45"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="78,46"/>
+  <放置 物品="MD_Telha_Caco_d|Filth_RubbleBuilding" 到="78,48"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="78,52"/>
+  <放置 物品="MD_Telha_Caco_b|Filth_RubbleBuilding" 到="78,53"/>
+  <放置 物品="Filth_Dirt" 到="78,55"/>
+  <放置 物品="MD_Ripa_Partida|Filth_RubbleBuilding" 到="78,63"/>
+  <放置 物品="MD_Telha|MD_Material_Ripa" 到="64,58"/>
+  <放置 物品="MD_Telha|MD_Material_Ripa" 到="73,54"/>
+  <放置 物品="MD_Telha|MD_Material_Ripa" 到="52,60"/>
+
+  <!-- ===== 三、墙外：瓦片也飞到墙外一圈 ===== -->
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="82,55"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="81,66"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="74,66"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="47,33"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="38,40"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="80,59"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="73,66"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="67,34"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="81,39"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="69,33"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="61,67"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="38,46"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="82,64"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="64,34"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="80,64"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="38,66"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="82,43"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="59,67"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="38,59"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="38,59"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="81,55"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="72,34"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="58,66"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="39,47"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="82,53"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="80,47"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="38,53"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="56,33"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="38,43"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="82,34"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="47,66"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="44,66"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="39,35"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="67,66"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="39,63"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="39,47"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="38,42"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="80,62"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="39,49"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="39,39"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="39,53"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="68,34"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="39,57"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="80,45"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="38,67"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="39,50"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="82,39"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="39,42"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="53,33"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="43,66"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="81,55"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="39,34"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="80,48"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="62,34"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="38,39"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="38,51"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="48,66"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="38,40"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="48,67"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="81,36"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="73,34"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="60,33"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="80,55"/>
+  <放置 物品="MD_Telha_Caco_a|Filth_RubbleBuilding" 到="40,34"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="72,33"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="38,48"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="53,33"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="38,41"/>
+  <放置 物品="MD_Telha_Caco_c|Filth_RubbleBuilding" 到="75,34"/>
+
+  <!-- ===== 四、东段收割后的田（SH87）：x146–166 z80–90 拔掉菜，换成麦茬 + 一行行草捆；农民 ×6 由镜头剧本放 ===== -->
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="146,80"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="148,80"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="149,80"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="150,80"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="152,80"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="153,80"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="155,80"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="156,80"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="157,80"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="159,80"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="160,80"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="164,80"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="165,80"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="147,81"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="148,81"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="150,81"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="151,81"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="152,81"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="154,81"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="155,81"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="157,81"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="163,81"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="148,82"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="149,82"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="151,82"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="155,82"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="157,82"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="158,82"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="159,82"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="160,82"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="162,82"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="165,82"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="166,82"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="146,83"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="150,83"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="151,83"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="152,83"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="157,83"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="158,83"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="161,83"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="162,83"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="163,83"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="164,83"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="165,83"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="166,83"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="146,84"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="148,84"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="151,84"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="152,84"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="153,84"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="155,84"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="156,84"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="157,84"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="158,84"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="159,84"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="160,84"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="161,84"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="162,84"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="165,84"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="166,84"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="150,85"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="151,85"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="152,85"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="153,85"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="155,85"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="156,85"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="160,85"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="164,85"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="146,86"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="147,86"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="148,86"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="149,86"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="150,86"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="151,86"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="153,86"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="154,86"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="156,86"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="157,86"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="158,86"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="161,86"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="162,86"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="163,86"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="164,86"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="165,86"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="166,86"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="146,87"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="147,87"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="149,87"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="151,87"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="152,87"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="154,87"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="156,87"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="157,87"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="159,87"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="162,87"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="164,87"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="165,87"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="166,87"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="146,88"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="147,88"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="148,88"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="151,88"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="152,88"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="153,88"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="155,88"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="157,88"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="163,88"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="164,88"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="165,88"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="166,88"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="147,89"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="150,89"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="151,89"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="153,89"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="154,89"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="157,89"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="158,89"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="159,89"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="161,89"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="164,89"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="165,89"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="147,90"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="149,90"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="151,90"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="154,90"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="155,90"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="156,90"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="159,90"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="160,90"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="162,90"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="163,90"/>
+  <放置 物品="MD_Restolho|Filth_Dirt" 到="166,90"/>
+  <放置 物品="Hay" 到="148,81" 数量="40"/>
+  <放置 物品="Hay" 到="152,81" 数量="40"/>
+  <放置 物品="Hay" 到="156,81" 数量="40"/>
+  <放置 物品="Hay" 到="160,81" 数量="40"/>
+  <放置 物品="Hay" 到="164,81" 数量="40"/>
+  <放置 物品="Hay" 到="148,85" 数量="40"/>
+  <放置 物品="Hay" 到="152,85" 数量="40"/>
+  <放置 物品="Hay" 到="156,85" 数量="40"/>
+  <放置 物品="Hay" 到="160,85" 数量="40"/>
+  <放置 物品="Hay" 到="164,85" 数量="40"/>
+  <放置 物品="Hay" 到="148,89" 数量="40"/>
+  <放置 物品="Hay" 到="152,89" 数量="40"/>
+  <放置 物品="Hay" 到="156,89" 数量="40"/>
+  <放置 物品="Hay" 到="164,89" 数量="40"/>
+
+  <!-- ######## 植物 ######## -->
+
+  <!-- ===== 一、屋顶全拆（真屋顶，阳光落进来）；覆盖层由镜头剧本设 无 ===== -->
+
+  <!-- ===== 二、碎瓦、断椽、板条满地（走道和大鸟周围留干净） ===== -->
+
+  <!-- ===== 三、墙外：瓦片也飞到墙外一圈 ===== -->
+
+  <!-- ===== 四、东段收割后的田（SH87）：x146–166 z80–90 拔掉菜，换成麦茬 + 一行行草捆；农民 ×6 由镜头剧本放 ===== -->
+
+  <!-- ######## 锚点 ######## -->
+  <锚点 名="M4_Cravo" 到="57,40"/>
+  <锚点 名="M4_Telhado" 到="60,50"/>
+  <锚点 名="M4_Campo_Restolho" 到="160,88"/>
+  <锚点 名="M4_Poco" 到="88,86"/>
+  <锚点 名="M4_Porta_ARM" 到="79,50"/>
+  <屋顶 秒="0" 区域="40,35,79,65" 状态="拆"/>
+  <镜头 秒="0.5" 对准="60,50" 缩放="16"/>
+  <结束 秒="1"/>
+</剧本>

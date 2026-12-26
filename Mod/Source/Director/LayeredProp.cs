@@ -25,6 +25,13 @@ namespace MemorialDirector
         /// <summary>能躺人的床：每个枕头一个位置（x = 横向，y = 从床中心往床头方向），人的身子中心放这里，头就枕在枕头上。</summary>
         public List<Vector2> sleepSlots = new List<Vector2>();
 
+        /// <summary>会飞的道具（大鸟）：&lt;道具 高度=…&gt; 时整件（连同坐在上面的人）往上抬、变大，影子留在地上变淡变小。</summary>
+        public bool flies;
+        /// <summary>每升高 1，画面上往上抬几格 / 放大多少。</summary>
+        public float flyLift = 0.5f, flyScale = 0.05f;
+        /// <summary>坐在上面的人画在光照层之上（站在屋顶覆盖层上的人）。</summary>
+        public bool seatsAboveLight;
+
         public string Resolve(string slot, string s)
         {
             s = s?.Trim() ?? "";
@@ -66,6 +73,14 @@ namespace MemorialDirector
         public float lift;
         /// <summary>离地影子：越高越淡、越大（纸气球的影子）。</summary>
         public bool liftShadow;
+        /// <summary>卷帆：贴图路径里的 {帆} 由“张开多少”决定，收和张之间沿挂点（桅杆）慢慢卷起，不是一帧换图。</summary>
+        public bool roll;
+        /// <summary>发光（琥珀的光）：加亮叠上去，不受昼夜影响。</summary>
+        public bool glow;
+        /// <summary>平时不画，剧本写 层=… 透明=… 才显出来。</summary>
+        public bool startHidden;
+        /// <summary>画在光照层之上，自己按天色变暗（屋顶覆盖层：底下的屋里是暗的，屋顶本身在太阳下）。</summary>
+        public bool aboveLight;
     }
 
     /// <summary>
@@ -139,7 +154,7 @@ namespace MemorialDirector
         }
 
         /// <summary>“值”设默认槽；“槽=值”设别的槽；几项用 ; 隔开。</summary>
-        public void SetState(string text)
+        public void SetState(string text, float seconds = 0f)
         {
             if (text == null) return;
             foreach (var part in text.Split(';', '；', ','))
@@ -147,26 +162,89 @@ namespace MemorialDirector
                 var p = part.Trim(); if (p.Length == 0 && text.Trim().Length > 0) continue;
                 string slot = "", val = p;
                 int i = p.IndexOf('='); if (i > 0) { slot = p.Substring(0, i).Trim(); val = p.Substring(i + 1).Trim(); }
-                slots[slot] = Ext?.Resolve(slot, val) ?? val;
+                string now = Ext?.Resolve(slot, val) ?? val;
+                if (slot == "帆") { sailFrom = SailOpen; sailStart = Find.TickManager.TicksGame; sailTicks = Mathf.RoundToInt(Mathf.Max(0f, seconds) * 60f); }
+                slots[slot] = now;
+                if (slot == "全") { slots.Remove("全"); for (int n = 1; n <= 6; n++) slots["条" + n] = Ext?.Resolve("条" + n, val) ?? val; }   // 屋顶：六条一起
+                if (slot == "球") { slots["左球"] = now; slots["右球"] = now; }   // 大鸟：旧写法 球=满 两个一起
+            }
+        }
+
+        // ---- 帆：张开多少（1 张、0.75 半张、0 收），换状态写了 用时 就慢慢卷 ----
+        float sailFrom; int sailStart, sailTicks;
+        static float OpenOf(string s) => s == "Aberta" ? 1f : s == "Meia" ? 0.75f : 0f;
+        public float SailOpen
+        {
+            get
+            {
+                float to = OpenOf(slots.TryGetValue("帆", out var s) ? s : "");
+                if (sailTicks <= 0) return to;
+                float t = (Find.TickManager.TicksGame - sailStart) / (float)sailTicks;
+                if (t >= 1f) { sailTicks = 0; return to; }
+                return Mathf.Lerp(sailFrom, to, Easing.K("两头", t));
             }
         }
 
         /// <summary>去掉一个槽（例如床单上的血），没设过就什么都不做。</summary>
         public void ClearSlot(string slot) { if (slots != null) slots.Remove(slot); }
 
-        public void SetLayer(string name, float? angle, Vector3? offset, float? layerA)
+        // 单层慢慢变（不存档，镜头里现做）
+        class LayerTween { public float a0, al0, s0; public Vector3 o0; public int start, ticks; public string ease; }
+        readonly Dictionary<string, LayerTween> layerTween = new Dictionary<string, LayerTween>();
+        readonly Dictionary<string, float> layerScale = new Dictionary<string, float>();
+        float LayerK(string n, out LayerTween w)
         {
+            w = null;
+            if (n == null || !layerTween.TryGetValue(n, out w)) return 1f;
+            float t = (Find.TickManager.TicksGame - w.start) / (float)w.ticks;
+            if (t >= 1f) { layerTween.Remove(n); w = null; return 1f; }
+            return Easing.K(w.ease, t);
+        }
+        float AngleOf(string n) { if (n == null) return 0f; float k = LayerK(n, out var w); float to = layerAngle.TryGetValue(n, out var v) ? v : 0f; return w == null ? to : Mathf.Lerp(w.a0, to, k); }
+        float AlphaOf(string n, float def) { if (n == null) return def; float k = LayerK(n, out var w); float to = layerAlpha.TryGetValue(n, out var v) ? v : def; return w == null ? to : Mathf.Lerp(w.al0, to, k); }
+        float ScaleOf(string n) { if (n == null) return 1f; float k = LayerK(n, out var w); float to = layerScale.TryGetValue(n, out var v) ? v : 1f; return w == null ? to : Mathf.Lerp(w.s0, to, k); }
+        Vector3 OffsetOf(string n) { if (n == null) return Vector3.zero; float k = LayerK(n, out var w); var to = layerOffset.TryGetValue(n, out var v) ? v : Vector3.zero; return w == null ? to : Vector3.Lerp(w.o0, to, k); }
+
+        public void SetLayer(string name, float? angle, Vector3? offset, float? layerA, float? lScale = null, float seconds = 0f, string ease = null)
+        {
+            if (seconds > 0f)
+            {
+                bool hidden = Ext?.layers.Any(l => l.name == name && l.startHidden) ?? false;
+                var w = new LayerTween { a0 = AngleOf(name), al0 = AlphaOf(name, hidden ? 0f : 1f), s0 = ScaleOf(name), o0 = OffsetOf(name), start = Find.TickManager.TicksGame, ticks = Mathf.Max(1, Mathf.RoundToInt(seconds * 60f)), ease = ease };
+                layerTween[name] = w;
+            }
+            else layerTween.Remove(name);
+            if (lScale.HasValue) layerScale[name] = lScale.Value;
             if (angle.HasValue) layerAngle[name] = angle.Value;
             if (offset.HasValue) layerOffset[name] = offset.Value;
             if (layerA.HasValue) layerAlpha[name] = layerA.Value;
         }
 
         public void SetTilt(float degrees) { tilt = degrees; tiltTicks = 0; }
+        // 自转：从现在的角度再转 degrees 度（可以好几圈），正数 = 顺时针；不回弹
+        string spinEase;
+        public void SpinBy(float degrees, float seconds, string ease)
+        {
+            tiltFrom = Heading; tilt = tiltFrom + degrees; tiltStart = Find.TickManager.TicksGame;
+            tiltTicks = Mathf.RoundToInt(seconds * 60f); spinEase = ease ?? "两头";
+        }
+        // 扇翅：左右翼一起一落（幅度 0 = 停）
+        float flapAmp, flapPeriod = 1.5f;
+        public void Flap(float amp, float period) { flapAmp = amp; flapPeriod = Mathf.Max(0.2f, period); }
+
+        /// <summary>回到停着的样子：原格、不倾斜、不离地、原大小、各层复位（状态不动）。</summary>
+        public void ResetPose()
+        {
+            travel = Vector3.zero; routeTicks = 0; tilt = 0f; tiltTicks = 0; shakeTicks = 0; rockAmp = 0f; flapAmp = 0f;
+            scale = scaleTo = scaleFrom = 1f; alpha = alphaTo = alphaFrom = 1f; tweenTicks = 0; liftFrom = liftTo = 0f; liftTicks = 0; sailTicks = 0;
+            layerAngle.Clear(); layerOffset.Clear(); layerAlpha.Clear(); layerScale.Clear(); layerTween.Clear(); layerColor.Clear();
+            faceOverride = Rot4.Invalid; swingAmp = 0f;
+        }
         // 慢慢歪过去（风吹歪界桩）：不存档，镜头里现做
         float tiltFrom; int tiltStart, tiltTicks;
         public void TiltTo(float degrees, float seconds)
         {
-            tiltFrom = Tilt; tilt = degrees; tiltStart = Find.TickManager.TicksGame; tiltTicks = Mathf.RoundToInt(seconds * 60f);
+            spinEase = null; tiltFrom = Heading; tilt = degrees; tiltStart = Find.TickManager.TicksGame; tiltTicks = Mathf.RoundToInt(seconds * 60f);
         }
         // 抖：整件来回晃几下（大鸟骨架被摇，SH98）
         float shakeAmp; int shakeStart, shakeTicks;
@@ -182,15 +260,23 @@ namespace MemorialDirector
                 return shakeAmp * Mathf.Sin(t / 16f * Mathf.PI * 2f) * (1f - 0.5f * u);
             }
         }
-        float Tilt
+        float Tilt => Heading + ShakeNow;
+        /// <summary>现在转到多少度（不含抖）。</summary>
+        public float Heading
         {
             get
             {
-                if (tiltTicks <= 0) return tilt + ShakeNow;
+                if (tiltTicks <= 0) return tilt;
+                if (spinEase != null)
+                {
+                    float st = (Find.TickManager.TicksGame - tiltStart) / (float)tiltTicks;
+                    if (st >= 1f) { tiltTicks = 0; return tilt; }
+                    return Mathf.LerpUnclamped(tiltFrom, tilt, Easing.K(spinEase, st));
+                }
                 float t = Mathf.Clamp01((Find.TickManager.TicksGame - tiltStart) / (float)tiltTicks);
                 // 先被风推过头一点再回弹到定格角度
                 float k = t < 0.7f ? Mathf.SmoothStep(0f, 1.15f, t / 0.7f) : Mathf.Lerp(1.15f, 1f, Mathf.SmoothStep(0f, 1f, (t - 0.7f) / 0.3f));
-                return Mathf.LerpUnclamped(tiltFrom, tilt, k) + ShakeNow;
+                return Mathf.LerpUnclamped(tiltFrom, tilt, k);
             }
         }
 
@@ -363,14 +449,38 @@ namespace MemorialDirector
         public Vector3 SeatWorld(Vector2 local)
         {
             var q = Quaternion.AngleAxis(Facing.AsAngle + Tilt + Rock, Vector3.up);
+            if (Ext?.flies ?? false) return BodyCenter + q * new Vector3(local.x, 0f, local.y) * ScaleNow;
             return DrawPos + q * new Vector3(local.x, 0f, local.y);
         }
+
+        // ---- 会飞的道具 ----
+        public bool Airborne => (Ext?.flies ?? false) && Height > 0.02f;
+        /// <summary>船身现在画多大（缩放 × 离地近大远小）；坐在上面的人跟着一起变大变小。</summary>
+        public float ScaleNow { get { Update(); return scale * (1f + Height * (Ext?.flyScale ?? 0f)); } }
+        /// <summary>船身现在画在哪（地面位置 + 抬高 + 轻轻浮动）。</summary>
+        public Vector3 BodyCenter
+        {
+            get
+            {
+                var p = DrawPos; float h = Height;
+                p.z += h * (Ext?.flyLift ?? 0f) * scale + 0.07f * Mathf.Min(1f, h * 2f) * Mathf.Sin(Find.TickManager.TicksGame / 60f * 1.7f);
+                return p;
+            }
+        }
+        static float Step => AltitudeLayer.Item.AltitudeFor() - AltitudeLayer.BuildingOnTop.AltitudeFor();
+        static float AtLayer(float n) => n * Step + (AltitudeLayer.Item.AltitudeFor() - (int)AltitudeLayer.Item * Step);
+        /// <summary>离地后整件压缩画在“地面的人”之上、头顶气泡之下（25–27.9 层），飞过墙、树、人群都盖在它们上面。</summary>
+        public static float AirAltitude(AltitudeLayer l) => AtLayer(25f + ((int)l - (int)AltitudeLayer.Building) * 0.22f);
+        /// <summary>坐在上面的人该画在哪一层；NaN = 照原版。</summary>
+        public float SeatAltitude => Airborne ? AirAltitude(AltitudeLayer.Pawn) : (Ext?.seatsAboveLight ?? false) ? AtLayer(33.5f) : float.NaN;
 
         /// <summary>画面上现在占的格子范围（找道具用）。</summary>
         public CellRect VisualRect => GenAdj.OccupiedRect(DrawPos.ToIntVec3(), Rotation, def.size);
 
-        public void Tween(float? toScale, float? toAlpha, float seconds)
+        string tweenEase;
+        public void Tween(float? toScale, float? toAlpha, float seconds, string ease = null)
         {
+            tweenEase = ease;
             Update();
             scaleFrom = scale; alphaFrom = alpha;
             scaleTo = toScale ?? scale; alphaTo = toAlpha ?? alpha;
@@ -381,8 +491,10 @@ namespace MemorialDirector
         /// <summary>摆动：loop=false 时慢慢停下（铃绳、吊链），true 时一直摆（划桨）；degrees=0 停。</summary>
         // 升空（不存档：镜头里现做）
         float liftFrom, liftTo; int liftStart, liftTicks;
-        public void Lift(float to, float seconds)
+        string liftEase;
+        public void Lift(float to, float seconds, string ease = null)
         {
+            liftEase = ease;
             liftFrom = Height; liftTo = Mathf.Max(0f, to);
             liftStart = Find.TickManager.TicksGame; liftTicks = Mathf.RoundToInt(seconds * 60f);
         }
@@ -392,7 +504,7 @@ namespace MemorialDirector
             {
                 if (liftTicks <= 0) return liftTo;
                 float t = Mathf.Clamp01((Find.TickManager.TicksGame - liftStart) / (float)liftTicks);
-                return Mathf.Lerp(liftFrom, liftTo, t * t * (3f - 2f * t));
+                return Mathf.Lerp(liftFrom, liftTo, Easing.K(liftEase, t));
             }
         }
 
@@ -402,7 +514,7 @@ namespace MemorialDirector
         {
             if (tweenTicks <= 0) return;
             float t = Mathf.Clamp01((Find.TickManager.TicksGame - tweenStart) / (float)tweenTicks);
-            t = t * t * (3f - 2f * t);
+            t = Easing.K(tweenEase, t);
             scale = Mathf.Lerp(scaleFrom, scaleTo, t); alpha = Mathf.Lerp(alphaFrom, alphaTo, t);
             if (t >= 1f) tweenTicks = 0;
         }
@@ -451,26 +563,38 @@ namespace MemorialDirector
                 scale = savedScale * Mathf.Lerp(1f, BearK, k);
                 if (k < 0.5f) behindBearer = false;
             }
+            bool air = Airborne; float flyH = ext.flies ? Height : 0f, flyK = 1f + flyH * ext.flyScale;
+            var body = ext.flies ? BodyCenter : center;
+            var sky = Map?.skyManager?.CurSky.colors.sky ?? Color.white; sky.a = 1f;
+            if (ext.flies) sailOpen = SailOpen;
             try {
             foreach (var l in ext.layers)
             {
                 if (l.onlyIn != null && l.onlyIn.Count > 0 && !l.onlyIn.Any(Matches)) continue;
                 if (l.hideIn != null && l.hideIn.Any(Matches)) continue;
                 string path = l.texPath.Replace("{state}", state).Replace("{rot}", rotName);
+                if (l.roll) path = path.Replace("{帆}", sailOpen > 0.04f ? "Aberta" : "Recolhida");
                 foreach (var kv in slots) if (kv.Key.Length > 0) path = path.Replace("{" + kv.Key + "}", kv.Value);
                 if (path.Contains("{") || path.EndsWith("_") || path.Contains("__")) continue;   // 槽没设或设成空 → 这层不画
-                float a = Mathf.Clamp01(l.alpha * alpha * (l.name != null && layerAlpha.TryGetValue(l.name, out var la) ? la : 1f));
+                float a = Mathf.Clamp01(l.alpha * alpha * AlphaOf(l.name, l.startHidden ? 0f : 1f));
                 if (a <= 0.01f) continue;
                 bool mirror = false;
                 if (rotName == "west" && path.Contains("west") && ContentFinder<Texture2D>.Get(path, false) == null)
                 { path = path.Replace("west", "east"); mirror = true; }   // 没画西面：用东面镜像
                 Color tint = l.name != null && layerColor.TryGetValue(l.name, out var lc) ? lc : Color.white;
-                var g = Get(path, a, tint);
+                bool shade = ext.flies && l.altitude == AltitudeLayer.Shadows;
+                if (shade && flyH > 0f) a /= 1f + flyH * 0.14f;
+                if (l.aboveLight) tint *= sky;
+                var g = Get(path, a, tint, l.glow);
                 if (g == null) continue;
-                var off = l.offset;
-                if (l.name != null && layerOffset.TryGetValue(l.name, out var lo)) off += lo;
-                var pos = center + whole * (off * scale);
-                var size = l.drawSize * scale;
+                var off = l.offset + OffsetOf(l.name);
+                float k0 = scale * ScaleOf(l.name), kf = shade ? scale * (1f - 0.02f * Mathf.Min(10f, flyH)) : scale * flyK;   // 影子越高越小、越淡，往右下错开
+                if (ext.flies) k0 = kf * ScaleOf(l.name); else kf = scale;
+                var from = ext.flies && !shade ? body : center;
+                if (shade) from += new Vector3(0.18f, 0f, -0.12f) * flyH * scale;
+                var size = l.drawSize * k0;
+                if (l.roll && sailOpen > 0.04f && sailOpen < 1f) { size.y *= sailOpen; off.z = Mathf.Lerp(l.pivot.y, off.z, sailOpen); }   // 沿桅杆卷
+                var pos = from + whole * (off * kf);
                 if (l.rotSize && (rotName == "east" || rotName == "west")) size = new Vector2(size.y, size.x);
                 if (l.lift != 0f || l.liftShadow)
                 {
@@ -479,11 +603,12 @@ namespace MemorialDirector
                     if (l.liftShadow) { a *= 1f / (1f + h * 0.45f); size *= 1f + h * 0.12f; }
                 }
                 Quaternion q = l.rotateWithThing ? whole : Quaternion.AngleAxis(Tilt + rock, Vector3.up);
-                float ang = (l.name != null && layerAngle.TryGetValue(l.name, out var lang) ? lang : 0f) + (l.swings ? swing : 0f);
+                float ang = AngleOf(l.name) + (l.swings ? swing : 0f);
+                if (flapAmp > 0f && (l.name == "左翼" || l.name == "右翼")) ang += (l.name == "左翼" ? 1f : -1f) * flapAmp * Mathf.Sin(now * Mathf.PI * 2f / flapPeriod);
                 if (ang != 0f)
                 {
                     // 绕挂点转：挂点也跟着整体转
-                    var p = whole * (new Vector3(l.pivot.x, 0, l.pivot.y) * scale);
+                    var p = whole * (new Vector3(l.pivot.x, 0, l.pivot.y) * kf);
                     var pivotWorld = pos + p;
                     var aq = Quaternion.AngleAxis(ang, Vector3.up);
                     pos = pivotWorld + aq * (-p);
@@ -499,7 +624,7 @@ namespace MemorialDirector
                     }
                     q = Quaternion.AngleAxis(spinAng, Vector3.up) * q;
                 }
-                pos.y = l.altitude.AltitudeFor();
+                pos.y = l.aboveLight ? AtLayer(33f) : !air ? l.altitude.AltitudeFor() : shade ? AtLayer(24.6f) : AirAltitude(l.altitude) + (l.glow ? 0.01f : 0f);
                 if (bearing) { q = whole; pos.y = behindBearer ? AltitudeLayer.LayingPawn.AltitudeFor() : AltitudeLayer.PawnState.AltitudeFor(); }
                 var m = Matrix4x4.TRS(pos, q, new Vector3(size.x, 1f, size.y));
                 Graphics.DrawMesh(mirror ? MeshPool.plane10Flip : MeshPool.plane10, m, g.MatSingle, 0);
@@ -507,14 +632,15 @@ namespace MemorialDirector
             } finally { scale = savedScale; }
         }
 
-        static Graphic Get(string path, float alpha, Color tint)
+        float sailOpen;
+        static Graphic Get(string path, float alpha, Color tint, bool glow = false)
         {
             int q = Mathf.RoundToInt(alpha * 20f);
-            string key = path + "|" + q + "|" + ColorUtility.ToHtmlStringRGB(tint);
+            string key = path + "|" + q + "|" + ColorUtility.ToHtmlStringRGB(tint) + (glow ? "g" : "");
             if (!cache.TryGetValue(key, out var g))
             {
                 if (ContentFinder<Texture2D>.Get(path, false) == null) { cache[key] = null; Log.WarningOnce("[导演] 找不到贴图 " + path, path.GetHashCode()); return null; }
-                var shader = q >= 20 ? ShaderDatabase.Cutout : ShaderDatabase.Transparent;
+                var shader = glow ? ShaderDatabase.MoteGlow : q >= 20 ? ShaderDatabase.Cutout : ShaderDatabase.Transparent;
                 g = GraphicDatabase.Get<Graphic_Single>(path, shader, Vector2.one, new Color(tint.r, tint.g, tint.b, q / 20f));
                 cache[key] = g;
             }

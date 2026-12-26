@@ -15,7 +15,7 @@ namespace MemorialDirector
     /// </summary>
     public static class Ride
     {
-        class Seat { public bool orbit; public Vector3 centre; public Pawn around; public float radius, period, angle0; public bool ccw; public Pawn mount; public Building_MDProp prop; public Vector2 local; public Rot4 face; public Vector3 from; public int start, ticks; public List<Vector3> path; public bool vanish; public Pawn hand; public bool handRight = true; public float handAng, handDist; public Pawn lifter; public bool hip; public bool keepFace, settle; }
+        class Seat { public bool orbit; public Vector3 centre; public Pawn around; public float radius, period, angle0; public bool ccw; public Pawn mount; public Building_MDProp prop; public Vector2 local; public Rot4 face; public Vector3 from; public int start, ticks; public List<Vector3> path; public bool vanish; public Pawn hand; public bool handRight = true; public float handAng, handDist; public Pawn lifter; public bool hip; public bool keepFace, settle; public Vector2 fromLocal; public int walkStart, walkTicks; public int quarter; }
 
         static readonly Dictionary<Pawn, Seat> seats = new Dictionary<Pawn, Seat>();
         static readonly Dictionary<Pawn, float> raised = new Dictionary<Pawn, float>();
@@ -54,7 +54,14 @@ namespace MemorialDirector
         public static void Attach(Pawn p, Building_MDProp prop, Vector2 local, Rot4 face, float seconds = 0f)
         {
             if (p == null || prop == null) return;
-            seats[p] = new Seat { prop = prop, local = local, face = face, from = p.DrawPos, start = Find.TickManager.TicksGame, ticks = Mathf.RoundToInt(seconds * 60f) };
+            // 已经在这件道具上：在它自己的坐标里走到新座位（船在飞、在转都不影响），路上脸朝走的方向
+            if (seats.TryGetValue(p, out var on) && on.prop == prop && seconds > 0f)
+            {
+                on.fromLocal = LocalNow(on); on.local = local; on.face = face; on.ticks = 0;
+                on.walkStart = Find.TickManager.TicksGame; on.walkTicks = Mathf.RoundToInt(seconds * 60f);
+                return;
+            }
+            seats[p] = new Seat { quarter = Quarter(prop, 0), prop = prop, local = local, face = face, from = p.DrawPos, start = Find.TickManager.TicksGame, ticks = Mathf.RoundToInt(seconds * 60f) };
             p.pather?.StopDead();
             if (!Stage.TryStartHold(p) && p.jobs != null)
             {
@@ -70,6 +77,26 @@ namespace MemorialDirector
                 st.ClearFacing(); st.faceDir = face.IsValid ? face : prop.Facing;
                 p.Rotation = st.faceDir;
             }
+        }
+
+        static Vector2 LocalNow(Seat s)
+        {
+            if (s.walkTicks <= 0) return s.local;
+            return Vector2.Lerp(s.fromLocal, s.local, Easing.Walk((Find.TickManager.TicksGame - s.walkStart) / (float)s.walkTicks));
+        }
+        /// <summary>在道具上走到新座位要几秒（按速度，格/秒）。</summary>
+        public static float SeatWalkSeconds(Pawn p, Vector2 to, float speed) => p != null && seats.TryGetValue(p, out var s) && s.prop != null ? Mathf.Max(0.15f, (to - LocalNow(s)).magnitude / Mathf.Max(0.2f, speed)) : 0f;
+        static int Quarter(Building_MDProp prop, int was)
+        {
+            float q = prop.Heading / 90f;
+            return Mathf.Abs(q - was) > 0.6f ? Mathf.RoundToInt(q) : was;   // 过了 54° 才换朝向，免得在 45° 上来回跳
+        }
+        public static Building_MDProp PropOf(Pawn p) => p != null && seats.Count > 0 && seats.TryGetValue(p, out var s) ? s.prop : null;
+        /// <summary>坐在会飞的道具上的人：跟船身一起变大变小。1 = 原大小。</summary>
+        public static float ScaleOf(Pawn p)
+        {
+            if (seats.Count == 0 || p == null || !seats.TryGetValue(p, out var s) || s.prop == null || !s.prop.Spawned || !(s.prop.Ext?.flies ?? false)) return 1f;
+            return s.prop.ScaleNow;
         }
 
         const float MaxStepOff = 3f;   // 下马、松手、放下：最多一步滑这么远（格）
@@ -279,7 +306,7 @@ namespace MemorialDirector
                 return new Vector3(c.x + Mathf.Cos(a) * s.radius, c.y, c.z + Mathf.Sin(a) * s.radius);
             }
             if (s.mount != null) { var m = s.mount.DrawPos; m.z += 0.3f; return m; }   // 坐在马背上
-            return s.prop.SeatWorld(s.local);
+            return s.prop.SeatWorld(LocalNow(s));
         }
 
         static void Place(Pawn p, Seat s)
@@ -331,9 +358,27 @@ namespace MemorialDirector
                 if (stg != null && Stage.IsActor(p)) { var st0 = stg.GetState(p); st0.ClearFacing(); st0.faceDir = s.mount.Rotation; }
                 return;
             }
+            if (s.walkTicks > 0)
+            {
+                bool arrived = Find.TickManager.TicksGame - s.walkStart >= s.walkTicks;
+                var d = Quaternion.AngleAxis(s.prop.Facing.AsAngle + s.prop.Heading, Vector3.up) * new Vector3(s.local.x - s.fromLocal.x, 0f, s.local.y - s.fromLocal.y);
+                var to = arrived && s.face.IsValid ? s.face : Mathf.Abs(d.x) >= Mathf.Abs(d.z) ? (d.x > 0 ? Rot4.East : Rot4.West) : (d.z > 0 ? Rot4.North : Rot4.South);
+                if (d.sqrMagnitude > 0.0001f || arrived && s.face.IsValid) Turn(p, to);
+                if (arrived) s.walkTicks = 0;
+            }
+            // 船转过 90°，站在上面的人也跟着转过去（人始终正着画，不倒过来）
+            int nq = Quarter(s.prop, s.quarter);
+            if (nq != s.quarter) { Turn(p, new Rot4(((p.Rotation.AsInt + nq - s.quarter) % 4 + 4) % 4)); s.quarter = nq; }
             if (Stage.IsActor(p)) return;                     // 演员的朝向交给待命工作（之后还能 <面向>）
             var face = s.face.IsValid ? s.face : s.prop.Facing;
             if (p.Rotation != face) p.Rotation = face;
+        }
+
+        static void Turn(Pawn p, Rot4 r)
+        {
+            p.Rotation = r;
+            var stg = Stage.Instance;
+            if (stg != null && Stage.IsActor(p)) { var st = stg.GetState(p); st.ClearFacing(); st.faceDir = r; }
         }
 
         /// <summary>补丁：PawnCollisionTweenerUtility.PawnCollisionPosOffsetFor。骑手、坐骑、坐在道具上的人和马不做原版的同格错开（移动时会剧烈抖动）。</summary>
@@ -389,6 +434,7 @@ namespace MemorialDirector
                     if (t < 1f) w = Vector3.Lerp(s.from, w, t * t * (3f - 2f * t)); else s.ticks = 0;   // 走上座位，不跳
                 }
                 __result.x = w.x; __result.z = w.z;
+                if (s.prop != null) { float sy = s.prop.SeatAltitude; if (!float.IsNaN(sy)) __result.y = sy; }   // 在天上：画在船身之上、顶棚之下
                 if (s.lifter != null) __result.y = w.y;   // 前/后层由 SeatPos 定
                 if (s.mount != null) __result.y = s.mount.DrawPos.y + 0.04f;   // 画在马上面
             }

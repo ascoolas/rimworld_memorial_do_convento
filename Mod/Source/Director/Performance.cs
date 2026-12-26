@@ -445,7 +445,7 @@ namespace MemorialDirector
         /// <summary>当前的绘制偏移（姿势 + 小动作 + 微动）。</summary>
         public static Vector3 Offset(Pawn p, ActorState st)
         {
-            Vector3 o = st.poseOffset;
+            Vector3 o = st.poseOffset + Rope.BodyOffset(p);
             int now = Find.TickManager.TicksGame;
             if (st.sway)
             {
@@ -597,7 +597,7 @@ namespace MemorialDirector
                     case "salute": o.z += 0.06f * Mathf.Clamp01(Mathf.Min(u * 5f, (1f - u) * 5f)); break;   // 持枪礼：挺直，枪举起
                     case "untie":    // 解布条：双手举到头上，解开，放下
                     { float h = Mathf.Clamp01(Mathf.Min(u * 4f, (1f - u) * 4f)); o.z += 0.07f * h; o.x += 0.012f * Mathf.Sin(t * 0.8f) * h; break; }
-                    case "leanhold": o += a.dir * (0.14f * Mathf.Clamp01(t / 25f)); o.z -= 0.03f * Mathf.Clamp01(t / 25f); break;   // 倚靠：身子靠过去一直靠着
+                    case "leanhold": o += Quaternion.AngleAxis(Ride.PropOf(p)?.Heading ?? 0f, Vector3.up) * a.dir * (0.14f * Mathf.Clamp01(t / 25f)); o.z -= 0.03f * Mathf.Clamp01(t / 25f); break;   // 倚靠：身子靠过去一直靠着
                     case "dig": o += a.dir * (0.12f * Mathf.Abs(Mathf.Sin(5f * Mathf.PI * u))); o.z -= 0.08f * Mathf.Clamp01(Mathf.Min(u * 5f, (1f - u) * 5f)); break;   // 蹲下一下一下往地里戳
                 }
             }
@@ -733,7 +733,7 @@ namespace MemorialDirector
             if (stage == null || !stage.AnyPerformance) return;
             var p = drawPawn(__instance);
             if (p == null || !stage.TryGetState(p, out var st)) return;
-            var o = Offset(p, st);
+            var o = Offset(p, st) * Ride.ScaleOf(p);
             __result.x += o.x;
             __result.z += o.z;
         }

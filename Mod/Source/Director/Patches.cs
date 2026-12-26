@@ -17,6 +17,7 @@ namespace MemorialDirector
 
         public static void Apply(Harmony h)
         {
+            AirPawns.Patch(h); Sky.Patch(h);
             Prefix(h, typeof(Storyteller), "StorytellerTick", nameof(Storyteller_Prefix));
             Prefix(h, typeof(IncidentWorker), "TryExecute", nameof(Incident_Prefix));
             Prefix(h, typeof(WeatherDecider), "WeatherDeciderTick", nameof(Weather_Prefix));

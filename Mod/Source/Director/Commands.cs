@@ -22,7 +22,7 @@ namespace MemorialDirector
         }
     }
 
-    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow, Animals, Shoot, Heal, Scatter, Rot, Orbit, Idle, Throw, Prints, Dance, Bind, Procession, Xray, Tail, Rename, Break, Roof, Sprinkle, Fly, Burn, Wind, WillFly, Hug, HandHold, LiftChild, Blast, KneelWave, CarryChain, Planks, Faint, Eyes, CarryPawn }
+    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow, Animals, Shoot, Heal, Scatter, Rot, Orbit, Idle, Throw, Prints, Dance, Bind, Procession, Xray, Tail, Rename, Break, Roof, Sprinkle, Fly, Burn, Wind, WillFly, Hug, HandHold, LiftChild, Blast, KneelWave, CarryChain, Planks, Faint, Eyes, CarryPawn, Rope, Sky, Cloud, Gust }
 
     /// <summary>
     /// 所有剧本指令：每个指令都有“检查”（开拍前）和“执行”（到点时）两部分。
@@ -87,7 +87,7 @@ namespace MemorialDirector
             { "移动道具", CommandKind.MoveProp },
             { "上道具", CommandKind.Board }, { "上船", CommandKind.Board }, { "上车", CommandKind.Board },
             { "下道具", CommandKind.Alight }, { "下船", CommandKind.Alight }, { "下车", CommandKind.Alight },
-            { "抬高", CommandKind.Raise }, { "骑", CommandKind.Mount }, { "积雪", CommandKind.Snow }, { "动物", CommandKind.Animals }, { "打散", CommandKind.Scatter }, { "跳位", CommandKind.Scatter }, { "腐烂", CommandKind.Rot }, { "绕", CommandKind.Orbit }, { "绕圈", CommandKind.Orbit }, { "闲人", CommandKind.Idle }, { "扔", CommandKind.Throw }, { "扔出", CommandKind.Throw }, { "脚印", CommandKind.Prints }, { "跳舞", CommandKind.Dance }, { "绑", CommandKind.Bind }, { "绑上", CommandKind.Bind }, { "游行", CommandKind.Procession }, { "透视", CommandKind.Xray }, { "尾随", CommandKind.Tail }, { "改名", CommandKind.Rename }, { "破碎", CommandKind.Break }, { "洒水", CommandKind.Sprinkle }, { "飞", CommandKind.Fly }, { "着火", CommandKind.Burn }, { "风", CommandKind.Wind }, { "意志", CommandKind.WillFly }, { "抱住", CommandKind.Hug }, { "拥抱", CommandKind.Hug }, { "举起", CommandKind.LiftChild }, { "爆炸", CommandKind.Blast }, { "爆破", CommandKind.Blast }, { "跪拜", CommandKind.KneelWave }, { "依次下跪", CommandKind.KneelWave }, { "点火", CommandKind.Burn }, { "起飞", CommandKind.Fly }, { "泼水", CommandKind.Sprinkle }, { "打碎", CommandKind.Break }, { "骑马", CommandKind.Mount }, { "下马", CommandKind.Alight }, { "高跷", CommandKind.Raise }, { "搬运链", CommandKind.CarryChain }, { "铺板", CommandKind.Planks }, { "运土", CommandKind.CarryChain }, { "昏倒", CommandKind.Faint }, { "眼睛", CommandKind.Eyes }, { "搬运", CommandKind.CarryPawn }, { "抱起", CommandKind.CarryPawn }, { "登上", CommandKind.Board }, { "眼白", CommandKind.Eyes }, { "倒地不起", CommandKind.Faint },
+            { "抬高", CommandKind.Raise }, { "骑", CommandKind.Mount }, { "积雪", CommandKind.Snow }, { "动物", CommandKind.Animals }, { "打散", CommandKind.Scatter }, { "跳位", CommandKind.Scatter }, { "腐烂", CommandKind.Rot }, { "绕", CommandKind.Orbit }, { "绕圈", CommandKind.Orbit }, { "闲人", CommandKind.Idle }, { "扔", CommandKind.Throw }, { "扔出", CommandKind.Throw }, { "脚印", CommandKind.Prints }, { "跳舞", CommandKind.Dance }, { "绑", CommandKind.Bind }, { "绑上", CommandKind.Bind }, { "游行", CommandKind.Procession }, { "透视", CommandKind.Xray }, { "尾随", CommandKind.Tail }, { "改名", CommandKind.Rename }, { "破碎", CommandKind.Break }, { "洒水", CommandKind.Sprinkle }, { "飞", CommandKind.Fly }, { "着火", CommandKind.Burn }, { "风", CommandKind.Wind }, { "意志", CommandKind.WillFly }, { "抱住", CommandKind.Hug }, { "拥抱", CommandKind.Hug }, { "举起", CommandKind.LiftChild }, { "爆炸", CommandKind.Blast }, { "爆破", CommandKind.Blast }, { "跪拜", CommandKind.KneelWave }, { "依次下跪", CommandKind.KneelWave }, { "点火", CommandKind.Burn }, { "起飞", CommandKind.Fly }, { "泼水", CommandKind.Sprinkle }, { "打碎", CommandKind.Break }, { "骑马", CommandKind.Mount }, { "下马", CommandKind.Alight }, { "高跷", CommandKind.Raise }, { "搬运链", CommandKind.CarryChain }, { "铺板", CommandKind.Planks }, { "运土", CommandKind.CarryChain }, { "昏倒", CommandKind.Faint }, { "眼睛", CommandKind.Eyes }, { "搬运", CommandKind.CarryPawn }, { "抱起", CommandKind.CarryPawn }, { "登上", CommandKind.Board }, { "眼白", CommandKind.Eyes }, { "倒地不起", CommandKind.Faint }, { "拉绳", CommandKind.Rope }, { "帆绳", CommandKind.Rope }, { "天空", CommandKind.Sky }, { "云", CommandKind.Cloud }, { "气流", CommandKind.Gust },
         };
 
         static readonly Dictionary<string, string> prosthetics = new Dictionary<string, string>
@@ -101,7 +101,7 @@ namespace MemorialDirector
         {
             { CommandKind.Note, new[] { "内容" } },
             { CommandKind.Camera, new[] { "对准", "缩放", "用时" } },
-            { CommandKind.Follow, new[] { "角色", "缩放", "用时", "偏移", "偏移到" } },
+            { CommandKind.Follow, new[] { "角色", "道具", "缩放", "用时", "偏移", "偏移到" } },
             { CommandKind.Unfollow, new string[0] },
             { CommandKind.Walk, new[] { "角色", "到", "偏移", "步态", "面向", "到达", "速度", "范围" } },
             { CommandKind.Face, new[] { "角色", "目标", "范围" } },
@@ -147,9 +147,9 @@ namespace MemorialDirector
             { CommandKind.Release, new[] { "角色" } },
             { CommandKind.Wall, new[] { "区域", "类型", "材料", "门", "门类型", "涂色", "墙裙", "墙裙边" } },
             { CommandKind.Pyre, new[] { "到", "阶段", "柱" } },
-            { CommandKind.PropState, new[] { "到", "状态", "缩放", "透明", "用时", "摆动", "持续", "层", "角度", "偏移", "倾斜", "颜色", "高度", "抖" } },
+            { CommandKind.PropState, new[] { "到", "状态", "缩放", "透明", "用时", "摆动", "持续", "层", "角度", "偏移", "倾斜", "颜色", "高度", "抖", "自转", "扇翅", "缓动", "复位" } },
             { CommandKind.MoveProp, new[] { "到", "去", "经过", "速度", "用时", "缓动", "朝向", "摇晃", "瞬移", "跟随", "方式" } },
-            { CommandKind.Board, new[] { "角色", "道具", "到", "座位", "面向", "用时", "范围" } },
+            { CommandKind.Board, new[] { "角色", "道具", "到", "座位", "面向", "用时", "速度", "范围" } },
             { CommandKind.Alight, new[] { "角色", "到", "范围" } },
             { CommandKind.Raise, new[] { "角色", "高度", "高跷", "范围" } },
             { CommandKind.Mount, new[] { "角色", "坐骑", "用时", "范围" } },
@@ -179,7 +179,11 @@ namespace MemorialDirector
             { CommandKind.Hug, new[] { "角色", "目标", "用时", "方式" } },
             { CommandKind.HandHold, new[] { "角色", "目标", "手", "停", "到" } },
             { CommandKind.LiftChild, new[] { "角色", "目标", "用", "停", "到" } },
-            { CommandKind.WillFly, new[] { "状态", "从", "到", "用时", "瓶" } },
+            { CommandKind.WillFly, new[] { "状态", "从", "到", "用时", "瓶", "座位", "数量", "高度", "透明" } },
+            { CommandKind.Rope, new[] { "到", "角色", "手", "阶段", "用时", "抖" } },
+            { CommandKind.Sky, new[] { "状态" } },
+            { CommandKind.Gust, new[] { "到", "半径", "推", "用时" } },
+            { CommandKind.Cloud, new[] { "层", "密度", "大小", "风", "白", "用时" } },
             { CommandKind.Wind, new[] { "强度", "渐变" } },
             { CommandKind.Burn, new[] { "角色", "大小", "不死", "状态" } },
             { CommandKind.Fly, new[] { "角色", "状态", "去", "经过", "用时", "速度", "消失" } },
@@ -257,7 +261,8 @@ namespace MemorialDirector
                     break;
 
                 case CommandKind.Follow:
-                    RequirePawn(c, "角色", map, Err);
+                    if (c.Has("道具")) { if (!TryParseCell(c.Get("道具"), out _)) Err("跟随 的 道具 写它原来放在哪一格，例如 道具=\"58,50\"。"); }
+                    else RequirePawn(c, "角色", map, Err);
                     CheckZoom(c, Err);
                     CheckSeconds(c, "用时", Err);
                     if (c.Has("偏移到") && !TryParseFloatPair(c.Get("偏移到"), out _, out _)) Err("偏移到 写 \"dx,dz\"：用时 内从 偏移 平滑变到这个偏移。");
@@ -435,13 +440,14 @@ namespace MemorialDirector
 
                 case CommandKind.Follow:
                 {
-                    var p = FindPawn(c.Get("角色"), map, out _);
-                    if (p == null) return;
+                    var p = c.Has("道具") ? null : FindPawn(c.Get("角色"), map, out _);
+                    var fprop = c.Has("道具") && TryParseCell(c.Get("道具"), out var fc) ? Ride.FindProp(map, fc) : null;
+                    if (p == null && fprop == null) return;
                     Vector2 off = Vector2.zero;
                     if (c.Has("偏移") && TryParseFloatPair(c.Get("偏移"), out var ox, out var oz)) off = new Vector2(ox, oz);
                     Vector2 offTo = off;
                     if (c.Has("偏移到") && TryParseFloatPair(c.Get("偏移到"), out var tx, out var tz)) offTo = new Vector2(tx, tz);
-                    stage.camera.Follow(p, off, Seconds(c, "用时"), c.Has("偏移到") ? offTo : (Vector2?)null);
+                    stage.camera.Follow(p, off, Seconds(c, "用时"), c.Has("偏移到") ? offTo : (Vector2?)null, fprop);
                     if (c.Has("缩放"))
                         stage.camera.MoveTo(null, CameraDirector.ZoomFromWord(c.Get("缩放"), out _), Seconds(c, "用时"));
                     break;

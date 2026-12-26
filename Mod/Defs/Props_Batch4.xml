@@ -4,7 +4,7 @@
 
   <!-- 大鸟（6×9，面向北 = 头朝上；东西朝向整体转）。<道具 到="…" 状态="…"/>，几项用 ; 隔开：
        阶段（直接写）：骨架1 / 骨架2 / 无头 / 完成（默认）
-       帆=收（上升）/ 张（下降、停泊，盖住琥珀）    球=空 / 满（球里暗云慢慢转）
+       帆=收（上升）/ 半张 / 张（下降、停泊，盖住琥珀；写 用时 就慢慢卷）    球=空 / 满，或分开写 左球= / 右球=
        伪装=无 / 干枝 / 绿枝 / 鸟窝                  甲板=好 / 朽          顶棚=好 / 烧
      例：<道具 到="…" 状态="完成;帆=张;伪装=干枝;甲板=朽"/>
      落地倾斜：<道具 到="…" 倾斜="8"/> 再 <道具 到="…" 层="左翼" 角度="-12"/>；鸟脖子：层="头" 角度="…"；影子：层="影子" 偏移="1.5,-1" 透明="0.2" -->
@@ -17,9 +17,10 @@
     <rotatable>true</rotatable>
     <modExtensions>
       <li Class="MemorialDirector.MDPropLayers">
+        <flies>true</flies>   <!-- <道具 高度=…>：整件连人往上抬、变大，影子留在地上；<道具 自转= 用时=>；<上道具 座位= 用时|速度> 在甲板上走 -->
         <defaultState>Completa</defaultState>
-        <defaults><li>帆=Recolhida</li><li>球=Vazia</li><li>伪装=</li><li>甲板=Completa</li><li>顶棚=</li><li>锈=_</li></defaults>
-        <stateAliases><li>骨架1=Esqueleto_1</li><li>骨架2=Esqueleto_2</li><li>拆散=Desmontada</li><li>倒=Desmontada</li><li>无头=SemCabeca</li><li>完成=Completa</li><li>帆:收=Recolhida</li><li>帆:张=Aberta</li><li>球:空=Vazia</li><li>球:满=Cheia</li><li>伪装:无=</li><li>伪装:干枝=Seca</li><li>伪装:绿枝=Verde</li><li>伪装:鸟窝=Ninho</li><li>甲板:好=Completa</li><li>甲板:朽=Podre</li><li>顶棚:好=</li><li>顶棚:烧=_Queimado</li><li>锈:有=</li><li>锈:无=_</li></stateAliases>
+        <defaults><li>帆=Recolhida</li><li>球=Vazia</li><li>左球=Vazia</li><li>右球=Vazia</li><li>伪装=</li><li>甲板=Completa</li><li>顶棚=</li><li>锈=_</li></defaults>
+        <stateAliases><li>骨架1=Esqueleto_1</li><li>骨架2=Esqueleto_2</li><li>拆散=Desmontada</li><li>倒=Desmontada</li><li>无头=SemCabeca</li><li>完成=Completa</li><li>帆:收=Recolhida</li><li>帆:张=Aberta</li><li>帆:半张=Meia</li><li>球:空=Vazia</li><li>球:满=Cheia</li><li>左球:空=Vazia</li><li>左球:满=Cheia</li><li>右球:空=Vazia</li><li>右球:满=Cheia</li><li>伪装:无=</li><li>伪装:干枝=Seca</li><li>伪装:绿枝=Verde</li><li>伪装:鸟窝=Ninho</li><li>甲板:好=Completa</li><li>甲板:朽=Podre</li><li>顶棚:好=</li><li>顶棚:烧=_Queimado</li><li>锈:有=</li><li>锈:无=_</li></stateAliases>
         <layers>
           <li><name>影子</name><texPath>MemorialDirector/Props/Passarola/Passarola_Sombra</texPath><altitude>Shadows</altitude><drawSize>(10,10)</drawSize><alpha>0.35</alpha><onlyIn><li>SemCabeca</li><li>Completa</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
           <li><name>左翼</name><texPath>MemorialDirector/Props/Passarola/Passarola_Asa_Osso_L</texPath><altitude>Building</altitude><drawSize>(2,4)</drawSize><offset>(-2.25,0,0)</offset><onlyIn><li>Esqueleto_2</li></onlyIn><pivot>(0.85,0)</pivot><rotateWithThing>true</rotateWithThing></li>
@@ -34,12 +35,26 @@
           <li><name>船身</name><texPath>MemorialDirector/Props/Passarola/Passarola_Casco_{甲板}</texPath><altitude>BuildingOnTop</altitude><drawSize>(10,10)</drawSize><onlyIn><li>Completa</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
           <!-- 无头（E05 1720）：美术 2026-12-22 新画，脖子、空头架、两侧木支架都在船身图里，没有琥珀球 -->
           <li><name>船身</name><texPath>MemorialDirector/Props/Passarola/Passarola_Casco_SemCabeca</texPath><altitude>BuildingOnTop</altitude><drawSize>(10,10)</drawSize><onlyIn><li>SemCabeca</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
-          <li><name>左球云</name><texPath>MemorialDirector/Props/Passarola/Esfera_Nuvem</texPath><altitude>ItemImportant</altitude><drawSize>(0.75,0.75)</drawSize><offset>(-1,0,0)</offset><alpha>0.8</alpha><onlyIn><li>球:Cheia</li></onlyIn><spin>25</spin><rotateWithThing>true</rotateWithThing></li>
-          <li><name>右球云</name><texPath>MemorialDirector/Props/Passarola/Esfera_Nuvem</texPath><altitude>ItemImportant</altitude><drawSize>(0.75,0.75)</drawSize><offset>(1,0,0)</offset><alpha>0.8</alpha><onlyIn><li>球:Cheia</li></onlyIn><spin>-25</spin><rotateWithThing>true</rotateWithThing></li>
+          <li><name>左球云</name><texPath>MemorialDirector/Props/Passarola/Esfera_Nuvem</texPath><altitude>ItemImportant</altitude><drawSize>(0.75,0.75)</drawSize><offset>(-1,0,0)</offset><alpha>0.8</alpha><onlyIn><li>左球:Cheia</li></onlyIn><spin>25</spin><rotateWithThing>true</rotateWithThing></li>
+          <li><name>右球云</name><texPath>MemorialDirector/Props/Passarola/Esfera_Nuvem</texPath><altitude>ItemImportant</altitude><drawSize>(0.75,0.75)</drawSize><offset>(1,0,0)</offset><alpha>0.8</alpha><onlyIn><li>右球:Cheia</li></onlyIn><spin>-25</spin><rotateWithThing>true</rotateWithThing></li>
           <li><name>头</name><texPath>MemorialDirector/Props/Passarola/Passarola_Cabeca</texPath><altitude>PawnUnused</altitude><drawSize>(2,2)</drawSize><offset>(0,0,3.75)</offset><onlyIn><li>Completa</li></onlyIn><pivot>(0,-1)</pivot><rotateWithThing>true</rotateWithThing></li>
           <li><name>头</name><texPath>MemorialDirector/Props/Passarola/Passarola_Cabeca_Ninho</texPath><altitude>PawnUnused</altitude><drawSize>(2,2)</drawSize><offset>(0,0,3.75)</offset><onlyIn><li>伪装:Ninho</li></onlyIn><pivot>(0,-1)</pivot><rotateWithThing>true</rotateWithThing></li>
           <li><name>顶棚</name><texPath>MemorialDirector/Props/Passarola/Passarola_Teto{顶棚}</texPath><altitude>PawnState</altitude><drawSize>(10,10)</drawSize><alpha>0.7</alpha><onlyIn><li>SemCabeca</li><li>Completa</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
-          <li><name>帆</name><texPath>MemorialDirector/Props/Passarola/Passarola_Vela_{帆}</texPath><altitude>MoteOverheadLow</altitude><drawSize>(10,10)</drawSize><alpha>0.55</alpha><onlyIn><li>SemCabeca</li><li>Completa</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
+          <li><name>帆</name><texPath>MemorialDirector/Props/Passarola/Passarola_Vela_{帆}</texPath><altitude>MoteOverheadLow</altitude><drawSize>(10,10)</drawSize><alpha>0.55</alpha><onlyIn><li>SemCabeca</li><li>Completa</li></onlyIn><pivot>(0,1)</pivot><roll>true</roll><rotateWithThing>true</rotateWithThing></li>
+          <li><name>蛛网</name><texPath>MemorialDirector/Props/Passarola/Passarola_Teias</texPath><altitude>ItemImportant</altitude><drawSize>(10,10)</drawSize><startHidden>true</startHidden><onlyIn><li>Completa</li></onlyIn></li>  <!-- 船边和地面之间结的蛛网：层="蛛网" 透明="1" 开；断开写 缩放="1.2" 透明="0" 用时="0.3" -->
+          <!-- 琥珀的光（平时不画）：<道具 层="珀1;珀6" 透明="1" 用时="0.3"/> 一颗颗亮；珀1–5 前排左到右，珀6–10 后排左到右 -->
+          <li><name>珀1</name><texPath>MemorialDirector/Props/Passarola/Luz_Ambar</texPath><altitude>MoteOverheadLow</altitude><drawSize>(0.95,0.95)</drawSize><offset>(-0.850,0,1.62)</offset><glow>true</glow><startHidden>true</startHidden><onlyIn><li>Completa</li></onlyIn></li>
+          <li><name>珀2</name><texPath>MemorialDirector/Props/Passarola/Luz_Ambar</texPath><altitude>MoteOverheadLow</altitude><drawSize>(0.95,0.95)</drawSize><offset>(-0.425,0,1.62)</offset><glow>true</glow><startHidden>true</startHidden><onlyIn><li>Completa</li></onlyIn></li>
+          <li><name>珀3</name><texPath>MemorialDirector/Props/Passarola/Luz_Ambar</texPath><altitude>MoteOverheadLow</altitude><drawSize>(0.95,0.95)</drawSize><offset>(0.000,0,1.62)</offset><glow>true</glow><startHidden>true</startHidden><onlyIn><li>Completa</li></onlyIn></li>
+          <li><name>珀4</name><texPath>MemorialDirector/Props/Passarola/Luz_Ambar</texPath><altitude>MoteOverheadLow</altitude><drawSize>(0.95,0.95)</drawSize><offset>(0.425,0,1.62)</offset><glow>true</glow><startHidden>true</startHidden><onlyIn><li>Completa</li></onlyIn></li>
+          <li><name>珀5</name><texPath>MemorialDirector/Props/Passarola/Luz_Ambar</texPath><altitude>MoteOverheadLow</altitude><drawSize>(0.95,0.95)</drawSize><offset>(0.850,0,1.62)</offset><glow>true</glow><startHidden>true</startHidden><onlyIn><li>Completa</li></onlyIn></li>
+          <li><name>珀6</name><texPath>MemorialDirector/Props/Passarola/Luz_Ambar</texPath><altitude>MoteOverheadLow</altitude><drawSize>(0.95,0.95)</drawSize><offset>(-0.850,0,-1.27)</offset><glow>true</glow><startHidden>true</startHidden><onlyIn><li>Completa</li></onlyIn></li>
+          <li><name>珀7</name><texPath>MemorialDirector/Props/Passarola/Luz_Ambar</texPath><altitude>MoteOverheadLow</altitude><drawSize>(0.95,0.95)</drawSize><offset>(-0.425,0,-1.27)</offset><glow>true</glow><startHidden>true</startHidden><onlyIn><li>Completa</li></onlyIn></li>
+          <li><name>珀8</name><texPath>MemorialDirector/Props/Passarola/Luz_Ambar</texPath><altitude>MoteOverheadLow</altitude><drawSize>(0.95,0.95)</drawSize><offset>(0.000,0,-1.27)</offset><glow>true</glow><startHidden>true</startHidden><onlyIn><li>Completa</li></onlyIn></li>
+          <li><name>珀9</name><texPath>MemorialDirector/Props/Passarola/Luz_Ambar</texPath><altitude>MoteOverheadLow</altitude><drawSize>(0.95,0.95)</drawSize><offset>(0.425,0,-1.27)</offset><glow>true</glow><startHidden>true</startHidden><onlyIn><li>Completa</li></onlyIn></li>
+          <li><name>珀10</name><texPath>MemorialDirector/Props/Passarola/Luz_Ambar</texPath><altitude>MoteOverheadLow</altitude><drawSize>(0.95,0.95)</drawSize><offset>(0.850,0,-1.27)</offset><glow>true</glow><startHidden>true</startHidden><onlyIn><li>Completa</li></onlyIn></li>
+          <li><name>左球光</name><texPath>MemorialDirector/Props/Passarola/Luz_Ambar</texPath><altitude>MoteOverheadLow</altitude><drawSize>(2.6,2.6)</drawSize><offset>(-1,0,0)</offset><glow>true</glow><startHidden>true</startHidden><onlyIn><li>Completa</li></onlyIn></li>
+          <li><name>右球光</name><texPath>MemorialDirector/Props/Passarola/Luz_Ambar</texPath><altitude>MoteOverheadLow</altitude><drawSize>(2.6,2.6)</drawSize><offset>(1,0,0)</offset><glow>true</glow><startHidden>true</startHidden><onlyIn><li>Completa</li></onlyIn></li>
           <li><name>伪装</name><texPath>MemorialDirector/Props/Passarola/Passarola_Camuflagem_{伪装}</texPath><altitude>MoteOverhead</altitude><drawSize>(10,10)</drawSize><rotateWithThing>true</rotateWithThing></li>
         </layers>
       </li>

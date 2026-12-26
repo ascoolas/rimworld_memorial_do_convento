@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 第六集。屋顶覆盖层：RimWorld 的屋顶平时不画，这里在仓库 ARM 上面盖一层看得见的瓦顶（x40–79 z35–65），放在 (60,58)（大鸟占着 60,50，不能叠）。
+       <道具 到="60,58" 状态="全=完整"/>（完整 / 半拆 / 只剩椽 / 无），或分条 状态="条1=半拆"（条1 在最北）；整层淡入淡出 透明= 用时=。
+       真屋顶（屋里是不是暗的）另写 <屋顶 状态="拆" 区域=…>。站到屋顶上：<上道具 角色 到="60,58" 座位="x,z"/>（相对 60,58），再写一次换座位就是在屋顶上走。 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Telhado_ARM</defName>
+    <label>仓库瓦屋顶（覆盖层）</label>
+    <description>盖在阿威罗仓库上的旧陶瓦屋顶，分六条，能一条条拆掉。</description>
+    <graphicData><texPath>MemorialDirector/Overlays/Telhado_ARM/Telhado_1_Inteiro</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <seatsAboveLight>true</seatsAboveLight>
+        <defaults><li>条1=</li><li>条2=</li><li>条3=</li><li>条4=</li><li>条5=</li><li>条6=</li></defaults>
+        <stateAliases><li>条1:完整=Inteiro</li><li>条1:半拆=Meio</li><li>条1:只剩椽=Viga</li><li>条1:无=</li><li>条2:完整=Inteiro</li><li>条2:半拆=Meio</li><li>条2:只剩椽=Viga</li><li>条2:无=</li><li>条3:完整=Inteiro</li><li>条3:半拆=Meio</li><li>条3:只剩椽=Viga</li><li>条3:无=</li><li>条4:完整=Inteiro</li><li>条4:半拆=Meio</li><li>条4:只剩椽=Viga</li><li>条4:无=</li><li>条5:完整=Inteiro</li><li>条5:半拆=Meio</li><li>条5:只剩椽=Viga</li><li>条5:无=</li><li>条6:完整=Inteiro</li><li>条6:半拆=Meio</li><li>条6:只剩椽=Viga</li><li>条6:无=</li></stateAliases>
+        <layers>
+          <li><name>瓦1</name><texPath>MemorialDirector/Overlays/Telhado_ARM/Telhado_1_{条1}</texPath><altitude>MoteOverhead</altitude><aboveLight>true</aboveLight><drawSize>(40,5)</drawSize><offset>(-0.5,0,5)</offset></li>
+          <li><name>瓦2</name><texPath>MemorialDirector/Overlays/Telhado_ARM/Telhado_2_{条2}</texPath><altitude>MoteOverhead</altitude><aboveLight>true</aboveLight><drawSize>(40,5)</drawSize><offset>(-0.5,0,0)</offset></li>
+          <li><name>瓦3</name><texPath>MemorialDirector/Overlays/Telhado_ARM/Telhado_3_{条3}</texPath><altitude>MoteOverhead</altitude><aboveLight>true</aboveLight><drawSize>(40,5)</drawSize><offset>(-0.5,0,-5)</offset></li>
+          <li><name>瓦4</name><texPath>MemorialDirector/Overlays/Telhado_ARM/Telhado_4_{条4}</texPath><altitude>MoteOverhead</altitude><aboveLight>true</aboveLight><drawSize>(40,5)</drawSize><offset>(-0.5,0,-10)</offset></li>
+          <li><name>瓦5</name><texPath>MemorialDirector/Overlays/Telhado_ARM/Telhado_5_{条5}</texPath><altitude>MoteOverhead</altitude><aboveLight>true</aboveLight><drawSize>(40,5)</drawSize><offset>(-0.5,0,-15)</offset></li>
+          <li><name>瓦6</name><texPath>MemorialDirector/Overlays/Telhado_ARM/Telhado_6_{条6}</texPath><altitude>MoteOverhead</altitude><aboveLight>true</aboveLight><drawSize>(40,6)</drawSize><offset>(-0.5,0,-20.5)</offset></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- 第十一批（美术 2026-12-26）：碎瓦、断板条、麦茬是污渍；整瓦是物品（能拿能扔）；掉落的梁 3×1 -->
+  <ThingDef ParentName="BaseFilth">
+    <defName>MD_Telha_Caco_a</defName><label>碎瓦</label>
+    <graphicData><texPath>MemorialDirector/Filth/Telha_Caco/Telha_Caco_a</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="BaseFilth">
+    <defName>MD_Telha_Caco_b</defName><label>碎瓦</label>
+    <graphicData><texPath>MemorialDirector/Filth/Telha_Caco/Telha_Caco_b</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="BaseFilth">
+    <defName>MD_Telha_Caco_c</defName><label>碎瓦</label>
+    <graphicData><texPath>MemorialDirector/Filth/Telha_Caco/Telha_Caco_c</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="BaseFilth">
+    <defName>MD_Telha_Caco_d</defName><label>碎瓦</label>
+    <graphicData><texPath>MemorialDirector/Filth/Telha_Caco/Telha_Caco_d</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="BaseFilth">
+    <defName>MD_Ripa_Partida</defName><label>断板条</label>
+    <graphicData><texPath>MemorialDirector/Filth/Ripa_Partida</texPath><graphicClass>Graphic_Random</graphicClass><drawSize>(1.2,1.2)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="BaseFilth">
+    <defName>MD_Restolho</defName><label>麦茬</label>
+    <graphicData><texPath>MemorialDirector/Filth/Restolho</texPath><graphicClass>Graphic_Random</graphicClass><drawSize>(1.1,1.1)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Telha</defName><label>陶瓦</label><description>一片旧的筒形陶瓦。</description>
+    <graphicData><texPath>MemorialDirector/Props/Telha</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Trave_Caida</defName><label>掉落的梁</label><description>从屋顶上掉下来的旧梁。</description>
+    <graphicData><texPath>MemorialDirector/Props/Trave_Caida/Trave_Caida_north</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(3,1)</drawSize><shadowData><volume>(2.6,0.3,0.4)</volume></shadowData></graphicData>
+    <size>(3,1)</size><rotatable>true</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Trave_Caida/Trave_Caida_{rot}</texPath><altitude>BuildingOnTop</altitude><drawSize>(3,1)</drawSize><rotSize>true</rotSize></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+</Defs>

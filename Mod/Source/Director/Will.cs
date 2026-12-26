@@ -25,7 +25,7 @@ namespace MemorialDirector
         static readonly List<Flight> flights = new List<Flight>();
         static readonly HashSet<Pawn> gone = new HashSet<Pawn>();   // 云已经飞走的人
 
-        public static void Clear() { shown.Clear(); viewAll = false; things.Clear(); thingStart.Clear(); bottle.Clear(); flights.Clear(); gone.Clear(); }
+        public static void Clear() { shown.Clear(); viewAll = false; things.Clear(); thingStart.Clear(); bottle.Clear(); flights.Clear(); gone.Clear(); loose.Clear(); jars.Clear(); pours.Clear(); }
         public static void Show(Pawn p, bool on) { if (p == null) return; if (on) shown.Add(p); else shown.Remove(p); }
         public static void ShowView(bool on) => viewAll = on;
         public static void ShowThing(Thing t, bool on) { if (t == null) return; if (on) { if (things.Add(t)) thingStart[t] = Find.TickManager.TicksGame; } else { things.Remove(t); thingStart.Remove(t); } }
@@ -61,7 +61,8 @@ namespace MemorialDirector
             var a = Anchor(body, rot);
             var pos = p.DrawPos + new Vector3(a.x * scale, 0f, (0.2f + a.y) * scale);
             int seed = Mathf.Abs(Seed(p));
-            if (seed % 6 == 0)
+            pos.z += LooseOf(p) * scale;
+            if (seed % 6 == 0 && !loose.ContainsKey(p))
             {
                 float period = 4f + (seed / 6 % 3);   // 4–6 秒
                 float t = (Find.TickManager.TicksGame / 60f + seed % 97) / period;
@@ -91,11 +92,11 @@ namespace MemorialDirector
         }
 
         static void DrawCloud(Vector3 pos, float size, float alpha) => DrawCloud(pos, size, alpha, Tint);
-        static void DrawCloud(Vector3 pos, float size, float alpha, Color tint)
+        static void DrawCloud(Vector3 pos, float size, float alpha, Color tint, float up = 0f, float ang = 0f)
         {
             var tex = Cloud; if (tex == null || alpha < 0.02f || size < 0.01f) return;
-            pos.y = AltitudeLayer.PawnState.AltitudeFor() + (tint == Tint ? 0.03f : 0.028f);   // 画在透视人体图层、病灶层之上；淡紫边垫在云下面
-            Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(size, 1f, size)), Mat(tex, alpha, tint), 0);
+            pos.y = AltitudeLayer.PawnState.AltitudeFor() + (tint == Tint ? 0.03f : 0.028f) + up;   // 画在透视人体图层、病灶层之上；淡紫边垫在云下面
+            Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, Quaternion.AngleAxis(ang, Vector3.up), new Vector3(size, 1f, size)), Mat(tex, alpha, tint), 0);
         }
 
         // 物品版的冷光晕（和人体透视同一种冷白蓝），程序生成的柔边圆
@@ -128,6 +129,68 @@ namespace MemorialDirector
             DrawCloud(CloudPos(p, body, scale), SizeOf(p) * scale * Pulse(seed), alpha);
         }
 
+        // ---------------- 离体 / 缩回 ----------------
+        class Loose { public float a, b; public int start, ticks; public float Now => Mathf.Lerp(a, b, Easing.K(null, (Find.TickManager.TicksGame - start) / (float)Mathf.Max(1, ticks))); }
+        static readonly Dictionary<Pawn, Loose> loose = new Dictionary<Pawn, Loose>();
+        static float LooseOf(Pawn p) { if (loose.Count == 0 || !loose.TryGetValue(p, out var l)) return 0f; float h = l.Now; return h + 0.03f * Mathf.Clamp01(h * 5f) * Mathf.Sin(Find.TickManager.TicksGame / 60f * 2.6f); }
+        /// <summary>云从身体里慢慢浮起来（height 格）；height=0 = 缩回身体里。</summary>
+        public static void Loosen(Pawn p, float height, float seconds)
+        {
+            if (p == null || Xray.Forbidden(p)) return;
+            loose[p] = new Loose { a = loose.TryGetValue(p, out var o) ? o.Now : 0f, b = height, start = Find.TickManager.TicksGame, ticks = Mathf.RoundToInt(seconds * 60f) };
+        }
+
+        // ---------------- 放在桌上、箱子上的瓶子：瓶里的云显形 ----------------
+        class Jar { public Vector3 pos; public float a, b; public int start, ticks, n; }
+        static readonly List<Jar> jars = new List<Jar>();
+        public static void JarAt(Vector3 pos, int n, float alpha, float seconds)
+        {
+            var j = jars.FirstOrDefault(x => (x.pos - pos).MagnitudeHorizontal() < 0.3f);
+            if (j == null) jars.Add(j = new Jar { pos = pos });
+            j.a = JarNow(j); j.b = alpha; j.n = n; j.start = Find.TickManager.TicksGame; j.ticks = Mathf.RoundToInt(seconds * 60f);
+        }
+        static float JarNow(Jar j) => Mathf.Lerp(j.a, j.b, j.ticks <= 0 ? 1f : Easing.K(null, (Find.TickManager.TicksGame - j.start) / (float)j.ticks));
+
+        // ---------------- 倒进圆球：一长串云从瓶口流到道具的某个部位 ----------------
+        class Pour { public Pawn from; public Building_MDProp prop; public Vector2 seat; public int start, ticks, n; public float level; }
+        static readonly List<Pour> pours = new List<Pour>();
+        public static void PourInto(Pawn from, Building_MDProp prop, Vector2 seat, int n, float seconds)
+        {
+            if (from == null || prop == null) return;
+            pours.Add(new Pour { from = from, prop = prop, seat = seat, n = Mathf.Max(1, n), start = Find.TickManager.TicksGame, ticks = Mathf.Max(30, Mathf.RoundToInt(seconds * 60f)), level = bottle.TryGetValue(from, out var b) ? b : 0 });
+        }
+
+        static void DrawJarsAndPours()
+        {
+            foreach (var j in jars)
+            {
+                float a = JarNow(j); if (a < 0.02f) continue;
+                float t = Find.TickManager.TicksGame / 60f, beat = 1f + 0.08f * Mathf.Sin(t * 2.1f);
+                float deep = Mathf.Clamp01(0.35f + 0.13f * j.n);
+                DrawCloud(j.pos + new Vector3(0.02f * Mathf.Sin(t * 0.9f), 0f, 0.015f * Mathf.Sin(t * 1.3f)), 0.3f * beat, 0.45f * a, Rim, 0.001f * 2f);
+                DrawCloud(j.pos + new Vector3(0.03f * Mathf.Sin(t * 0.7f), 0f, 0.02f * Mathf.Cos(t * 0.8f)), 0.24f * beat, deep * a, Tint, 0f, 14f * Mathf.Sin(t * 0.5f));
+                DrawCloud(j.pos + new Vector3(-0.03f * Mathf.Sin(t * 0.8f + 1f), 0f, -0.02f * Mathf.Cos(t * 0.6f)), 0.2f, deep * a * 0.8f, Tint, 0.001f, -t * 20f);
+            }
+            for (int i = pours.Count - 1; i >= 0; i--)
+            {
+                var r = pours[i];
+                if (r.from == null || !r.from.Spawned || r.prop == null || !r.prop.Spawned) { pours.RemoveAt(i); continue; }
+                float T = (Find.TickManager.TicksGame - r.start) / (float)r.ticks;
+                const float One = 0.35f;   // 每团飞的时间占总长的比例，前后重叠成一串
+                var a = HandPos(r.from) + new Vector3(0f, 0f, 0.12f); var b = r.prop.SeatWorld(r.seat);
+                for (int k = 0; k < r.n; k++)
+                {
+                    float t = (T - k * (1f - One) / Mathf.Max(1, r.n - 1)) / One; if (t <= 0f || t >= 1f) continue;
+                    float e = t * t * (3f - 2f * t);
+                    var pos = Vector3.Lerp(a, b, e); pos.z += (0.35f + 0.12f * Mathf.Sin(k * 2.4f)) * Mathf.Sin(e * Mathf.PI); pos.x += 0.06f * Mathf.Sin(k * 1.7f + t * 5f);
+                    DrawCloud(pos, Mathf.Lerp(0.14f, 0.34f, e), Mathf.Clamp01(Mathf.Min(t, 1f - t) * 6f), Tint, Above);
+                }
+                if (r.level > 0f) bottle[r.from] = Mathf.RoundToInt(r.level * Mathf.Clamp01(1f - T));
+                if (T >= 1f) { pours.RemoveAt(i); bottle.Remove(r.from); }
+            }
+        }
+        static float Above => AltitudeLayer.MoteOverhead.AltitudeFor() - AltitudeLayer.PawnState.AltitudeFor() - 0.06f;   // 画在帆、顶棚之上
+
         // ---------------- 物品、瓶子、飞入 ----------------
 
         /// <summary>物品现在画在哪：被人拿着就在那人手上。</summary>
@@ -159,6 +222,7 @@ namespace MemorialDirector
         public static void Draw()
         {
             var map = Find.CurrentMap; if (map == null) return;
+            DrawJarsAndPours();
             foreach (var t in things.ToList())
             {
                 if (t.Destroyed) { things.Remove(t); continue; }

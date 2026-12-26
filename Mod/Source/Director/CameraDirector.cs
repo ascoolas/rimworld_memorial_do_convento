@@ -9,7 +9,7 @@ namespace MemorialDirector
     /// </summary>
     public class CameraDirector
     {
-        Pawn follow;
+        Pawn follow; Building_MDProp followProp;   // 跟人，或跟一件会动的道具（大鸟）
         Vector2 followOffset, followOffsetTo;
         bool offsetMoves;
         Vector3 blendFrom;
@@ -50,17 +50,17 @@ namespace MemorialDirector
 
         public void Reset()
         {
-            follow = null;
+            follow = null; followProp = null;
             animating = false;
         }
 
-        public void StopFollow() => follow = null;
+        public void StopFollow() { follow = null; followProp = null; }
 
         /// <summary>跟随角色。seconds &gt; 0 时镜头在这段时间里平滑地赶上角色（不跳）。</summary>
         /// <summary>offsetTo 不为空时：不做“赶上”，而是在 seconds 内把偏移从 offset 平滑变到 offsetTo（镜头不跳）。</summary>
-        public void Follow(Pawn p, Vector2 offset = default, float seconds = 0f, Vector2? offsetTo = null)
+        public void Follow(Pawn p, Vector2 offset = default, float seconds = 0f, Vector2? offsetTo = null, Building_MDProp prop = null)
         {
-            follow = p;
+            follow = p; followProp = prop;
             followOffset = offset;
             offsetMoves = offsetTo.HasValue;
             followOffsetTo = offsetTo ?? offset;
@@ -73,7 +73,7 @@ namespace MemorialDirector
         public void MoveTo(Vector3? pos, float? size, float seconds)
         {
             var driver = Find.CameraDriver;
-            if (pos.HasValue) follow = null; // 指定了新位置，就不再跟随
+            if (pos.HasValue) StopFollow(); // 指定了新位置，就不再跟随
             var curPos = CurrentRootPos();
             var curSize = driver.RootSize;
 
@@ -102,15 +102,16 @@ namespace MemorialDirector
         public void Update()
         {
             if (Find.CurrentMap == null) return;
-            if (!animating && follow == null) return;
+            if (!animating && follow == null && followProp == null) return;
 
             var driver = Find.CameraDriver;
             Vector3? followPos = null;
-            if (follow != null)
+            if (follow != null || followProp != null)
             {
-                if (follow.Spawned && follow.Map == Find.CurrentMap)
+                Thing target = (Thing)followProp ?? follow;
+                if (target.Spawned && target.Map == Find.CurrentMap)
                 {
-                    var d = follow.DrawPos;
+                    var d = followProp != null ? followProp.BodyCenter : follow.DrawPos;
                     float b = 1f;
                     if (blendDur > 0f)
                     {
