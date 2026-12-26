@@ -281,4 +281,18 @@
     <useHitPoints>false</useHitPoints><statBases><WorkToBuild>0</WorkToBuild></statBases>
     <building><isSittable>false</isSittable><claimable>false</claimable><deconstructible>false</deconstructible></building>
   </ThingDef>
+
+  <!-- M11 天空：烧荒的烟柱（火点在格子上）、落进海里的半个太阳（海平线在格子上） -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Fumo_Queimada</defName><label>烧荒的烟（天空用）</label><description>远处地里烧荒的烟柱，往北斜。</description>
+    <graphicData><texPath>MemorialDirector/Sky/Fumo_Coluna</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers><li><texPath>MemorialDirector/Sky/Fumo_Coluna</texPath><altitude>BuildingOnTop</altitude><drawSize>(7,14)</drawSize><offset>(0.4,0,6.6)</offset></li></layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Sol_Mar</defName><label>海上的落日（天空用）</label><description>半个太阳搁在海面上。</description>
+    <graphicData><texPath>MemorialDirector/Sky/Sol_Metade</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers><li><texPath>MemorialDirector/Sky/Sol_Metade</texPath><altitude>Building</altitude><drawSize>(64,64)</drawSize><offset>(0,0,3)</offset></li></layers></li></modExtensions>
+  </ThingDef>
 </Defs>
