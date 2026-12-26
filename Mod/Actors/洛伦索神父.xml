@@ -3,5 +3,6 @@
   <外貌 体型="Thin" 头型="Male_AverageWide" 发型="VHE_Annointed" 发色="0.03,0.03,0.03" 肤色="0.996,0.926,0.919" 胡子="NoBeard" />
   <服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="0.92,0.92,0.9" />
   <服装 物品="Apparel_Pants" 材料="Cloth" 颜色="0.08,0.08,0.09" />
-  <服装 物品="Apparel_Robe" 材料="Cloth" 颜色="0.07,0.07,0.08" />
+  <服装 物品="Apparel_Robe" 材料="Cloth" 颜色="0,0,0" />
+  <服装 物品="MD_Barrete_Doutor" 颜色="0,0,0" />
 </演员>
