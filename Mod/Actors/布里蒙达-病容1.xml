@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 布里蒙达-病容 ①（E06 SH22–SH24，SH36 再回到这一档）：瘦（Thin）、脸色差（肤色偏灰黄），衣服同原卡。同种子同脸。美术指导 2026-12-26（E06）。 -->
+<演员 名="布里蒙达" 姓="德·热苏斯" 昵称="布里蒙达" 性别="女" 年龄="23" 种子="1739" 童年="MD_Child_DaughterOfSebastiana" 成年="MD_Adult_SevenMoons">
+  <外貌 体型="Thin" 头型="Female_AveragePointy" 发型="Victoria" 发色="0.72,0.55,0.3" 肤色="0.93,0.86,0.76" 胡子="NoBeard" />
+  <服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="0.8,0.76,0.66" />
+  <服装 物品="Apparel_Pants" 材料="Cloth" 颜色="0.3,0.26,0.22" />
+  <服装 物品="Apparel_Robe" 材料="Cloth" 颜色="0.718,0.631,0.486" />
+</演员>

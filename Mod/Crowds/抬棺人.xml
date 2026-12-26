@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：抬棺人 ×4（E06 送葬，抬 MD_Esquife）。一身黑，黑礼帽/兜帽。美术指导 2026-12-26（E06）。 -->
+<群演模板 名="抬棺人" 男性比例="100" 年龄="25-55">
+  <男装>
+    <套><服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="#2A2826"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#141416"/><服装 物品="Apparel_Duster" 材料="Cloth" 颜色="#16161A"/><服装 物品="VFEM2_Apparel_Chaperon|Apparel_BowlerHat" 材料="Cloth" 颜色="#16161A"/></套>
+  </男装>
+  <配色>#16161A #1A1A1E</配色>
+  <发色>#1A1612 #2B1E16 #55463A</发色>
+  <肤色>#B9875F #C89A74 #D2A882</肤色>
+</群演模板>

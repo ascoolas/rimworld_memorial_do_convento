@@ -231,4 +231,54 @@
       <layers><li><texPath>MemorialDirector/Props/Passarola/Passarola_Cabeca</texPath><altitude>BuildingOnTop</altitude><drawSize>(2,2)</drawSize></li></layers>
     </li></modExtensions>
   </ThingDef>
+
+  <!-- 瘟疫里的薄皮棺材，搁在抬杠上：<上道具 角色="组:抬棺人" 座位="-1.35,0.45;1.35,0.45;-1.35,-0.45;1.35,-0.45"/> + <移动道具>。只画横着抬（东西向） -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Caixao_Tabuas</defName><label>薄皮棺材（四人抬）</label><description>几块薄板钉成的棺材，搁在两根抬杠上。</description>
+    <graphicData><texPath>MemorialDirector/Props/Caixao_Tabuas</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(2.8,1.6)</drawSize><shadowData><volume>(2.2,0.4,0.8)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers><li><texPath>MemorialDirector/Props/Caixao_Tabuas</texPath><altitude>BuildingOnTop</altitude><drawSize>(2.8,1.6)</drawSize></li></layers></li></modExtensions>
+  </ThingDef>
+
+  <!-- ===== 第十一批 C、D 组（美术 2026-12-26）：M1 神父住处、M6 1724 工地 ===== -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Armario</defName><label>衣柜（片场）</label><description>胡桃木双门衣柜。&lt;道具 状态="关|开"&gt;。</description>
+    <graphicData><texPath>MemorialDirector/Props/Armario/Armario_Fechado</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(1.8,0.9,0.7)</volume></shadowData></graphicData>
+    <size>(2,1)</size><rotatable>false</rotatable><passability>PassThroughOnly</passability>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><defaultState>Fechado</defaultState><stateAliases><li>关=Fechado</li><li>合=Fechado</li><li>开=Aberto</li></stateAliases><layers>
+      <li><texPath>MemorialDirector/Props/Armario/Armario_{state}</texPath><altitude>Building</altitude><drawSize>(2,1)</drawSize></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Banco_Pedra</defName><label>石凳（片场）</label><description>贴墙的石板凳，能坐两个人。</description>
+    <graphicData><texPath>MemorialDirector/Props/Banco_Pedra/Banco_Pedra</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>(2,1)</drawSize><shadowData><volume>(1.8,0.4,0.7)</volume></shadowData></graphicData>
+    <size>(2,1)</size><rotatable>true</rotatable>
+    <altitudeLayer>Building</altitudeLayer><passability>Standable</passability><pathCost>30</pathCost><fillPercent>0.4</fillPercent>
+    <useHitPoints>false</useHitPoints><statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building><isSittable>true</isSittable><claimable>false</claimable><deconstructible>false</deconstructible></building>
+  </ThingDef>
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Andaime</defName><label>脚手架（片场）</label><description>绑着绳子的木脚手架，两层板。</description>
+    <graphicData><texPath>MemorialDirector/Props/Andaime/Andaime</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>(3,1)</drawSize><shadowData><volume>(2.8,1.4,0.5)</volume></shadowData></graphicData>
+    <size>(3,1)</size><rotatable>true</rotatable>
+    <altitudeLayer>Building</altitudeLayer><passability>PassThroughOnly</passability><pathCost>30</pathCost><fillPercent>0.4</fillPercent>
+    <useHitPoints>false</useHitPoints><statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building><isSittable>false</isSittable><claimable>false</claimable><deconstructible>false</deconstructible></building>
+  </ThingDef>
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Cabrea</defName><label>人字起重架（片场）</label><description>两根木杆搭的起重架，吊着一块方石。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cabrea</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(2,2)</drawSize><shadowData><volume>(1.6,1.6,0.8)</volume></shadowData></graphicData>
+    <size>(2,2)</size><rotatable>false</rotatable>
+    <altitudeLayer>Building</altitudeLayer><passability>PassThroughOnly</passability><pathCost>30</pathCost><fillPercent>0.4</fillPercent>
+    <useHitPoints>false</useHitPoints><statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building><isSittable>false</isSittable><claimable>false</claimable><deconstructible>false</deconstructible></building>
+  </ThingDef>
+  <ThingDef ParentName="BuildingBase">
+    <defName>MD_Pilha_Cantaria</defName><label>方石垛（片场）</label><description>凿好的石灰岩方石，码成一垛。</description>
+    <graphicData><texPath>MemorialDirector/Props/Pilha_Cantaria</texPath><graphicClass>Graphic_Random</graphicClass><drawSize>(2,2)</drawSize><shadowData><volume>(1.8,0.8,1.4)</volume></shadowData></graphicData>
+    <size>(2,2)</size><rotatable>false</rotatable>
+    <altitudeLayer>Building</altitudeLayer><passability>Impassable</passability><fillPercent>0.8</fillPercent>
+    <useHitPoints>false</useHitPoints><statBases><WorkToBuild>0</WorkToBuild></statBases>
+    <building><isSittable>false</isSittable><claimable>false</claimable><deconstructible>false</deconstructible></building>
+  </ThingDef>
 </Defs>

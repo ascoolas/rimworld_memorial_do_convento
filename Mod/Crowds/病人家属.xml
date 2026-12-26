@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：病人家属（E06 S02，床边、门口）。里斯本平民的衣服压暗压旧，女的深色头巾。美术指导 2026-12-26（E06）。 -->
+<群演模板 名="病人家属" 男性比例="40" 年龄="10-70">
+  <男装>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#2E2822"/><服装 物品="Apparel_Jacket|Apparel_Duster" 材料="Cloth" 颜色="#3A3028"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#2A2420"/></套>
+  </男装>
+  <女装>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#2A2420"/><服装 物品="MD_Lenco|Apparel_Headwrap" 材料="Cloth" 颜色="#2E2A28"/></套>
+  </女装>
+  <配色>#6A5E4E #5E5446 #54493C #4A4034</配色>
+  <发色>#1A1612 #2B1E16 #3B2A1E #6A6660</发色>
+  <肤色>#B9875F #A87650 #C89A74 #D2A882</肤色>
+</群演模板>

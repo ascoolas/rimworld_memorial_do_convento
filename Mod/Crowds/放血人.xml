@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：放血人 ×3（E06 S02）。短褂卷袖（只穿衬衫 + 皮背心色的短外套）、深色裤；手里小刀由剧本 <持械 MeleeWeapon_Knife>，接血用 MD_Bacia_Sangue。美术指导 2026-12-26（E06）。 -->
+<群演模板 名="放血人" 男性比例="100" 年龄="30-65">
+  <男装>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#2E2822"/></套>
+    <套><服装 物品="Apparel_BasicShirt" 材料="Cloth"/><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#3A3028"/><服装 物品="Apparel_Jacket|Apparel_Duster" 材料="Cloth" 颜色="#5A3E28"/></套>
+  </男装>
+  <配色>#D8D0B8 #C8BCA0 #B8AC90</配色>
+  <发色>#1A1612 #2B1E16 #55463A #8A8A84</发色>
+  <肤色>#B9875F #C89A74 #D2A882</肤色>
+</群演模板>
