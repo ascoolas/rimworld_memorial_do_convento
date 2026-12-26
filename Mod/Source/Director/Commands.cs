@@ -111,7 +111,7 @@ namespace MemorialDirector
             { CommandKind.Enter, new[] { "角色", "到", "面向", "名牌" } },
             { CommandKind.Exit, new[] { "角色" } },
             { CommandKind.Prosthetic, new[] { "角色", "类型", "部位", "给" } },
-            { CommandKind.Clear, new[] { "区域", "保留植物", "保留屋顶", "只清" } },
+            { CommandKind.Clear, new[] { "区域", "保留植物", "保留屋顶", "保持干净", "只清" } },
             { CommandKind.Roof, new[] { "区域", "到", "状态", "类型" } },
             { CommandKind.Terrain, new[] { "区域", "类型" } },
             { CommandKind.Plant, new[] { "区域", "植物", "密度", "种子" } },

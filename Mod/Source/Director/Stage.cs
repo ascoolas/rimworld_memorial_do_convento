@@ -255,7 +255,7 @@ namespace MemorialDirector
             Lighting.Clear();
             Effects.Clear();
             Drag.Clear();
-            Ride.Clear(); WayClear.Clear(); ActorFactory.dressed.Clear();
+            Ride.Clear(); WayClear.Clear(); ActorFactory.dressed.Clear(); Patches.keepClean.Clear();
             E02.Clear(); Stake.Clear(); Performance.ClearBubbles(); Xray.Clear(); Tail.Clear(); Rename.Clear(); Sprinkle.Clear(); WeatherFade.Clear(); Birds.Clear(); Burning.Clear(); Wind.Clear(); MemorialDirector.Will.Clear(); Blasts.Clear(); KneelWave.Clear(); CarryChain.Clear(); Planks.Clear();
             Held.Clear(); Glint.Clear(); CarryPawn.Clear(map); Faint.Clear(map); Eyes.Clear();
             TempProps.Clear(map);

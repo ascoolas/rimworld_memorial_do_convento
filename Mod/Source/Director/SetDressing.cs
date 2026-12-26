@@ -147,6 +147,7 @@ namespace MemorialDirector
             bool keepPlants = c.Get("保留植物") == "是";
             bool keepRoof = c.Get("保留屋顶") == "是";
             var rect = Rect(c, map);
+            if (c.Get("保持干净") == "是") Patches.keepClean.Add(rect);
             if (c.Get("只清") == "岩石") { ClearRocks(map, rect); return; }
             if (c.Get("只清") == "污渍" || c.Get("只清") == "高草") { ClearOnly(map, rect, c.Get("只清")); return; }
             FilmSet.RemoveIndestructibles(map, rect); // 地热喷泉、虚空巨石等：直接拿走
