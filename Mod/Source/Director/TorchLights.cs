@@ -8,19 +8,21 @@ namespace MemorialDirector
     public static class TorchLights
     {
         static readonly Dictionary<Pawn, Thing> lights = new Dictionary<Pawn, Thing>();
-        static ThingDef torchDef, lightDef;
+        static ThingDef torchDef, branchDef, lightDef;   // branchDef：燃烧的树枝（E06 SH102），和火把一样带光
 
         static bool HasTorch(Pawn p)
         {
-            if (p.equipment?.Primary?.def == torchDef) return true;
-            var held = p.carryTracker?.CarriedThing;
-            return held != null && held.def == torchDef;
+            var arm = p.equipment?.Primary?.def;
+            if (arm != null && (arm == torchDef || arm == branchDef)) return true;
+            var held = p.carryTracker?.CarriedThing?.def;
+            return held != null && (held == torchDef || held == branchDef);
         }
 
         public static void Tick(Map map)
         {
             if (map == null || Find.TickManager.TicksGame % 6 != 0) return;
             torchDef = torchDef ?? DefDatabase<ThingDef>.GetNamedSilentFail("MD_Tocha");
+            branchDef = branchDef ?? DefDatabase<ThingDef>.GetNamedSilentFail("MD_Tocha_Ramo");
             lightDef = lightDef ?? DefDatabase<ThingDef>.GetNamedSilentFail("MD_Luz_Tocha");
             if (torchDef == null || lightDef == null) return;
             // 白天（天光 ≥ 0.6）火把照不亮地面：不放光。否则开拍那几帧光一冒出来，半边画面忽然变暖（E04 SH23）

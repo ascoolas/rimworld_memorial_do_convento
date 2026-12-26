@@ -295,4 +295,12 @@
     <size>(1,1)</size><rotatable>false</rotatable>
     <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers><li><texPath>MemorialDirector/Sky/Sol_Metade</texPath><altitude>Building</altitude><drawSize>(64,64)</drawSize><offset>(0,0,3)</offset></li></layers></li></modExtensions>
   </ThingDef>
+
+  <!-- 只有影子、没有船身：高处飞过的大鸟投在城里的小影子（SH77），压在人和地面上面 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Sombra_Ave</defName><label>大鸟的影子</label><description>高处飞过的大鸟投下的一小块影子。</description>
+    <graphicData><texPath>MemorialDirector/Props/Passarola/Passarola_Sombra</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers><li><name>影子</name><texPath>MemorialDirector/Props/Passarola/Passarola_Sombra</texPath><altitude>MoteOverheadLow</altitude><drawSize>(7,7)</drawSize><alpha>0.45</alpha></li></layers></li></modExtensions>
+  </ThingDef>
 </Defs>
