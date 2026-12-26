@@ -10,14 +10,102 @@ namespace MemorialDirector
     /// 两只眼睛的位置各叠一个冷白小光点，外面一圈很淡的光晕；随朝向换位置（侧面只剩一只），跟着身子（含表演偏移）走。
     /// 0.6 秒亮起、0.6 秒熄灭，中间极慢地呼吸（不闪）。躺着不画。下一镜开场自动清掉。
     /// </summary>
+    /// 状态="闭|睁"（E06 SH25/29/34）：眼皮合上——肤色的眼皮盖住眼睛，下沿一道细睫毛线；躺在床上也对得准（跟透视用同一套身子位置）。用时 = 合上/睁开要几秒。
+    /// 状态="流泪" 数量 用时：眼角各滑下几滴泪，顺着脸往下淌（躺着时往枕头那边淌不好看，仍按脸的下方走）。
     public static class Eyes
     {
+        // ---------- 闭眼、流泪 ----------
+        class Lid { public float a, b; public int start, ticks; public float Now => Mathf.Lerp(a, b, ticks <= 0 ? 1f : Mathf.Clamp01((Find.TickManager.TicksGame - start) / (float)ticks)); }
+        class Tear { public int start, n; }
+        static readonly Dictionary<Pawn, Lid> lids = new Dictionary<Pawn, Lid>();
+        static readonly Dictionary<Pawn, Tear> tears = new Dictionary<Pawn, Tear>();
+        static Material lidMat, lashMat, tearMat;
+        const float TearSec = 2.2f;
+
+        public static void SetLid(Pawn p, bool shut, float seconds)
+        {
+            if (p == null) return;
+            float from = lids.TryGetValue(p, out var l) ? l.Now : 0f;
+            lids[p] = new Lid { a = from, b = shut ? 1f : 0f, start = Find.TickManager.TicksGame, ticks = Mathf.RoundToInt(seconds * 60f) };
+        }
+        public static void Weep(Pawn p, int n) { if (p != null) tears[p] = new Tear { start = Find.TickManager.TicksGame, n = Mathf.Clamp(n, 1, 12) }; }
+
+        static Material Shape(System.Func<float, float, float> alpha)
+        {
+            const int n = 32;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(alpha((x + 0.5f) / n * 2f - 1f, (y + 0.5f) / n * 2f - 1f))));
+            tex.Apply();
+            return MaterialPool.MatFrom(new MaterialRequest(tex, ShaderDatabase.Transparent, Color.white));
+        }
+
+        static void Quad(Vector3 at, Quaternion q, float w, float h, Material m, Color c)
+        {
+            var mpb = new MaterialPropertyBlock(); mpb.SetColor(ShaderPropertyIDs.Color, c);
+            Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(at, q, new Vector3(w, 1f, h)), m, 0, null, 0, mpb);
+        }
+
+        /// <summary>眼睛在画面上的位置（两只或一只）；背对镜头返回空。</summary>
+        static List<Vector3> EyeSpots(Pawn p, out Quaternion q)
+        {
+            Xray.BodyPose(p, out var at, out var rot, out q);
+            var r = new List<Vector3>();
+            if (rot == Rot4.North) return r;
+            var head = at + q * p.Drawer.renderer.BaseHeadOffsetAt(rot);
+            head.y = AltitudeLayer.PawnState.AltitudeFor() + 0.03f;   // 在光照层下面：夜里眼皮不会自己发亮
+            if (rot == Rot4.South) { r.Add(head + q * new Vector3(-0.095f, 0f, -0.03f)); r.Add(head + q * new Vector3(0.095f, 0f, -0.03f)); }
+            else r.Add(head + q * new Vector3(rot == Rot4.East ? 0.17f : -0.17f, 0f, -0.03f));
+            return r;
+        }
+
+        static void DrawLidsAndTears(Map map)
+        {
+            if (lids.Count == 0 && tears.Count == 0) return;
+            if (lidMat == null)
+            {
+                lidMat = Shape((x, y) => (1f - Mathf.Sqrt(x * x + y * y)) * 5f);
+                lashMat = Shape((x, y) => (0.22f - Mathf.Abs(y + 0.45f - 0.55f * x * x)) * 9f * Mathf.Clamp01((1f - Mathf.Abs(x)) * 6f));   // 往下弯的一道弧
+                tearMat = Shape((x, y) => { float w = y > 0f ? 1f - y : Mathf.Sqrt(Mathf.Max(0f, 1f - y * y)); return (w * 0.75f - Mathf.Abs(x)) * 5f; });
+            }
+            foreach (var kv in lids)
+            {
+                var p = kv.Key; float a = kv.Value.Now; if (p == null || !p.Spawned || p.Map != map || a < 0.02f) continue;
+                var skin = p.story?.SkinColor ?? new Color(0.9f, 0.75f, 0.6f);
+                foreach (var e in EyeSpots(p, out var q))
+                {
+                    // 眼皮从上往下合：高度跟着 a 走，上沿不动
+                    float h = 0.15f * a;
+                    Quad(e + q * new Vector3(0f, 0f, 0.075f - h * 0.5f), q, 0.16f, h, lidMat, new Color(skin.r * 0.95f, skin.g * 0.92f, skin.b * 0.92f, 1f));
+                    Quad(e + q * new Vector3(0f, 0.001f, 0.075f - h + 0.02f), q, 0.13f, 0.06f, lashMat, new Color(0.13f, 0.09f, 0.08f, Mathf.Clamp01(a * 1.5f - 0.3f)));
+                }
+            }
+            List<Pawn> done = null;
+            foreach (var kv in tears)
+            {
+                var p = kv.Key; var t = kv.Value; float s = (Find.TickManager.TicksGame - t.start) / 60f;
+                if (p == null || !p.Spawned || s > t.n * 0.9f + TearSec) { (done ?? (done = new List<Pawn>())).Add(p); continue; }
+                if (p.Map != map) continue;
+                var spots = EyeSpots(p, out var q);
+                for (int i = 0; i < t.n; i++)
+                {
+                    float u = (s - i * 0.9f) / TearSec; if (u <= 0f || u >= 1f || spots.Count == 0) continue;
+                    var e = spots[i % spots.Count]; float side = spots.Count == 2 ? (i % 2 == 0 ? -1f : 1f) : 0f;
+                    // 先在眼角鼓起来，再顺着脸颊滑下去，最后淡掉
+                    float grow = Mathf.Clamp01(u / 0.3f), slide = Mathf.Clamp01((u - 0.3f) / 0.6f); slide *= slide;
+                    var at = e + q * new Vector3(side * (0.035f + 0.02f * slide), 0.002f, -0.045f - 0.17f * slide);
+                    Quad(at, q, 0.05f * grow, 0.075f * grow, tearMat, new Color(0.72f, 0.88f, 1f, 0.95f * Mathf.Clamp01((1f - u) / 0.15f)));
+                }
+            }
+            if (done != null) foreach (var p in done) tears.Remove(p);
+        }
+
         class Glow { public float k; public int start, end; }
         static readonly Dictionary<Pawn, Glow> on = new Dictionary<Pawn, Glow>();
         static Material dot, halo;
         const int Fade = 36;
 
-        public static void Clear() => on.Clear();
+        public static void Clear() { on.Clear(); lids.Clear(); tears.Clear(); }
 
         public static void Set(Pawn p, bool white, float strength, float seconds)
         {
@@ -54,8 +142,9 @@ namespace MemorialDirector
 
         public static void Draw()
         {
-            if (on.Count == 0) return;
             var map = Find.CurrentMap; if (map == null) return;
+            DrawLidsAndTears(map);
+            if (on.Count == 0) return;
             int now = Find.TickManager.TicksGame;
             if (dot == null) { dot = Make(32, 0.45f, 0.5f); halo = Make(64, 0.01f, 0.9f); }
             List<Pawn> dead = null;

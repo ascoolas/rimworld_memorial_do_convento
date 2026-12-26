@@ -161,7 +161,7 @@ namespace MemorialDirector
                 float u = Mathf.Clamp01((Find.TickManager.TicksGame - f.start) / (float)f.ticks);
                 var pos = Vector3.Lerp(f.from, f.to, u);
                 pos.z += f.height * 4f * u * (1f - u);
-                pos.y = AltitudeLayer.MoteOverhead.AltitudeFor();
+                pos.y = Mathf.Max(AltitudeLayer.MoteOverhead.AltitudeFor(), f.from.y + 0.02f);   // 从屋顶上往下扔（E06 SH60）：人画在屋顶层之上，瓦片也得在屋顶上面飞
                 var g = f.item.Graphic;
                 if (g == null) continue;
                 var size = f.item.def.graphicData?.drawSize ?? Vector2.one;

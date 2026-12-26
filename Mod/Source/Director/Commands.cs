@@ -173,7 +173,7 @@ namespace MemorialDirector
             { CommandKind.KneelWave, new[] { "区域", "触发", "半径", "比例" } },
             { CommandKind.Planks, new[] { "角色", "脚夫", "道具", "块数", "方向", "停" } },
             { CommandKind.Faint, new[] { "角色", "状态", "范围" } },
-            { CommandKind.Eyes, new[] { "角色", "状态", "强度", "用时" } },
+            { CommandKind.Eyes, new[] { "角色", "状态", "强度", "用时", "数量" } },
             { CommandKind.CarryPawn, new[] { "角色", "人", "停", "到" } },
             { CommandKind.CarryChain, new[] { "组", "起", "止", "车", "筐", "空筐", "车型", "步态", "种子", "停", "开始" } },
             { CommandKind.Hug, new[] { "对象", "座位", "角色", "目标", "用时", "方式" } },

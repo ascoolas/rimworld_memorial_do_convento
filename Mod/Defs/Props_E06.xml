@@ -221,4 +221,14 @@
     <graphicData><texPath>MemorialDirector/Flecks/Fumo_Alecrim</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType></graphicData>
     <fadeInTime>0.8</fadeInTime><solidTime>1.6</solidTime><fadeOutTime>1.6</fadeOutTime>
   </FleckDef>
+
+  <!-- 还没装上去的鸟头（SH10 春天那条）：大鸟自己那张头的贴图，搁在木架上 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Cabeca_Ave</defName><label>大鸟的头（没装上）</label><description>海鸥似的鸟头，钉好了羽毛和琥珀眼睛，还搁在木架上。</description>
+    <graphicData><texPath>MemorialDirector/Props/Passarola/Passarola_Cabeca</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(2,2)</drawSize><shadowData><volume>(1.0,0.4,1.2)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><defaultState>S</defaultState>
+      <layers><li><texPath>MemorialDirector/Props/Passarola/Passarola_Cabeca</texPath><altitude>BuildingOnTop</altitude><drawSize>(2,2)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
 </Defs>

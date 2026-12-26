@@ -310,7 +310,7 @@ namespace MemorialDirector
                     break;
                 case CommandKind.Eyes:
                     Who();
-                    if (c.Has("状态") && c.Get("状态") != "发白" && c.Get("状态") != "正常") err("眼睛 的 状态 写 发白（默认）或 正常。");
+                    if (c.Has("状态") && !new[] { "发白", "正常", "闭", "睁", "流泪" }.Contains(c.Get("状态"))) err("眼睛 的 状态 写 发白（默认）、正常、闭、睁 或 流泪。");
                     if (c.Has("强度") && !new[] { "弱", "中", "强" }.Contains(c.Get("强度")) && !float.TryParse(c.Get("强度"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out _)) err("强度 写 弱 / 中 / 强。");
                     break;
                 case CommandKind.Faint:
@@ -985,6 +985,9 @@ namespace MemorialDirector
                 case CommandKind.Eyes:
                 {
                     var p = P(); if (p == null) return;
+                    string eye = c.Get("状态");
+                    if (eye == "闭" || eye == "睁") { Eyes.SetLid(p, eye == "闭", c.Has("用时") ? Commands.SecondsOf(c, "用时") : 0.25f); break; }
+                    if (eye == "流泪") { Eyes.Weep(p, Int(c, "数量", 2)); break; }
                     Eyes.Set(p, c.Get("状态") != "正常", Eyes.StrengthOf(c.Get("强度")), Float(c, "用时", 0f));
                     break;
                 }
