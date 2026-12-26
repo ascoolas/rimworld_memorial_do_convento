@@ -91,6 +91,8 @@ namespace MemorialDirector
             float q = prop.Heading / 90f;
             return Mathf.Abs(q - was) > 0.6f ? Mathf.RoundToInt(q) : was;   // 过了 54° 才换朝向，免得在 45° 上来回跳
         }
+        /// <summary>坐在道具上的人现在的座位（道具自己的坐标）；没坐着 = null。</summary>
+        public static Vector2? SeatOf(Pawn p) => p != null && seats.TryGetValue(p, out var s) && s.prop != null ? LocalNow(s) : (Vector2?)null;
         public static Building_MDProp PropOf(Pawn p) => p != null && seats.Count > 0 && seats.TryGetValue(p, out var s) ? s.prop : null;
         /// <summary>坐在会飞的道具上的人：跟船身一起变大变小。1 = 原大小。</summary>
         public static float ScaleOf(Pawn p)

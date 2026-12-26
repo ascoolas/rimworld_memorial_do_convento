@@ -64,4 +64,161 @@
       <li><texPath>MemorialDirector/Props/Trave_Caida/Trave_Caida_{rot}</texPath><altitude>BuildingOnTop</altitude><drawSize>(3,1)</drawSize><rotSize>true</rotSize></li>
     </layers></li></modExtensions>
   </ThingDef>
+
+  <!-- 第十一批其余（美术 2026-12-26） -->
+  <!-- 病床 1×2：面向 = 床头方向。<姿势 躺> 自动头枕枕头、脸朝上；状态 盖 / 掀 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Cama_Doente</defName><label>病床（片场）</label><description>窄木床，草垫发黄，粗毯子。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cama_Doente/Cama_Doente</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,2)</drawSize><shadowData><volume>(0.9,0.3,1.8)</volume></shadowData></graphicData>
+    <size>(1,2)</size><rotatable>true</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <defaultState>Coberta</defaultState>
+      <stateAliases><li>盖=Coberta</li><li>掀=Livre</li><li>无=Livre</li></stateAliases>
+      <sleepSlots><li>(0,0.3)</li></sleepSlots>
+      <layers>
+        <li><name>床</name><texPath>MemorialDirector/Props/Cama_Doente/Cama_Doente</texPath><altitude>Building</altitude><drawSize>(1,2)</drawSize><rotateWithThing>true</rotateWithThing></li>
+        <li><name>毯子</name><texPath>MemorialDirector/Props/Cama_Doente/Cama_Doente_Manta</texPath><altitude>PawnUnused</altitude><drawSize>(1,2)</drawSize><onlyIn><li>Coberta</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
+      </layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Alecrim</defName><label>迷迭香火盆（片场）</label><description>陶盆里压着炭火和一把迷迭香枝，冒淡青色的烟。</description>
+    <graphicData><texPath>MemorialDirector/Props/Alecrim</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize><shadowData><volume>(0.7,0.4,0.5)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable><pathCost>30</pathCost>
+    <comps><li Class="CompProperties_Glower"><glowRadius>3</glowRadius><glowColor>(255,150,70,0)</glowColor></li></comps>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Alecrim</texPath><altitude>Building</altitude><drawSize>(1,1)</drawSize><offset>(0,0,0)</offset></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Frasco_Remedio</defName><label>药瓶</label><description>三只贴着标签的药瓶。</description>
+    <graphicData><texPath>MemorialDirector/Props/Frasco_Remedio</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.7,0.7)</drawSize><shadowData><volume>(0.4,0.3,0.2)</volume></shadowData></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Pano_Sangue</defName><label>带血的布</label><description>揉过的白布，沾着血。</description>
+    <graphicData><texPath>MemorialDirector/Props/Pano_Sangue</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Lingua_S_Paulo</defName><label>圣保罗石片</label><description>马耳他的灰色化石片，磨成粉当药。</description>
+    <graphicData><texPath>MemorialDirector/Props/Lingua_S_Paulo</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.7,0.7)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Frasco_Fechado_B</defName><label>琥珀玻璃瓶（红蜡封口）</label><description>第二只琥珀瓶，瓶口封着红蜡。</description>
+    <graphicData><texPath>MemorialDirector/Props/Frasco/Frasco_Fechado_B</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.45,0.45)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Biblia_Rasgada</defName><label>撕破的圣经</label><description>书页撕掉一半的厚书。</description>
+    <graphicData><texPath>MemorialDirector/Props/Biblia_Rasgada</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="BaseFilth">
+    <defName>MD_Folha_Rasgada</defName><label>撕下的书页</label>
+    <graphicData><texPath>MemorialDirector/Filth/Folha_Rasgada</texPath><graphicClass>Graphic_Random</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="BaseFilth">
+    <defName>MD_Mato_Pisado</defName><label>压倒的灌木</label>
+    <graphicData><texPath>MemorialDirector/Filth/Mato_Pisado</texPath><graphicClass>Graphic_Random</graphicClass><drawSize>(1.3,1.3)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Silva_a</defName><label>黑莓丛（片场）</label><description>结着黑莓的带刺灌木。</description>
+    <graphicData><texPath>MemorialDirector/Props/Silva_a</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1.4,1.4)</drawSize><shadowData><volume>(1.0,0.5,0.6)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable><pathCost>30</pathCost>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Silva_a</texPath><altitude>PawnUnused</altitude><drawSize>(1.4,1.4)</drawSize><offset>(0,0,0)</offset></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Silva_b</defName><label>大黑莓丛（片场）</label><description>一大片带刺的黑莓丛。</description>
+    <graphicData><texPath>MemorialDirector/Props/Silva_b</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(2.6,2.6)</drawSize><shadowData><volume>(2.0,0.6,1.4)</volume></shadowData></graphicData>
+    <size>(2,2)</size><rotatable>false</rotatable><pathCost>30</pathCost>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Silva_b</texPath><altitude>PawnUnused</altitude><drawSize>(2.6,2.6)</drawSize><offset>(0,0,0)</offset></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Tojo</defName><label>荆豆（片场）</label><description>开黄花的荆豆丛。</description>
+    <graphicData><texPath>MemorialDirector/Props/Tojo</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1.4,1.4)</drawSize><shadowData><volume>(1.0,0.5,0.6)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable><pathCost>30</pathCost>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Tojo</texPath><altitude>PawnUnused</altitude><drawSize>(1.4,1.4)</drawSize><offset>(0,0,0)</offset></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Pedra_Monte_a</defName><label>山石（片场）</label><description>山坡上露出来的石头。</description>
+    <graphicData><texPath>MemorialDirector/Props/Pedra_Monte/Pedra_Monte_a</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1.2,1.2)</drawSize><shadowData><volume>(0.8,0.4,0.5)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable><pathCost>30</pathCost>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Pedra_Monte/Pedra_Monte_a</texPath><altitude>Building</altitude><drawSize>(1.2,1.2)</drawSize><offset>(0,0,0)</offset></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Pedra_Monte_b</defName><label>山石（片场）</label><description>山坡上露出来的石头。</description>
+    <graphicData><texPath>MemorialDirector/Props/Pedra_Monte/Pedra_Monte_b</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1.2,1.2)</drawSize><shadowData><volume>(0.8,0.4,0.5)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable><pathCost>30</pathCost>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Pedra_Monte/Pedra_Monte_b</texPath><altitude>Building</altitude><drawSize>(1.2,1.2)</drawSize><offset>(0,0,0)</offset></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Pedra_Monte_c</defName><label>山石（片场）</label><description>山坡上露出来的石头。</description>
+    <graphicData><texPath>MemorialDirector/Props/Pedra_Monte/Pedra_Monte_c</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1.2,1.2)</drawSize><shadowData><volume>(0.8,0.4,0.5)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable><pathCost>30</pathCost>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Pedra_Monte/Pedra_Monte_c</texPath><altitude>Building</altitude><drawSize>(1.2,1.2)</drawSize><offset>(0,0,0)</offset></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Justica</defName><label>司法像（片场）</label><description>蒙着眼、拿天平的石像。</description>
+    <graphicData><texPath>MemorialDirector/Props/Justica</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,2)</drawSize><shadowData><volume>(0.6,0.9,0.4)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable><pathCost>30</pathCost>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers>
+      <li><texPath>MemorialDirector/Props/Justica</texPath><altitude>BuildingOnTop</altitude><drawSize>(1,2)</drawSize><offset>(0,0,0.5)</offset></li>
+    </layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_EstandarteBase">
+    <defName>MD_Oculo</defName><label>单筒望远镜</label><description>黄铜箍的皮筒望远镜。</description>
+    <equippedAngleOffset>0</equippedAngleOffset>
+    <graphicData><texPath>MemorialDirector/Weapons/Oculo</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+  </ThingDef>
+  <!-- 举到眼前：<换装 穿="MD_Oculo_Olho"/>，同时把手上的 MD_Oculo 收掉 -->
+  <ThingDef ParentName="MD_HeadclothBase">
+    <defName>MD_Oculo_Olho</defName><label>望远镜（举在眼前）</label><description>举到眼前的单筒望远镜。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Oculo/Oculo_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Oculo/Oculo</wornGraphicPath><bodyPartGroups Inherit="False"><li>Eyes</li></bodyPartGroups><layers Inherit="False"><li>EyeCover</li></layers></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_EstandarteBase">
+    <defName>MD_Estandarte_Pomba</defName><label>白鸽旗幡</label><description>白底，绣着一只展翅的鸽子。</description>
+    <graphicData><texPath>MemorialDirector/Weapons/Estandarte_Pomba</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,2)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_EstandarteBase">
+    <defName>MD_Tocha_Ramo</defName><label>燃烧的树枝</label><description>从火堆里抽出来的树枝，头上还烧着。</description>
+    <equippedAngleOffset>0</equippedAngleOffset>
+    <graphicData><texPath>MemorialDirector/Weapons/Tocha_Ramo</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+    <statBases><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability></statBases>
+    <smeltable>false</smeltable>
+  </ThingDef>
+  <ThingDef ParentName="MD_MantoBase">
+    <defName>MD_Casaco_Cabeca</defName><label>罩在头上的外衣</label><description>巴尔塔萨的外衣，罩在头上挡住眼睛。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Casaco_Cabeca/Casaco_Cabeca_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Casaco_Cabeca/Casaco_Cabeca</wornGraphicPath></apparel>
+  </ThingDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Bolha</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Bolha_0</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType></graphicData>
+    <fadeInTime>0.05</fadeInTime><solidTime>0.5</solidTime><fadeOutTime>0.15</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Bolha_1</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Bolha_1</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType></graphicData>
+    <fadeInTime>0.05</fadeInTime><solidTime>0.4</solidTime><fadeOutTime>0.15</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Respingo</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Respingo</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType></graphicData>
+    <fadeInTime>0.03</fadeInTime><solidTime>0.15</solidTime><fadeOutTime>0.35</fadeOutTime>
+  </FleckDef>
+  <FleckDef ParentName="MD_FleckBase">
+    <defName>MD_Fumo_Alecrim</defName>
+    <graphicData><texPath>MemorialDirector/Flecks/Fumo_Alecrim</texPath><graphicClass>Graphic_Fleck</graphicClass><shaderType>Mote</shaderType></graphicData>
+    <fadeInTime>0.8</fadeInTime><solidTime>1.6</solidTime><fadeOutTime>1.6</fadeOutTime>
+  </FleckDef>
 </Defs>

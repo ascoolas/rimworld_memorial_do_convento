@@ -255,7 +255,7 @@ namespace MemorialDirector
             Lighting.Clear();
             Effects.Clear();
             Drag.Clear();
-            Ride.Clear(); Rope.Clear(); Gust.Clear(); Sky.Clear(); WayClear.Clear(); ActorFactory.dressed.Clear(); Patches.keepClean.Clear();
+            Ride.Clear(); Rope.Clear(); Clasp.Clear(); PropFire.Clear(); Panic.Clear(); Gust.Clear(); Sky.Clear(); WayClear.Clear(); ActorFactory.dressed.Clear(); Patches.keepClean.Clear();
             E02.Clear(); Stake.Clear(); Performance.ClearBubbles(); Xray.Clear(); Tail.Clear(); Rename.Clear(); Sprinkle.Clear(); WeatherFade.Clear(); Birds.Clear(); Burning.Clear(); Wind.Clear(); MemorialDirector.Will.Clear(); Blasts.Clear(); KneelWave.Clear(); CarryChain.Clear(); Planks.Clear();
             Held.Clear(); Glint.Clear(); CarryPawn.Clear(map); Faint.Clear(map); Eyes.Clear();
             TempProps.Clear(map);
@@ -327,7 +327,7 @@ namespace MemorialDirector
             Drag.Tick();
             Ride.Tick();
             Stake.Tick();
-            E02.Tick(Find.CurrentMap); Performance.TickBubbles(); Extras.Tick(Find.CurrentMap); Tail.Tick(this); Sprinkle.Tick(this); WeatherFade.Tick(); Blasts.Tick(); KneelWave.Tick(this); CarryChain.Tick(this); Planks.Tick(this);
+            E02.Tick(Find.CurrentMap); Performance.TickBubbles(); Extras.Tick(Find.CurrentMap); Tail.Tick(this); Sprinkle.Tick(this); WeatherFade.Tick(); Blasts.Tick(); KneelWave.Tick(this); Panic.Tick(this); CarryChain.Tick(this); Planks.Tick(this);
             TorchLights.Tick(Find.CurrentMap); Faint.Tick(Find.CurrentMap);
             Held.Tick();
             TickTethers();
@@ -358,7 +358,7 @@ namespace MemorialDirector
             if (Busy && S.lockCamera)
                 Traverse.Create(Find.CameraDriver).Field("velocity").SetValue(Vector3.zero);
             camera.Update();
-            Ride.Draw(); Sky.Draw(); Gust.Draw(); Rope.Draw();
+            Ride.Draw(); Sky.Draw(); Gust.Draw(); Rope.Draw(); Clasp.Draw(); PropFire.Draw();
             E02.Draw();
             Xray.Draw();
             Eyes.Draw();

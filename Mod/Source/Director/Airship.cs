@@ -128,14 +128,14 @@ namespace MemorialDirector
         }
 
         static Material ropeMat; static readonly Dictionary<Color, Material> tinted = new Dictionary<Color, Material>();
-        static Material Tint(string path, Color c)
+        internal static Material Tint(string path, Color c)
         {
             c.a = 1f;
             if (!tinted.TryGetValue(c, out var m)) tinted[c] = m = MaterialPool.MatFrom(path, ShaderDatabase.Cutout, c);
             return m;
         }
 
-        static void Bar(Vector3 a, Vector3 b, float w, Material m, float y)
+        internal static void Bar(Vector3 a, Vector3 b, float w, Material m, float y)
         {
             var d = b - a; d.y = 0f; float len = d.magnitude; if (len < 0.001f) return;
             var c = (a + b) / 2f; c.y = y;
@@ -168,7 +168,7 @@ namespace MemorialDirector
                     if (g.leaving && t <= 0f) { r.grips.Remove(g); continue; }
                     t = Easing.K(null, t);
                     var skin = g.p.story?.SkinColor ?? Color.white;
-                    var sleeve = g.p.apparel?.WornApparel?.Where(a => a.def.apparel.bodyPartGroups.Contains(BodyPartGroupDefOf.Torso)).OrderByDescending(a => a.def.apparel.LastLayer.drawOrder).FirstOrDefault()?.DrawColor ?? skin;
+                    var sleeve = Sleeve(g.p);
                     var body = g.p.DrawPos;
                     for (int i = 0; i < g.hands; i++, k++)
                     {
@@ -185,6 +185,9 @@ namespace MemorialDirector
                 }
             }
         }
+
+        internal static Color Skin(Pawn p) => p.story?.SkinColor ?? Color.white;
+        internal static Color Sleeve(Pawn p) => p.apparel?.WornApparel?.Where(a => a.def.apparel.bodyPartGroups.Contains(BodyPartGroupDefOf.Torso)).OrderByDescending(a => a.def.apparel.LastLayer.drawOrder).FirstOrDefault()?.DrawColor ?? Skin(p);
 
         static void Segments(Vector3 a, Vector3 b, float s, float y)
         {

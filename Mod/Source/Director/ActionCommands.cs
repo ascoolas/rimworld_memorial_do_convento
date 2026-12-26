@@ -343,6 +343,7 @@ namespace MemorialDirector
                     if (!c.Has("触发")) err("跪 要写 触发（游行队伍的组，如 组:游行）。");
                     break;
                 case CommandKind.Hug:
+                    if (c.Has("对象")) { Who(); Cell("对象", true); if (!Commands.TryParseFloatPair(c.Get("座位"), out _, out _)) err("抱住 对象 要写 座位（圆球在大鸟上的位置：左球 \"-1,0\"，右球 \"1,0\"）。"); break; }
                     Who(); if (c.Has("方式") && c.Get("方式") != "怀抱" && c.Get("方式") != "侧搂") err("抱住 的 方式 写 怀抱（面对面，默认）或 侧搂（并排搂腰，都朝前看）。");
                     if (!c.Has("目标")) err("抱住 要写 目标（被抱的人）。"); else if (Commands.FindPawn(c.Get("目标"), map, out var he) == null && he != null) err(he);
                     break;
@@ -388,8 +389,14 @@ namespace MemorialDirector
                     if (!c.Has("强度")) err("风 要写 强度：0–3 的数字，或 无风/微风/风/大风/狂风/原样。");
                     else if (Wind.Parse(c.Get("强度")) == null && c.Get("强度").Trim() != "原样") err("风 强度 写 0–3 的数字，或 无风/微风/风/大风/狂风/原样。");
                     break;
+                case CommandKind.Panic:
+                    Cell("触发", true);
+                    if (!c.Has("角色")) err("惊散 要写 角色（组，例如 组:工人）。");
+                    foreach (var k in new[] { "跑", "跪", "扔" }) if (c.Has(k) && (Float(c, k, -1f) < 0f || Float(c, k, -1f) > 1f)) err($"惊散 的 {k} 写 0–1（占几成人）。");
+                    break;
                 case CommandKind.Burn:
-                    Who();
+                    if (c.Has("道具")) { Cell("道具", true); if (!Commands.TryParseFloatPair(c.Get("座位"), out _, out _)) err("道具着火 要写 座位（相对道具中心的位置，例如 \"0.6,1.8\"）。"); }
+                    else Who();
                     if (c.Has("状态") && c.Get("状态") != "着" && c.Get("状态") != "灭") err("着火 的 状态 写 着 或 灭。");
                     if (c.Has("大小") && (Float(c, "大小", 1f) < 0.1f || Float(c, "大小", 1f) > 1.75f)) err("着火 大小 写 0.1–1.75（原版火的大小）。");
                     break;
@@ -1015,6 +1022,14 @@ namespace MemorialDirector
                 }
                 case CommandKind.Hug:
                 {
+                    if (c.Has("对象"))
+                    {
+                        var hp = Commands.FindPawn(c.Get("角色"), map, out _); var hprop = Commands.TryParseCell(c.Get("对象"), out var hc) ? Ride.FindProp(map, hc) : null;
+                        Commands.TryParseFloatPair(c.Get("座位"), out var hx, out var hz);
+                        Clasp.Set(hp, hprop, new Vector2(hx, hz), Commands.SecondsOf(c, "用时"));
+                        if (stage != null) stage.AnyPerformance = true;
+                        break;
+                    }
                     var a = Commands.FindPawn(c.Get("角色"), map, out _); var b = Commands.FindPawn(c.Get("目标"), map, out _);
                     if (a == null || b == null || stage == null) return;
                     Performance.Hug(a, stage.GetState(a), b, Stage.IsActor(b) || stage.TryGetState(b, out _) ? stage.GetState(b) : null, Commands.SecondsOf(c, "用时"), c.Get("方式") == "侧搂");
@@ -1085,8 +1100,20 @@ namespace MemorialDirector
                     if (w == "原样") Wind.Clear(); else { var f = Wind.Parse(w); if (f.HasValue) Wind.Set(f.Value, Commands.SecondsOf(c, "渐变")); }
                     break;
                 }
+                case CommandKind.Panic:
+                    if (Commands.TryParseCell(c.Get("触发"), out var trc))
+                        Panic.Start(map, trc, Split(c.Get("角色")).SelectMany(g => Crowd.IsGroupRef(g) ? (IEnumerable<Pawn>)Crowd.Members(map, Crowd.GroupName(g)) : new[] { Commands.FindPawn(g, map, out _) }).Where(x => x != null).Distinct().ToList(),
+                            Float(c, "半径", 7f), Float(c, "跑", 0.34f), Float(c, "跪", 0.33f), Float(c, "扔", 0.08f));
+                    break;
                 case CommandKind.Burn:
                 {
+                    if (c.Has("道具"))
+                    {
+                        var bp = Commands.TryParseCell(c.Get("道具"), out var bcell) ? Ride.FindProp(map, bcell) : null;
+                        Commands.TryParseFloatPair(c.Get("座位"), out var fx, out var fz);
+                        PropFire.Set(bp, new Vector2(fx, fz), c.Get("状态") == "灭" ? 0f : Float(c, "大小", 1f), Commands.SecondsOf(c, "用时"));
+                        break;
+                    }
                     var p = Commands.FindPawn(c.Get("角色"), map, out _); if (p == null) return;
                     if (c.Get("状态") == "灭") { Burning.Extinguish(p); break; }
                     if (!Burning.Ignite(p, Float(c, "大小", 1f), !Commands.IsNoPublic(c.Get("不死") ?? "是")))

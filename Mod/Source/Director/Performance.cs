@@ -330,6 +330,7 @@ namespace MemorialDirector
             { "叠", "fold" }, { "叠毯子", "fold" },
             { "停止", "stop" },
             // ---- E05 新增（全身偏移做法，和以前的动作一样：画面上看人在动，手不单独画） ----
+            { "踩风箱", "treadle" }, { "踩踏板", "treadle" },
             { "弹琴", "play" }, { "中速弹琴", "play" }, { "慢弹", "playslow" }, { "慢弹琴", "playslow" }, { "快弹", "playfast" }, { "快弹琴", "playfast" }, { "空弹", "playair" }, { "空手弹琴", "playair" },
             { "锤", "hammer" }, { "打铁", "hammer" }, { "敲鼓", "drum" }, { "砍", "chop" }, { "劈", "chop" }, { "刮", "scrape" }, { "刮皮", "scrape" },
             { "锄", "hoe" }, { "锄草", "hoe" }, { "画", "draw" }, { "画画", "draw" }, { "蘸", "dip" },
@@ -387,6 +388,7 @@ namespace MemorialDirector
                 case "recoil": dur = 30; break;
                 case "hop": dur = 24; break;
                 case "tremble": dur = 120; break;
+                case "treadle": dur = 600; break;
                 case "headshake": dur = 48; break;
                 case "bite": dur = 90; break;
                 case "wave": dur = 60; break;
@@ -445,7 +447,7 @@ namespace MemorialDirector
         /// <summary>当前的绘制偏移（姿势 + 小动作 + 微动）。</summary>
         public static Vector3 Offset(Pawn p, ActorState st)
         {
-            Vector3 o = st.poseOffset + Rope.BodyOffset(p);
+            Vector3 o = st.poseOffset + Rope.BodyOffset(p) + Clasp.BodyOffset(p);
             int now = Find.TickManager.TicksGame;
             if (st.sway)
             {
@@ -475,6 +477,13 @@ namespace MemorialDirector
                     case "bite": { float d = Mathf.Abs(Mathf.Sin(3f * Mathf.PI * u)); o.x -= 0.07f * d; o.z -= 0.07f * d; break; }
                     case "wave": o.x += 0.03f * Mathf.Sin(8f * Mathf.PI * u); o.z += 0.02f * bell; break;
                     case "flinch": o.z -= 0.06f * bell; break;
+                    case "treadle":   // 踩风箱：一脚一脚往下踏，越踩越慢（SH84 踩到坐倒）
+                    {
+                        float secs = t / 60f, total = Mathf.Max(1f, a.dur / 60f);
+                        float ph = 2f * Mathf.PI * (1.5f * secs - 0.55f * secs * secs / total);   // 1.5 下/秒 → 0.4 下/秒
+                        o.z -= 0.1f * Mathf.Abs(Mathf.Sin(ph * 0.5f)); o.x += 0.03f * Mathf.Sin(ph * 0.5f);
+                        break;
+                    }
                     case "stumble": o += a.dir * (0.25f * bell); o.z -= 0.05f * bell; break;
                     case "extend": o += a.dir * (0.2f * bell); break;
                     case "lean": o += a.dir * (0.12f * bell); o.z -= 0.05f * bell; break;
