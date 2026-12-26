@@ -859,7 +859,7 @@ namespace MemorialDirector
                         pts.Add(to);
                         string ez = c.Get("缓动") ?? "两头";
                         int ease = ez.Contains("否") || ez.Contains("匀") ? 0 : ez.Contains("起") ? 1 : ez.Contains("停") ? 2 : 3;
-                        prop.MoveAlongPoints(pts, Float(c, "速度", 0f), Commands.SecondsOf(c, "用时"), ease);
+                        prop.MoveAlongPoints(pts, Float(c, "速度", 0f), Commands.SecondsOf(c, "用时"), ease, Commands.IsYesPublic(c.Get("转向")));
                     }
                     break;
                 }

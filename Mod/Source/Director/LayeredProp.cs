@@ -29,6 +29,8 @@ namespace MemorialDirector
         public bool flies;
         /// <summary>每升高 1，画面上往上抬几格 / 放大多少。</summary>
         public float flyLift = 0.5f, flyScale = 0.05f;
+        /// <summary>扇翅时翅膀往身子收拢再张开（海鸥），不只是前后摆。</summary>
+        public bool flapFold;
         /// <summary>坐在上面的人画在光照层之上（站在屋顶覆盖层上的人）。</summary>
         public bool seatsAboveLight;
 
@@ -308,10 +310,11 @@ namespace MemorialDirector
             => MoveAlongPoints(cells.Select(c => new Vector2(c.x, c.z)).ToList(), speed, seconds, ease);
 
         /// <summary>沿一串点（可以是小数坐标，如 152,117.7）移过去。</summary>
-        public void MoveAlongPoints(List<Vector2> points, float speed, float seconds, int ease = 3)
+        public void MoveAlongPoints(List<Vector2> points, float speed, float seconds, int ease = 3, bool turn = false)
         {
             routeEase = ease;
             UpdateTravel();
+            routeTurn = turn; turnTick = Find.TickManager.TicksGame;
             var pts = new List<Vector3> { travel };
             foreach (var c in points) pts.Add(new Vector3(c.x - Position.x, 0f, c.y - Position.z));
             float len = 0f; for (int i = 1; i < pts.Count; i++) len += (pts[i] - pts[i - 1]).magnitude;
@@ -324,6 +327,18 @@ namespace MemorialDirector
         public void Teleport(IntVec3 c) { travel = (c - Position).ToVector3(); routeTicks = 0; }
         public void Teleport(Vector2 c) { travel = new Vector3(c.x - Position.x, 0f, c.y - Position.z); routeTicks = 0; }
 
+        // 转向="是"：头一直朝着飞的方向（海鸥兜圈）。取前后各半格的连线，折线拐角也转得顺
+        bool routeTurn; int turnTick;
+        Vector3 RouteAt(float want)
+        {
+            for (int i = 1; i < route.Count; i++)
+            {
+                float seg = (route[i] - route[i - 1]).magnitude;
+                if (want <= seg || i == route.Count - 1) return Vector3.Lerp(route[i - 1], route[i], seg > 0f ? Mathf.Clamp01(want / seg) : 1f);
+                want -= seg;
+            }
+            return travel;
+        }
         void UpdateTravel()
         {
             if (routeTicks <= 0 || route.Count < 2) return;
@@ -332,11 +347,17 @@ namespace MemorialDirector
             float u = Ease(t, (routeEase & 1) != 0 ? 0.08f : 0f, (routeEase & 2) != 0 ? 0.08f : 0f);
             float len = 0f; for (int i = 1; i < route.Count; i++) len += (route[i] - route[i - 1]).magnitude;
             float want = u * len;
-            for (int i = 1; i < route.Count; i++)
+            travel = RouteAt(want);
+            if (routeTurn)
             {
-                float seg = (route[i] - route[i - 1]).magnitude;
-                if (want <= seg || i == route.Count - 1) { travel = Vector3.Lerp(route[i - 1], route[i], seg > 0f ? Mathf.Clamp01(want / seg) : 1f); break; }
-                want -= seg;
+                var d = RouteAt(Mathf.Min(len, want + 0.5f)) - RouteAt(Mathf.Max(0f, want - 0.5f));
+                if (d.sqrMagnitude > 0.0001f) {
+                    // 每秒最多转 200 度：换一条路线时也是转弯，不是一下子调头
+                    int now = Find.TickManager.TicksGame;
+                    if (tiltTicks > 0) { tilt = Heading; tiltTicks = 0; }
+                    tilt = Mathf.MoveTowardsAngle(tilt, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, Mathf.Clamp(now - turnTick, 0, 6) * 200f / 60f);
+                    turnTick = now;
+                }
             }
             if (t >= 1f) routeTicks = 0;
         }
@@ -604,7 +625,17 @@ namespace MemorialDirector
                 }
                 Quaternion q = l.rotateWithThing ? whole : Quaternion.AngleAxis(Tilt + rock, Vector3.up);
                 float ang = AngleOf(l.name) + (l.swings ? swing : 0f);
-                if (flapAmp > 0f && (l.name == "左翼" || l.name == "右翼")) ang += (l.name == "左翼" ? 1f : -1f) * flapAmp * Mathf.Sin(now * Mathf.PI * 2f / flapPeriod);
+                if (flapAmp > 0f && (l.name == "左翼" || l.name == "右翼"))
+                {
+                    float beat = Mathf.Sin(now * Mathf.PI * 2f / flapPeriod);
+                    ang += (l.name == "左翼" ? 1f : -1f) * flapAmp * beat;
+                    if (ext.flapFold)
+                    {
+                        // 收拢：翅膀横向变短，肩膀那头不动
+                        float fold = 1f - Mathf.Clamp01(flapAmp / 20f) * (0.5f - 0.5f * beat);
+                        pos += whole * new Vector3(l.pivot.x * kf * (1f - fold), 0f, 0f); size.x *= fold;
+                    }
+                }
                 if (ang != 0f)
                 {
                     // 绕挂点转：挂点也跟着整体转
