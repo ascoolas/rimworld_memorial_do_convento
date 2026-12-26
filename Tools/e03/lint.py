@@ -142,7 +142,11 @@ for f in sys.argv[1:]:
         if el.tag in ('登场','走') and re.fullmatch(r'\d+,\d+',c): c=tuple(map(int,c.split(',')))
         elif el.tag=='群演':
             m=[int(v) for v in re.findall(r'\d+',el.get('区域',''))]
-            if len(m)!=4 or m[:2]!=m[2:]: continue
+            if len(m)!=4: continue
+            if m[:2]!=m[2:]:
+                C=[(x,z) for x in range(m[0],m[2]+1) for z in range(m[1],m[3]+1)]; free=[q for q in C if q not in BL and q not in F and q not in DOORS]
+                if len(free)<(num(el.get('数量')) or 1): P(f,f'群演 {el.get("组")} 区域={el.get("区域")}：要 {el.get("数量")} 人，能站的只有 {len(free)} 格（其余是墙、门、家具），人会少或卡在门里')
+                continue
             c=(m[0],m[1])
         else: continue
         if c in F: P(f,f'{el.tag} {el.get("角色") or el.get("组")} 到={c[0]},{c[1]}：被布景里的 {F[c][0]}（{F[c][1][1]},{F[c][1][2]}）占着，站不了人')

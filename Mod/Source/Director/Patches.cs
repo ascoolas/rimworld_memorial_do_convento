@@ -145,6 +145,14 @@ namespace MemorialDirector
             // 拿着的东西：换工作（走路→待命）时不放下
             try
             {
+                // 原版：人走路会随手掉垃圾、带泥，牲口会拉脏。片场地面脏不脏由布景定，走路一律不留（2026-12-26 SH42 地毯）
+                var m = AccessTools.Method(typeof(Pawn_FilthTracker), "Notify_EnteredNewCell");
+                if (m != null) h.Patch(m, prefix: new HarmonyMethod(typeof(Patches), nameof(NoLitter_Prefix)));
+                else Log.Warning("[导演] 找不到 Pawn_FilthTracker.Notify_EnteredNewCell，走路可能会掉垃圾。");
+            }
+            catch (System.Exception e) { Log.Warning("[导演] 走路不掉垃圾的补丁没装上：" + e.Message); }
+            try
+            {
                 var m = AccessTools.Method(typeof(Pawn_JobTracker), "CleanupCurrentJob");
                 if (m != null) h.Patch(m, prefix: new HarmonyMethod(typeof(Patches), nameof(KeepCarry_Prefix)));
             }
@@ -195,6 +203,8 @@ namespace MemorialDirector
             var stage = Stage.Instance;
             if (stage != null && stage.TryGetState(pawn, out var st) && st.showWeapon) __result = true;
         }
+
+        public static bool NoLitter_Prefix() => false;
 
         static void KeepCarry_Prefix(Pawn ___pawn, ref bool? carryThingAfterJobOverride)
         {
