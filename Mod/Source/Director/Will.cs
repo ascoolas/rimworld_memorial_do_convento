@@ -57,9 +57,9 @@ namespace MemorialDirector
         /// <summary>这团云现在在地图上的位置（画布中心 + 挂点 + 外飘）。</summary>
         public static Vector3 CloudPos(Pawn p, string body, float scale)
         {
-            var rot = p.Rotation;
+            Xray.BodyPose(p, out var at, out var rot, out var q);
             var a = Anchor(body, rot);
-            var pos = p.DrawPos + new Vector3(a.x * scale, 0f, (0.2f + a.y) * scale);
+            var pos = at + q * new Vector3(a.x * scale, 0f, (0.2f + a.y) * scale);
             int seed = Mathf.Abs(Seed(p));
             pos.z += LooseOf(p) * scale;
             if (seed % 6 == 0 && !loose.ContainsKey(p))

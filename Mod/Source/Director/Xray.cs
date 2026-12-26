@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -191,6 +192,24 @@ namespace MemorialDirector
         public static float BodyScalePublic(string key) => BodyScale(key);
         static float BodyScale(string key) => key == "Baby" ? 0.55f : key == "Child" ? 0.75f : 1f;
 
+        static readonly System.Reflection.MethodInfo mAngle = AccessTools.Method(typeof(PawnRenderer), "BodyAngle"), mFacing = AccessTools.Method(typeof(PawnRenderer), "LayingFacing"), mPos = AccessTools.Method(typeof(PawnRenderer), "GetBodyPos");
+        /// <summary>这个人的身子现在画在哪、脸朝哪、转了几度：躺在床上、地上的也对得准（E06 病人屋）。</summary>
+        public static void BodyPose(Pawn p, out Vector3 at, out Rot4 rot, out Quaternion q)
+        {
+            at = p.DrawPos; rot = p.Rotation; q = Quaternion.identity;
+            var posture = p.GetPosture();
+            if (posture == PawnPosture.Standing) return;
+            try
+            {
+                var r = p.Drawer.renderer;
+                rot = (Rot4)mFacing.Invoke(r, null);
+                q = Quaternion.AngleAxis((float)mAngle.Invoke(r, new object[] { PawnRenderFlags.None }), Vector3.up);
+                var args = new object[] { at, posture, true };
+                at = (Vector3)mPos.Invoke(r, args);
+            }
+            catch (System.Exception e) { Log.WarningOnce("[导演] 算不出躺着的身子在哪，透视按站着画：" + e.Message, 77120611); }
+        }
+
         /// <summary>每帧画（Stage.GameComponentUpdate 调）。</summary>
         public static void Draw()
         {
@@ -205,28 +224,28 @@ namespace MemorialDirector
                 float a = kv.Value * flash;
                 if (a < 0.02f) continue;
                 string key = BodyKey(p);
-                var rot = p.Rotation;
+                BodyPose(p, out var at, out var rot, out var bq);
                 string dir = rot == Rot4.North ? "north" : rot == Rot4.South ? "south" : "east";
                 var mesh = rot == Rot4.West ? MeshPool.plane10Flip : MeshPool.plane10;
                 float s = BodyScale(key);
-                var pos = p.DrawPos + new Vector3(0f, 0f, 0.2f * s);
+                var pos = at + bq * new Vector3(0f, 0f, 0.2f * s);
                 pos.y = yBody;
-                var trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f * s, 1f, 2f * s));
+                var trs = Matrix4x4.TRS(pos, bq, new Vector3(1.5f * s, 1f, 2f * s));
                 // 美术定稿：一张 Body_{体型}_{方向}（羊皮纸底 + 器官 + 骨骼合成一张）；没有就退回三层 Veu/Orgaos/Esqueleto
                 var whole = Tex($"Body_{key}_{dir}") ?? Tex($"Body_Male_{dir}");
                 // 贴合：按这个人真实的身体轮廓拉伸、裁剪；外加光晕和提亮（见 XrayFit）
-                var fit = whole != null && p.GetPosture() == PawnPosture.Standing ? XrayFit.Get(p, rot, whole) : null;
+                var fit = whole != null ? XrayFit.Get(p, rot, whole) : null;
                 if (fit != null)
                 {
                     float fv = kv.Value;
                     float pulse = 0.8f + 0.2f * Mathf.Sin(Find.TickManager.TicksGame * 0.07f + p.thingIDNumber);
                     float boost = 1f + 3f * fv * (1f - fv);          // 刚亮起来的那一下更亮
-                    pos = p.DrawPos + new Vector3(0f, 0f, 0.2f); pos.y = yBody;
-                    trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f, 1f, 2f));
+                    pos = at + bq * new Vector3(0f, 0f, 0.2f); pos.y = yBody;
+                    trs = Matrix4x4.TRS(pos, bq, new Vector3(1.5f, 1f, 2f));
                     Graphics.DrawMesh(mesh, trs, MatGlow(fit.halo, Mathf.Clamp01(a * 0.6f * pulse * boost)), 0);
-                    pos.y += 0.002f; trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f, 1f, 2f));
+                    pos.y += 0.002f; trs = Matrix4x4.TRS(pos, bq, new Vector3(1.5f, 1f, 2f));
                     Graphics.DrawMesh(mesh, trs, Mat(fit.body, a), 0);
-                    pos.y += 0.001f; trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f, 1f, 2f));
+                    pos.y += 0.001f; trs = Matrix4x4.TRS(pos, bq, new Vector3(1.5f, 1f, 2f));
                     Graphics.DrawMesh(mesh, trs, MatGlow(fit.shine, Mathf.Clamp01(a * 0.3f * pulse * boost)), 0);
                 }
                 else if (whole != null) Graphics.DrawMesh(mesh, trs, Mat(whole, a), 0);
@@ -239,14 +258,14 @@ namespace MemorialDirector
                     }
                 if (lesions.TryGetValue(p, out var les) && les != null)
                 {
-                    pos.y += 0.004f; trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f * s, 1f, 2f * s));
+                    pos.y += 0.004f; trs = Matrix4x4.TRS(pos, bq, new Vector3(1.5f * s, 1f, 2f * s));
                     bool b = (Find.TickManager.TicksGame / 24) % 2 == 1;   // 蛔虫 0.4 秒换一帧
                     string old = OldLesion(les);
                     string frame = b && (les == "Verme") ? "_b" : "";
                     bool side = rot == Rot4.East || rot == Rot4.West;
                     var lt = (old != null ? Tex($"Lesion_{old}{frame}_{dir}") ?? Tex($"Lesion_{old}_{dir}") : null)
                              ?? (side ? Tex($"{les}{frame}_east") : null) ?? Tex($"{les}{frame}") ?? Tex(les);
-                    if (lt != null && fit != null) { lt = XrayFit.Lesion(fit, lt); pos.y += 0.001f; trs = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(1.5f, 1f, 2f)); }
+                    if (lt != null && fit != null) { lt = XrayFit.Lesion(fit, lt); pos.y += 0.001f; trs = Matrix4x4.TRS(pos, bq, new Vector3(1.5f, 1f, 2f)); }
                     if (lt != null) Graphics.DrawMesh(mesh, trs, Mat(lt, a), 0);
                 }
                 Will.DrawOn(p, key, s, a);   // 意志密云（E04）：画在人体和病灶之上
