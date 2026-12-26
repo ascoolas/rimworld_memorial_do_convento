@@ -279,8 +279,19 @@ namespace MemorialDirector
             if (c == null) return;
             Task.Run(() =>
             {
-                try { lock (c) set(Json.Num(c.Call("GetRecordStatus"), "outputDuration") / 1000.0); }
-                catch { }
+                // OBS 刚开录时偶尔还报 0（E05 有三条日志因此记成 0.000）：隔一会儿再问，减掉这段时间
+                var asked = System.Diagnostics.Stopwatch.StartNew();
+                for (int i = 0; i < 20; i++)
+                {
+                    try
+                    {
+                        double late = asked.Elapsed.TotalSeconds, v;
+                        lock (c) v = Json.Num(c.Call("GetRecordStatus"), "outputDuration") / 1000.0;
+                        if (v > 0) { set(Math.Max(0, v - late)); return; }
+                    }
+                    catch { return; }
+                    System.Threading.Thread.Sleep(250);
+                }
             });
         }
 
