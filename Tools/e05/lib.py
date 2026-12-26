@@ -82,6 +82,16 @@ def W(sid,title,save,hour,body,notes='',season='夏',weather='晴',idle='',extra
     else: head+=f"  调度：{s['camera']}\n  动作：{s['action']}"
     if notes: head+='\n  '+notes.strip().replace('\n','\n  ')
     head+=f'\n  旁白：{nar or "无"}'
+    # 0 秒的 <换装> 排到本人 <登场> 后面：登场会按演员卡把衣服对一遍
+    ls=body.strip('\n').split('\n')
+    for w in [l for l in ls if re.match(r'\s*<换装 秒="0" ',l)]:
+        who=re.search(r'角色="([^"]+)"',w)[1]; i=ls.index(w)
+        j=[k for k,l in enumerate(ls) if re.match(r'\s*<登场 秒="0" ',l) and f'角色="{who}"' in l]
+        if j and j[0]>i: ls.insert(j[0]+1,w); ls.pop(i)
+    # 神父的卡从 2026-12-26 起戴学位方帽；剧本 3.1 只在王宫戏（S03 等，写了 <换装 穿=方帽> 的）戴，其余开场摘下
+    body='\n'.join(ls)
+    if 'MD_Barrete_Doutor' not in body:
+        body=re.sub(r'(?m)^(\s*<登场 秒="0" 角色="洛伦索神父"[^\n]*)$',r'\1\n  <换装 秒="0" 角色="洛伦索神父" 脱="MD_Barrete_Doutor"/>  <!-- 方帽只在王宫戏里戴 -->',body)
     out=f'''<?xml version="1.0" encoding="utf-8"?>
 <!--
 {head}

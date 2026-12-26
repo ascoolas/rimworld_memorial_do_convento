@@ -172,6 +172,7 @@ for f in sys.argv[1:]:
             P(f,f'登场 到={a["到"]}：这格是门，开场门还关着/正在开，人会被门压住；站门里或门外一格')
         if num(a.get('秒','0')) is None or (num(a.get('秒','0')) or 0)<0: P(f,f'{el.tag} 秒={a.get("秒")}：不能是负数')
         if el.tag=='粒子' and '用时' in a and '间隔' not in a: P(f,'粒子 写了 用时 就是持续粒子，要同时写 间隔；只冒一次就别写 用时')
+        if el.tag=='换装' and '颜色' in a and not re.fullmatch(r'#[0-9A-Fa-f]{6}|[\d.]+,[\d.]+,[\d.]+',a['颜色']): P(f,f'换装 颜色={a["颜色"]}：写 #RRGGBB 或 0.1,0.1,0.1')
         for o in a.get('武器','').split('|'):
             if o.strip().startswith('MD_') and not weapon(o.strip()): P(f,f'{el.tag} 武器={o}：不是武器 def（没继承 BaseWeapon），一持械就报错')
         for key in ('物品','穿','脱','道具'):

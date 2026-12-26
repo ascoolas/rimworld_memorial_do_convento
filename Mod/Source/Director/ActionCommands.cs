@@ -229,6 +229,7 @@ namespace MemorialDirector
                     Who();
                     if (!c.Has("穿") && !c.Has("脱")) err("至少写 穿 或 脱。");
                     if (c.Has("穿")) Item("穿", true);
+                    if (c.Has("颜色") && !ActorFactory.TryColor(c.Get("颜色"), out _)) err($"颜色 {c.Get("颜色")} 看不懂。写 #RRGGBB 或 0.09,0.09,0.1。");
                     break;
                 case CommandKind.Door: Cell("到", true); if (!c.Has("状态")) err("缺少 状态：开 或 关。"); break;
                 case CommandKind.Light:
@@ -440,7 +441,7 @@ namespace MemorialDirector
                     // 场上已经有这件东西（从=格子，或身边两格内）：拿起的就是那一件，地上的随之消失，不凭空多变出一件
                     else item = PickUpExisting(p, c) ?? MakeItem(c.Get("物品"), c.Get("材料"), Int(c, "数量", 1));
                     if (item == null) return;
-                    if (c.Has("颜色") && ColorUtility.TryParseHtmlString(c.Get("颜色").StartsWith("#") ? c.Get("颜色") : "#" + c.Get("颜色"), out var hc)
+                    if (c.Has("颜色") && ActorFactory.TryColor(c.Get("颜色"), out var hc)
                         && item is ThingWithComps twc && twc.TryGetComp<CompColorable>() != null) twc.SetColor(hc, false);   // 拿着的头纱、布也能染色
                     p.carryTracker.DestroyCarriedThing();
                     p.carryTracker.innerContainer.TryAdd(item);
@@ -709,9 +710,13 @@ namespace MemorialDirector
                         foreach (var ap in p.apparel.WornApparel.Where(x => n == "全部" || string.Equals(x.def.defName, n, StringComparison.OrdinalIgnoreCase)).ToList())
                         { p.apparel.Remove(ap); ap.Destroy(); }
                     }
-                    if (c.Has("穿") && MakeItem(c.Get("穿"), c.Get("材料"), 1) is Apparel wear)
+                    ActorFactory.dressed.Add(p);
+                    var wearDef = c.Has("穿") ? ActorFactory.PickDef(c.Get("穿")) : null;
+                    // 没写颜色、身上已经穿着同一件（演员卡上就有）：保留卡上的那件，不换成默认色
+                    if (wearDef != null && !c.Has("颜色") && !c.Has("材料") && p.apparel.WornApparel.Any(x => x.def == wearDef)) wearDef = null;
+                    if (wearDef != null && ActorFactory.MakeSteady(wearDef, wearDef.MadeFromStuff ? (FindStuff(c.Get("材料")) ?? GenStuff.DefaultStuffFor(wearDef)) : null, GenText.StableStringHash(p.LabelShort)) is Apparel wear)
                     {
-                        if (c.Has("颜色") && ColorUtility.TryParseHtmlString(c.Get("颜色").StartsWith("#") ? c.Get("颜色") : "#" + c.Get("颜色"), out var col)) wear.SetColor(col, false);
+                        if (c.Has("颜色") && ActorFactory.TryColor(c.Get("颜色"), out var col)) wear.SetColor(col, false);
                         foreach (var old in p.apparel.WornApparel.Where(x => !ApparelUtility.CanWearTogether(x.def, wear.def, p.RaceProps.body)).ToList())
                         { p.apparel.Remove(old); old.Destroy(); }
                         p.apparel.Wear(wear, false, true);
@@ -790,7 +795,7 @@ namespace MemorialDirector
                         foreach (var ln in c.Get("层").Split('|', ';', '；'))
                         {
                             prop.SetLayer(ln.Trim(), c.Has("角度") ? Float(c, "角度", 0f) : (float?)null, off, c.Has("透明") ? Float(c, "透明", 1f) : (float?)null);
-                            if (c.Has("颜色") && ColorUtility.TryParseHtmlString(c.Get("颜色").StartsWith("#") ? c.Get("颜色") : "#" + c.Get("颜色"), out var lc)) prop.SetLayerColor(ln.Trim(), lc);
+                            if (c.Has("颜色") && ActorFactory.TryColor(c.Get("颜色"), out var lc)) prop.SetLayerColor(ln.Trim(), lc);
                         }
                     }
                     else if (c.Has("缩放") || c.Has("透明"))

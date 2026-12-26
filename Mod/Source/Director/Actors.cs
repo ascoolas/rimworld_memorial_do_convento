@@ -99,7 +99,7 @@ namespace MemorialDirector
             return c;
         }
 
-        static Color? ParseColor(string text)
+        internal static Color? ParseColor(string text)
         {
             if (string.IsNullOrEmpty(text)) return null;
             var p = text.Replace('，', ',').Split(',');
@@ -418,6 +418,61 @@ namespace MemorialDirector
             }
         }
 
+        /// <summary>剧本里的 颜色：#RRGGBB，或和演员卡一样的“0.09,0.09,0.1”。以前只认前一种，后一种被悄悄忽略，衣服就按原版随机染色（SH42 神父袍子每次都变）。</summary>
+        public static bool TryColor(string text, out Color color)
+        {
+            color = Color.white;
+            text = text?.Trim();
+            if (string.IsNullOrEmpty(text)) return false;
+            if (text.Contains(",") || text.Contains("，"))
+            {
+                var c = ActorCard.ParseColor(text);
+                if (c.HasValue) color = c.Value;
+                return c.HasValue;
+            }
+            return ColorUtility.TryParseHtmlString(text.StartsWith("#") ? text : "#" + text, out color);
+        }
+
+        /// <summary>做一件衣物/物品：没写颜色时原版会随机染色，这里固定种子，每次开拍都一样。</summary>
+        public static Thing MakeSteady(ThingDef def, ThingDef stuff, int seed)
+        {
+            Rand.PushState(Gen.HashCombineInt(seed, GenText.StableStringHash(def.defName)));
+            try { return ThingMaker.MakeThing(def, stuff); }
+            finally { Rand.PopState(); }
+        }
+
+        static bool SameColor(Color a, Color b) => Mathf.Abs(a.r - b.r) < 0.01f && Mathf.Abs(a.g - b.g) < 0.01f && Mathf.Abs(a.b - b.b) < 0.01f;
+
+        /// <summary>
+        /// 开场登场时按演员卡把长相和衣服对一遍：人一直留在存档里，改了卡、或上一条换过装，都要回到卡上写的样子。
+        /// 本条剧本里在登场前就 <换装> 的人不动衣服。
+        /// </summary>
+        static void MatchCard(Pawn p, ActorCard c)
+        {
+            if (c.headType != null && DefDatabase<HeadTypeDef>.GetNamedSilentFail(c.headType) is HeadTypeDef ht) p.story.headType = ht;
+            if (c.bodyType != null && DefDatabase<BodyTypeDef>.GetNamedSilentFail(c.bodyType) is BodyTypeDef bt) p.story.bodyType = bt;
+            if (c.hair != null && DefDatabase<HairDef>.GetNamedSilentFail(c.hair) is HairDef hd) p.story.hairDef = hd;
+            if (c.beard != null && p.style != null && DefDatabase<BeardDef>.GetNamedSilentFail(c.beard) is BeardDef bd) p.style.beardDef = bd;
+            if (c.hairColor.HasValue) p.story.HairColor = c.hairColor.Value;
+            if (c.skinColor.HasValue) p.story.skinColorOverride = c.skinColor.Value;
+            if (p.apparel != null && !dressed.Contains(p))
+            {
+                var worn = p.apparel.WornApparel;
+                var want = c.apparel.Where(a => PickDef(a.def) != null).ToList();
+                bool same = worn.Count == want.Count && want.All(a => worn.Any(w => w.def == PickDef(a.def) && (!a.color.HasValue || SameColor(w.DrawColor, a.color.Value))));
+                if (!same)
+                {
+                    p.apparel.DestroyAll();
+                    foreach (var a in want) if (MakeItem(a, c) is Apparel ap) p.apparel.Wear(ap, false, true);
+                }
+            }
+            p.Drawer.renderer.SetAllGraphicsDirty();
+            PortraitsCache.SetDirty(p);
+        }
+
+        /// <summary>本条剧本里已经换过装的人（开拍时清空）。</summary>
+        public static readonly HashSet<Pawn> dressed = new HashSet<Pawn>();
+
         static Thing MakeItem(ActorCard.Item a, ActorCard c)
         {
             var def = PickDef(a.def);
@@ -425,7 +480,7 @@ namespace MemorialDirector
             ThingDef stuff = null;
             if (def.MadeFromStuff)
                 stuff = (a.stuff != null ? DefDatabase<ThingDef>.GetNamedSilentFail(a.stuff) : null) ?? GenStuff.DefaultStuffFor(def);
-            var thing = ThingMaker.MakeThing(def, stuff);
+            var thing = MakeSteady(def, stuff, c.seed);
             if (a.color.HasValue) thing.SetColor(a.color.Value, false);
             thing.TryGetComp<CompQuality>()?.SetQuality(QualityCategory.Normal, ArtGenerationContext.Colony);
             return thing;
@@ -458,6 +513,7 @@ namespace MemorialDirector
             {
                 Teleport(exact, cell, rot);
                 stage?.SetCard(exact, c.Id);
+                if (stage?.runner != null && stage.runner.elapsed == 0) MatchCard(exact, c);   // 只在开场：中途再登场的人保留身上的衣服
                 return exact;
             }
             var np = Spawn(c, map, cell, rot);

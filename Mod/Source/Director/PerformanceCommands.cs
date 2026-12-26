@@ -370,7 +370,7 @@ namespace MemorialDirector
                     if (fuel != null && !Commands.IsNoPublic(c.Get("燃料"))) fuel.Refuel(fuel.Props.fuelCapacity);
                     // 颜色：圣像这类带 CompColorable 的道具可以着色（#RRGGBB）
                     if (c.Has("颜色") && thing.TryGetComp<CompColorable>() != null
-                        && ColorUtility.TryParseHtmlString(c.Get("颜色").StartsWith("#") ? c.Get("颜色") : "#" + c.Get("颜色"), out var tint))
+                        && ActorFactory.TryColor(c.Get("颜色"), out var tint))
                         thing.SetColor(tint, false);
                     break;
                 }
