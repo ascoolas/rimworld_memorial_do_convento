@@ -62,7 +62,7 @@ def t(nid, word, k=1, end=False):
 def nstart(nid): return round(NAR[nid]['start']-_base(nid),2)
 def nend(nid): n=NAR[nid]; return round(n['start']+n['dur']-_base(nid),2)
 BAL='  <换义肢 秒="0" 角色="巴尔塔萨" 类型="铁钩"/>\n'
-def W(sid,title,save,hour,body,notes='',season='夏',weather='晴',idle='',extra_head='',dur=None):
+def W(sid,title,save,hour,body,notes='',season='夏',weather='晴',idle='',extra_head='',dur=None,brief=None):
     s=dict(SH[re.sub(r'[a-z]$','',sid)]); scene=s['scene'].split('-')[1]
     T=_TK
     if T:   # 长镜头：时长、旁白、调度从几个镜头拼起来
@@ -80,6 +80,7 @@ def W(sid,title,save,hour,body,notes='',season='夏',weather='晴',idle='',extra
         cuts=re.findall(r'<镜头 (?![^>]*用时)[^>]*秒="([0-9.]+)"',body)
         assert all(float(c)==0 for c in cuts),(sid,'长镜头里有硬切',cuts)
     else: head+=f"  调度：{s['camera']}\n  动作：{s['action']}"
+    if brief: head=f"E06-{scene}-{sid}  {title}  {d:.2f} 秒（剪辑用的补录，不在编剧时间线上）  存档：{save}（{hh}，{season}，{weather}）\n  {brief}"; nar=''
     if notes: head+='\n  '+notes.strip().replace('\n','\n  ')
     head+=f'\n  旁白：{nar or "无"}'
     # 0 秒的 <换装> 排到本人 <登场> 后面：登场会按演员卡把衣服对一遍
