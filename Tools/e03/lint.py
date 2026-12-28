@@ -195,6 +195,8 @@ for f in sys.argv[1:]:
             bub[who]=(ty,t+d)
         if el.tag=='放置' and a.get('物品'):
             placed.add(a['物品']); cellDef[a.get('到')]=a['物品'].split('|')[0]
+        if el.tag in ('种植','群演','云') and '密度' in a and not re.fullmatch(r'0?\.\d+|0|1|[01]\.0+',a['密度'].strip()):
+            P(f,f'{el.tag} 密度={a["密度"]}：要写 0 到 1')
         if el.tag=='粒子' and a.get('类型')=='海鸥' and a.get('间隔')!='0.5':
             P(f,'粒子 海鸥 是桅顶站着的那只，间隔必须 0.5，不然会一闪一闪；天上飞的用道具 MD_Gaivota_Voo')
         if el.tag in ('上道具','移动道具') and a.get('到') in cellDef and cellDef[a['到']].startswith('MD_') and not layered(cellDef[a['到']]):
