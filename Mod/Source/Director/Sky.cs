@@ -14,10 +14,40 @@ namespace MemorialDirector
     /// &lt;云 层="下|上" 密度="0–1" 大小="1" 风="x,z" 白="0–1" 用时="…"/&gt; 云层：下 = 大鸟下面（在地上投影子），上 = 大鸟上面。
     ///   风 是每秒飘几格，0,0 = 全停；白 = 整个画面被云裹住的程度（穿云、云开）。每一项都在 用时 内慢慢变过去。
     /// 每条剧本开拍时清空。
+    /// 远近：大鸟在高处，镜头推近大鸟时，脚下的大地离得远，只放大一点点（GroundK）；低云介于两者之间。这样推到甲板时地面仍是一大片城，也不会糊。
     /// </summary>
     public static class Sky
     {
-        const int Cols = 3, Rows = 2; const float Tile = 160f;
+        // 新底图 Solo：6×4 块，每块 80×80 格、4096 像素；没有新图时用旧的 Terra 3×2 块
+        const float WorldW = 480f, WorldH = 320f;
+        static int cols; static int rows; static string ground;
+        static void FindGround()
+        {
+            if (ground != null) return;
+            bool neu = ContentFinder<Texture2D>.Get("MemorialDirector/Sky/Solo_1_1", false) != null;
+            ground = neu ? "Solo" : "Terra"; cols = neu ? 6 : 3; rows = neu ? 4 : 2;
+            for (int c = 1; c <= cols; c++) for (int r = 1; r <= rows; r++)
+            {
+                var t = ContentFinder<Texture2D>.Get($"MemorialDirector/Sky/{ground}_{c}_{r}", false);
+                if (t == null) Log.Warning($"[导演] 缺大地底图 {ground}_{c}_{r}。"); else t.wrapMode = TextureWrapMode.Clamp;   // 块与块之间不露缝
+            }
+        }
+
+        /// <summary>大地相对画面中心缩小多少：缩放 60 时约 1（和地图格对齐），推到 4.5 约 0.27。大地看上去始终像在很远的下面。</summary>
+        public static float GroundK
+        {
+            get
+            {
+                float z = Mathf.Max(1f, Find.CameraDriver.RootSize), u = Mathf.Log(z / 30f); const float p = 0.3f, w = 0.35f;
+                return z / (30f * Mathf.Exp(p * u + (1f - p) * w * Mathf.Log(1f + Mathf.Exp(u / w))));
+            }
+        }
+        /// <summary>把贴在大地上的东西（烧荒的烟、海上的落日）跟着大地一起缩。</summary>
+        public static Matrix4x4 OnGround(Matrix4x4 m)
+        {
+            var cam = CameraDirector.CurrentRootPos(); float k = GroundK;
+            return Matrix4x4.TRS(new Vector3(cam.x * (1f - k), 0f, cam.z * (1f - k)), Quaternion.identity, new Vector3(k, 1f, k)) * m;
+        }
         static bool on;
         public static bool Active => on;
 
@@ -90,14 +120,20 @@ namespace MemorialDirector
             var map = Find.CurrentMap; if (map == null) return;
             if (on)
             {
+                FindGround();
+                var eye = CameraDirector.CurrentRootPos(); float k = GroundK, tw = WorldW / cols, th = WorldH / rows;
                 float cx = map.Size.x / 2f, cz = map.Size.z / 2f;
-                for (int c = 0; c < Cols; c++) for (int r = 0; r < Rows; r++)
-                    Quad(Mat($"MemorialDirector/Sky/Terra_{c + 1}_{r + 1}", 1f, Color.white, true), cx + (c - (Cols - 1) / 2f) * Tile, cz + (r - (Rows - 1) / 2f) * Tile, Layer(11.5f), Tile, Tile);
+                for (int c = 0; c < cols; c++) for (int r = 0; r < rows; r++)
+                {
+                    float gx = cx + (c - (cols - 1) / 2f) * tw, gz = cz + (r - (rows - 1) / 2f) * th;
+                    Quad(Mat($"MemorialDirector/Sky/{ground}_{c + 1}_{r + 1}", 1f, Color.white, true), eye.x + (gx - eye.x) * k, eye.z + (gz - eye.z) * k, Layer(11.5f), tw * k, th * k);
+                }
                 Graphics.DrawMesh(Frame(map), new Vector3(0f, AltitudeLayer.LightingOverlay.AltitudeFor(), 0f), Quaternion.identity, MatBases.LightOverlay, 0);
             }
             if (decks.Count == 0) return;
             var cam = CameraDirector.CurrentRootPos(); float vh = Find.CameraDriver.RootSize * 2f, vw = vh * UI.screenWidth / Mathf.Max(1f, UI.screenHeight);
             int now = Find.TickManager.TicksGame;
+            float gk = on ? GroundK : 1f, ck = Mathf.Sqrt(gk);     // 大地、低云各自按远近少放大
             foreach (var kv in decks)
             {
                 bool up = kv.Key == "上"; var d = kv.Value;
@@ -118,12 +154,14 @@ namespace MemorialDirector
                         float x = cam.x + Mathf.Repeat(px - cam.x + DX / 2f, DX) - DX / 2f, z = cam.z + Mathf.Repeat(pz - cam.z + DZ / 2f, DZ) - DZ / 2f;
                         // 到循环边界附近淡出，绕回来时看不见跳
                         float edge = Mathf.Clamp01(Mathf.Min((DX / 2f - Mathf.Abs(x - cam.x)) / 20f, (DZ / 2f - Mathf.Abs(z - cam.z)) / 20f)); a *= edge;
+                        float fx = x - cam.x, fz = z - cam.z, fw = w, fh = h;      // 相对画面中心
+                        if (!up) { x = cam.x + fx * ck; z = cam.z + fz * ck; w *= ck; h *= ck; }
                         if (a <= 0.02f || Mathf.Abs(x - cam.x) > (vw + w) / 2f + 14f || Mathf.Abs(z - cam.z) > (vh + h) / 2f + 14f) continue;
                         int k = 1 + i % 6; float ang = (R01(i, s + 4) - 0.5f) * 30f;
                         if (!up)
                         {
                             var sh = Mat($"MemorialDirector/Sky/Nuvem_{k}_Sombra", 0.3f * a, Color.white) ?? Mat($"MemorialDirector/Sky/Nuvem_{k}", 0.2f * a, Color.black);
-                            Quad(sh, x + 7f, z - 9f, Layer(14f), w, h, ang);
+                            Quad(sh, cam.x + (fx + 7f) * gk, cam.z + (fz - 9f) * gk, Layer(14f), fw * gk, fh * gk, ang);
                         }
                         Quad(Mat($"MemorialDirector/Sky/Nuvem_{k}", (up ? 0.55f : 0.92f) * a, Color.white), x, z, y + i * 0.0005f, w, h, ang);
                     }

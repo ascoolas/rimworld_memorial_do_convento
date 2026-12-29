@@ -658,6 +658,8 @@ namespace MemorialDirector
                 pos.y = l.aboveLight ? AtLayer(33f) : !air ? l.altitude.AltitudeFor() : shade ? AtLayer(24.6f) : AirAltitude(l.altitude) + (l.glow ? 0.01f : 0f);
                 if (bearing) { q = whole; pos.y = behindBearer ? AltitudeLayer.LayingPawn.AltitudeFor() : AltitudeLayer.PawnState.AltitudeFor(); }
                 var m = Matrix4x4.TRS(pos, q, new Vector3(size.x, 1f, size.y));
+                if (Sky.Active && !bearing && air && shade) m = Matrix4x4.Translate(new Vector3(0f, AtLayer(14.5f) - pos.y, 0f)) * Sky.OnGround(m);   // 天空镜头：影子落在远处的大地上、低云下面
+                else if (Sky.Active && (def.defName == "MD_Fumo_Queimada" || def.defName == "MD_Sol_Mar")) m = Sky.OnGround(m);   // 贴在大地上的烟、落日
                 Graphics.DrawMesh(mirror ? MeshPool.plane10Flip : MeshPool.plane10, m, g.MatSingle, 0);
             }
             } finally { scale = savedScale; }
