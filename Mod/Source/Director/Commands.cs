@@ -180,7 +180,7 @@ namespace MemorialDirector
             { CommandKind.HandHold, new[] { "角色", "目标", "手", "停", "到" } },
             { CommandKind.LiftChild, new[] { "角色", "目标", "用", "停", "到" } },
             { CommandKind.WillFly, new[] { "状态", "从", "到", "用时", "瓶", "座位", "数量", "高度", "透明" } },
-            { CommandKind.Rope, new[] { "到", "角色", "手", "阶段", "用时", "抖" } },
+            { CommandKind.Rope, new[] { "到", "角色", "阶段", "用时", "抖" } },
             { CommandKind.Sky, new[] { "状态" } },
             { CommandKind.Panic, new[] { "触发", "角色", "半径", "跑", "跪", "扔" } },
             { CommandKind.Gust, new[] { "到", "半径", "推", "用时" } },

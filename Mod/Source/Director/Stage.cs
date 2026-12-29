@@ -358,7 +358,7 @@ namespace MemorialDirector
             if (Busy && S.lockCamera)
                 Traverse.Create(Find.CameraDriver).Field("velocity").SetValue(Vector3.zero);
             camera.Update();
-            Ride.Draw(); Sky.Draw(); Gust.Draw(); Rope.Draw(); Clasp.Draw(); PropFire.Draw();
+            Ride.Draw(); Sky.Draw(); Gust.Draw(); Rope.Draw(); Clasp.Tick(); PropFire.Draw();
             E02.Draw();
             Xray.Draw();
             Eyes.Draw();

@@ -251,7 +251,7 @@ def nuvem(name, size=128):
     img = c.finish(outline=0)
     img.save(P(*name))
 
-nuvem(('Props', 'Passarola', 'Esfera_Nuvem.png'))
+# 琥珀球里的云改由 gen_e06_vontade_esfera.py 画（2026-12-29）
 
 # 远景：64px/格，头朝东
 def longe():

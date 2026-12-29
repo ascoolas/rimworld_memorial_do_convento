@@ -9,13 +9,12 @@ namespace MemorialDirector
 {
     /// <summary>
     /// 抱住圆球（E06 SH94、SH95）：&lt;抱住 角色 对象="58,50" 座位="-1,0" 用时&gt;。人先用 &lt;上道具&gt; 走到球边；
-    /// 这里把身子靠过去，再画两条胳膊从肩膀绕过球、手合在球的另一面。用时不写 = 一直抱着。
+    /// 这里把整个身子贴到球上（RimWorld 的人没有手，不画胳膊）。用时不写 = 一直抱着。
     /// </summary>
     public static class Clasp
     {
         class C { public Pawn p; public Building_MDProp prop; public Vector2 ball; public int start, ticks; }
         static readonly List<C> list = new List<C>();
-        const float R = 0.45f;
         public static void Clear() => list.Clear();
 
         public static void Set(Pawn p, Building_MDProp prop, Vector2 ball, float seconds)
@@ -43,37 +42,8 @@ namespace MemorialDirector
             return Quaternion.AngleAxis(c.prop.Heading, Vector3.up) * new Vector3(v.x, 0f, v.y);
         }
 
-        public static void Draw()
-        {
-            for (int i = list.Count - 1; i >= 0; i--)
-            {
-                var c = list[i];
-                if (c.p == null || !c.p.Spawned || c.prop == null || !c.prop.Spawned || (c.ticks > 0 && Find.TickManager.TicksGame - c.start > c.ticks)) { list.RemoveAt(i); continue; }
-                if (c.prop.Map != Find.CurrentMap) continue;
-                float k = K(c); if (k < 0.05f) continue;
-                float s = c.prop.ScaleNow, y = c.prop.Airborne ? Building_MDProp.AirAltitude(AltitudeLayer.PawnState) + 0.02f : AltitudeLayer.PawnState.AltitudeFor() + 0.05f;
-                var ball = c.prop.SeatWorld(c.ball); var body = c.p.DrawPos; var d = ball - body; d.y = 0f;
-                if (d.sqrMagnitude < 0.0001f) continue;
-                d.Normalize(); var side = new Vector3(-d.z, 0f, d.x);
-                var sleeve = Rope.Tint("MemorialDirector/Props/Passarola/Manga", Rope.Sleeve(c.p)); var hand = Rope.Tint("MemorialDirector/Props/Passarola/Mao", Rope.Skin(c.p));
-                foreach (float m in new[] { 1f, -1f })
-                {
-                    // 肩 → 沿球边一段一段绕过去 → 手
-                    var prev = body + side * (m * 0.17f * s) + new Vector3(0f, 0f, -0.05f * s);
-                    const int N = 5; Vector3 at = prev;
-                    for (int n = 0; n <= N; n++)
-                    {
-                        float a = Mathf.Lerp(115f, 28f, n / (float)N) * k + 115f * (1f - k);
-                        at = ball + (d * -Mathf.Cos((180f - a) * Mathf.Deg2Rad) + side * (m * Mathf.Sin(a * Mathf.Deg2Rad))) * R * s;
-                        Rope.Bar(prev, at, 0.12f * s, sleeve, y + 0.001f * n);
-                        prev = at;
-                    }
-                    at.y = y + 0.012f;
-                    var dir = -side * m;
-                    Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(at, Quaternion.AngleAxis(Mathf.Atan2(-dir.z, dir.x) * Mathf.Rad2Deg, Vector3.up), new Vector3(0.2f * s, 1f, 0.2f * s)), hand, 0);
-                }
-            }
-        }
+        /// <summary>到时间的收掉。</summary>
+        public static void Tick() => list.RemoveAll(c => c.p == null || !c.p.Spawned || c.prop == null || !c.prop.Spawned || (c.ticks > 0 && Find.TickManager.TicksGame - c.start > c.ticks));
     }
 
     /// <summary>

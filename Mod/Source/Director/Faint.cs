@@ -51,6 +51,8 @@ namespace MemorialDirector
             p.health.RemoveHediff(h);
             if (p.Downed)
                 try { AccessTools.Method(typeof(Pawn_HealthTracker), "MakeUndowned")?.Invoke(p.health, new object[] { null }); } catch { }
+            // 同一刻接着写的 <姿势 跪>、<上道具> 要有人接：马上回到待命，不让原版派活走开
+            if (!p.Downed && p.Spawned) Stage.TryStartHold(p);
         }
 
         public static void Tick(Map map)

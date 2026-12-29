@@ -70,13 +70,13 @@ namespace MemorialDirector
     }
 
     /// <summary>
-    /// 帆绳：从桅杆垂到手边的一根绳子，和握在上面的手（RimWorld 的人没有手，这里照肤色画出来，连一小截袖子）。
-    /// &lt;拉绳 到="58,50" 角色="巴尔塔萨-39|布里蒙达" 手="1|2" 阶段="准备|握|拉|松"/&gt;
-    /// 准备：绳子垂着，没有手；握：写到的人依次把手搭上去；拉：手和身子一起往下一沉；松：手离开。
+    /// 帆绳：从桅杆垂到手边的一根绳子。RimWorld 的人没有手，这里也不画手（Arend 2026-12-29）：靠站位、朝向和身子一沉来演。
+    /// &lt;拉绳 到="58,50" 角色="巴尔塔萨-39|布里蒙达" 阶段="准备|握|拉|松"/&gt;
+    /// 准备：绳子垂着；握：写到的人算在拉绳的人里；拉：绳子和这几个人的身子一起往下一沉；松：放开。
     /// </summary>
     public static class Rope
     {
-        class Grip { public Pawn p; public int hands, start; public bool leaving; }
+        class Grip { public Pawn p; public int start; public bool leaving; }
         class Run { public Building_MDProp prop; public List<Grip> grips = new List<Grip>(); public int pullStart = -1, pullTicks = 30; public float tremble; }
         static readonly List<Run> runs = new List<Run>();
         static readonly Vector2 Top = new Vector2(0.45f, 0.95f), Hold = new Vector2(0.45f, -0.95f);
@@ -85,7 +85,7 @@ namespace MemorialDirector
         public static void Clear() => runs.Clear();
         public static bool Active => runs.Count > 0;
 
-        public static void Set(Building_MDProp prop, List<Pawn> who, List<int> hands, string stage, float seconds, float tremble)
+        public static void Set(Building_MDProp prop, List<Pawn> who, string stage, float seconds, float tremble)
         {
             var r = runs.FirstOrDefault(x => x.prop == prop);
             if (r == null) { r = new Run { prop = prop }; runs.Add(r); }
@@ -100,7 +100,7 @@ namespace MemorialDirector
                     for (int i = 0; i < who.Count; i++)
                     {
                         r.grips.RemoveAll(g => g.p == who[i]);
-                        r.grips.Add(new Grip { p = who[i], hands = i < hands.Count ? hands[i] : 2, start = now });
+                        r.grips.Add(new Grip { p = who[i], start = now });
                     }
                     return;
             }
@@ -122,20 +122,14 @@ namespace MemorialDirector
                     if (g.p == p && !g.leaving)
                     {
                         float k = PullOf(r); float after = r.pullStart < 0 ? 0f : Mathf.Clamp01((Find.TickManager.TicksGame - r.pullStart - r.pullTicks) / 60f);
-                        return new Vector3(0f, 0f, -0.12f * k * (1f - 0.6f * after));
+                        return new Vector3(0f, 0f, -0.22f * k * (1f - 0.75f * after));
                     }
             return Vector3.zero;
         }
 
-        static Material ropeMat; static readonly Dictionary<Color, Material> tinted = new Dictionary<Color, Material>();
-        internal static Material Tint(string path, Color c)
-        {
-            c.a = 1f;
-            if (!tinted.TryGetValue(c, out var m)) tinted[c] = m = MaterialPool.MatFrom(path, ShaderDatabase.Cutout, c);
-            return m;
-        }
+        static Material ropeMat;
 
-        internal static void Bar(Vector3 a, Vector3 b, float w, Material m, float y)
+        static void Bar(Vector3 a, Vector3 b, float w, Material m, float y)
         {
             var d = b - a; d.y = 0f; float len = d.magnitude; if (len < 0.001f) return;
             var c = (a + b) / 2f; c.y = y;
@@ -151,7 +145,7 @@ namespace MemorialDirector
                 if (prop == null || !prop.Spawned) { runs.Remove(r); continue; }
                 if (prop.Map != Find.CurrentMap) continue;
                 float s = prop.ScaleNow, now = Find.TickManager.TicksGame;
-                // 画在帆的上面（帆还张着时盖住甲板，绳子和手是这个画面的主角）
+                // 画在帆的上面（帆还张着时盖住甲板，绳子是这个画面的主角）
                 float y = prop.Airborne ? Building_MDProp.AirAltitude(AltitudeLayer.PawnState) + 0.02f : AltitudeLayer.MoteOverheadLow.AltitudeFor() + 0.05f;
                 float pull = PullOf(r);
                 float shake = r.tremble > 0f && r.pullStart < 0 ? 0.012f * r.tremble * Mathf.Sin(now * 1.9f) : 0f;
@@ -160,34 +154,9 @@ namespace MemorialDirector
                 if (ropeMat == null) ropeMat = MaterialPool.MatFrom("MemorialDirector/Props/Passarola/Corda", ShaderDatabase.Cutout);
                 // 绳子一段一段画，绞股的花纹不拉长
                 Segments(top, hand, s, y); Segments(hand, end, s, y);
-                int total = r.grips.Sum(g => g.hands), k = 0;
-                foreach (var g in r.grips.ToList())
-                {
-                    if (g.p == null || !g.p.Spawned) { k += g.hands; continue; }
-                    float t = Mathf.Clamp01((now - g.start) / 24f); if (g.leaving) t = 1f - t;
-                    if (g.leaving && t <= 0f) { r.grips.Remove(g); continue; }
-                    t = Easing.K(null, t);
-                    var skin = g.p.story?.SkinColor ?? Color.white;
-                    var sleeve = Sleeve(g.p);
-                    var body = g.p.DrawPos;
-                    for (int i = 0; i < g.hands; i++, k++)
-                    {
-                        // 几只手上下错开排在绳上，一只一只数得清
-                        var at = prop.SeatWorld(hold + new Vector2(0f, ((total - 1) / 2f - k) * 0.17f));
-                        float side = Mathf.Sign(at.x - body.x);
-                        var shoulder = body + new Vector3(side * 0.16f, 0f, -0.08f + 0.05f * i) * s;
-                        var p = Vector3.Lerp(shoulder, at, t);
-                        var wrist = Vector3.Lerp(shoulder, p, 0.8f);
-                        Bar(shoulder, wrist, 0.13f * s, Tint("MemorialDirector/Props/Passarola/Manga", sleeve), y + 0.002f + k * 0.002f);
-                        var q = p; q.y = y + 0.012f + k * 0.002f;
-                        Graphics.DrawMesh(side > 0f ? MeshPool.plane10 : MeshPool.plane10Flip, Matrix4x4.TRS(q, Quaternion.identity, new Vector3(0.21f * s, 1f, 0.21f * s)), Tint("MemorialDirector/Props/Passarola/Mao", skin), 0);
-                    }
-                }
+                r.grips.RemoveAll(g => g.p == null || !g.p.Spawned || (g.leaving && now - g.start > 24));
             }
         }
-
-        internal static Color Skin(Pawn p) => p.story?.SkinColor ?? Color.white;
-        internal static Color Sleeve(Pawn p) => p.apparel?.WornApparel?.Where(a => a.def.apparel.bodyPartGroups.Contains(BodyPartGroupDefOf.Torso)).OrderByDescending(a => a.def.apparel.LastLayer.drawOrder).FirstOrDefault()?.DrawColor ?? Skin(p);
 
         static void Segments(Vector3 a, Vector3 b, float s, float y)
         {

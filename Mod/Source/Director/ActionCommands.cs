@@ -372,7 +372,7 @@ namespace MemorialDirector
                     Cell("到", true);
                     if (!new[] { "准备", "握", "拉", "松", "收" }.Contains(c.Get("阶段") ?? "准备")) err("拉绳 的 阶段 写 准备（绳子垂着）、握、拉、松 或 收（不画绳子）。");
                     foreach (var n in Split(c.Get("角色")?.Replace('|', ';'))) if (Commands.FindPawn(n, map, out var re) == null && re != null) err(re);
-                    if (c.Get("阶段") == "握" && !c.Has("角色")) err("拉绳 握 要写 角色（谁的手，几个人用 | 隔开）。");
+                    if (c.Get("阶段") == "握" && !c.Has("角色")) err("拉绳 握 要写 角色（谁在拉，几个人用 | 隔开）。");
                     break;
                 case CommandKind.Sky:
                     if (c.Has("状态") && c.Get("状态") != "开" && c.Get("状态") != "关") err("天空 的 状态 写 开 或 关。");
@@ -1082,8 +1082,7 @@ namespace MemorialDirector
                     var rp = Commands.TryParseCell(c.Get("到"), out var rc) ? Ride.FindProp(map, rc) : null;
                     if (rp == null) { Log.Warning($"[导演] {c.Get("到")} 没有大鸟，拉绳不起作用。"); return; }
                     var who = Split(c.Get("角色")?.Replace('|', ';')).Select(n => Commands.FindPawn(n, map, out _)).Where(x => x != null).ToList();
-                    var hands = Split(c.Get("手")?.Replace('|', ';')).Select(x => int.TryParse(x, out var n) ? n : 2).ToList();
-                    Rope.Set(rp, who, hands, c.Get("阶段") ?? "准备", Commands.SecondsOf(c, "用时"), Float(c, "抖", 0f));
+                    Rope.Set(rp, who, c.Get("阶段") ?? "准备", Commands.SecondsOf(c, "用时"), Float(c, "抖", 0f));
                     if (stage != null) stage.AnyPerformance = true;
                     break;
                 }

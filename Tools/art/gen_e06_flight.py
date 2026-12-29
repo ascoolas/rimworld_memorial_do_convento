@@ -1,4 +1,4 @@
-"""E06 飞行用的小贴图：帆绳、手、袖子、琥珀光、云（美术出正式云后同名覆盖；已有的云不重画，加 --all 才重画）。"""
+"""E06 飞行用的小贴图：帆绳、琥珀光、云（美术出正式云后同名覆盖；已有的云不重画，加 --all 才重画）。"""
 import sys,os,random,math
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
@@ -11,16 +11,6 @@ d.rectangle([5*S,0,27*S,h],fill=(38,28,20,255)); d.rectangle([7*S,0,25*S,h],fill
 for k in range(-2,10):
     y=k*16*S; d.line([(7*S,y+14*S),(25*S,y)],fill=(112,82,48,255),width=3*S); d.line([(8*S,y+19*S),(24*S,y+7*S)],fill=(214,184,132,255),width=2*S)
 save(im.resize((32,128),Image.LANCZOS),P+'Corda.png')
-# 手：白底（游戏里乘肤色）握拳，手指压在绳上；朝东
-im=Image.new('RGBA',(128*S,128*S)); d=ImageDraw.Draw(im)
-def blob(b,f,r): d.rounded_rectangle([x*S for x in b],radius=r*S,fill=f)
-blob((14,30,112,100),(40,30,28,255),30); blob((20,36,106,94),(236,236,236,255),25)
-for i in range(4):
-    y=36+i*14; blob((62,y,114,y+17),(40,30,28,255),8); blob((66,y+3,110,y+14),(255,255,255,255),6)
-blob((40,24,84,46),(40,30,28,255),10); blob((44,28,80,42),(255,255,255,255),7)
-save(im.resize((128,128),Image.LANCZOS),P+'Mao.png')
-im=Image.new('RGBA',(64,64)); d=ImageDraw.Draw(im); d.rectangle([6,0,57,63],fill=(38,30,30,255)); d.rectangle([12,0,51,63],fill=(232,232,232,255)); d.rectangle([12,0,20,63],fill=(196,196,196,255))
-save(im,P+'Manga.png')
 # 琥珀的光
 n=128; y,x=np.mgrid[0:n,0:n]; r=np.hypot(x-63.5,y-63.5)/63.5; a=np.clip(1-r,0,1)**2
 g=np.zeros((n,n,4),np.uint8); g[...,0]=255; g[...,1]=(150+80*np.clip(1-r*2.2,0,1)).astype(np.uint8); g[...,2]=(40+130*np.clip(1-r*2.6,0,1)).astype(np.uint8); g[...,3]=(a*255).astype(np.uint8)

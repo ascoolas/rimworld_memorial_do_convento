@@ -604,7 +604,7 @@ namespace MemorialDirector
                 { path = path.Replace("west", "east"); mirror = true; }   // 没画西面：用东面镜像
                 Color tint = l.name != null && layerColor.TryGetValue(l.name, out var lc) ? lc : Color.white;
                 bool shade = ext.flies && l.altitude == AltitudeLayer.Shadows;
-                if (shade && flyH > 0f) a /= 1f + flyH * 0.14f;
+                if (shade && flyH > 0f) a *= Mathf.Max(0.45f, 1f / (1f + flyH * 0.14f));   // 飞得再高也看得见影子留在地上
                 if (l.aboveLight) tint *= sky;
                 var g = Get(path, a, tint, l.glow);
                 if (g == null) continue;
