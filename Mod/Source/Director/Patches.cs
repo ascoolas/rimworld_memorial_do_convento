@@ -196,7 +196,7 @@ namespace MemorialDirector
 
         static void Faint_ShouldBeDowned(Pawn ___pawn, ref bool __result) { if (!__result && Faint.IsFainted(___pawn)) __result = true; }
 
-        static void Glint_Postfix(Thing __instance, UnityEngine.Vector3 __0) => Glint.DrawAt_Postfix(__instance, __0);
+        static void Glint_Postfix(Thing __instance, UnityEngine.Vector3 __0) { Glint.DrawAt_Postfix(__instance, __0); MemorialDirector.Will.NoteDrawn(__instance, __0); }
 
         static void CarryWeapon_Postfix(Pawn pawn, ref bool __result)
         {
