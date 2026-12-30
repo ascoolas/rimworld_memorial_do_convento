@@ -192,6 +192,15 @@ namespace MemorialDirector
             Task.Run(() => StopAndLog("中断"));
         }
 
+        /// <summary>退出游戏、回主菜单：当场让 OBS 停录（等它答完再走）。</summary>
+        public static void StopNow()
+        {
+            if (state == State.Idle || state == State.Stopping) return;
+            if (state == State.Preparing) { cancel = true; return; }
+            state = State.Stopping;
+            Task.Run(() => StopAndLog("中断")).Wait(4000);
+        }
+
         /// <summary>每帧（真实时间）调用。</summary>
         public static void Update(Stage stage)
         {

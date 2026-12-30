@@ -188,10 +188,14 @@ namespace MemorialDirector
             }
             catch (Exception e) { Log.Error("[导演] 安装补丁 ReceiveLetter 失败：" + e); }
             // 片场开局：没有殖民者也不算游戏结束；不刷野生动物和野草
+            Prefix(h, typeof(PawnBreathMoteMaker), "TryMakeBreathMote", nameof(Breath_Prefix));   // 剧本点名叹气的那一条，原版哈气停掉
+            ShootGuard.Install(h);
             Prefix(h, typeof(GameEnder), "CheckOrUpdateGameOver", nameof(FilmSet_Prefix));
             Prefix(h, typeof(WildAnimalSpawner), "WildAnimalSpawnerTick", nameof(FilmSet_Prefix));
             Prefix(h, typeof(WildPlantSpawner), "WildPlantSpawnerTick", nameof(FilmSet_Prefix));
         }
+
+        static bool Breath_Prefix() => Breath.Vanilla_Prefix();
 
         static bool FilmSet_Prefix() => !ScenPart_FilmSet.Active;
 

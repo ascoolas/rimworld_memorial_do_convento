@@ -66,6 +66,19 @@ namespace MemorialDirector
             return r;
         }
 
+        /// <summary>嘴在哪、往哪边呼气。背对镜头返回 false。</summary>
+        public static bool Mouth(Pawn p, out Vector3 at, out Vector3 ahead)
+        {
+            Xray.BodyPose(p, out var body, out var rot, out var q);
+            at = body + q * p.Drawer.renderer.BaseHeadOffsetAt(rot); ahead = Vector3.zero;
+            if (rot == Rot4.North) return false;
+            bool lying = p.GetPosture() != PawnPosture.Standing;
+            at += q * (rot == Rot4.South ? new Vector3(0f, 0f, -0.17f) : new Vector3(rot == Rot4.East ? 0.2f : -0.2f, 0f, -0.14f));
+            // 仰面躺着：气往上飘（画面上方偏一点）；站着、坐着：往脸朝的方向
+            ahead = lying ? new Vector3(0.35f, 0f, 1f).normalized : rot == Rot4.South ? new Vector3(0.25f, 0f, -1f).normalized : new Vector3(rot == Rot4.East ? 1f : -1f, 0f, 0.15f).normalized;
+            return true;
+        }
+
         static void DrawLidsAndTears(Map map)
         {
             if (lids.Count == 0 && tears.Count == 0) return;

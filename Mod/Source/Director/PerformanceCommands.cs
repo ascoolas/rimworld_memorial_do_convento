@@ -81,6 +81,7 @@ namespace MemorialDirector
                     }
                     else if (!Performance.animNames.ContainsKey(type)) err($"类型 可以写：{Performance.AnimNames}、让路。");
                     if (c.Has("方向") && !Commands.TryDirection(c.Get("方向"), out _)) err($"方向 只能写 {Commands.DirectionNames}。");
+                    if (c.Has("白气") && type != "叹气") err("白气 只跟 类型=\"叹气\" 一起用。");
                     break;
 
                 case CommandKind.Place:
@@ -282,6 +283,7 @@ namespace MemorialDirector
                         if (dv.x != 0 || dv.z != 0) { var fr = Mathf.Abs(dv.x) >= Mathf.Abs(dv.z) ? (dv.x > 0 ? Rot4.East : Rot4.West) : (dv.z > 0 ? Rot4.North : Rot4.South); st.ClearFacing(); st.faceDir = fr; p.Rotation = fr; if (!c.Has("方向")) { dir = fr; } }
                     }
                     Performance.StartAnim(p, st, animName, Commands.SecondsOf(c, "用时"), c.Has("方向") || c.Has("目标") ? dir : Rot4.Invalid);
+                    if (Commands.IsYesPublic(c.Get("白气"))) Breath.Start(p, Commands.SecondsOf(c, "用时"));
                     break;
                 }
 

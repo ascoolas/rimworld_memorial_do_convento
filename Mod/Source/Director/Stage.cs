@@ -257,7 +257,7 @@ namespace MemorialDirector
             Drag.Clear();
             Ride.Clear(); Rope.Clear(); Pole.Clear(); Clasp.Clear(); PropFire.Clear(); Panic.Clear(); Gust.Clear(); Sky.Clear(); WayClear.Clear(); ActorFactory.dressed.Clear(); Patches.keepClean.Clear();
             E02.Clear(); Stake.Clear(); Performance.ClearBubbles(); Xray.Clear(); Tail.Clear(); Rename.Clear(); Sprinkle.Clear(); WeatherFade.Clear(); Birds.Clear(); Burning.Clear(); Wind.Clear(); MemorialDirector.Will.Clear(); Blasts.Clear(); KneelWave.Clear(); CarryChain.Clear(); Planks.Clear();
-            Held.Clear(); Glint.Clear(); CarryPawn.Clear(map); Faint.Clear(map); Eyes.Clear();
+            Held.Clear(); Glint.Clear(); CarryPawn.Clear(map); Faint.Clear(map); Eyes.Clear(); Breath.Clear(script);
             TempProps.Clear(map);
             SetDressing.FixUpright(map);
             // 上一镜留下的血迹槽（御床床单上的血）每镜开头清掉，要的镜头自己再设
@@ -323,6 +323,7 @@ namespace MemorialDirector
         public override void GameComponentTick()
         {
             Lighting.Tick();
+            Breath.Tick();
             Effects.Tick();
             Drag.Tick();
             Ride.Tick();
@@ -355,6 +356,7 @@ namespace MemorialDirector
         {
             CameraDirector.UnlockZoomRange();
             Recorder.Update(this);
+            ShootGuard.Update(this);
             if (Busy && S.lockCamera)
                 Traverse.Create(Find.CameraDriver).Field("velocity").SetValue(Vector3.zero);
             camera.Update();
