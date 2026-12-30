@@ -71,9 +71,13 @@
     <modExtensions>
       <li Class="MemorialDirector.MDPropLayers">
         <defaultState>Fechado</defaultState>
-        <stateAliases><li>合=Fechado</li><li>关=Fechado</li><li>开=Aberto</li></stateAliases>
+        <!-- 箱里的琥珀瓶（E06）：瓶一=有|空、瓶二=有|空（红蜡封口那只）。只在箱子开着时看得见，合上就盖住 -->
+        <defaults><li>瓶一=</li><li>瓶二=</li></defaults>
+        <stateAliases><li>合=Fechado</li><li>关=Fechado</li><li>开=Aberto</li><li>瓶一:有=Fechado</li><li>瓶一:空=</li><li>瓶二:有=Fechado_B</li><li>瓶二:空=</li></stateAliases>
         <layers>
           <li><texPath>MemorialDirector/Props/VelvetChest/VelvetChest_{state}</texPath><altitude>Building</altitude><drawSize>(2,2)</drawSize></li>
+          <li><name>瓶一</name><texPath>MemorialDirector/Props/Frasco/Frasco_{瓶一}</texPath><altitude>BuildingOnTop</altitude><drawSize>(0.45,0.45)</drawSize><offset>(-0.42,0,-0.06)</offset><hideIn><li>Fechado</li></hideIn></li>
+          <li><name>瓶二</name><texPath>MemorialDirector/Props/Frasco/Frasco_{瓶二}</texPath><altitude>BuildingOnTop</altitude><drawSize>(0.45,0.45)</drawSize><offset>(0.12,0,-0.06)</offset><hideIn><li>Fechado</li></hideIn></li>
         </layers>
       </li>
     </modExtensions>

@@ -323,7 +323,7 @@ namespace MemorialDirector
 
                 case CommandKind.Clear:
                     SetDressing.CheckRect(c, map, Err);
-                    if (c.Has("只清") && c.Get("只清") != "岩石" && c.Get("只清") != "污渍" && c.Get("只清") != "高草") Err("只清 只能写 岩石（天然岩石、矿脉、远古遗物）、污渍（灰尘碎石血迹等）或 高草（野草灌木，树和作物不动）。");
+                    if (c.Has("只清") && c.Get("只清") != "岩石" && c.Get("只清") != "污渍" && c.Get("只清") != "高草" && !SetDressing.IsDefList(c.Get("只清"))) Err("只清 只能写 物品 defName（可用 | 隔开几个）、 岩石（天然岩石、矿脉、远古遗物）、污渍（灰尘碎石血迹等）或 高草（野草灌木，树和作物不动）。");
                     break;
 
                 case CommandKind.Roof:

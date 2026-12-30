@@ -150,6 +150,7 @@ namespace MemorialDirector
             if (c.Get("保持干净") == "是") Patches.keepClean.Add(rect);
             if (c.Get("只清") == "岩石") { ClearRocks(map, rect); return; }
             if (c.Get("只清") == "污渍" || c.Get("只清") == "高草") { ClearOnly(map, rect, c.Get("只清")); return; }
+            if (IsDefList(c.Get("只清"))) { ClearDefs(map, rect, c.Get("只清")); return; }
             FilmSet.RemoveIndestructibles(map, rect); // 地热喷泉、虚空巨石等：直接拿走
             FilmSet.RemoveWildAnimals(map, rect);
             foreach (var cell in rect)
@@ -201,6 +202,18 @@ namespace MemorialDirector
                     t.Destroy(DestroyMode.Vanish); n++;
                 }
             Log.Message($"[导演] 只清{what}：{n} 件（区域 {rect.minX},{rect.minZ}–{rect.maxX},{rect.maxZ}）。");
+        }
+
+        /// <summary>只清 写的是物品 defName（A|B）：上一条 take 放下、还留在存档里的手持物。</summary>
+        public static bool IsDefList(string s) => !string.IsNullOrWhiteSpace(s) && s.Split('|').All(x => DefDatabase<ThingDef>.GetNamedSilentFail(x.Trim())?.category == ThingCategory.Item);
+
+        static void ClearDefs(Map map, CellRect rect, string what)
+        {
+            var defs = what.Split('|').Select(x => x.Trim()).ToList(); int n = 0;
+            foreach (var cell in rect)
+                foreach (var t in cell.GetThingList(map).ToList())
+                    if (!t.Destroyed && defs.Contains(t.def.defName)) { t.Destroy(DestroyMode.Vanish); n++; }
+            Log.Message($"[导演] 只清{what}：{n} 件。");
         }
 
         public static RoofDef RoofDefOf(string kind)
