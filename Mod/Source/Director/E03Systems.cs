@@ -371,7 +371,7 @@ namespace MemorialDirector
         }
 
         static readonly Dictionary<(Graphic, Color), Graphic> capCache = new Dictionary<(Graphic, Color), Graphic>();
-        static readonly HarmonyLib.AccessTools.FieldRef<Graphic_Multi, Material[]> multiMats = HarmonyLib.AccessTools.FieldRefAccess<Graphic_Multi, Material[]>("mats");
+        internal static readonly HarmonyLib.AccessTools.FieldRef<Graphic_Multi, Material[]> multiMats = HarmonyLib.AccessTools.FieldRefAccess<Graphic_Multi, Material[]>("mats");
 
         static Graphic CaparisonFor(Graphic orig, Color col)
         {

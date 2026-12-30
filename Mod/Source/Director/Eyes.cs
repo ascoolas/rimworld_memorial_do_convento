@@ -10,7 +10,7 @@ namespace MemorialDirector
     /// 两只眼睛的位置各叠一个冷白小光点，外面一圈很淡的光晕；随朝向换位置（侧面只剩一只），跟着身子（含表演偏移）走。
     /// 0.6 秒亮起、0.6 秒熄灭，中间极慢地呼吸（不闪）。躺着不画。下一镜开场自动清掉。
     /// </summary>
-    /// 状态="闭|睁"（E06 SH25/29/34）：眼皮合上——肤色的眼皮盖住眼睛，下沿一道细睫毛线；躺在床上也对得准（跟透视用同一套身子位置）。用时 = 合上/睁开要几秒。
+    /// 状态="闭|睁"（E06 SH25/29/34）：眼皮合上：换头部贴图本身（ShutHead：把原版画的眼睛擦成肤色、画一道闭眼弧线），不往脸上叠东西，头发照样盖在上面。用时 = 过一半时换。
     /// 状态="流泪" 数量 用时：眼角各滑下几滴泪，顺着脸往下淌（躺着时往枕头那边淌不好看，仍按脸的下方走）。
     public static class Eyes
     {
@@ -19,7 +19,8 @@ namespace MemorialDirector
         class Tear { public int start, n; }
         static readonly Dictionary<Pawn, Lid> lids = new Dictionary<Pawn, Lid>();
         static readonly Dictionary<Pawn, Tear> tears = new Dictionary<Pawn, Tear>();
-        static Material lidMat, lashMat, tearMat;
+        static readonly HashSet<Pawn> shut = new HashSet<Pawn>();
+        static Material tearMat;
         const float TearSec = 2.2f;
 
         public static void SetLid(Pawn p, bool shut, float seconds)
@@ -27,6 +28,12 @@ namespace MemorialDirector
             if (p == null) return;
             float from = lids.TryGetValue(p, out var l) ? l.Now : 0f;
             lids[p] = new Lid { a = from, b = shut ? 1f : 0f, start = Find.TickManager.TicksGame, ticks = Mathf.RoundToInt(seconds * 60f) };
+        }
+        public static bool IsShut(Pawn p) => p != null && shut.Contains(p);
+        static void Swap(Pawn p, bool close)
+        {
+            if (close ? !shut.Add(p) : !shut.Remove(p)) return;
+            if (!p.Destroyed) p.Drawer?.renderer?.SetAllGraphicsDirty();
         }
         public static void Weep(Pawn p, int n) { if (p != null) tears[p] = new Tear { start = Find.TickManager.TicksGame, n = Mathf.Clamp(n, 1, 12) }; }
 
@@ -62,24 +69,10 @@ namespace MemorialDirector
         static void DrawLidsAndTears(Map map)
         {
             if (lids.Count == 0 && tears.Count == 0) return;
-            if (lidMat == null)
-            {
-                lidMat = Shape((x, y) => (1f - Mathf.Sqrt(x * x + y * y)) * 5f);
-                lashMat = Shape((x, y) => (0.22f - Mathf.Abs(y + 0.45f - 0.55f * x * x)) * 9f * Mathf.Clamp01((1f - Mathf.Abs(x)) * 6f));   // 往下弯的一道弧
+            if (tearMat == null)
                 tearMat = Shape((x, y) => { float w = y > 0f ? 1f - y : Mathf.Sqrt(Mathf.Max(0f, 1f - y * y)); return (w * 0.75f - Mathf.Abs(x)) * 5f; });
-            }
             foreach (var kv in lids)
-            {
-                var p = kv.Key; float a = kv.Value.Now; if (p == null || !p.Spawned || p.Map != map || a < 0.02f) continue;
-                var skin = p.story?.SkinColor ?? new Color(0.9f, 0.75f, 0.6f);
-                foreach (var e in EyeSpots(p, out var q))
-                {
-                    // 眼皮从上往下合：高度跟着 a 走，上沿不动
-                    float h = 0.15f * a;
-                    Quad(e + q * new Vector3(0f, 0f, 0.075f - h * 0.5f), q, 0.16f, h, lidMat, new Color(skin.r * 0.95f, skin.g * 0.92f, skin.b * 0.92f, 1f));
-                    Quad(e + q * new Vector3(0f, 0.001f, 0.075f - h + 0.02f), q, 0.13f, 0.06f, lashMat, new Color(0.13f, 0.09f, 0.08f, Mathf.Clamp01(a * 1.5f - 0.3f)));
-                }
-            }
+                if (kv.Key != null && kv.Key.Spawned) Swap(kv.Key, kv.Value.Now >= 0.5f);
             List<Pawn> done = null;
             foreach (var kv in tears)
             {
@@ -105,7 +98,7 @@ namespace MemorialDirector
         static Material dot, halo;
         const int Fade = 36;
 
-        public static void Clear() { on.Clear(); lids.Clear(); tears.Clear(); }
+        public static void Clear() { on.Clear(); lids.Clear(); tears.Clear(); foreach (var p in new List<Pawn>(shut)) Swap(p, false); shut.Clear(); }
 
         public static void Set(Pawn p, bool white, float strength, float seconds)
         {

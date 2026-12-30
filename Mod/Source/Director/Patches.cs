@@ -58,6 +58,7 @@ namespace MemorialDirector
             // 片场里布景物品不画“禁用”红叉（物品仍然保持禁用，免得群演、牲口去搬、去吃布景里的道具）
             Postfix(h, typeof(CompForbiddable), "UpdateOverlayHandle", nameof(ForbiddenOverlay_Postfix));
             Postfix(h, typeof(PawnRenderNode_AnimalPart), "GraphicFor", nameof(AnimalGraphic_Postfix));
+            Postfix(h, typeof(PawnRenderNode_Head), "GraphicFor", nameof(HeadGraphic_Postfix));
             // 毛色统一：整组马同一种原版毛色
             try { h.Patch(AccessTools.Method(typeof(PawnGraphicUtils), "TryGetAlternate"), prefix: new HarmonyMethod(typeof(AnimalSkins), nameof(AnimalSkins.TryGetAlternate_Prefix))); }
             catch (Exception e) { Log.Warning("[导演] 毛色补丁没装上：" + e.Message); }
@@ -246,6 +247,12 @@ namespace MemorialDirector
         static void AnimalGraphic_Postfix(object[] __args, ref Graphic __result)
         {
             if (__args != null && __args.Length > 0 && __args[0] is Pawn p) __result = AnimalSkins.GraphicFor(p, __result);
+        }
+
+        /// <summary>闭着眼的人：头换成闭眼的那张。</summary>
+        static void HeadGraphic_Postfix(object[] __args, ref Graphic __result)
+        {
+            if (__args != null && __args.Length > 0 && __args[0] is Pawn p) __result = ShutHead.For(p, __result);
         }
 
         static void Prefix(Harmony h, Type type, string method, string prefix)
