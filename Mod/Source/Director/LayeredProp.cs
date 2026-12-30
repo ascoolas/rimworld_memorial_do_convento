@@ -573,7 +573,8 @@ namespace MemorialDirector
                 if (shadow == null) shadow = new Graphic_Shadow(sd);
                 shadow.Draw(new Vector3(center.x, AltitudeLayer.Shadows.AltitudeFor(), center.z), def.rotatable ? facing : Rotation, this, 0f);   // 只画一面的道具贴图不转，影子也不转
             }
-            float rock = Rock;
+            center += Pole.Lift(this);                      // 被抬着：离地一点，影子留在地上
+            float rock = Rock + Pole.Swing(this);
             var whole = Quaternion.AngleAxis(facing.AsAngle + Tilt + rock, Vector3.up);   // 位置跟着朝向和倾斜转
             bool bearing = Bearing, behindBearer = false; float savedScale = scale;
             if (bearing)

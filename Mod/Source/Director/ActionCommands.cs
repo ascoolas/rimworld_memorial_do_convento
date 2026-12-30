@@ -368,6 +368,10 @@ namespace MemorialDirector
                         if (!c.Has("到")) err("意志 飞入 要写 到（拿着瓶子的人，或瓶子所在的格子）。");
                     }
                     break;
+                case CommandKind.Pole:
+                    Cell("到", true);
+                    if (!new[] { "抬", "放", "收" }.Contains(c.Get("状态") ?? "抬")) err("抬杠 的 状态 写 抬（离地）、放（落地，杠还在肩上）或 收（杠拿走）。");
+                    break;
                 case CommandKind.Rope:
                     Cell("到", true);
                     if (!new[] { "准备", "握", "拉", "松", "收" }.Contains(c.Get("阶段") ?? "准备")) err("拉绳 的 阶段 写 准备（绳子垂着）、握、拉、松 或 收（不画绳子）。");
@@ -1075,6 +1079,14 @@ namespace MemorialDirector
                     var toP = Commands.FindPawn(c.Get("到"), map, out _);
                     if (toP != null) { Will.Fly(from, toP, null, secs); break; }
                     if (Commands.TryParseFloatPair(c.Get("到"), out var tx, out var tz)) Will.Fly(from, null, new Vector3(tx + 0.5f, 0f, tz + 0.5f), secs);
+                    break;
+                }
+                case CommandKind.Pole:
+                {
+                    var pp = Commands.TryParseCell(c.Get("到"), out var pc) ? Ride.FindProp(map, pc) : null;
+                    if (pp == null) { Log.Warning($"[导演] {c.Get("到")} 没有多层道具，抬杠不起作用。"); return; }
+                    Pole.Set(pp, c.Get("状态") ?? "抬", Commands.SecondsOf(c, "用时"));
+                    if (stage != null) stage.AnyPerformance = true;
                     break;
                 }
                 case CommandKind.Rope:

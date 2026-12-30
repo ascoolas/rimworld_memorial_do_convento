@@ -128,6 +128,7 @@ namespace MemorialDirector
         }
 
         static Material ropeMat;
+        internal static Material RopeMat => ropeMat ?? (ropeMat = MaterialPool.MatFrom("MemorialDirector/Props/Passarola/Corda", ShaderDatabase.Cutout));
 
         static void Bar(Vector3 a, Vector3 b, float w, Material m, float y)
         {
@@ -151,17 +152,16 @@ namespace MemorialDirector
                 float shake = r.tremble > 0f && r.pullStart < 0 ? 0.012f * r.tremble * Mathf.Sin(now * 1.9f) : 0f;
                 var hold = Hold + new Vector2(shake, -PullBy * pull);
                 Vector3 top = prop.SeatWorld(Top), hand = prop.SeatWorld(hold), end = prop.SeatWorld(hold + new Vector2(0.05f * Mathf.Sin(now / 60f * 1.3f), -Tail + PullBy * 0.5f * pull));
-                if (ropeMat == null) ropeMat = MaterialPool.MatFrom("MemorialDirector/Props/Passarola/Corda", ShaderDatabase.Cutout);
                 // 绳子一段一段画，绞股的花纹不拉长
                 Segments(top, hand, s, y); Segments(hand, end, s, y);
                 r.grips.RemoveAll(g => g.p == null || !g.p.Spawned || (g.leaving && now - g.start > 24));
             }
         }
 
-        static void Segments(Vector3 a, Vector3 b, float s, float y)
+        internal static void Segments(Vector3 a, Vector3 b, float s, float y)
         {
             float len = (b - a).MagnitudeHorizontal(); int n = Mathf.Max(1, Mathf.RoundToInt(len / (0.3f * s)));
-            for (int i = 0; i < n; i++) Bar(Vector3.Lerp(a, b, i / (float)n), Vector3.Lerp(a, b, (i + 1f) / n), 0.075f * s, ropeMat, y);
+            for (int i = 0; i < n; i++) Bar(Vector3.Lerp(a, b, i / (float)n), Vector3.Lerp(a, b, (i + 1f) / n), 0.075f * s, RopeMat, y);
         }
     }
 }

@@ -255,7 +255,7 @@ namespace MemorialDirector
             Lighting.Clear();
             Effects.Clear();
             Drag.Clear();
-            Ride.Clear(); Rope.Clear(); Clasp.Clear(); PropFire.Clear(); Panic.Clear(); Gust.Clear(); Sky.Clear(); WayClear.Clear(); ActorFactory.dressed.Clear(); Patches.keepClean.Clear();
+            Ride.Clear(); Rope.Clear(); Pole.Clear(); Clasp.Clear(); PropFire.Clear(); Panic.Clear(); Gust.Clear(); Sky.Clear(); WayClear.Clear(); ActorFactory.dressed.Clear(); Patches.keepClean.Clear();
             E02.Clear(); Stake.Clear(); Performance.ClearBubbles(); Xray.Clear(); Tail.Clear(); Rename.Clear(); Sprinkle.Clear(); WeatherFade.Clear(); Birds.Clear(); Burning.Clear(); Wind.Clear(); MemorialDirector.Will.Clear(); Blasts.Clear(); KneelWave.Clear(); CarryChain.Clear(); Planks.Clear();
             Held.Clear(); Glint.Clear(); CarryPawn.Clear(map); Faint.Clear(map); Eyes.Clear();
             TempProps.Clear(map);
@@ -339,7 +339,7 @@ namespace MemorialDirector
                 Performance.Tick(this, actors);
                 bool any = false;
                 foreach (var st in actors.Values) if (st.HasPerformance) { any = true; break; }
-                AnyPerformance = any || Rope.Active;
+                AnyPerformance = any || Rope.Active || Pole.Active;
             }
             else AnyPerformance = false;
             if (runner != null && !Recorder.HoldingScript)
@@ -358,7 +358,7 @@ namespace MemorialDirector
             if (Busy && S.lockCamera)
                 Traverse.Create(Find.CameraDriver).Field("velocity").SetValue(Vector3.zero);
             camera.Update();
-            Ride.Draw(); Sky.Draw(); Gust.Draw(); Rope.Draw(); Clasp.Tick(); PropFire.Draw();
+            Ride.Draw(); Sky.Draw(); Gust.Draw(); Rope.Draw(); Pole.Draw(); Clasp.Tick(); PropFire.Draw();
             E02.Draw();
             Xray.Draw();
             Eyes.Draw();

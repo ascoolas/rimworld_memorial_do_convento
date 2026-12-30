@@ -300,7 +300,7 @@ namespace MemorialDirector
             { "让开", "shove" }, { "侧让", "shove" },
             { "抬头", "lookup" }, { "仰望", "lookup" },
             { "低头", "lookdown" },
-            { "点头", "nod" },
+            { "点头", "nod" }, { "点一下头", "nodonce" },
             { "鞠躬", "bow" },
             { "颤抖", "tremble" }, { "发抖", "tremble" },
             { "踉跄", "stagger" },
@@ -383,6 +383,7 @@ namespace MemorialDirector
             {
                 case "shove": dur = 36; break;
                 case "nod": dur = 36; break;
+                case "nodonce": dur = 32; break;
                 case "bow": dur = 72; break;
                 case "stagger": dur = 60; break;
                 case "recoil": dur = 30; break;
@@ -447,7 +448,7 @@ namespace MemorialDirector
         /// <summary>当前的绘制偏移（姿势 + 小动作 + 微动）。</summary>
         public static Vector3 Offset(Pawn p, ActorState st)
         {
-            Vector3 o = st.poseOffset + Rope.BodyOffset(p) + Clasp.BodyOffset(p);
+            Vector3 o = st.poseOffset + Rope.BodyOffset(p) + Pole.BodyOffset(p) + Clasp.BodyOffset(p);
             int now = Find.TickManager.TicksGame;
             if (st.sway)
             {
@@ -468,6 +469,7 @@ namespace MemorialDirector
                     case "lookup": o.z += 0.05f * Mathf.Clamp01(t / 20f); break;
                     case "lookdown": o.z -= 0.04f * Mathf.Clamp01(t / 20f); break;
                     case "nod": o.z -= 0.05f * Mathf.Abs(Mathf.Sin(2f * Mathf.PI * u)); break;
+                    case "nodonce": o.z -= 0.06f * bell; break;   // 只点一下
                     case "bow": o.z -= 0.12f * bell; break;
                     case "stagger": o.x += 0.18f * Mathf.Sin(3f * Mathf.PI * u) * (1f - u); break;
                     case "recoil": o.z += 0.1f * bell; break;
