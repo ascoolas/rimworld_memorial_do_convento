@@ -768,7 +768,7 @@ namespace MemorialDirector
                 __result = f.IsHorizontal ? f : Rot4.South;
                 return;
             }
-            if (st.layHead.IsValid) { __result = Rot4.South; return; }   // 头向：仰面，露出脸；身子往哪边由 BodyAngle 转
+            if (st.layHead.IsValid) { __result = st.pose == "prone" ? Rot4.North : Rot4.South; return; }   // 头向：仰面露出脸，趴着露后脑勺；身子往哪边由 BodyAngle 转
             if (!st.layFace.IsValid) return;
             __result = st.layFace;
         }

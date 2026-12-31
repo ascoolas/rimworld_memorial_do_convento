@@ -303,4 +303,25 @@
     <size>(1,1)</size><rotatable>false</rotatable>
     <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers><li><name>影子</name><texPath>MemorialDirector/Props/Passarola/Passarola_Sombra</texPath><altitude>MoteOverheadLow</altitude><drawSize>(7,7)</drawSize><alpha>0.45</alpha></li></layers></li></modExtensions>
   </ThingDef>
+  <!-- 2026-12-31 Arend 审 SH87：俯视的镜头里大鸟从头顶飞过，只让地上扫过一个巨大的影子，不出现船身（SH87、SH89）。
+       头朝北，用 <道具 倾斜="角度"/> 转向（0 北、-90 西），影子压在地面、人、东西上面 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Sombra_Grande</defName><label>大鸟的大影子</label><description>大鸟从头顶掠过时投在地上的影子。</description>
+    <graphicData><texPath>MemorialDirector/Props/Passarola/Sombra_Grande</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers><li><name>影子</name><texPath>MemorialDirector/Props/Passarola/Sombra_Grande</texPath><altitude>MoteOverheadLow</altitude><drawSize>(18,18)</drawSize><alpha>0.55</alpha><rotateWithThing>true</rotateWithThing></li></layers></li></modExtensions>
+  </ThingDef>
+  <!-- 立着的麦垛；松散的麦草堆（画在躺着的人上面，盖住腿） -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Meda</defName><label>麦垛</label><description>割下来扎好、立在地里的麦子。</description>
+    <graphicData><texPath>MemorialDirector/Props/Meda/Meda</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1.7,1.7)</drawSize><shadowData><volume>(0.7,0.7,0.4)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers><li><texPath>MemorialDirector/Props/Meda/Meda</texPath><altitude>BuildingOnTop</altitude><drawSize>(1.7,1.7)</drawSize><offset>(0,0,0.35)</offset></li></layers></li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Palha_Monte</defName><label>松散的麦草</label><description>一堆没扎的麦草。</description>
+    <graphicData><texPath>MemorialDirector/Props/Meda/Palha_Monte</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1.9,2.1)</drawSize><shadowData><volume>(1.3,0.2,1.3)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><layers><li><texPath>MemorialDirector/Props/Meda/Palha_Monte</texPath><altitude>Pawn</altitude><drawSize>(1.9,2.1)</drawSize><offset>(-0.02,0,-0.4)</offset></li></layers></li></modExtensions>
+  </ThingDef>
 </Defs>
