@@ -125,7 +125,7 @@ namespace MemorialDirector
                 foreach (var t in new[] { typeof(Thing), typeof(ThingWithComps) })
                 {
                     var m = AccessTools.DeclaredMethod(t, "DrawNowAt");
-                    if (m != null) h.Patch(m, postfix: new HarmonyMethod(typeof(Patches), nameof(Glint_Postfix)));
+                    if (m != null) h.Patch(m, prefix: new HarmonyMethod(typeof(Patches), nameof(HandOff_Prefix)), postfix: new HarmonyMethod(typeof(Patches), nameof(Glint_Postfix)));
                 }
             }
             catch (Exception e) { Log.Error("[导演] 安装补丁 DrawNowAt 失败：" + e); }
@@ -201,7 +201,9 @@ namespace MemorialDirector
 
         static void Faint_ShouldBeDowned(Pawn ___pawn, ref bool __result) { if (!__result && Faint.IsFainted(___pawn)) __result = true; }
 
-        static void Glint_Postfix(Thing __instance, UnityEngine.Vector3 __0) { Glint.DrawAt_Postfix(__instance, __0); MemorialDirector.Will.NoteDrawn(__instance, __0); }
+        static void Glint_Postfix(Thing __instance, UnityEngine.Vector3 __0) { Glint.DrawAt_Postfix(__instance, __0); MemorialDirector.Will.NoteDrawn(__instance, __0); HandOff.Note(__instance, __0); }
+
+        static void HandOff_Prefix(Thing __instance, ref UnityEngine.Vector3 __0) => HandOff.Draw_Prefix(__instance, ref __0);
 
         static void CarryWeapon_Postfix(Pawn pawn, ref bool __result)
         {

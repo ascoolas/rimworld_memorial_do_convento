@@ -83,6 +83,8 @@ namespace MemorialDirector
         public bool startHidden;
         /// <summary>画在光照层之上，自己按天色变暗（屋顶覆盖层：底下的屋里是暗的，屋顶本身在太阳下）。</summary>
         public bool aboveLight;
+        /// <summary>这层是装着意志的瓶子：瓶里画几团的云（大木箱里的两只琥珀瓶）。0 = 没有。</summary>
+        public int will;
     }
 
     /// <summary>
@@ -662,6 +664,7 @@ namespace MemorialDirector
                 if (Sky.Active && !bearing && air && shade) m = Matrix4x4.Translate(new Vector3(0f, AtLayer(14.5f) - pos.y, 0f)) * Sky.OnGround(m);   // 天空镜头：影子落在远处的大地上、低云下面
                 else if (Sky.Active && (def.defName == "MD_Fumo_Queimada" || def.defName == "MD_Sol_Mar")) m = Sky.OnGround(m);   // 贴在大地上的烟、落日
                 Graphics.DrawMesh(mirror ? MeshPool.plane10Flip : MeshPool.plane10, m, g.MatSingle, 0);
+                if (l.will > 0) Will.InProp(pos, l.will, a, thingIDNumber + (l.name?.Length ?? 0) + Mathf.RoundToInt(l.offset.x * 50f));
             }
             } finally { scale = savedScale; }
         }

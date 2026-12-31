@@ -445,6 +445,9 @@ namespace MemorialDirector
             st.anims.Add(new Anim { type = type, start = now, dur = dur, dir = v });
         }
 
+        /// <summary>来回的下数：动作写得比平常短，就少做几下，不加快（SH56 翻找 0.7 秒硬挤进七下，看着像抽搐）。</summary>
+        static float Beats(Anim a, int full, int naturalTicks) => a.dur <= 0 || a.dur >= naturalTicks ? full : Mathf.Max(1, Mathf.RoundToInt(full * a.dur / (float)naturalTicks));
+
         /// <summary>当前的绘制偏移（姿势 + 小动作 + 微动）。</summary>
         public static Vector3 Offset(Pawn p, ActorState st)
         {
@@ -490,7 +493,7 @@ namespace MemorialDirector
                     case "extend": o += a.dir * (0.2f * bell); break;
                     case "lean": o += a.dir * (0.12f * bell); o.z -= 0.05f * bell; break;
                     case "place": case "pick": o += a.dir * (0.15f * bell); o.z -= 0.04f * bell; break;
-                    case "interact": o += a.dir * (0.1f * Mathf.Abs(Mathf.Sin(4f * Mathf.PI * u))); break;
+                    case "interact": o += a.dir * (0.1f * Mathf.Abs(Mathf.Sin(Beats(a, 4, 90) * Mathf.PI * u))); break;
                     case "lunge": o += a.dir * (0.35f * bell); break;
                     case "shrug": o.z += 0.04f * bell; break;
                     case "liftarms": o.z += 0.08f * Mathf.Clamp01(Mathf.Min(u * 4f, (1f - u) * 4f)); break;
@@ -502,8 +505,8 @@ namespace MemorialDirector
                     {
                         var side = new Vector3(a.dir.z, 0f, -a.dir.x);
                         float reach = Mathf.Clamp01(Mathf.Min(u * 5f, (1f - u) * 5f));
-                        o += a.dir * (0.2f * reach) + side * (0.17f * Mathf.Sin(4f * Mathf.PI * u) * reach);
-                        o.z -= 0.05f * Mathf.Abs(Mathf.Sin(7f * Mathf.PI * u)) * reach;
+                        o += a.dir * (0.2f * reach) + side * (0.17f * Mathf.Sin(Beats(a, 4, 150) * Mathf.PI * u) * reach);
+                        o.z -= 0.05f * Mathf.Abs(Mathf.Sin(Beats(a, 7, 150) * Mathf.PI * u)) * reach;
                         break;
                     }
                     case "sigh":   // 叹气：先吸一口气肩膀抬起，再长长呼出、整个人塌下去，慢慢回来
@@ -609,7 +612,7 @@ namespace MemorialDirector
                     case "untie":    // 解布条：双手举到头上，解开，放下
                     { float h = Mathf.Clamp01(Mathf.Min(u * 4f, (1f - u) * 4f)); o.z += 0.07f * h; o.x += 0.012f * Mathf.Sin(t * 0.8f) * h; break; }
                     case "leanhold": o += Quaternion.AngleAxis(Ride.PropOf(p)?.Heading ?? 0f, Vector3.up) * a.dir * (0.14f * Mathf.Clamp01(t / 25f)); o.z -= 0.03f * Mathf.Clamp01(t / 25f); break;   // 倚靠：身子靠过去一直靠着
-                    case "dig": o += a.dir * (0.12f * Mathf.Abs(Mathf.Sin(5f * Mathf.PI * u))); o.z -= 0.08f * Mathf.Clamp01(Mathf.Min(u * 5f, (1f - u) * 5f)); break;   // 蹲下一下一下往地里戳
+                    case "dig": o += a.dir * (0.12f * Mathf.Abs(Mathf.Sin(Beats(a, 5, 120) * Mathf.PI * u))); o.z -= 0.08f * Mathf.Clamp01(Mathf.Min(u * 5f, (1f - u) * 5f)); break;   // 蹲下一下一下往地里戳
                 }
             }
             return o;

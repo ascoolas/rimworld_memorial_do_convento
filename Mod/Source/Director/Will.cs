@@ -330,6 +330,13 @@ namespace MemorialDirector
             }
         }
 
+        /// <summary>瓶子递给别人：瓶里的云跟着瓶子走。</summary>
+        public static void HandOver(Pawn a, Pawn b) { if (a == null || b == null || !bottle.TryGetValue(a, out var n)) return; bottle.Remove(a); bottle[b] = n; }
+
+        /// <summary>放在道具里（大木箱）的瓶子：瓶里的云，和拿在手里时一模一样，画在瓶子那一层上面一点。</summary>
+        public static void InProp(Vector3 bottleAt, int n, float alpha, int seed)
+            => DrawLiving(bottleAt + new Vector3(0f, 0f, -BellyDown), InBottle, BottleAlpha(n) * alpha, seed, 0.7f, bottleAt.y - AltitudeLayer.PawnState.AltitudeFor() - 0.02f);
+
         /// <summary>瓶子：这个人手里的瓶开始显示瓶内云（从 n 团起）。</summary>
         public static void SetBottle(Pawn p, int n) { if (p == null) return; if (n < 0) bottle.Remove(p); else bottle[p] = n; }
     }

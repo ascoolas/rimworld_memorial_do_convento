@@ -97,6 +97,23 @@ namespace MemorialDirector
             return a;
         }
 
+        /// <summary>从多层道具里拿出一件（大木箱里的瓶子）：同一刻那一层变空、东西从那儿移到手里；瓶里有云，云跟着走。</summary>
+        static void TakeFromProp(Pawn p, Cue c, Map map)
+        {
+            var prop = Commands.TryParseCell(c.Get("从道具"), out var cell) ? Ride.FindProp(map, cell) : null;
+            var layer = prop?.Ext?.layers?.FirstOrDefault(l => l.name == c.Get("层"));
+            if (layer == null) { Log.Warning($"[导演] {c.Get("从道具")} 没有图层 {c.Get("层")}，拿不出来。"); return; }
+            var item = MakeItem(c.Get("物品"), c.Get("材料"), 1); if (item == null) return;
+            p.carryTracker.DestroyCarriedThing();
+            p.carryTracker.innerContainer.TryAdd(item);
+            Held.Set(p, item);
+            var at = prop.SeatWorld(new Vector2(layer.offset.x, layer.offset.z));
+            HandOff.Begin(item, at, c.Has("用时") ? Commands.SecondsOf(c, "用时") : 0.45f);
+            Will.NoteDrawn(item, at);   // 第一帧瓶里的云就从箱子里的位置出发
+            prop.SetState(layer.name + "=空");
+            Will.SetBottle(p, layer.will > 0 ? layer.will : -1);
+        }
+
         static Thing PickUpExisting(Pawn p, Cue c)
         {
             var def = ActorFactory.PickDef(c.Get("物品")) as ThingDef;
@@ -174,6 +191,12 @@ namespace MemorialDirector
                     Who(); if (c.Has("动物")) { if (Crowd.AnimalDef(c.Get("动物")) == null) err($"找不到动物“{c.Get("动物")}”（猪、羊、兔子…或英文 defName）。"); }
                     else Item("物品", true);
                     Cell("从", false);
+                    if (c.Has("从道具"))
+                    {
+                        Cell("从道具", true);
+                        if (!c.Has("层")) err("从道具 要写 层（那件东西在道具里的图层名，例如 瓶一）。");
+                        else if (Commands.TryParseCell(c.Get("从道具"), out var hc0) && Ride.FindProp(map, hc0) is Building_MDProp hp && !(hp.Ext?.layers?.Any(l => l.name == c.Get("层")) ?? false)) err($"{c.Get("从道具")} 的道具没有图层 {c.Get("层")}。");
+                    }
                     if (c.Has("物品") && ActorFactory.PickDef(c.Get("物品")) is ThingDef hd && hd.category != ThingCategory.Item)
                         err($"{c.Get("物品")} 是建筑/布景，不能拿在手里（会让人报错卡住），请换成小物件。");
                     break;
@@ -413,6 +436,11 @@ namespace MemorialDirector
                 case CommandKind.Rename:
                     Who(); if (string.IsNullOrWhiteSpace(c.Get("名"))) err("改名 要写 名（名牌上显示的新名字）。");
                     break;
+                case CommandKind.Label:
+                    if (!c.Has("角色")) err("名牌 要写 角色（可以写几个，用 | 隔开）。");
+                    else foreach (var n in Split(c.Get("角色").Replace('|', ';'))) { Commands.FindPawn(n, map, out var le); if (le != null) err(le); }
+                    if (c.Get("状态") != "隐藏" && c.Get("状态") != "显示") err("名牌 的 状态 写 隐藏 或 显示。");
+                    break;
                 case CommandKind.Tail:
                     if (!Commands.IsYesPublic(c.Get("停") ?? "否"))
                     {
@@ -474,6 +502,7 @@ namespace MemorialDirector
                     Thing item;
                     if (c.Has("动物")) item = MakeCarriedAnimal(c.Get("动物"), Float(c, "年龄", 0f));
                     // 场上已经有这件东西（从=格子，或身边两格内）：拿起的就是那一件，地上的随之消失，不凭空多变出一件
+                    else if (c.Has("从道具")) { TakeFromProp(p, c, map); return; }
                     else item = PickUpExisting(p, c) ?? MakeItem(c.Get("物品"), c.Get("材料"), Int(c, "数量", 1));
                     if (item == null) return;
                     if (c.Has("颜色") && ActorFactory.TryColor(c.Get("颜色"), out var hc)
@@ -491,6 +520,8 @@ namespace MemorialDirector
                     var t = a.carryTracker.CarriedThing;
                     if (t == null) return;
                     b.carryTracker.DestroyCarriedThing();
+                    HandOff.BeginFromHand(t, 0.35f);
+                    if (t.def.defName.StartsWith("MD_Frasco")) Will.HandOver(a, b);
                     a.carryTracker.innerContainer.TryTransferToContainer(t, b.carryTracker.innerContainer, t.stackCount);
                     Held.Forget(a); Held.Set(b, t);
                     var st = stage.GetState(a);
@@ -1134,6 +1165,9 @@ namespace MemorialDirector
                         Log.Warning($"[导演] {p.LabelShort} 点不着（原版判定不能着火）。");
                     break;
                 }
+                case CommandKind.Label:
+                    foreach (var n in Split(c.Get("角色")?.Replace('|', ';'))) { var lp = Commands.FindPawn(n, map, out _); if (lp != null) stage.GetState(lp).hideLabel = c.Get("状态") == "隐藏"; }
+                    break;
                 case CommandKind.Rename:
                 {
                     var p = Commands.FindPawn(c.Get("角色"), map, out _); if (p == null) return;

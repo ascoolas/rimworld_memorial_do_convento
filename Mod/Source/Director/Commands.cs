@@ -22,7 +22,7 @@ namespace MemorialDirector
         }
     }
 
-    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow, Animals, Shoot, Heal, Scatter, Rot, Orbit, Idle, Throw, Prints, Dance, Bind, Procession, Xray, Tail, Rename, Break, Roof, Sprinkle, Fly, Burn, Wind, WillFly, Hug, HandHold, LiftChild, Blast, KneelWave, CarryChain, Planks, Faint, Eyes, CarryPawn, Rope, Pole, Sky, Cloud, Gust, Panic }
+    public enum CommandKind { Note, Camera, Follow, Unfollow, Walk, Face, Weather, Hour, End, Enter, Exit, Prosthetic, Clear, Terrain, Plant, Season, Anchor, Crowd, Dismiss, Wander, Pose, Bubble, Anim, Place, FireLight, Ambient, Hold, Give, Stow, Drop, Eat, Effect, Fleck, Shake, Attack, Damage, Kill, Arm, Apparel, Door, Light, Drag, Release, Wall, Pyre, PropState, MoveProp, Board, Alight, Raise, Mount, Snow, Animals, Shoot, Heal, Scatter, Rot, Orbit, Idle, Throw, Prints, Dance, Bind, Procession, Xray, Tail, Rename, Break, Roof, Sprinkle, Fly, Burn, Wind, WillFly, Hug, HandHold, LiftChild, Blast, KneelWave, CarryChain, Planks, Faint, Eyes, CarryPawn, Rope, Pole, Sky, Cloud, Gust, Panic, Label }
 
     /// <summary>
     /// 所有剧本指令：每个指令都有“检查”（开拍前）和“执行”（到点时）两部分。
@@ -87,7 +87,7 @@ namespace MemorialDirector
             { "移动道具", CommandKind.MoveProp },
             { "上道具", CommandKind.Board }, { "上船", CommandKind.Board }, { "上车", CommandKind.Board },
             { "下道具", CommandKind.Alight }, { "下船", CommandKind.Alight }, { "下车", CommandKind.Alight },
-            { "抬高", CommandKind.Raise }, { "骑", CommandKind.Mount }, { "积雪", CommandKind.Snow }, { "动物", CommandKind.Animals }, { "打散", CommandKind.Scatter }, { "跳位", CommandKind.Scatter }, { "腐烂", CommandKind.Rot }, { "绕", CommandKind.Orbit }, { "绕圈", CommandKind.Orbit }, { "闲人", CommandKind.Idle }, { "扔", CommandKind.Throw }, { "扔出", CommandKind.Throw }, { "脚印", CommandKind.Prints }, { "跳舞", CommandKind.Dance }, { "绑", CommandKind.Bind }, { "绑上", CommandKind.Bind }, { "游行", CommandKind.Procession }, { "透视", CommandKind.Xray }, { "尾随", CommandKind.Tail }, { "改名", CommandKind.Rename }, { "破碎", CommandKind.Break }, { "洒水", CommandKind.Sprinkle }, { "飞", CommandKind.Fly }, { "着火", CommandKind.Burn }, { "风", CommandKind.Wind }, { "意志", CommandKind.WillFly }, { "抱住", CommandKind.Hug }, { "拥抱", CommandKind.Hug }, { "举起", CommandKind.LiftChild }, { "爆炸", CommandKind.Blast }, { "爆破", CommandKind.Blast }, { "跪拜", CommandKind.KneelWave }, { "依次下跪", CommandKind.KneelWave }, { "点火", CommandKind.Burn }, { "起飞", CommandKind.Fly }, { "泼水", CommandKind.Sprinkle }, { "打碎", CommandKind.Break }, { "骑马", CommandKind.Mount }, { "下马", CommandKind.Alight }, { "高跷", CommandKind.Raise }, { "搬运链", CommandKind.CarryChain }, { "铺板", CommandKind.Planks }, { "运土", CommandKind.CarryChain }, { "昏倒", CommandKind.Faint }, { "眼睛", CommandKind.Eyes }, { "搬运", CommandKind.CarryPawn }, { "抱起", CommandKind.CarryPawn }, { "登上", CommandKind.Board }, { "眼白", CommandKind.Eyes }, { "倒地不起", CommandKind.Faint }, { "抬杠", CommandKind.Pole }, { "拉绳", CommandKind.Rope }, { "帆绳", CommandKind.Rope }, { "天空", CommandKind.Sky }, { "云", CommandKind.Cloud }, { "气流", CommandKind.Gust }, { "惊散", CommandKind.Panic },
+            { "抬高", CommandKind.Raise }, { "骑", CommandKind.Mount }, { "积雪", CommandKind.Snow }, { "动物", CommandKind.Animals }, { "打散", CommandKind.Scatter }, { "跳位", CommandKind.Scatter }, { "腐烂", CommandKind.Rot }, { "绕", CommandKind.Orbit }, { "绕圈", CommandKind.Orbit }, { "闲人", CommandKind.Idle }, { "扔", CommandKind.Throw }, { "扔出", CommandKind.Throw }, { "脚印", CommandKind.Prints }, { "跳舞", CommandKind.Dance }, { "绑", CommandKind.Bind }, { "绑上", CommandKind.Bind }, { "游行", CommandKind.Procession }, { "透视", CommandKind.Xray }, { "尾随", CommandKind.Tail }, { "改名", CommandKind.Rename }, { "名牌", CommandKind.Label }, { "破碎", CommandKind.Break }, { "洒水", CommandKind.Sprinkle }, { "飞", CommandKind.Fly }, { "着火", CommandKind.Burn }, { "风", CommandKind.Wind }, { "意志", CommandKind.WillFly }, { "抱住", CommandKind.Hug }, { "拥抱", CommandKind.Hug }, { "举起", CommandKind.LiftChild }, { "爆炸", CommandKind.Blast }, { "爆破", CommandKind.Blast }, { "跪拜", CommandKind.KneelWave }, { "依次下跪", CommandKind.KneelWave }, { "点火", CommandKind.Burn }, { "起飞", CommandKind.Fly }, { "泼水", CommandKind.Sprinkle }, { "打碎", CommandKind.Break }, { "骑马", CommandKind.Mount }, { "下马", CommandKind.Alight }, { "高跷", CommandKind.Raise }, { "搬运链", CommandKind.CarryChain }, { "铺板", CommandKind.Planks }, { "运土", CommandKind.CarryChain }, { "昏倒", CommandKind.Faint }, { "眼睛", CommandKind.Eyes }, { "搬运", CommandKind.CarryPawn }, { "抱起", CommandKind.CarryPawn }, { "登上", CommandKind.Board }, { "眼白", CommandKind.Eyes }, { "倒地不起", CommandKind.Faint }, { "抬杠", CommandKind.Pole }, { "拉绳", CommandKind.Rope }, { "帆绳", CommandKind.Rope }, { "天空", CommandKind.Sky }, { "云", CommandKind.Cloud }, { "气流", CommandKind.Gust }, { "惊散", CommandKind.Panic },
         };
 
         static readonly Dictionary<string, string> prosthetics = new Dictionary<string, string>
@@ -126,7 +126,7 @@ namespace MemorialDirector
             { CommandKind.Place, new[] { "物品", "到", "面向", "材料", "燃料", "数量", "尸体", "种子", "颜色", "拴住", "种", "睡觉", "临时" } },
             { CommandKind.FireLight, new[] { "目标", "亮度", "渐变", "火星" } },
             { CommandKind.Ambient, new[] { "亮度", "渐变" } },
-            { CommandKind.Hold, new[] { "角色", "物品", "材料", "数量", "范围", "颜色", "从", "动物", "年龄" } },
+            { CommandKind.Hold, new[] { "角色", "物品", "材料", "数量", "范围", "颜色", "从", "从道具", "层", "用时", "动物", "年龄" } },
             { CommandKind.Give, new[] { "角色", "对象" } },
             { CommandKind.Stow, new[] { "角色", "范围" } },
             { CommandKind.Drop, new[] { "角色", "到", "范围" } },
@@ -166,6 +166,7 @@ namespace MemorialDirector
             { CommandKind.Procession, new[] { "名", "队列", "路线", "速度", "间距", "列", "起点", "反应", "停", "排法" } },
             { CommandKind.Xray, new[] { "状态", "对象", "半径", "病灶", "地下", "到", "意志" } },
             { CommandKind.Tail, new[] { "角色", "目标", "距离", "停" } },
+            { CommandKind.Label, new[] { "角色", "状态" } },
             { CommandKind.Rename, new[] { "角色", "名", "保留" } },
             { CommandKind.Break, new[] { "到", "出", "数量", "组", "种子" } },
             { CommandKind.Sprinkle, new[] { "角色", "用时", "间隔", "痕迹" } },
