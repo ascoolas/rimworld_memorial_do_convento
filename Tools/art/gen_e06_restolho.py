@@ -42,13 +42,13 @@ def meda():
 
 def monte():
     W, H = 640, 640; r = random.Random(9); im = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(im)
-    lumps = [(330, 200, 215, 130), (300, 330, 205, 125), (345, 450, 220, 120)]           # 三坨摊开的草，不是一个球
+    lumps = [(330, 185, 225, 125), (245, 320, 140, 230), (345, 330, 205, 135), (335, 462, 225, 120)]   # 几坨摊开的草，不是一个球；左边是齐的，正好盖到脖子
     for cx, cy, a, b in lumps: d.ellipse((cx - a, cy - b, cx + a, cy + b), fill=(158, 114, 48, 255))
-    for i in range(1700):
-        cx, cy, a, b = lumps[i * 3 // 1700]; w, q = r.uniform(0, 2 * math.pi), math.sqrt(r.random()); x, y = cx + math.cos(w) * a * q, cy + math.sin(w) * b * q
+    for i in range(2300):
+        cx, cy, a, b = lumps[i * 4 // 2300]; w, q = r.uniform(0, 2 * math.pi), math.sqrt(r.random()); x, y = cx + math.cos(w) * a * q, cy + math.sin(w) * b * q
         f = 1.0 - .20 * (y - cy) / b + .06 * (x - cx) / a - .06 * q * q; c = tuple(int(max(0, min(255, v * f))) for v in GOLD[r.randrange(5)])
         g = r.gauss(0.1, .5); L = r.uniform(44, 96); straw(d, x - math.cos(g) * L / 2, y - math.sin(g) * L / 2, g, L, r.choice((4, 5, 6)), c)
     for i in range(70):                                     # 边上支棱出来的几根
-        a = r.uniform(0, 2 * math.pi); cx, cy, A, B = lumps[i % 3]; x, y = cx + math.cos(a) * A * .95, cy + math.sin(a) * B * .95; straw(d, x, y, r.gauss(0, .5) + (math.pi if math.cos(a) < 0 else 0), r.uniform(28, 60), 6, GOLD[r.randrange(5)])
+        a = r.uniform(0, 2 * math.pi); cx, cy, A, B = lumps[i % 4]; x, y = cx + math.cos(a) * A * .95, cy + math.sin(a) * B * .95; straw(d, x, y, r.gauss(0, .5) + (math.pi if math.cos(a) < 0 else 0), r.uniform(28, 60), 6, GOLD[r.randrange(5)])
     out(outline(im, 8).resize((320, 320), Image.LANCZOS), 'Meda', 'Palha_Monte.png')
 shadow(); meda(); monte()
