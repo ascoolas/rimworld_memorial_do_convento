@@ -81,6 +81,8 @@ namespace MemorialDirector
         public bool glow;
         /// <summary>平时不画，剧本写 层=… 透明=… 才显出来。</summary>
         public bool startHidden;
+        /// <summary>同一高度的几层谁压谁：数大的在上（一抱一抱盖上去的树枝）。</summary>
+        public int order;
         /// <summary>画在光照层之上，自己按天色变暗（屋顶覆盖层：底下的屋里是暗的，屋顶本身在太阳下）。</summary>
         public bool aboveLight;
         /// <summary>这层是装着意志的瓶子：瓶里画几团的云（大木箱里的两只琥珀瓶）。0 = 没有。</summary>
@@ -670,6 +672,7 @@ namespace MemorialDirector
                     q = Quaternion.AngleAxis(spinAng, Vector3.up) * q;
                 }
                 pos.y = l.aboveLight ? AtLayer(33f) : !air ? l.altitude.AltitudeFor() : shade ? AtLayer(24.6f) : AirAltitude(l.altitude) + (l.glow ? 0.01f : 0f);
+                pos.y += l.order * 0.004f;
                 if (bearing) { q = whole; pos.y = behindBearer ? AltitudeLayer.LayingPawn.AltitudeFor() : AltitudeLayer.PawnState.AltitudeFor(); }
                 var m = Matrix4x4.TRS(pos, q, new Vector3(size.x, 1f, size.y));
                 if (Sky.Active && !bearing && air && shade) m = Matrix4x4.Translate(new Vector3(0f, AtLayer(14.5f) - pos.y, 0f)) * Sky.OnGround(m);   // 天空镜头：影子落在远处的大地上、低云下面

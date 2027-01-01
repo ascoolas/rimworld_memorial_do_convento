@@ -213,7 +213,7 @@ def sh36b():
 def roof(state='全=完整',alpha=None): return f'  <放置 秒="0" 物品="MD_Telhado_ARM" 到="{ROOF}"/>\n  <道具 秒="0" 到="{ROOF}" 状态="{state}"'+(f' 透明="{alpha}"' if alpha is not None else '')+'/>\n'
 def sh46():
     d=SH['SH46']['dur']; ar=t('N045','armazém')
-    return LIT+bird()+doors(False)+roof()+cam(0,'92,72',60)+note('井（88,86）、果园、仓库依次在画面里，最后落到完整的瓦屋顶上')+cam(0.6,'60,50',16,d-2.0)
+    return LIT+bird()+doors(False)+roof()+cam(0,'88,72',47)+note('井（88,86）、果园、仓库依次在画面里，最后落到完整的瓦屋顶上')+cam(0.6,'60,50',16,d-2.0)
 def sh47_52(T):
     s48,s49,s50,s51,s52=(T.at(x) for x in ('SH48','SH49','SH50','SH51','SH52'))
     o=base(door=False)+stool('51,42','54,42','54,43')+candle('52,43','53,42')+on(B,'51,42','东',True)+on(L,'54,42','西',True)+on(PV,'54,43','西',True)

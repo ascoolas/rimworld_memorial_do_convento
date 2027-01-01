@@ -219,6 +219,11 @@ for f in sys.argv[1:]:
         if '缩放' in a and el.tag=='镜头':
             z=a['缩放']
             if z not in ZOOMW and (num(z) is None or not 2.5<=num(z)<=80): P(f,f'镜头 缩放={z}：只能写 特写…鸟瞰 或 2.5–80')
+        if el.tag=='镜头' and '天空' not in {e.tag for e in root}:   # 拍到地图外面 = 大片黑边（2027-01-01 SH110）：画面高 = 缩放×2，宽按 16:9 稍放宽；地图 250×250
+            z=num(a.get('缩放','')); m=re.fullmatch(r'([\d.]+),([\d.]+)',a.get('对准',''))
+            if z and m:
+                x,y=float(m[1]),float(m[2]); w=z*1.85
+                if x-w<0 or x+w>250 or y-z<0 or y+z>250: P(f,f'镜头 {t} 秒 对准={a["对准"]} 缩放={z:g}：拍到地图外面了（x {x-w:.0f}–{x+w:.0f}，z {y-z:.0f}–{y+z:.0f}），会有黑边；缩小或挪开')
         if el.tag=='动作' and a.get('类型') not in anims and a.get('类型')!='让路': P(f,f'动作 类型={a.get("类型")} 不认识')
         if '步态' in a and a['步态'] not in ('漫步','慢走','正常','跑'): P(f,f'{el.tag} 步态={a["步态"]}：只能是 漫步、慢走、正常、跑')
         if el.tag=='姿势' and a.get('类型') not in poses: P(f,f'姿势 类型={a.get("类型")} 不认识')

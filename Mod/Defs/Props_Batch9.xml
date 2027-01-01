@@ -325,6 +325,10 @@
     <defName>MD_Feixe_Lenha_Chao</defName><label>一捆柴</label><description>绳子捆的一大捆柴。</description>
     <graphicData><texPath>MemorialDirector/Props/Feixe_Lenha</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
   </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Ramos_Verdes</defName><label>一抱绿枝</label><description>刚砍下来的橡树枝，叶子还是绿的。</description>
+    <graphicData><texPath>MemorialDirector/Props/Ramos_Verdes</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1.15,1.15)</drawSize></graphicData>
+  </ThingDef>
   <!-- 石匠锤：腰上挂的（背包层画法，无体型）<服装 物品="MD_Maco"/>；手里拿的是物品 MD_Maco_Mao -->
   <ThingDef ParentName="MD_AlforgeBase">
     <defName>MD_Maco</defName><label>石匠锤（挂腰上）</label><description>木柄铁头的石匠锤。</description>
