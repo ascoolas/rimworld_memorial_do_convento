@@ -15,6 +15,7 @@ namespace MemorialDirector
         public string type;
         public int start, dur;   // dur <= 0 表示一直持续，直到 停止
         public Vector3 dir;      // 让开等动作的方向
+        public float side;      // 在船上侧搂：站左（-1）还是站右（1），搂住那一刻定下
         public Pawn target; public float share;   // 抱住：抱的是谁、靠过去走多少（按实时位置算，不按开抱那一刻）
     }
 
@@ -363,9 +364,28 @@ namespace MemorialDirector
             FaceHug(a, sa, b, sb);
         }
 
+        /// <summary>从 p 到 q 有多远、往哪边。两人在同一件道具上（大鸟在飞、在转）时按座位算：按格子算的话，
+        /// 船一动人就在两格之间来回换，方向跟着一跳一跳，两个人互相顶着抽搐（E06 SH93）。</summary>
+        static Vector3 Apart(Pawn p, Pawn q)
+        {
+            var prop = Ride.PropOf(p);
+            if (prop != null && prop == Ride.PropOf(q) && Ride.SeatOf(p) is Vector2 a && Ride.SeatOf(q) is Vector2 b)
+                return Quaternion.AngleAxis(prop.Facing.AsAngle + prop.Heading, Vector3.up) * new Vector3(b.x - a.x, 0f, b.y - a.y);
+            var d = q.Position.ToVector3Shifted() - p.Position.ToVector3Shifted(); d.y = 0f; return d;
+        }
+
+        /// <summary>在道具上侧搂着的两个人是一个整体：船怎么转，谁在左谁在右、脸朝哪边都不变。</summary>
+        public static bool HoldsStill(Pawn p)
+        {
+            var stage = Stage.Instance; var prop = Ride.PropOf(p);
+            if (stage == null || prop == null || !stage.TryGetState(p, out var st)) return false;
+            foreach (var x in st.anims) if (x.type == "sidehug" && x.target != null && Ride.PropOf(x.target) == prop) return true;
+            return false;
+        }
+
         static void FaceHug(Pawn a, ActorState sa, Pawn b, ActorState sb)
         {
-            var d = b.Position.ToVector3Shifted() - a.Position.ToVector3Shifted();
+            var d = Apart(a, b);
             if (d.sqrMagnitude < 0.01f) return;
             var fa = Mathf.Abs(d.x) >= Mathf.Abs(d.z) ? (d.x > 0 ? Rot4.East : Rot4.West) : (d.z > 0 ? Rot4.North : Rot4.South);
             sa.ClearFacing(); sa.faceDir = fa; if (!a.pather.Moving) a.Rotation = fa;
@@ -532,7 +552,16 @@ namespace MemorialDirector
                         if (a.target != null)
                         {
                             if (p.pather.Moving || a.target.pather.Moving || !a.target.Spawned) { a.start = now; continue; }
-                            var d = a.target.Position.ToVector3Shifted() - p.Position.ToVector3Shifted(); d.y = 0f;
+                            var d = Apart(p, a.target);
+                            if (Ride.PropOf(p) != null && Ride.PropOf(p) == Ride.PropOf(a.target))
+                            {
+                                // 在船上：两人以中点为准并排站，左右位置从搂住那一刻起固定，船转也不换边
+                                if (a.share > 0f) { a.side = Mathf.Abs(d.x) > 0.05f ? (d.x > 0f ? -1f : 1f) : p.thingIDNumber < a.target.thingIDNumber ? -1f : 1f; a.share = 0f; }
+                                a.dir = d * 0.5f + new Vector3(0.3f * a.side, 0f, 0f);
+                                float hs = Mathf.Clamp01(Mathf.Min(t / 24f, (a.dur - t) / 24f));
+                                o += a.dir * (hs * hs * (3f - 2f * hs));
+                                break;
+                            }
                             float dist = d.magnitude;
                             a.dir = dist > 0.01f ? d / dist * (Mathf.Max(0f, dist - 0.55f) * a.share) : Vector3.zero;   // 两人之间留半格：肩并肩，不叠在一起
                         }
@@ -545,7 +574,7 @@ namespace MemorialDirector
                         if (a.target != null)
                         {
                             if (p.pather.Moving || a.target.pather.Moving || !a.target.Spawned) { a.start = now; continue; }   // 还在走：等站定再抱
-                            var d = a.target.Position.ToVector3Shifted() - p.Position.ToVector3Shifted(); d.y = 0f;
+                            var d = Apart(p, a.target);
                             float dist = d.magnitude;
                             a.dir = dist > 0.01f ? d / dist * (Mathf.Max(0f, dist - 0.35f) * a.share) : Vector3.zero;
                             if (t < 2f) { var stg = Stage.Instance; if (stg != null && stg.TryGetState(a.target, out var ts)) FaceHug(p, st, a.target, ts); else FaceHug(p, st, a.target, null); }

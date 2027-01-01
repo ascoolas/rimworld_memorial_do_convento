@@ -39,7 +39,7 @@ namespace MemorialDirector
             get
             {
                 float z = Mathf.Max(1f, Find.CameraDriver.RootSize), u = Mathf.Log(z / 30f); const float p = 0.3f, w = 0.35f;
-                return z / (30f * Mathf.Exp(p * u + (1f - p) * w * Mathf.Log(1f + Mathf.Exp(u / w))));
+                return NearNow * z / (30f * Mathf.Exp(p * u + (1f - p) * w * Mathf.Log(1f + Mathf.Exp(u / w))));
             }
         }
         /// <summary>把贴在大地上的东西（烧荒的烟、海上的落日）跟着大地一起缩。</summary>
@@ -51,11 +51,16 @@ namespace MemorialDirector
         static bool on;
         public static bool Active => on;
 
-        class Val { public float a, b; public int start, ticks; public void To(float v, float secs) { a = Now; b = v; start = Find.TickManager.TicksGame; ticks = Mathf.RoundToInt(secs * 60f); } public float Now => ticks <= 0 ? b : Mathf.Lerp(a, b, Easing.K(null, (Find.TickManager.TicksGame - start) / (float)ticks)); }
+        class Val { public float a, b; public int start, ticks; public string ease; public void To(float v, float secs) { a = Now; b = v; start = Find.TickManager.TicksGame; ticks = Mathf.RoundToInt(secs * 60f); } public float Now => ticks <= 0 ? b : Mathf.Lerp(a, b, Easing.K(ease, (Find.TickManager.TicksGame - start) / (float)ticks)); }
         class Deck { public readonly Val density = new Val(), size = new Val { a = 1f, b = 1f }, wx = new Val(), wz = new Val(), white = new Val(); public Vector2 drift; public int lastTick = -1; }
         static readonly Dictionary<string, Deck> decks = new Dictionary<string, Deck>();
 
-        public static void Clear() { on = false; decks.Clear(); }
+        // 贴近：大地离得多近（1 = 平常）。往下坠时慢慢加大：地面迎面放大、影子追上船身。存的是对数，放大的快慢看着才均匀
+        static Val near = new Val();
+        public static void Near(float times, float secs, string ease) { near.To(Mathf.Log(Mathf.Clamp(times, 0.3f, 6f)), secs); near.ease = ease; }
+        static float NearNow => Mathf.Exp(near.Now);
+
+        public static void Clear() { on = false; decks.Clear(); near = new Val(); }
         public static void Set(bool v) => on = v;
 
         public static void Cloud(string layer, float? density, float? size, Vector2? wind, float? white, float secs)

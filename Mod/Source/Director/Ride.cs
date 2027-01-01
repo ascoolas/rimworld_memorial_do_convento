@@ -370,7 +370,7 @@ namespace MemorialDirector
             }
             // 船转过 90°，站在上面的人也跟着转过去（人始终正着画，不倒过来）
             int nq = Quarter(s.prop, s.quarter);
-            if (nq != s.quarter) { Turn(p, new Rot4(((p.Rotation.AsInt + nq - s.quarter) % 4 + 4) % 4)); s.quarter = nq; }
+            if (nq != s.quarter && !Performance.HoldsStill(p)) { Turn(p, new Rot4(((p.Rotation.AsInt + nq - s.quarter) % 4 + 4) % 4)); s.quarter = nq; }
             if (Stage.IsActor(p)) return;                     // 演员的朝向交给待命工作（之后还能 <面向>）
             var face = s.face.IsValid ? s.face : s.prop.Facing;
             if (p.Rotation != face) p.Rotation = face;
@@ -436,11 +436,24 @@ namespace MemorialDirector
                     if (t < 1f) w = Vector3.Lerp(s.from, w, t * t * (3f - 2f * t)); else s.ticks = 0;   // 走上座位，不跳
                 }
                 __result.x = w.x; __result.z = w.z;
-                if (s.prop != null) { float sy = s.prop.SeatAltitude; if (!float.IsNaN(sy)) __result.y = sy; }   // 在天上：画在船身之上、顶棚之下
+                if (s.prop != null) { float sy = s.prop.SeatAltitude; if (!float.IsNaN(sy)) __result.y = sy + Front(p, s, w) * 0.025f; }   // 在天上：画在船身之上、顶棚之下
                 if (s.lifter != null) __result.y = w.y;   // 前/后层由 SeatPos 定
                 if (s.mount != null) __result.y = s.mount.DrawPos.y + 0.04f;   // 画在马上面
             }
             if (raised.TryGetValue(p, out var h)) __result.z += h;
+        }
+
+        /// <summary>同一条船上有几个人该画在我后面：画面上靠下的人在前。原来全画在同一层，挨近了身子互相穿插、闪来闪去（SH93）。</summary>
+        static int Front(Pawn p, Seat s, Vector3 at)
+        {
+            int n = 0;
+            foreach (var kv in seats)
+            {
+                if (kv.Key == p || kv.Value.prop != s.prop || s.prop == null) continue;
+                float dz = SeatPos(kv.Value).z - at.z;
+                if (Mathf.Abs(dz) <= 0.05f || Performance.HoldsStill(p) && Performance.HoldsStill(kv.Key) ? kv.Key.thingIDNumber < p.thingIDNumber : dz > 0f) n++;
+            }
+            return Mathf.Min(n, 2);
         }
 
         /// <summary>每帧：画高跷（在人脚下，人的下一层）。</summary>

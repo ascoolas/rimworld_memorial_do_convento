@@ -403,6 +403,8 @@ namespace MemorialDirector
                     break;
                 case CommandKind.Sky:
                     if (c.Has("状态") && c.Get("状态") != "开" && c.Get("状态") != "关") err("天空 的 状态 写 开 或 关。");
+                    if (c.Has("贴近") && (Float(c, "贴近", -1f) < 0.3f || Float(c, "贴近", -1f) > 6f)) err("天空 的 贴近 写 0.3 到 6（1 = 平常，越大地面越近）。");
+                    if (c.Has("缓动") && !Easing.Known(c.Get("缓动"))) err("缓动 写 两头、起、停、匀 或 慢快慢。");
                     break;
                 case CommandKind.Gust:
                     Cell("到", true);
@@ -1129,7 +1131,10 @@ namespace MemorialDirector
                     if (stage != null) stage.AnyPerformance = true;
                     break;
                 }
-                case CommandKind.Sky: Sky.Set(c.Get("状态") != "关"); break;
+                case CommandKind.Sky:
+                    if (c.Has("状态") || !c.Has("贴近")) Sky.Set(c.Get("状态") != "关");
+                    if (c.Has("贴近")) Sky.Near(Float(c, "贴近", 1f), Commands.SecondsOf(c, "用时"), c.Get("缓动"));
+                    break;
                 case CommandKind.Gust:
                     if (Commands.TryParseCell(c.Get("到"), out var gc)) Gust.Blow(map, gc, Float(c, "半径", 9f), Float(c, "推", 1.5f), c.Has("用时") ? Commands.SecondsOf(c, "用时") : 2f);
                     break;
