@@ -213,7 +213,7 @@ namespace MemorialDirector
                     Commands.TryDirection(c.Get("面向"), out var face);
                     var keepEmpty = KeepEmptyCells(c.Get("空出"), null);
                     Crowd.Spawn(map, c.Get("组"), t, n, rect, seed, c.Has("面向") ? face : Rot4.Invalid, spacing, Commands.IsYesPublic(c.Get("追加")), keepEmpty);
-                    // 活动="路人"：正常街上的人，各忙各的（先原地待一会儿、东张西望，再陆续走出画面），不盯着主角看
+                    // 活动="路人"：正常街上的人，各忙各的（路过、站着聊、看摊子），不盯着主角看
                     if (c.Get("活动") == "路人") Extras.StartPassers(Crowd.Members(map, c.Get("组")), seed);
                     break;
                 }
