@@ -58,7 +58,7 @@ namespace MemorialDirector
         public ScriptRunner runner;
         public readonly CameraDirector camera = new CameraDirector();
 
-        public Stage(Game game) { }
+        public Stage(Game game) { NewGame.Forget(); }   // 每读一次档都是新的一局：上一局的人和物件全忘掉
 
         // ---------- 地图上的人用的是哪张演员卡（随存档保存） ----------
 

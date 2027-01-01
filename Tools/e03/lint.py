@@ -12,6 +12,13 @@ def dictkeys(name):
 anims=dictkeys('animNames'); poses=dictkeys('poseNames'); bubbles=dictkeys('bubbleDefs')|dictkeys('iconBubbles')
 # 多层道具（能 上道具 / 移动道具 的）：从 Defs 里按 ParentName 链找
 DEFS=os.path.join(os.path.dirname(__file__),'../../Mod/Defs/')
+# 必填属性（照 Mod/Source/Director 里各指令的检查写）
+_w=('角色',)
+REQ={'拿':('角色','物品|动物'),'拿着':('角色','物品|动物'),'给':('角色','对象'),'收起':_w,'放下':_w,'吃':_w,'震动':('强度',),'攻击':('角色','目标'),'痊愈':_w,'射击':('角色','目标|对准'),
+ '伤害':_w,'致死':_w,'持械':_w,'换装':_w,'门':('到','状态'),'灯':('到','状态|亮度'),'拖':('角色','尸体'),'松手':_w,'道具':('到',),'移动道具':('到',),'上道具':('角色|道具','到'),'下道具':_w,
+ '抬高':_w,'骑':('角色','坐骑'),'绕':_w,'破碎':('到',),'洒水':_w,'眼睛':_w,'昏倒':_w,'铺板':_w,'抱住':_w,'举起':_w,'抬杠':('到',),'拉绳':('到',),'走':('角色','到|偏移'),'面向':('角色','目标'),
+ '天气':('类型',),'登场':('角色','到'),'退场':_w,'扔':('角色','物品'),'脚印':_w,'跳舞':_w,'绑':_w,'锚点':('名',),'群演':('组',),'解散':('组',),'闲逛':_w,'姿势':_w,'气泡':_w,'动作':_w,
+ '放置':('物品','到'),'火光':('目标',),'环境光':('亮度',),'效果':('类型','角色|到'),'粒子':('类型','角色|到')}
 _par={}; _cls={}; THINGS=set()   # THINGS：能放、能拿、能穿的（ThingDef）；义肢 MD_IronHook 是 HediffDef，不算
 for fn in os.listdir(DEFS):
     if not fn.endswith('.xml'): continue
@@ -201,8 +208,12 @@ for f in sys.argv[1:]:
             P(f,'粒子 海鸥 是桅顶站着的那只，间隔必须 0.5，不然会一闪一闪；天上飞的用道具 MD_Gaivota_Voo')
         if el.tag in ('上道具','移动道具') and a.get('到') in cellDef and cellDef[a['到']].startswith('MD_') and not layered(cellDef[a['到']]):
             P(f,f'{el.tag} 到={a["到"]}：那里放的 {cellDef[a["到"]]} 不是多层道具，挂不上人、也拉不动')
+        for need in REQ.get(el.tag,()):   # 和游戏里“检查”同一张必填表：缺一样就开不了拍
+            if not any(k in a for k in need.split('|')): P(f,f'{el.tag}（{t} 秒）缺少 {need}')
         if el.tag=='拿':
             it=a.get('物品')
+            if a.get('从') in cellDef and it and cellDef[a['从']] not in it.split('|'):
+                P(f,f'拿 {it} 从={a["从"]}：那一格放的是 {cellDef[a["从"]]}，拿不到那一件')
             if t>0.3 and it in placed and '从' not in a:
                 print(os.path.basename(f),f'（提醒）拿 {it}（{t} 秒）：场上放着这件东西——人要先走到两格内（或写 从=格子），拿起的才是那一件')
             held[a.get('角色')]=it

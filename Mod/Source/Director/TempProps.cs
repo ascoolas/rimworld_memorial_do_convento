@@ -24,8 +24,8 @@ namespace MemorialDirector
 
         public static void Clear(Map map)
         {
-            foreach (var t in things) if (t != null && !t.Destroyed) t.Destroy(DestroyMode.Vanish);
-            things.Clear();
+            var mine = things.ToList(); things.Clear();   // 先倒空再收：收的途中万一出错，也不会每次开拍都卡在同一件上
+            foreach (var t in mine) if (t != null && !t.Destroyed) t.Destroy(DestroyMode.Vanish);
             if (map == null) return;
             // 读档后列表没了：多层道具身上带着记号，照样收走（连同挂在上面的桨）
             var all = map.listerThings.AllThings.OfType<Building_MDProp>().ToList();
