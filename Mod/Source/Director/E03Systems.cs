@@ -261,7 +261,7 @@ namespace MemorialDirector
             keep.Clear();
         }
 
-        static bool Kept(Fire f) => keep.Count > 0 && f?.parent != null && keep.Contains(f.parent);
+        static bool Kept(Fire f) => PropFire.Mine(f) || keep.Count > 0 && f?.parent != null && keep.Contains(f.parent);
         public static bool DoFireDamage_Prefix(Thing targ) => keep.Count == 0 || !keep.Contains(targ);
         public static bool TrySpread_Prefix(Fire __instance) => !Kept(__instance);
         public static bool TryBurnFloor_Prefix(Fire __instance) => !Kept(__instance);

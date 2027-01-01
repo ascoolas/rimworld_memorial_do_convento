@@ -425,9 +425,13 @@ namespace MemorialDirector
                     break;
                 case CommandKind.Burn:
                     if (c.Has("道具")) { Cell("道具", true); if (!Commands.TryParseFloatPair(c.Get("座位"), out _, out _)) err("道具着火 要写 座位（相对道具中心的位置，例如 \"0.6,1.8\"）。"); }
+                    else if (c.Has("到")) { Cell("到", true); if (c.Has("点火人")) { Commands.FindPawn(c.Get("点火人"), map, out var ie); if (ie != null) err(ie); } }
                     else Who();
                     if (c.Has("状态") && c.Get("状态") != "着" && c.Get("状态") != "灭") err("着火 的 状态 写 着 或 灭。");
                     if (c.Has("大小") && (Float(c, "大小", 1f) < 0.1f || Float(c, "大小", 1f) > 1.75f)) err("着火 大小 写 0.1–1.75（原版火的大小）。");
+                    break;
+                case CommandKind.BeatFire:
+                    Who(); Cell("到", true);
                     break;
                 case CommandKind.Fly:
                     Who();
@@ -1156,6 +1160,11 @@ namespace MemorialDirector
                             Float(c, "半径", 7f), Float(c, "跑", 0.34f), Float(c, "跪", 0.33f), Float(c, "扔", 0.08f), Float(c, "气泡", 0f),
                             c.Has("气泡到") ? Find.TickManager.TicksGame + Mathf.RoundToInt(Float(c, "气泡到", 0f) * 60f) - c.tick : int.MaxValue, Commands.IsYesPublic(c.Get("只气泡")));
                     break;
+                case CommandKind.BeatFire:
+                {
+                    var p = P(); if (p != null && Commands.TryParseCell(c.Get("到"), out var fcell)) PropFire.Beat(p, fcell, Commands.SecondsOf(c, "用时"));
+                    break;
+                }
                 case CommandKind.Burn:
                 {
                     if (c.Has("道具"))
@@ -1163,6 +1172,11 @@ namespace MemorialDirector
                         var bp = Commands.TryParseCell(c.Get("道具"), out var bcell) ? Ride.FindProp(map, bcell) : null;
                         Commands.TryParseFloatPair(c.Get("座位"), out var fx, out var fz);
                         PropFire.Set(bp, new Vector2(fx, fz), c.Get("状态") == "灭" ? 0f : Float(c, "大小", 1f), Commands.SecondsOf(c, "用时"));
+                        break;
+                    }
+                    if (c.Has("到"))
+                    {
+                        if (Commands.TryParseCell(c.Get("到"), out var gcell)) PropFire.Set(map, gcell, c.Get("状态") == "灭" ? 0f : Float(c, "大小", 1f), Commands.SecondsOf(c, "用时"), c.Has("点火人") ? Commands.FindPawn(c.Get("点火人"), map, out _) : null);
                         break;
                     }
                     var p = Commands.FindPawn(c.Get("角色"), map, out _); if (p == null) return;

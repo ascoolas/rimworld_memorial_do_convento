@@ -47,50 +47,6 @@ namespace MemorialDirector
     }
 
     /// <summary>
-    /// 道具上的一处着火（E06 SH102 顶棚一角）：&lt;着火 道具="…" 座位="0.6,1.8" 大小="1" 用时="1.5"/&gt; 用原版的火焰贴图，跟着道具走，
-    /// 用时 = 火长到这么大要几秒；状态="灭" 用时="0.8" 慢慢扑灭。不伤东西、不蔓延；带烟和一闪一闪的火光。
-    /// </summary>
-    public static class PropFire
-    {
-        class F { public Building_MDProp prop; public Vector2 at; public float from, to; public int start, ticks, seed, lastFx = -1; }
-        static readonly List<F> list = new List<F>();
-        static List<Texture2D> frames;
-        public static void Clear() => list.Clear();
-        static float Now(F f) => f.ticks <= 0 ? f.to : Mathf.Lerp(f.from, f.to, (Find.TickManager.TicksGame - f.start) / (float)f.ticks);
-
-        public static void Set(Building_MDProp prop, Vector2 at, float size, float seconds)
-        {
-            if (prop == null) { Log.Warning("[导演] 道具着火：那一格没有多层道具。"); return; }
-            var f = list.FirstOrDefault(x => x.prop == prop && (x.at - at).sqrMagnitude < 0.05f);
-            if (f == null) { if (size <= 0f) return; f = new F { prop = prop, at = at, seed = Mathf.Abs(Gen.HashCombineInt(prop.thingIDNumber, Mathf.RoundToInt(at.x * 100f))) % 997 }; list.Add(f); }
-            f.from = Now(f); f.to = size; f.start = Find.TickManager.TicksGame; f.ticks = Mathf.RoundToInt(seconds * 60f);
-        }
-
-        public static void Draw()
-        {
-            if (list.Count == 0) return;
-            if (frames == null) frames = ContentFinder<Texture2D>.GetAllInFolder(ThingDefOf.Fire.graphicData.texPath).OrderBy(t => t.name).ToList();
-            if (frames.Count == 0) return;
-            int now = Find.TickManager.TicksGame;
-            foreach (var f in list.ToList())
-            {
-                float v = Now(f);
-                if (f.prop == null || !f.prop.Spawned || (f.to <= 0f && v <= 0.02f)) { list.Remove(f); continue; }
-                if (f.prop.Map != Find.CurrentMap || v <= 0.02f) continue;
-                float s = f.prop.ScaleNow;
-                var tex = frames[Mathf.Abs(now / 15 + f.seed) % frames.Count];
-                var pos = f.prop.SeatWorld(f.at); pos.z += 0.25f * v * s; pos.x += 0.03f * Mathf.Sin((now + f.seed) * 0.11f);
-                pos.y = f.prop.Airborne ? Building_MDProp.AirAltitude(AltitudeLayer.MoteOverheadLow) + 0.01f : AltitudeLayer.MoteOverheadLow.AltitudeFor() + 0.01f;
-                float size = v * s * (1f + 0.05f * Mathf.Sin((now + f.seed) * 0.17f));
-                Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(size, 1f, size)), MaterialPool.MatFrom(tex, ShaderDatabase.TransparentPostLight, Color.white), 0);
-                if (now != f.lastFx && now % 24 == 0) { FleckMaker.ThrowSmoke(pos, f.prop.Map, 0.5f * v); FleckMaker.ThrowFireGlow(pos, f.prop.Map, 0.6f * v); }
-                if (now != f.lastFx && now % 40 == 0) FleckMaker.ThrowMicroSparks(pos, f.prop.Map);
-                f.lastFx = now;
-            }
-        }
-    }
-
-    /// <summary>
     /// 惊散（E06 SH89）：&lt;惊散 触发="大鸟原来的格子" 角色="组:工人" 半径="7" 跑="0.34" 跪="0.33" 扔="0.08"/&gt;：
     /// 大鸟的影子（地面位置）扫到谁，谁才反应：一部分人朝影子两侧跑开，一部分跪下，几个捡石头往上扔（又落回来），其余抬头愣住。
     /// 谁做什么按编号定，重拍一样。

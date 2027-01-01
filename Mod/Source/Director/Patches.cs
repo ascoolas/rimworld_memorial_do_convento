@@ -78,6 +78,8 @@ namespace MemorialDirector
                 h.Patch(AccessTools.Method(typeof(Fire), "DoFireDamage"), prefix: new HarmonyMethod(typeof(Burning), nameof(Burning.DoFireDamage_Prefix)));
                 h.Patch(AccessTools.Method(typeof(Fire), "TrySpread"), prefix: new HarmonyMethod(typeof(Burning), nameof(Burning.TrySpread_Prefix)));
                 h.Patch(AccessTools.Method(typeof(Fire), "TryBurnFloor"), prefix: new HarmonyMethod(typeof(Burning), nameof(Burning.TryBurnFloor_Prefix)));
+                h.Patch(AccessTools.Method(typeof(Fire), "DoComplexCalcs"), prefix: new HarmonyMethod(typeof(PropFire), nameof(PropFire.DoComplexCalcs_Prefix)));
+                h.Patch(AccessTools.PropertyGetter(typeof(AttachableThing), "DrawPos"), postfix: new HarmonyMethod(typeof(PropFire), nameof(PropFire.DrawPos_Postfix)));
             }
             catch (Exception e) { Log.Warning("[导演] 着火补丁没装上：" + e.Message); }
             // 躺着的动物（车上的死牛）：身子侧倒，不是站着

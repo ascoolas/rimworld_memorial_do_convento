@@ -328,7 +328,7 @@ namespace MemorialDirector
             Drag.Tick();
             Ride.Tick();
             Stake.Tick();
-            E02.Tick(Find.CurrentMap); Performance.TickBubbles(); Extras.Tick(Find.CurrentMap); Tail.Tick(this); Sprinkle.Tick(this); WeatherFade.Tick(); Blasts.Tick(); KneelWave.Tick(this); Panic.Tick(this); CarryChain.Tick(this); Planks.Tick(this);
+            E02.Tick(Find.CurrentMap); Performance.TickBubbles(); Extras.Tick(Find.CurrentMap); Tail.Tick(this); Sprinkle.Tick(this); WeatherFade.Tick(); Blasts.Tick(); KneelWave.Tick(this); Panic.Tick(this); PropFire.Tick(); CarryChain.Tick(this); Planks.Tick(this);
             TorchLights.Tick(Find.CurrentMap); Faint.Tick(Find.CurrentMap);
             Held.Tick();
             TickTethers();
@@ -360,7 +360,7 @@ namespace MemorialDirector
             if (Busy && S.lockCamera)
                 Traverse.Create(Find.CameraDriver).Field("velocity").SetValue(Vector3.zero);
             camera.Update();
-            Ride.Draw(); Sky.Draw(); Gust.Draw(); Rope.Draw(); Pole.Draw(); Clasp.Tick(); PropFire.Draw();
+            Ride.Draw(); Sky.Draw(); Gust.Draw(); Rope.Draw(); Pole.Draw(); Clasp.Tick();
             E02.Draw();
             Xray.Draw();
             Eyes.Draw();
