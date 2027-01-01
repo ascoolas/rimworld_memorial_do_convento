@@ -105,11 +105,26 @@ def occ(x,z,size,rot):   # 同 GenAdj.OccupiedRect
     if rot in ('东','南') and sz%2==0: z-=1
     if rot in ('南','西') and sx%2==0: x-=1
     x1,z1=x-(sx-1)//2,z-(sz-1)//2; return x1,z1,x1+sx-1,z1+sz-1
+class NetRandom:
+    """.NET 的 System.Random(种子)：和 Mod 里 <种植 种子=> 用的是同一串随机数，所以树长在哪一格能离线算出来。"""
+    def __init__(s,seed):
+        M=2147483647; A=[0]*56; mj=161803398-abs(seed); mj+=M*(mj<0); A[55]=mj; mk=1
+        for i in range(1,55):
+            ii=21*i%55; A[ii]=mk; mk=mj-mk; mk+=M*(mk<0); mj=A[ii]
+        for _ in range(4):
+            for i in range(1,56):
+                A[i]-=A[1+(i+30)%55]; A[i]+=M*(A[i]<0)
+        s.A=A; s.a=0; s.b=21
+    def next(s):
+        s.a=s.a%55+1; s.b=s.b%55+1; r=s.A[s.a]-s.A[s.b]
+        if r==2147483647: r-=1
+        if r<0: r+=2147483647
+        s.A[s.a]=r; return r/2147483647
 _furn={}
 def furniture(sets):
     """按顺序跑一遍布景（后面的 <清场> 会拿掉前面的东西），返回 {格子: 物件名}"""
     if sets in _furn: return _furn[sets]
-    F={}
+    F={}; PL={}   # PL：{格子: 植物}，照 SetDressing.Plant 的顺序种；树占着的格子站不了人（2027-01-01 SH105）
     for p in sets:
         try: root=ET.parse(os.path.join(os.path.dirname(__file__),'../../Mod/',p)).getroot()
         except Exception: continue
@@ -117,14 +132,25 @@ def furniture(sets):
             if e.tag=='清场' and '只清' not in e.attrib:
                 m=[int(v) for v in re.findall(r'\d+',e.get('区域',''))]
                 if len(m)==4:
+                    if e.get('保留植物')!='是': PL={c:v for c,v in PL.items() if not(m[0]<=c[0]<=m[2] and m[1]<=c[1]<=m[3])}
                     gone={F[c][1] for c in F if m[0]<=c[0]<=m[2] and m[1]<=c[1]<=m[3]}
                     F={c:v for c,v in F.items() if v[1] not in gone}
+            if e.tag=='种植':
+                m=[int(v) for v in re.findall(r'\d+',e.get('区域',''))]
+                if len(m)==4 and e.get('种子'):
+                    R=NetRandom(int(e.get('种子'))); d=float(e.get('密度','0.3')); n=e.get('植物','').split('|')[0]
+                    for z in range(min(m[1],m[3]),max(m[1],m[3])+1):
+                        for x in range(min(m[0],m[2]),max(m[0],m[2])+1):
+                            roll=R.next(); R.next()
+                            if roll<d and (x,z) not in PL and (x,z) not in F: PL[(x,z)]=n
             if e.tag=='放置' and re.fullmatch(r'\d+,\d+',e.get('到','')):
                 n=next((o for o in e.get('物品','').split('|') if not o.startswith('MD_') or o in _md),''); fp=footprint(n)
                 if fp:
                     x,z=map(int,e.get('到').split(',')); r=occ(x,z,fp,e.get('面向','北')); k=(n,x,z)
                     for a in range(r[0],r[2]+1):
                         for b in range(r[1],r[3]+1): F[(a,b)]=(n,k)
+    for c,n in PL.items():
+        if n.startswith('Plant_Tree'): F.setdefault(c,(n,(n,)+c))
     _furn[sets]=F; return F
 bad=0
 shots=[]   # (排序键, 文件, 第一个镜头缩放, 最后一个镜头缩放)
