@@ -184,7 +184,7 @@ namespace MemorialDirector
             { CommandKind.Pole, new[] { "到", "状态", "用时" } },
             { CommandKind.Rope, new[] { "到", "角色", "阶段", "用时", "抖" } },
             { CommandKind.Sky, new[] { "状态", "贴近", "用时", "缓动" } },
-            { CommandKind.Panic, new[] { "触发", "角色", "半径", "跑", "跪", "扔" } },
+            { CommandKind.Panic, new[] { "触发", "角色", "半径", "跑", "跪", "扔", "气泡", "气泡到", "只气泡" } },
             { CommandKind.Gust, new[] { "到", "半径", "推", "用时" } },
             { CommandKind.Cloud, new[] { "层", "密度", "大小", "风", "白", "用时" } },
             { CommandKind.Wind, new[] { "强度", "渐变" } },

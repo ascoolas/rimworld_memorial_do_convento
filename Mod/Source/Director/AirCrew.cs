@@ -97,12 +97,12 @@ namespace MemorialDirector
     /// </summary>
     public static class Panic
     {
-        class P { public Map map; public IntVec3 cell; public Building_MDProp prop; public List<Pawn> crowd; public float r, run, kneel, stone; public readonly Dictionary<Pawn, int> due = new Dictionary<Pawn, int>(); }
+        class P { public Map map; public IntVec3 cell; public Building_MDProp prop; public List<Pawn> crowd; public float r, run, kneel, stone, talk; public int until; public bool onlyTalk; public readonly List<(Pawn p, int at, string first)> again = new List<(Pawn, int, string)>(); public readonly Dictionary<Pawn, int> due = new Dictionary<Pawn, int>(); }
         static readonly List<P> list = new List<P>();
         public static void Clear() => list.Clear();
 
-        public static void Start(Map map, IntVec3 cell, List<Pawn> crowd, float r, float run, float kneel, float stone)
-            => list.Add(new P { map = map, cell = cell, prop = Ride.FindProp(map, cell), crowd = crowd, r = r, run = run, kneel = kneel, stone = stone });
+        public static void Start(Map map, IntVec3 cell, List<Pawn> crowd, float r, float run, float kneel, float stone, float talk = 0f, int until = int.MaxValue, bool onlyTalk = false)
+            => list.Add(new P { talk = talk, until = until, onlyTalk = onlyTalk, map = map, cell = cell, prop = Ride.FindProp(map, cell), crowd = crowd, r = r, run = run, kneel = kneel, stone = stone });
 
         public static void Tick(Stage stage)
         {
@@ -123,9 +123,35 @@ namespace MemorialDirector
                     }
                     if (now < at) continue;
                     w.crowd.RemoveAt(i);
-                    React(stage, w, p, c, Rand.ValueSeeded(p.thingIDNumber + 11));
+                    float roll = Rand.ValueSeeded(p.thingIDNumber + 11);
+                    if (!w.onlyTalk) React(stage, w, p, c, roll);
+                    if (w.talk > 0f) Cry(w, p, now, w.onlyTalk ? stunned : roll < w.run ? scared : roll < w.run + w.kneel ? begging : roll < w.run + w.kneel + w.stone ? cursing : stunned, null);
+                }
+                // 影子过去了还没缓过来：有人再冒一个别的（跪着的从求饶变成哭，愣着的骂起来）
+                for (int i = w.again.Count - 1; i >= 0; i--)
+                {
+                    var (p, at, first) = w.again[i];
+                    if (now < at) continue;
+                    w.again.RemoveAt(i);
+                    if (p != null && p.Spawned && !p.Dead) Cry(w, p, now, after, first);
                 }
             }
+        }
+
+        // 惊散时头上冒什么：跑的怕、跪的求、扔石头的骂、愣住的又惊又疑。<惊散 气泡="0.8"> = 八成人冒
+        static readonly string[] scared = { "恐惧", "尖叫", "恐惧", "!", "魔鬼", "恐惧", "哭" }, begging = { "祈祷", "十字", "祈祷", "哭", "十字", "恐惧" },
+            cursing = { "咒骂", "怒火", "骂" }, stunned = { "?!", "咒骂", "!", "魔鬼", "?", "十字", "?!", "骂" }, after = { "咒骂", "祈祷", "?", "哭", "骂", "十字", "魔鬼", "?!", "怒火" };
+
+        static void Cry(P w, Pawn p, int now, string[] kinds, string not)
+        {
+            float R(int salt) => Rand.ValueSeeded(Gen.HashCombineInt(p.thingIDNumber, salt + (not != null ? 50 : 0)));
+            if (R(21) > w.talk || Performance.BubbleNear(p, 1.15f)) return;
+            var kind = kinds[Mathf.Min(kinds.Length - 1, (int)(R(22) * kinds.Length))];
+            if (kind == not) kind = kinds[(System.Array.IndexOf(kinds, kind) + 1) % kinds.Length];
+            int ticks = Mathf.RoundToInt(Mathf.Lerp(1.8f, 3.4f, R(23)) * 60f);
+            ticks = Mathf.Min(ticks, w.until - Mathf.RoundToInt(R(26) * 150f) - now); if (ticks < 50) return;   // 收尾时错开散掉，不一起消失；也不冒一闪就没的
+            Performance.Bubble(p, kind, null, ticks / 60f);
+            if (not == null && R(24) < 0.55f) w.again.Add((p, now + ticks + Mathf.RoundToInt(Mathf.Lerp(0.5f, 1.6f, R(25)) * 60f), kind));
         }
 
         static void React(Stage stage, P w, Pawn p, Vector3 c, float roll)

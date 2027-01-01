@@ -130,6 +130,7 @@ namespace MemorialDirector
             { "十字", "MemorialDirector/Bubbles/Cruz" }, { "虔诚", "MemorialDirector/Bubbles/Cruz" }, { "王冠", "MemorialDirector/Bubbles/Coroa" }, { "国王", "MemorialDirector/Bubbles/Coroa" }, { "金币", "MemorialDirector/Bubbles/Moeda" }, { "钱", "MemorialDirector/Bubbles/Moeda" },
             { "怒火", "MemorialDirector/Bubbles/Ira" }, { "生气", "MemorialDirector/Bubbles/Ira" },
             { "嚎叫", "MemorialDirector/Bubbles/Urro" }, { "尖叫", "MemorialDirector/Bubbles/Urro" },
+            { "恐惧", "MemorialDirector/Bubbles/Medo" }, { "害怕", "MemorialDirector/Bubbles/Medo" }, { "咒骂", "MemorialDirector/Bubbles/Praga" }, { "脏话", "MemorialDirector/Bubbles/Praga" }, { "魔鬼", "MemorialDirector/Bubbles/Diabo" },
             { "男孩", "MemorialDirector/Bubbles/Menino" }, { "女孩", "MemorialDirector/Bubbles/Menina" }, { "婴儿", "MemorialDirector/Bubbles/Bebe" },
             { "太阳", "MemorialDirector/Bubbles/Sol" }, { "金星", "MemorialDirector/Bubbles/Venus" }, { "维纳斯", "MemorialDirector/Bubbles/Venus" }, { "痛", "MemorialDirector/Bubbles/Dor" }, { "疼", "MemorialDirector/Bubbles/Dor" },
         };
@@ -205,6 +206,15 @@ namespace MemorialDirector
             int now = Find.TickManager.TicksGame;
             for (int i = 0; i < bubbleRuns.Count; i++)
                 if (bubbleRuns[i].p == p && bubbleRuns[i].mote != null && !bubbleRuns[i].mote.Destroyed && now < bubbleRuns[i].end) return true;
+            return false;
+        }
+
+        /// <summary>这附近（半径 r 格）已经有人挂着气泡：人堆里再加就叠成一团，看不清了。</summary>
+        public static bool BubbleNear(Pawn p, float r)
+        {
+            int now = Find.TickManager.TicksGame;
+            foreach (var b in bubbleRuns)
+                if (b.p != p && b.p != null && b.p.Spawned && now < b.end && (b.p.DrawPos - p.DrawPos).MagnitudeHorizontalSquared() < r * r) return true;
             return false;
         }
 

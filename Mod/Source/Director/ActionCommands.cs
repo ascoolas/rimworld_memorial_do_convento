@@ -421,7 +421,7 @@ namespace MemorialDirector
                 case CommandKind.Panic:
                     Cell("触发", true);
                     if (!c.Has("角色")) err("惊散 要写 角色（组，例如 组:工人）。");
-                    foreach (var k in new[] { "跑", "跪", "扔" }) if (c.Has(k) && (Float(c, k, -1f) < 0f || Float(c, k, -1f) > 1f)) err($"惊散 的 {k} 写 0–1（占几成人）。");
+                    foreach (var k in new[] { "跑", "跪", "扔", "气泡" }) if (c.Has(k) && (Float(c, k, -1f) < 0f || Float(c, k, -1f) > 1f)) err($"惊散 的 {k} 写 0–1（占几成人）。");
                     break;
                 case CommandKind.Burn:
                     if (c.Has("道具")) { Cell("道具", true); if (!Commands.TryParseFloatPair(c.Get("座位"), out _, out _)) err("道具着火 要写 座位（相对道具中心的位置，例如 \"0.6,1.8\"）。"); }
@@ -1153,7 +1153,8 @@ namespace MemorialDirector
                 case CommandKind.Panic:
                     if (Commands.TryParseCell(c.Get("触发"), out var trc))
                         Panic.Start(map, trc, Split(c.Get("角色")).SelectMany(g => Crowd.IsGroupRef(g) ? (IEnumerable<Pawn>)Crowd.Members(map, Crowd.GroupName(g)) : new[] { Commands.FindPawn(g, map, out _) }).Where(x => x != null).Distinct().ToList(),
-                            Float(c, "半径", 7f), Float(c, "跑", 0.34f), Float(c, "跪", 0.33f), Float(c, "扔", 0.08f));
+                            Float(c, "半径", 7f), Float(c, "跑", 0.34f), Float(c, "跪", 0.33f), Float(c, "扔", 0.08f), Float(c, "气泡", 0f),
+                            c.Has("气泡到") ? Find.TickManager.TicksGame + Mathf.RoundToInt(Float(c, "气泡到", 0f) * 60f) - c.tick : int.MaxValue, Commands.IsYesPublic(c.Get("只气泡")));
                     break;
                 case CommandKind.Burn:
                 {
