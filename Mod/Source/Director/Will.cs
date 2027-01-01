@@ -60,7 +60,7 @@ namespace MemorialDirector
         {
             Xray.BodyPose(p, out var at, out var rot, out var q);
             var a = Anchor(body, rot);
-            var pos = at + q * new Vector3(a.x * scale, 0f, (0.2f + a.y) * scale);
+            var pos = at + q * (Xray.ChildChest(p, body, rot, out var chest) ? new Vector3(chest.x, 0f, chest.y) : new Vector3(a.x * scale, 0f, (0.2f + a.y) * scale));
             int seed = Mathf.Abs(Seed(p));
             pos.z += LooseOf(p) * scale;
             if (seed % 6 == 0 && !loose.ContainsKey(p))

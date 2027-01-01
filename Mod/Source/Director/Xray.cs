@@ -198,16 +198,33 @@ namespace MemorialDirector
         {
             at = p.DrawPos; rot = p.Rotation; q = Quaternion.identity;
             var posture = p.GetPosture();
-            if (posture == PawnPosture.Standing) return;
+            float angle = 0f;
             try
             {
                 var r = p.Drawer.renderer;
-                rot = (Rot4)mFacing.Invoke(r, null);
-                q = Quaternion.AngleAxis((float)mAngle.Invoke(r, new object[] { PawnRenderFlags.None }), Vector3.up);
-                var args = new object[] { at, posture, true };
-                at = (Vector3)mPos.Invoke(r, args);
+                if (posture != PawnPosture.Standing)
+                {
+                    rot = (Rot4)mFacing.Invoke(r, null);
+                    angle = (float)mAngle.Invoke(r, new object[] { PawnRenderFlags.None });
+                    q = Quaternion.AngleAxis(angle, Vector3.up);
+                    var args = new object[] { at, posture, true };
+                    at = (Vector3)mPos.Invoke(r, args);
+                }
+                // 孩子、婴儿的身子原版画的时候整体有偏移：取原版真正用的根位置
+                var m = XrayFit.Parms(p, at, angle, rot).matrix;
+                at.x = m.m03; at.z = m.m23;
             }
             catch (System.Exception e) { Log.WarningOnce("[导演] 算不出躺着的身子在哪，透视按站着画：" + e.Message, 77120611); }
+        }
+
+        /// <summary>孩子胸口的真实位置（大人的云位置是美术定稿的锚点，不动）。</summary>
+        public static bool ChildChest(Pawn p, string key, Rot4 rot, out Vector2 at)
+        {
+            at = Vector2.zero;
+            if (key != "Child" && key != "Baby") return false;
+            string dir = rot == Rot4.North ? "north" : rot == Rot4.South ? "south" : "east";
+            var whole = Tex($"Body_{key}_{dir}") ?? Tex($"Body_Male_{dir}");
+            return whole != null && XrayFit.Chest(XrayFit.Get(p, rot, whole), rot == Rot4.West, out at);
         }
 
         /// <summary>每帧画（Stage.GameComponentUpdate 调）。</summary>
