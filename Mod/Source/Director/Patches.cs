@@ -58,6 +58,9 @@ namespace MemorialDirector
             // 片场里布景物品不画“禁用”红叉（物品仍然保持禁用，免得群演、牲口去搬、去吃布景里的道具）
             Postfix(h, typeof(CompForbiddable), "UpdateOverlayHandle", nameof(ForbiddenOverlay_Postfix));
             Postfix(h, typeof(PawnRenderNode_AnimalPart), "GraphicFor", nameof(AnimalGraphic_Postfix));
+            // 名字以数字结尾的自制物件：读档时编号别把名字里的数字也算进去（壁毯红字）
+            try { h.Patch(AccessTools.Method(typeof(Thing), "IDNumberFromThingID"), prefix: new HarmonyMethod(typeof(ThingIds), nameof(ThingIds.IDNumber_Prefix))); }
+            catch (Exception e) { Log.Warning("[导演] 物件编号补丁没装上：" + e.Message); }
             Postfix(h, typeof(PawnRenderNode_Head), "GraphicFor", nameof(HeadGraphic_Postfix));
             // 毛色统一：整组马同一种原版毛色
             try { h.Patch(AccessTools.Method(typeof(PawnGraphicUtils), "TryGetAlternate"), prefix: new HarmonyMethod(typeof(AnimalSkins), nameof(AnimalSkins.TryGetAlternate_Prefix))); }
