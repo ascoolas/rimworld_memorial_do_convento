@@ -112,6 +112,7 @@ namespace MemorialDirector
         List<Vector3> route = new List<Vector3>();   // 相对原位置的折线，第一个点是出发时的偏移
         int routeStart, routeTicks;
         int routeEase = 3;                           // 1 起步缓、2 停下缓、3 两头缓、0 匀速（镜头之间接着走）
+        bool routeOn;                                // 在天上飞、没写停下缓：飞到终点也不停，照原速往前，直到这条拍完
         Vector3 travel;
         Rot4 faceOverride = Rot4.Invalid;
         float rockAmp;
@@ -314,8 +315,9 @@ namespace MemorialDirector
         /// <summary>沿一串点（可以是小数坐标，如 152,117.7）移过去。</summary>
         public void MoveAlongPoints(List<Vector2> points, float speed, float seconds, int ease = 3, bool turn = false)
         {
+            UpdateTravel();   // 先按旧路线算到这一刻，再换新路线
             routeEase = ease;
-            UpdateTravel();
+            routeOn = Sky.Active && (ease & 2) == 0;
             routeTurn = turn; turnTick = Find.TickManager.TicksGame;
             var pts = new List<Vector3> { travel };
             foreach (var c in points) pts.Add(new Vector3(c.x - Position.x, 0f, c.y - Position.z));
@@ -344,7 +346,7 @@ namespace MemorialDirector
         void UpdateTravel()
         {
             if (routeTicks <= 0 || route.Count < 2) return;
-            float t = Mathf.Clamp01((Find.TickManager.TicksGame - routeStart) / (float)routeTicks);
+            float raw = (Find.TickManager.TicksGame - routeStart) / (float)routeTicks, t = Mathf.Clamp01(raw);
             // 起步和停下各缓一点（总长的 8%），中间匀速
             float u = Ease(t, (routeEase & 1) != 0 ? 0.08f : 0f, (routeEase & 2) != 0 ? 0.08f : 0f);
             float len = 0f; for (int i = 1; i < route.Count; i++) len += (route[i] - route[i - 1]).magnitude;
@@ -361,7 +363,16 @@ namespace MemorialDirector
                     turnTick = now;
                 }
             }
-            if (t >= 1f) routeTicks = 0;
+            if (t < 1f) return;
+            // 天上的镜头：剧本播完还有一秒后余量，路程先用完的话大地会先停住，穿帮。照最后的方向和速度接着飞，游戏停了才停
+            if (routeOn && Stage.Instance != null && Stage.Instance.Busy)
+            {
+                var last = route[route.Count - 1] - route[route.Count - 2];
+                float v = 1f / (1f - ((routeEase & 1) != 0 ? 0.04f : 0f));   // 和 Ease 的匀速段同一个速度
+                travel = route[route.Count - 1] + last.normalized * ((raw - 1f) * v * len);
+                return;
+            }
+            routeTicks = 0;
         }
 
         /// <summary>匀速中间段，前 a、后 b 比例的时间里线性加减速；速度处处连续。</summary>
