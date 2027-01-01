@@ -104,7 +104,7 @@ namespace MemorialDirector
         {
             { "说话", "Chitchat" }, { "聊天", "Chitchat" },
             { "深谈", "DeepTalk" },
-            { "怒", "Insult" }, { "骂", "Insult" }, { "侮辱", "Insult" },
+            { "怒", "Insult" }, { "骂", "Insult" }, { "咒骂", "Insult" }, { "侮辱", "Insult" },
             { "安慰", "KindWords" }, { "好话", "KindWords" }, { "微笑", "KindWords" }, { "美言", "KindWords" },
             { "轻蔑", "Slight" },
             { "爱", "RomanceAttempt" }, { "示爱", "RomanceAttempt" },
@@ -130,7 +130,6 @@ namespace MemorialDirector
             { "十字", "MemorialDirector/Bubbles/Cruz" }, { "虔诚", "MemorialDirector/Bubbles/Cruz" }, { "王冠", "MemorialDirector/Bubbles/Coroa" }, { "国王", "MemorialDirector/Bubbles/Coroa" }, { "金币", "MemorialDirector/Bubbles/Moeda" }, { "钱", "MemorialDirector/Bubbles/Moeda" },
             { "怒火", "MemorialDirector/Bubbles/Ira" }, { "生气", "MemorialDirector/Bubbles/Ira" },
             { "嚎叫", "MemorialDirector/Bubbles/Urro" }, { "尖叫", "MemorialDirector/Bubbles/Urro" },
-            { "恐惧", "MemorialDirector/Bubbles/Medo" }, { "害怕", "MemorialDirector/Bubbles/Medo" }, { "咒骂", "MemorialDirector/Bubbles/Praga" }, { "脏话", "MemorialDirector/Bubbles/Praga" }, { "魔鬼", "MemorialDirector/Bubbles/Diabo" },
             { "男孩", "MemorialDirector/Bubbles/Menino" }, { "女孩", "MemorialDirector/Bubbles/Menina" }, { "婴儿", "MemorialDirector/Bubbles/Bebe" },
             { "太阳", "MemorialDirector/Bubbles/Sol" }, { "金星", "MemorialDirector/Bubbles/Venus" }, { "维纳斯", "MemorialDirector/Bubbles/Venus" }, { "痛", "MemorialDirector/Bubbles/Dor" }, { "疼", "MemorialDirector/Bubbles/Dor" },
         };
