@@ -181,6 +181,8 @@ for f in sys.argv[1:]:
     for el in root:
         if el.tag=='结束': end=num(el.get('秒'))
     F=furniture(tuple(_sets)) if _sets else {}
+    for _m in re.findall(r'<清场 秒="0" (?![^>]*只清)[^>]*区域="(\d+),(\d+),(\d+),(\d+)"',open(f,encoding='utf-8').read()):   # 剧本自己开场清掉的地方
+        _m=list(map(int,_m)); F={c:v for c,v in F.items() if not(_m[0]<=c[0]<=_m[2] and _m[1]<=c[1]<=_m[3])}
     for el in root:
         c=el.get('到','')
         if el.tag in ('登场','走') and re.fullmatch(r'\d+,\d+',c): c=tuple(map(int,c.split(',')))

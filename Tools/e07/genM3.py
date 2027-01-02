@@ -10,7 +10,7 @@ def anchors(p): return dict(re.findall(r'<锚点 名="([^"]+)" 到="([^"]+)"',op
 def sh30():
     tr,ca,ve=t('N035','treme'),t('N035','Caem'),t('N035','vendedores'); R=random.Random(7800)
     o=cam(0,'62,100',16)+note('镜头不晃，只让东西晃')
-    for i,c in enumerate(('67,106','57,93','52,106','72,106','62,106')): o+=prop(0,c,'复位="是" 状态="样=Chamine"')+prop(tr-0.3+0.05*i,c,f'抖="0.07" 用时="{2.2 if c!="62,106" else ca-tr+0.4:.1f}"')
+    for i,c in enumerate(('67,106','52,106','72,106','62,106')): o+=prop(0,c,'复位="是" 状态="样=Chamine"')+prop(tr-0.3+0.05*i,c,f'抖="0.07" 用时="{2.2 if c!="62,106" else ca-tr+0.4:.1f}"')
     o+=note(f'caem（{ca:.1f}）：烟囱塌一个，碎石滚到街上')+prop(ca+0.1,'62,106','状态="样=Chamine_Ruina"')+''.join(f'  <粒子 秒="{ca+0.1+0.15*i:.2f}" 到="62,{106-i}" 类型="尘" 数量="4" 大小="2"/>\n' for i in range(3))
     for i in range(5):
         c=f'{58+i*2},97'; x=61.2+0.5*i; o+=put('MD_Pedra_Rola',c)+mv(0,c,f'{x:.1f},106','瞬移="是"')+prop(0,c,'透明="0"')+prop(ca+0.1,c,'透明="1"')+mv(ca+0.12,c,f'{x+R.uniform(-2,1.5):.1f},{R.uniform(99.5,103.5):.1f}','用时="0.9" 缓动="停"')+prop(ca+0.12,c,'自转="540" 用时="0.9" 缓动="停"')
@@ -55,14 +55,14 @@ def sh32_33():
     return o+f'  <时刻 秒="{g0:.2f}" 小时="18.6" 用时="{T.len-g0:.1f}"/>\n'
 def sh34():
     A=anchors('布景_M3_E07_地震风暴.xml'); en,ac=t('N039','encontram'),t('N039','Acabam')
-    o=cam(0,'55,90.6',8.5)+mv(0,'57,93','57,70','瞬移="是"')+cam(0.5,'55,90.8',4.5,5)+note('烛火乱晃')
+    o=cam(0,'55,90.6',8.5)+cam(0.5,'55,90.8',4.5,5)+note('烛火乱晃')
     for c in ('53,87','57,87'):
         for i in range(12): o+=f'  <灯 秒="{0.3+i*1.05+(0.4 if c[1]=="7" else 0):.2f}" 到="{c}" 亮度="{(0.55,1.1,0.7,1.25)[i%4]}" 渐变="0.35"/>\n'
     for i in range(1,7): g=f'女人{i}'; o+=one(g,'病人家属',A[f'M3_Oratorio_Mulher_{i}'],'南',7870+i)+pose(0,'组:'+g,'跪')
     o+=say(0.5,'组:女人2',9,'祈祷')+say(0.9,'组:女人5',9,'祈祷')
     op=max(1.0,en-1.3); o+=note(f'门被风撞开（{op:.1f}）：外面空空的')+f'  <门 秒="{op:.2f}" 到="55,94" 状态="开"/>\n  <粒子 秒="{op+0.05:.2f}" 到="55,93" 类型="尘" 数量="3" 大小="1.4"/>\n'
     for i in range(1,7):
-        g=f'男人{i}'; o+=one(g,'里斯本男人','57,92' if i==5 else A[f'M3_Oratorio_Homem_{i}'],'北',7880+i)+f'  <持械 秒="0" 角色="组:{g}" 武器="MeleeWeapon_Gladius" 显示="是"/>\n'
+        g=f'男人{i}'; o+=one(g,'里斯本男人',A[f'M3_Oratorio_Homem_{i}'],'北',7880+i)+f'  <持械 秒="0" 角色="组:{g}" 武器="MeleeWeapon_Gladius" 显示="是"/>\n'
         o+=face(en+0.9+0.1*i,'组:'+g,'东' if i<=3 else '西')+f'  <持械 秒="{ac-0.5+0.25*i:.2f}" 角色="组:{g}" 武器="否"/>\n'+face(ac+0.3*i,'组:'+g,'南')+pose(ac+0.35+0.42*i,'组:'+g,'跪')
     o+=say(en+1.2,'组:男人3',1.6,'…')+say(en+1.5,'组:男人4',1.5,'…')+''.join(say(ac+3.4+0.3*i,f'组:男人{i}',4.5,'祈祷') for i in (1,3,6))
     return o

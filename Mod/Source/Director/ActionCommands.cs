@@ -391,6 +391,9 @@ namespace MemorialDirector
                         if (!c.Has("到")) err("意志 飞入 要写 到（拿着瓶子的人，或瓶子所在的格子）。");
                     }
                     break;
+                case CommandKind.Chain:
+                    if (!c.Has("角色")) err("锁链 要写 角色（按前后顺序，用 | 隔开，至少两个人）。");
+                    break;
                 case CommandKind.Pole:
                     Cell("到", true);
                     if (!new[] { "抬", "放", "收" }.Contains(c.Get("状态") ?? "抬")) err("抬杠 的 状态 写 抬（离地）、放（落地，杠还在肩上）或 收（杠拿走）。");
@@ -1122,6 +1125,10 @@ namespace MemorialDirector
                     if (Commands.TryParseFloatPair(c.Get("到"), out var tx, out var tz)) Will.Fly(from, null, new Vector3(tx + 0.5f, 0f, tz + 0.5f), secs);
                     break;
                 }
+                case CommandKind.Chain:
+                    Chain.Set(map, c.Get("角色"), c.Get("状态"));
+                    if (stage != null) stage.AnyPerformance = true;
+                    break;
                 case CommandKind.Pole:
                 {
                     var pp = Commands.TryParseCell(c.Get("到"), out var pc) ? Ride.FindProp(map, pc) : null;

@@ -316,4 +316,22 @@
       <layers><li><texPath>MemorialDirector/{样}</texPath><altitude>ItemImportant</altitude><drawSize>(0.8,0.8)</drawSize></li></layers>
     </li></modExtensions>
   </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Sino_Grande</defName><label>大钟</label><description>从外国船上卸下来的铜钟。</description>
+    <graphicData><texPath>MemorialDirector/Props/Sino_Grande</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(1.1,0.9,0.6)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>true</rotatable>
+    <passability>Standable</passability><building><isEdifice>false</isEdifice></building>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><texPath>MemorialDirector/Props/Sino_Grande</texPath><altitude>BuildingOnTop</altitude><drawSize>(1.5,1.69)</drawSize><offset>(0,0,0.3)</offset></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Bloco_Pedra</defName><label>抬着的石头</label><description>三个人扛的一块方石。</description>
+    <graphicData><texPath>MemorialDirector/Props/Parede_Cantaria/Bloco</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(1.5,0.4,0.5)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>true</rotatable>
+    <passability>Standable</passability><building><isEdifice>false</isEdifice></building>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><texPath>MemorialDirector/Props/Parede_Cantaria/Bloco</texPath><altitude>BuildingOnTop</altitude><drawSize>(1.9,0.85)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
 </Defs>
