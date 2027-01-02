@@ -188,4 +188,54 @@
       <layers><li><texPath>MemorialDirector/Props/Alpendre/Alpendre</texPath><altitude>Building</altitude><drawSize>(7,3)</drawSize><order>-2</order></li><li><texPath>MemorialDirector/Props/Alpendre/Alpendre_Chuva</texPath><altitude>PawnState</altitude><drawSize>(7,3)</drawSize><onlyIn><li>雨:有</li></onlyIn></li></layers>
     </li></modExtensions>
   </ThingDef>
+  <!-- 桌上、地上能单独滑动翻转的小东西（E07 酒馆、弥撒后）：都用 <移动道具>/<道具 倾斜> 驱动 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Copinho</defName><label>小酒杯</label><description>桌上的小酒杯。</description>
+    <graphicData><texPath>MemorialDirector/Props/Pucaro</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><name>件</name><texPath>MemorialDirector/Props/Pucaro</texPath><altitude>ItemImportant</altitude><drawSize>(0.42,0.42)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Moeda_Solta</defName><label>一枚铜钱</label><description>桌上的一枚钱。</description>
+    <graphicData><texPath>MemorialDirector/Props/Moeda/Moeda_a</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><name>件</name><texPath>MemorialDirector/Props/Moeda/Moeda_a</texPath><altitude>ItemImportant</altitude><drawSize>(0.34,0.34)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Chapeu_Solto</defName><label>飞出来的草帽</label><description>一顶草帽。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Chapeu_Palha/Chapeu_Palha_south</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><name>件</name><texPath>MemorialDirector/Apparel/Chapeu_Palha/Chapeu_Palha_south</texPath><altitude>Pawn</altitude><drawSize>(1.3,1.3)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Estaca_Malha</defName><label>掷铁圈的木桩</label><description>地上的一根短木桩。</description>
+    <graphicData><texPath>MemorialDirector/Props/Estaca_Malha</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.2,0.3,0.1)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><name>件</name><texPath>MemorialDirector/Props/Estaca_Malha</texPath><altitude>Building</altitude><drawSize>(0.8,0.8)</drawSize><offset>(0,0,0.15)</offset></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Luz_Janela</defName><label>窗口的光</label><description>窗口落进来的一块光。</description>
+    <graphicData><texPath>MemorialDirector/Props/Luz_Janela</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><name>件</name><texPath>MemorialDirector/Props/Luz_Janela</texPath><altitude>FloorEmplacement</altitude><drawSize>(1.5,2)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Malha</defName><label>铁圈</label><description>掷着玩的铁圈。</description>
+    <graphicData><texPath>MemorialDirector/Props/Malha</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.45,0.45)</drawSize></graphicData>
+  </ThingDef>
 </Defs>

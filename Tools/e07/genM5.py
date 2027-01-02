@@ -2,7 +2,7 @@
 from base import *
 SET='布景 Scripts/EP04/布景_M5_马夫拉镇.xml 布景 Scripts/EP07/布景_M5_E07_半路.xml。'
 SS=SET+'七个太阳家 SS：前门 86,79，厨房 x81–87 z80–91（灶 82,90；桌 x84–85 z83–84；西长凳 83,83/83,84；东长凳 86,83/86,84；地铺 82,86、82,87），东间 x89–92（床 90,89）。'
-PAI='父亲'; IRMA='妹妹'; CUNH='妹夫'; GAB=card('加布里埃尔-12岁','加布里埃尔'); S='斯卡拉蒂'; VC='子爵'; VCA=card('子爵夫人','奥地利伯爵夫人')
+PAI='父亲'; IRMA='妹妹'; CUNH='妹夫'; GAB=card('加布里埃尔-12','加布里埃尔'); S='斯卡拉蒂'; VC='子爵'; VCA=card('子爵夫人','奥地利伯爵夫人')
 CLEAN='  <清场 秒="0" 区域="81,80,87,91" 只清="MD_Pao|MD_Pao_Naco|MD_Tigela_Sopa|MealSimple|MD_Moeda"/>  <!-- 桌上先收干净，这一条要的重新摆 -->\n'
 def lamp(c,on_=True): return f'  <灯 秒="0" 到="{c}" 状态="{"开" if on_ else "关"}"/>\n'
 def put(item,c): return f'  <放置 秒="0" 物品="{item}" 到="{c}" 临时="是"/>\n'
