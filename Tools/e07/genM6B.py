@@ -130,7 +130,7 @@ def sh79_82():
     o+=note(f'===== SH80（{b:.1f}） =====')+cam(b-0.2,'160,155.7',4.5,2.0)+say(nstart('N086'),MM,ou-nstart('N086')-0.2)+cam(ou-0.3,'159.3,155.7',4.5,1.5)+say(ou,JP,eu-ou-0.2)+act(ou-0.6,L,'停止')
     o+=cam(eu-0.5,'162,155.7',4.5,1.8)+act(eu-0.1,L,'摇头',1.2)+say(eu,L,pa-eu-0.5)+note('回头看一眼邻桌，再坐直')+face(pa-0.3,L,'西')+face(pa+0.9,L,'南')+cam(pa+0.9,'162,155.8',2.5,max(0.8,de-pa-0.9))+act(pa+1.3,L,'抬头')+act(de+1.6,L,'停止')
     e1=t('N087','esquerda'); o+=note(f'===== SH81（{c:.1f}） =====')+say(nstart('N087'),L,nend('N087')-nstart('N087'))+cam(c+0.2,'161.3,155.7',4.5,c and (d-c-1.2))+face(e1+0.3,L,'东')+act(e1+0.5,L,'低头')+act(e1+2.6,L,'停止')+face(e1+2.9,L,'南')
-    o+=note(f'===== SH82（{d:.1f}）：镜头从他身上往左手边移，停在空凳子上 =====')+say(nstart('N088'),L,nend('N088')-nstart('N088')-1.2)+cam(d-0.2,'162,155.9',2.5,1.8)+cam(t('N088','minha')-0.2,'164.4,156.2',2.5,nend('N088')-t('N088','minha')+0.2)+act(nend('N088')-1.0,L,'低头')
+    o+=note(f'===== SH82（{d:.1f}）：镜头从他身上往左手边移，停在空凳子上 =====')+say(nstart('N088'),L,nend('N088')-nstart('N088')-1.2)+cam(d-0.2,'162,155.9',2.5,1.8)+cam(t('N088','minha')-0.2,'165.2,156.2',2.5,nend('N088')-t('N088','minha')+0.2)+act(nend('N088')-1.0,L,'低头')
     for w in SIX: o+=face(d-0.5+0.1*SIX.index(w),w,'南')
     return o
 def sh83():

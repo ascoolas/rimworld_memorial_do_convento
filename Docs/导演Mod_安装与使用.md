@@ -796,4 +796,8 @@ D:\Memorial\
 - `<罩头 角色="布里蒙达" 同="巴尔塔萨-39" 用时="1.9" 湿="0.7"/>`：把手里的 `MD_Saia` 扬起来，罩住两个人（两人并排、朝南）。裙子一直跟着两人的中点，一起走也跟着；`湿` 0–1 压暗颜色、裙边滴水；`用时="0"` = 开场就罩着。
 - 大鸟 `刻痕=空|日|日月`：甲板上的刻痕，存在存档里。
 - 帧率：每条剧本放完，日志里有一行“帧率：平均、最低一秒、场上多少人”。
-- 生成器在 Tools/e07/，坐标常量在 base.py。
+- 锁链：`<锁链 秒="0" 角色="组:被贩1|组:被贩2|…"/>`，按写的顺序从前一人的颈圈（`MD_Grilheta`）连到后一人，中间垂一点，人走链子跟着；`状态="收"` 去掉。
+- 第七集新道具的状态：`MD_Parede_Cantaria` 石墙 `行=多`（多砌一排）、`块=有`（缺口刚砌上一块）；`MD_Alpendre` 凿石匠屋檐 `雨=有`（檐口雨帘）；`MD_Horta` 菜垄 `状态=埋`；`MD_Chamine` 烟囱 `样=Chamine|Chamine_Ruina`；`MD_Vela_Votiva` `样=Vela_Votiva|Vela_Votiva_Apagada`；`MD_Telha_Solta` `样=Props/Telha|Filth/Telha_Caco/Telha_Caco_a`（b、c）。
+- 能单独滑动、翻转的小东西（多层道具，用 `<移动道具>`、`<道具 倾斜>`）：`MD_Copinho` 小酒杯、`MD_Moeda_Solta` 铜钱、`MD_Cebola_Solta` 洋葱、`MD_Pedra_Rola` 滚石、`MD_Chapeu_Solto` 草帽、`MD_Gancho_Solto` 铁钩、`MD_Luz_Janela` 窗口的光。
+- 道具图层默认值写 `型=a|b|c`：每一件按编号固定挑一种样子，不用逐件写。
+- 生成器在 Tools/e07/，坐标常量在 base.py。拍摄计划由 shots.py + plan.py 生成。
