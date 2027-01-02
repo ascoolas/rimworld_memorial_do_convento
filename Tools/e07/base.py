@@ -4,7 +4,7 @@ ACT='/home/claude/rimworld/Mod/Actors/'; CRW='/home/claude/rimworld/Mod/Crowds/'
 def card(*names): return next((n for n in names if os.path.exists(ACT+n+'.xml')),names[-1])   # 卡还没到先用后备，卡到了重跑
 def tpl(*names): return next((n for n in names if os.path.exists(CRW+n+'.xml')),names[-1])
 L='巴尔塔萨-39'; B='布里蒙达'
-M5='M5_Mafra'; M6A='M6_Ilha_1724'; M6B='M6_Ilha_1725'; M8='M8_容托山_E07'; M3='M3_里斯本'; M9T='M9T_特茹河'; M1='M1_王宫_E06'; M9='M9_阿连特茹'
+M5='M5_Mafra_E07'; M6A='M6_Ilha_1724'; M6B='M6_Ilha_1725'; M8='M8_容托山_E07'; M3='M3_里斯本'; M9T='M9T_特茹河'; M1='M1_王宫_E06'; M9='M9_阿连特茹'
 EMPTY='  <闲人 秒="0" 状态="离场"/>\n'; FREEZE='  <闲人 秒="0" 状态="定格"/>\n'; WALKERS='  <闲人 秒="0" 状态="走动"/>\n'
 def on(who,cell,face='南',sit=False,hand='铁钩',hide=False):
     o=f'  <登场 秒="0" 角色="{who}" 到="{cell}" 面向="{face}"'+(' 名牌="隐藏"' if hide else '')+'/>\n'
