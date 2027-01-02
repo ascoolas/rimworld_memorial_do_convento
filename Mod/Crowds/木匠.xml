@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：木匠（E07 食堂“棕围裙”桌、木岛工棚；E08 沿用）。男，18–55。棕皮围裙（Jacket 染皮色），本白衬衫，有人头巾。美术指导 2027-01-02（E07）。 -->
+<群演模板 名="木匠" 男性比例="100" 年龄="18-55">
+  <男装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#4A4034"/><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D2C6AA"/><服装 物品="Apparel_Jacket|Apparel_Duster" 材料="Cloth" 颜色="#6A4424"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#3E3A34"/><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#C4B89A"/><服装 物品="Apparel_Jacket|Apparel_Duster" 材料="Cloth" 颜色="#7A5030"/><服装 物品="MD_Lenco" 材料="Cloth" 颜色="#8C7B5E"/></套>
+  </男装>
+  <男发型>Shaved Buzzcut Mop Curly Tuft VHE_Dean</男发型>
+  <发色>#1A1612 #2B1E16 #3B2A1E #6A5A4A #8A8070</发色>
+  <肤色>#C89A74 #B9875F #A87650 #9B6B47</肤色>
+</群演模板>

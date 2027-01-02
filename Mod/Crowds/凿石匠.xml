@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：凿石匠（E07 SH？屋檐下 ×8、食堂石匠桌；E08–E09 石场沿用）。男，25–55。头发、肩膀全白：发色全用灰白石粉色，肩上挂 MD_Po_Pedra（第十二批 D，石粉图层，Belt 之上 Shell 层）；没接好 def 前只靠发色。
+     衣服本白、浅灰，皮围裙（Jacket 染皮色）。手里 MD_Maco 锤 + 凿。美术指导 2027-01-02（E07）。 -->
+<群演模板 名="凿石匠" 男性比例="100" 年龄="25-55">
+  <男装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#8A847A"/><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#D8D2C4"/><服装 物品="MD_Po_Pedra" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#6E6A62"/><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#C8C2B4"/><服装 物品="Apparel_Jacket|Apparel_Duster" 材料="Cloth" 颜色="#6A4A30"/><服装 物品="MD_Po_Pedra" 材料="Cloth"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#9A948A"/><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#E0DCD0"/><服装 物品="MD_Lenco" 材料="Cloth" 颜色="#E4E0D6"/><服装 物品="MD_Po_Pedra" 材料="Cloth"/></套>
+  </男装>
+  <男发型>Shaved Buzzcut Mop Tuft Curly VHE_Dean</男发型>
+  <配色>#D8D2C4 #C8C2B4 #B8B2A6</配色>
+  <发色>#C8C4BA #D6D2C8 #B4B0A6</发色>
+  <肤色>#C89A74 #B9875F #A87650 #9B6B47</肤色>
+</群演模板>

@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 第十二批 C（2027-01-02，E07 木岛、码头、人海） -->
+<Defs>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Barraca</defName><label>木岛工棚</label><description>楼下牲口棚、楼上睡人的木板工棚。</description>
+    <graphicData><texPath>MemorialDirector/Props/Barraca/Barraca_a_south</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(7.6,0.9,4.2)</volume></shadowData></graphicData>
+    <size>(8,5)</size><rotatable>true</rotatable>
+    <passability>Impassable</passability>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><defaults><li>型=a|b|c</li></defaults>
+      <layers><li><texPath>MemorialDirector/Props/Barraca/Barraca_{型}_{rot}</texPath><altitude>Building</altitude><drawSize>(8,5)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Tenda</defName><label>军帐</label><description>帆布人字帐。</description>
+    <graphicData><texPath>MemorialDirector/Props/Tenda</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(2.4,0.6,1.6)</volume></shadowData></graphicData>
+    <size>(3,3)</size><rotatable>false</rotatable>
+    <passability>Impassable</passability>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><texPath>MemorialDirector/Props/Tenda</texPath><altitude>Building</altitude><drawSize>(3,3)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Caldeirao</defName><label>大锅</label><description>三脚铁架吊着一口大锅，底下烧着柴。</description>
+    <graphicData><texPath>MemorialDirector/Props/Caldeirao</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(1.2,0.5,0.9)</volume></shadowData></graphicData>
+    <size>(2,2)</size><rotatable>false</rotatable>
+    <passability>Impassable</passability><comps><li Class="CompProperties_Glower"><glowRadius>4</glowRadius><glowColor>(255,140,60,0)</glowColor></li></comps>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><texPath>MemorialDirector/Props/Caldeirao</texPath><altitude>Building</altitude><drawSize>(2,2)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Tonel</defName><label>没箍完的桶</label><description>木板刚围成一圈，只上了一道箍。</description>
+    <graphicData><texPath>MemorialDirector/Props/Tonel</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.8,0.5,0.6)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>PassThroughOnly</passability>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><texPath>MemorialDirector/Props/Tonel</texPath><altitude>Building</altitude><drawSize>(1.1,1.1)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Livro_Razao_Pilha</defName><label>一摞账本</label><description>高高一摞皮面账本。</description>
+    <graphicData><texPath>MemorialDirector/Props/Livro_Razao_Pilha</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.6,0.5,0.4)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability><pathCost>30</pathCost><building><isEdifice>false</isEdifice></building>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><texPath>MemorialDirector/Props/Livro_Razao_Pilha</texPath><altitude>BuildingOnTop</altitude><drawSize>(1,1)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Horta</defName><label>菜垄</label><description>一垄莴苣和白菜。</description>
+    <graphicData><texPath>MemorialDirector/Props/Horta/Horta_Canteiro</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(3,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability><pathCost>30</pathCost><building><isEdifice>false</isEdifice></building>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><texPath>MemorialDirector/Props/Horta/Horta_Canteiro</texPath><altitude>LowPlant</altitude><drawSize>(3,1)</drawSize><hideIn><li>埋</li></hideIn></li><li><texPath>MemorialDirector/Props/Horta/Horta_Soterrado</texPath><altitude>LowPlant</altitude><drawSize>(3,1)</drawSize><onlyIn><li>埋</li></onlyIn></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Entulho</defName><label>滚下来的土石</label><description>从坡上倒下来的一摊碎石和土。</description>
+    <graphicData><texPath>MemorialDirector/Props/Horta/Entulho</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability><pathCost>30</pathCost><building><isEdifice>false</isEdifice></building>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><texPath>MemorialDirector/Props/Horta/Entulho</texPath><altitude>Item</altitude><drawSize>(2.2,1.3)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Multidao</defName><label>人海</label><description>远处密密麻麻的人头。</description>
+    <graphicData><texPath>MemorialDirector/Props/Multidao/Multidao_Misto</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(4,4)</size><rotatable>false</rotatable>
+    <passability>Impassable</passability>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><defaults><li>型=Palha|Misto|Calvo|Palha|Misto</li></defaults>
+      <layers><li><texPath>MemorialDirector/Props/Multidao/Multidao_{型}</texPath><altitude>Building</altitude><drawSize>(4,4)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Santo_Cristovao</defName><label>圣克里斯多福像</label><description>高大的圣徒拄着杖，肩上坐着孩子。</description>
+    <graphicData><texPath>MemorialDirector/Props/Santo_Cristovao</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(1.4,0.9,0.7)</volume></shadowData></graphicData>
+    <size>(2,1)</size><rotatable>false</rotatable>
+    <passability>Impassable</passability>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><texPath>MemorialDirector/Props/Santo_Cristovao</texPath><altitude>Building</altitude><drawSize>(2,3)</drawSize><offset>(0,0,0.9)</offset></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Destroco</defName><label>碎船板</label><description>撞碎的船板。</description>
+    <graphicData><texPath>MemorialDirector/Props/Destroco/Destroco_a</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability><pathCost>30</pathCost><building><isEdifice>false</isEdifice></building>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><defaults><li>型=a|b|c</li></defaults>
+      <layers><li><texPath>MemorialDirector/Props/Destroco/Destroco_{型}</texPath><altitude>Building</altitude><drawSize>(2,1)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Mastro_Partido</defName><label>断桅</label><description>从中间折断的桅杆，还拖着绳子。</description>
+    <graphicData><texPath>MemorialDirector/Props/Mastro_Partido</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability><pathCost>30</pathCost><building><isEdifice>false</isEdifice></building>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><texPath>MemorialDirector/Props/Mastro_Partido</texPath><altitude>Building</altitude><drawSize>(3,1)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Caixa_Ouro</defName><label>金箱</label><description>从海外运来的货物。</description>
+    <graphicData><texPath>MemorialDirector/Props/Caixa_Ouro</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Barril_Acucar</defName><label>糖桶</label><description>从海外运来的货物。</description>
+    <graphicData><texPath>MemorialDirector/Props/Barril_Acucar</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Caixa_Cha</defName><label>茶箱</label><description>从海外运来的货物。</description>
+    <graphicData><texPath>MemorialDirector/Props/Caixa_Cha</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Saco_Especiaria</defName><label>香料袋</label><description>从海外运来的货物。</description>
+    <graphicData><texPath>MemorialDirector/Props/Saco_Especiaria</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Pucaro</defName><label>陶罐</label><description>喝酒的小陶罐。</description>
+    <graphicData><texPath>MemorialDirector/Props/Pucaro</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.6,0.6)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Livro_Razao</defName><label>账本</label><description>皮面账本。</description>
+    <graphicData><texPath>MemorialDirector/Props/Livro_Razao</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Foice</defName><label>钩镰</label><description>砍树枝的弯刃钩镰。</description>
+    <graphicData><texPath>MemorialDirector/Weapons/Foice</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.9,0.9)</drawSize></graphicData>
+  </ThingDef>
+  <!-- 砌到一半的白石大墙（SH22、SH48–53）：正面图 15×9，墙根在放置的那一格。状态="行=多" 中间多砌一排；"块=有" 缺口里刚砌上一块。脚手架两层，站人用 <上道具 座位="x,2.85"> 或 "x,5.55" -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Parede_Cantaria</defName><label>砌到一半的石墙</label><description>石灰岩方石砌的大墙，前面搭着脚手架。</description>
+    <graphicData><texPath>MemorialDirector/Props/Parede_Cantaria/Parede</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(15,1)</size><rotatable>false</rotatable>
+    <passability>Impassable</passability>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><texPath>MemorialDirector/Props/Parede_Cantaria/Parede</texPath><altitude>BuildingOnTop</altitude><drawSize>(15,9)</drawSize><offset>(0,0,4)</offset></li><li><name>新排</name><texPath>MemorialDirector/Props/Parede_Cantaria/Fiada_Nova</texPath><altitude>BuildingOnTop</altitude><drawSize>(15,9)</drawSize><offset>(0,0,4)</offset><order>-1</order><onlyIn><li>行:多</li></onlyIn></li><li><name>新块</name><texPath>MemorialDirector/Props/Parede_Cantaria/Bloco</texPath><altitude>BuildingOnTop</altitude><drawSize>(1.25,0.54)</drawSize><offset>(-1.87,0,6.75)</offset><onlyIn><li>块:有</li></onlyIn></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Pedra_Rola</defName><label>滚落的石头</label><description>从坡上滚下来的石头。</description>
+    <graphicData><texPath>MemorialDirector/Props/Pedra_Branca</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.4,0.2,0.3)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><texPath>MemorialDirector/Props/Pedra_Rola</texPath><altitude>Item</altitude><drawSize>(0.55,0.55)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Cebola_Solta</defName><label>洋葱</label><description>滚到地上的一个洋葱。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cebola_Solta</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(0.25,0.1,0.15)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><name>葱</name><texPath>MemorialDirector/Props/Cebola_Solta</texPath><altitude>Item</altitude><drawSize>(0.4,0.4)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Cortina_Negra</defName><label>黑云的影子</label><description>从海上压过来的一大片云影。放在画面左边，用“移动道具”往东推。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cortina_Negra</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><texPath>MemorialDirector/Props/Cortina_Negra</texPath><altitude>MoteOverhead</altitude><drawSize>(320,260)</drawSize><offset>(-160,0,0)</offset></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_PanoOmbrosBase">
+    <defName>MD_Po_Pedra</defName><label>石粉</label><description>肩膀、后背落满的白石粉。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Po_Pedra/Po_Pedra_Male_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Po_Pedra/Po_Pedra</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_PanoOmbrosBase">
+    <defName>MD_Grilheta</defName><label>铁项圈</label><description>颈上的铁圈，前面一个挂环。</description>
+    <graphicData><texPath>MemorialDirector/Apparel/Grilheta/Grilheta_Male_south</texPath></graphicData>
+    <apparel><wornGraphicPath>MemorialDirector/Apparel/Grilheta/Grilheta</wornGraphicPath></apparel>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Cebola</defName><label>一个洋葱</label><description>捡起来的洋葱。</description>
+    <graphicData><texPath>MemorialDirector/Props/Cebola_Solta</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.4,0.4)</drawSize></graphicData>
+  </ThingDef>
+  <!-- 凿石匠屋檐 7×3：<道具 状态="雨=有"/> 叠檐口雨帘 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Alpendre</defName><label>凿石匠屋檐</label><description>三根柱子撑着的木板檐棚。</description>
+    <graphicData><texPath>MemorialDirector/Props/Alpendre/Alpendre</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(7,3)</size><rotatable>false</rotatable>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><texPath>MemorialDirector/Props/Alpendre/Alpendre</texPath><altitude>Building</altitude><drawSize>(7,3)</drawSize><order>-2</order></li><li><texPath>MemorialDirector/Props/Alpendre/Alpendre_Chuva</texPath><altitude>PawnState</altitude><drawSize>(7,3)</drawSize><onlyIn><li>雨:有</li></onlyIn></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+</Defs>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 木岛工头（S08 末尾）。宽檐帽、皮带，壮，晒黑。 美术指导 2027-01-02（E07）。初稿：在游戏里调好后“存为演员卡”锁定。 -->
+<演员 名="工头" 昵称="工头" 性别="男" 年龄="45" 种子="1724312">
+  <外貌 体型="Fat" 头型="Male_AverageWide" 发型="VHE_Dean" 发色="0.2,0.15,0.1" 肤色="0.72,0.52,0.36" 胡子="Goatee" />
+  <服装 物品="Apparel_Pants" 材料="Cloth" 颜色="0.3,0.24,0.18" />
+  <服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="0.66,0.6,0.48" />
+  <服装 物品="Apparel_Jacket|Apparel_Duster" 材料="Leather_Plain" 颜色="0.4,0.28,0.16" />
+  <服装 物品="Apparel_CowboyHat" 材料="Leather_Plain" 颜色="0.3,0.22,0.14" />
+</演员>

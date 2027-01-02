@@ -633,7 +633,7 @@ namespace MemorialDirector
                 if (l.hideIn != null && l.hideIn.Any(Matches)) continue;
                 string path = l.texPath.Replace("{state}", state).Replace("{rot}", rotName);
                 if (l.roll) path = path.Replace("{帆}", sailOpen > 0.04f ? "Aberta" : "Recolhida");
-                foreach (var kv in slots) if (kv.Key.Length > 0) path = path.Replace("{" + kv.Key + "}", kv.Value);
+                foreach (var kv in slots) if (kv.Key.Length > 0) path = path.Replace("{" + kv.Key + "}", kv.Value.IndexOf('|') >= 0 ? kv.Value.Split('|')[thingIDNumber % (kv.Value.Count(c => c == '|') + 1)] : kv.Value);   // 型=a|b|c：按摆放顺序轮流（工棚）
                 if (path.Contains("{") || path.EndsWith("_") || path.Contains("__")) continue;   // 槽没设或设成空 → 这层不画
                 float a = Mathf.Clamp01(l.alpha * alpha * AlphaOf(l.name, l.startHidden ? 0f : 1f));
                 if (a <= 0.01f) continue;

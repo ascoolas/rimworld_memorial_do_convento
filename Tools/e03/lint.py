@@ -64,6 +64,18 @@ def blocked(setpath):
             x,z=map(int,a['到'].split(',')[:2]); B|={(x,z),(x+1,z),(x,z+1),(x+1,z+1)}
     # 后面的 <清场>/<墙> 改动不细算：只当提醒
     _blockcache[setpath]=B; return B
+def walls(sets):
+    """几个布景按顺序跑完以后还剩的墙和门（后面的 <清场> 会拆掉前面的，2027-01-02 木岛）"""
+    BL=set(); DO=set()
+    for p in sets:
+        b=blocked(p); d=_doorcache.get(p,set())
+        try: cl=re.findall(r'<清场 (?![^>]*只清)[^>]*区域="(\d+),(\d+),(\d+),(\d+)"',open(os.path.join(os.path.dirname(__file__),'../../Mod/',p),encoding='utf-8').read())
+        except Exception: cl=[]
+        for m in cl:
+            m=list(map(int,m)); keep=lambda c: not(m[0]<=c[0]<=m[2] and m[1]<=c[1]<=m[3])
+            BL={c for c in BL if keep(c)}; DO={c for c in DO if keep(c)}
+        BL|=b; DO|=d
+    return BL,DO
 def reach(a,b,wall,shut):
     """从 a 走到 b（四邻格）：返回 None=能到，否则说明卡在哪。"""
     if b in shut: return '目标格是关着的门'
@@ -162,8 +174,7 @@ for f in sys.argv[1:]:
     end=None; placed=set(); held={}; bub={}; cellDef={}
     # 头注可以写好几个“布景 Scripts/…xml”（底图 + 增量）：墙和门都并起来查；门只算这几个布景自己的
     _sets=re.findall(r'布景 (Scripts/\S+?\.xml)',open(f,encoding='utf-8').read())
-    BL=set().union(*[blocked(x) for x in _sets]) if _sets else set()
-    DOORS=set().union(*[_doorcache.get(x,set()) for x in _sets]) if _sets else set()
+    BL,DOORS=walls(_sets)
     zs=[num(e.get('缩放')) for e in root if e.tag=='镜头' and num(e.get('缩放')) is not None]
     m=re.search(r'SH(\d+)([a-z]?)',os.path.basename(f))
     if m and zs: shots.append(((int(m.group(1)),m.group(2)),f,zs[0],zs[-1],root.get('存档') or os.path.dirname(f)))

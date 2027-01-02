@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 塞尔韦拉新镇子爵夫人。长卷发、尊贵打扮（Arend：贵妇不要寸头、光头），深绿配金，和子爵同色系。 美术指导 2027-01-02（E07）。初稿：在游戏里调好后“存为演员卡”锁定。 -->
+<演员 名="子爵夫人" 昵称="子爵夫人" 性别="女" 年龄="38" 种子="1724325">
+  <外貌 体型="Female" 头型="Female_NarrowNormal" 发型="VHE_Beautiful|Victoria|Curly" 发色="0.36,0.24,0.14" 肤色="1,0.92,0.84" />
+  <服装 物品="Apparel_RobeRoyal|Apparel_Duster" 材料="Cloth" 颜色="0.2,0.34,0.26" />
+  <服装 物品="Apparel_VestRoyal|Apparel_CollarShirt" 材料="Cloth" 颜色="0.8,0.66,0.3" />
+</演员>

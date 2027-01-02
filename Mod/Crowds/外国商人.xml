@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：外国商人（E07 里斯本码头 ×3：指挥卸钟和圣像、挤牛奶递碗、记账）。男，30–55。北方商人打扮：深色长外衣、白领、三角帽/宽边帽，衣料比葡萄牙工人好得多；一人红褐、一人深绿、一人黑。手边本子用 MD_Papel 或账本 MD_Livro_Razao。美术指导 2027-01-02（E07）。 -->
+<群演模板 名="外国商人" 男性比例="100" 年龄="30-55">
+  <男装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#2A2624"/><服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="#EEEAE0"/><服装 物品="Apparel_Duster" 材料="Cloth" 颜色="#6A3424"/><服装 物品="Apparel_CowboyHat" 材料="Cloth" 颜色="#24201E"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#2A2624"/><服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="#EEEAE0"/><服装 物品="Apparel_Duster" 材料="Cloth" 颜色="#24402E"/><服装 物品="Apparel_CowboyHat" 材料="Cloth" 颜色="#24201E"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#1E1C1C"/><服装 物品="Apparel_CollarShirt" 材料="Cloth" 颜色="#EEEAE0"/><服装 物品="Apparel_Duster" 材料="Cloth" 颜色="#1E1E22"/></套>
+  </男装>
+  <男发型>VHE_Dean VHE_Part VHE_Long Long Wavy</男发型>
+  <男胡子>NoBeard SideWhiskers Goatee Full</男胡子>
+  <发色>#C8A46A #8A6A44 #5A4030 #D8C8A0</发色>
+  <肤色>#F4D8C0 #EAC8AA #E0BC9C</肤色>
+</群演模板>

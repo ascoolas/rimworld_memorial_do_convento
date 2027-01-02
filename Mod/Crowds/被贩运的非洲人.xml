@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 群演模板：被贩运的非洲人（E07 SH？里斯本码头 ×8，跟在货物后面、同一步速、同一间距）。男女都有，16–40。
+     这场戏是旁白控诉“人和货物一样记账”，画面要克制、有尊严：粗布衣完整干净（不是破布、不露身体），脸朝前走，不画伤、不画鞭子、不做夸张表情。
+     颈上铁项圈 MD_Grilheta（第十二批 D，Apparel/Grilheta/，Neck/Shell 层；前面挂一个环），人与人之间的链子由导演代码从前一人的环画到后一人的环，链段贴图 Grilheta/Corrente_Elo.png（128×24 横向平铺，一格 4 环，链子垂一点弧度更真）。
+     光脚。美术指导 2027-01-02（E07）。 -->
+<群演模板 名="被贩运的非洲人" 男性比例="60" 年龄="16-40">
+  <男装>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#8C8474"/><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#B4AC98"/><服装 物品="MD_Grilheta" 材料="Steel"/></套>
+    <套><服装 物品="Apparel_Pants" 材料="Cloth" 颜色="#7A7264"/><服装 物品="Apparel_BasicShirt" 材料="Cloth" 颜色="#A49C88"/><服装 物品="MD_Grilheta" 材料="Steel"/></套>
+  </男装>
+  <女装>
+    <套><服装 物品="Apparel_Robe" 材料="Cloth" 颜色="#A49C88"/><服装 物品="MD_Lenco" 材料="Cloth" 颜色="#D8D0BC"/><服装 物品="MD_Grilheta" 材料="Steel"/></套>
+  </女装>
+  <男发型>Shaved Buzzcut Bald Afro</男发型>
+  <女发型>Bun Afro</女发型>
+  <发色>#0E0B0A #1A1612</发色>
+  <肤色>#5A3A28 #4A2E20 #6B4430 #3E2418</肤色>
+</群演模板>
