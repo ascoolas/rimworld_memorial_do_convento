@@ -39,6 +39,9 @@ namespace MemorialDirector
             loc = p; m.frame = Time.frameCount; m.result = p;
         }
 
+        /// <summary>手里这件东西刚才画在哪（3 帧以内）。</summary>
+        public static bool SeenAt(Thing t, out Vector3 at) { at = default; if (t == null || !drawn.TryGetValue(t, out var d) || Time.frameCount - d.Key > 3) return false; at = d.Value; return true; }
+
         public static void Note(Thing t, Vector3 at) { if (t?.ParentHolder is Pawn_CarryTracker) drawn[t] = new KeyValuePair<int, Vector3>(Time.frameCount, at); }
     }
 }

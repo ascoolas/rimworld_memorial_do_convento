@@ -11,7 +11,7 @@ namespace MemorialDirector
     /// <summary>缓动：两头（默认，慢起慢停）、起（越来越快）、停（越来越慢）、匀、慢快慢（两头更慢、中间更快）。</summary>
     public static class Easing
     {
-        static readonly HashSet<string> names = new HashSet<string> { "两头", "起", "停", "匀", "否", "慢快慢" };
+        static readonly HashSet<string> names = new HashSet<string> { "两头", "起", "停", "匀", "否", "慢快慢", "棘轮" };
         public static bool Known(string s) => names.Contains(s?.Trim() ?? "");
         public static float K(string ease, float t)
         {
@@ -21,6 +21,7 @@ namespace MemorialDirector
                 case "匀": case "否": return t;
                 case "起": return t * t;
                 case "停": return 1f - (1f - t) * (1f - t);
+                case "棘轮": { float s = t * 10f, n = Mathf.Floor(s), u = Mathf.Clamp01((s - n) / 0.6f); return t >= 1f ? 1f : (n + u * u * (3f - 2f * u)) / 10f; }   // 绞盘：一格一格上，每格顿一下
                 case "慢快慢": return t * t * t * (t * (6f * t - 15f) + 10f);
                 default: return t * t * (3f - 2f * t);
             }

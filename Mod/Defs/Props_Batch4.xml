@@ -19,7 +19,7 @@
       <li Class="MemorialDirector.MDPropLayers">
         <flies>true</flies>   <!-- <道具 高度=…>：整件连人往上抬、变大，影子留在地上；<道具 自转= 用时=>；<上道具 座位= 用时|速度> 在甲板上走 -->
         <defaultState>Completa</defaultState>
-        <defaults><li>帆=Recolhida</li><li>球=Vazia</li><li>左球=Vazia</li><li>右球=Vazia</li><li>伪装=</li><li>甲板=Completa</li><li>顶棚=</li><li>锈=_</li></defaults>
+        <defaults><li>帆=Recolhida</li><li>球=Vazia</li><li>左球=Vazia</li><li>右球=Vazia</li><li>伪装=</li><li>甲板=Completa</li><li>顶棚=</li><li>锈=_</li><li>刻痕=_</li></defaults>
         <stateAliases><li>骨架1=Esqueleto_1</li><li>骨架2=Esqueleto_2</li><li>拆散=Desmontada</li><li>倒=Desmontada</li><li>无头=SemCabeca</li><li>完成=Completa</li><li>帆:收=Recolhida</li><li>帆:张=Aberta</li><li>帆:半张=Meia</li><li>球:空=Vazia</li><li>球:满=Cheia</li><li>左球:空=Vazia</li><li>左球:满=Cheia</li><li>右球:空=Vazia</li><li>右球:满=Cheia</li><li>伪装:无=</li><li>伪装:干枝=Seca</li><li>伪装:绿枝=Verde</li><li>伪装:鸟窝=Ninho</li><li>甲板:好=Completa</li><li>甲板:朽=Podre</li><li>顶棚:好=</li><li>顶棚:烧=_Queimado</li><li>锈:有=</li><li>锈:无=_</li></stateAliases>
         <layers>
           <li><name>影子</name><texPath>MemorialDirector/Props/Passarola/Passarola_Sombra</texPath><altitude>Shadows</altitude><drawSize>(10,10)</drawSize><alpha>0.35</alpha><onlyIn><li>SemCabeca</li><li>Completa</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
@@ -35,6 +35,8 @@
           <li><name>船身</name><texPath>MemorialDirector/Props/Passarola/Passarola_Casco_{甲板}</texPath><altitude>BuildingOnTop</altitude><drawSize>(10,10)</drawSize><onlyIn><li>Completa</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
           <!-- 无头（E05 1720）：美术 2026-12-22 新画，脖子、空头架、两侧木支架都在船身图里，没有琥珀球 -->
           <li><name>船身</name><texPath>MemorialDirector/Props/Passarola/Passarola_Casco_SemCabeca</texPath><altitude>BuildingOnTop</altitude><drawSize>(10,10)</drawSize><onlyIn><li>SemCabeca</li></onlyIn><rotateWithThing>true</rotateWithThing></li>
+          <!-- 甲板上的刻痕（E07 SH40–41 起）：刻痕=空|日|日月，存在存档里 -->
+          <li><name>刻痕</name><texPath>MemorialDirector/Props/Passarola/Passarola_Marca_{刻痕}</texPath><altitude>BuildingOnTop</altitude><order>2</order><drawSize>(10,10)</drawSize></li>
           <li><name>左球云</name><texPath>MemorialDirector/Props/Passarola/Esfera_Nuvem</texPath><altitude>ItemImportant</altitude><drawSize>(0.86,0.86)</drawSize><offset>(-1,0,0)</offset><alpha>0.95</alpha><onlyIn><li>左球:Cheia</li></onlyIn><spin>22</spin><rotateWithThing>true</rotateWithThing></li>
           <li><name>左球云</name><texPath>MemorialDirector/Props/Passarola/Esfera_Nuvem_2</texPath><altitude>ItemImportant</altitude><drawSize>(0.8,0.8)</drawSize><offset>(-1,0,0)</offset><alpha>0.95</alpha><onlyIn><li>左球:Cheia</li></onlyIn><spin>-13.2</spin><rotateWithThing>true</rotateWithThing></li>
           <li><name>右球云</name><texPath>MemorialDirector/Props/Passarola/Esfera_Nuvem</texPath><altitude>ItemImportant</altitude><drawSize>(0.86,0.86)</drawSize><offset>(1,0,0)</offset><alpha>0.95</alpha><onlyIn><li>右球:Cheia</li></onlyIn><spin>-22</spin><rotateWithThing>true</rotateWithThing></li>

@@ -85,6 +85,11 @@ namespace MemorialDirector
         public int order;
         /// <summary>画在光照层之上，自己按天色变暗（屋顶覆盖层：底下的屋里是暗的，屋顶本身在太阳下）。</summary>
         public bool aboveLight;
+        /// <summary>“开合”槽（木头小教堂）：全开时这层宽、高各乘多少，往哪挪（格）；中间按开了多少插值。</summary>
+        public Vector2 openSize = Vector2.one;
+        public Vector3 openOffset = Vector3.zero;
+        /// <summary>这层在开到多少以后才开始动（0–1）：侧墙等正面墙上去一截再往外分。</summary>
+        public float openFrom;
         /// <summary>这层是装着意志的瓶子：瓶里画几团的云（大木箱里的两只琥珀瓶）。0 = 没有。</summary>
         public int will;
     }
@@ -161,7 +166,7 @@ namespace MemorialDirector
         }
 
         /// <summary>“值”设默认槽；“槽=值”设别的槽；几项用 ; 隔开。</summary>
-        public void SetState(string text, float seconds = 0f)
+        public void SetState(string text, float seconds = 0f, string ease = null)
         {
             if (text == null) return;
             foreach (var part in text.Split(';', '；', ','))
@@ -171,6 +176,7 @@ namespace MemorialDirector
                 int i = p.IndexOf('='); if (i > 0) { slot = p.Substring(0, i).Trim(); val = p.Substring(i + 1).Trim(); }
                 string now = Ext?.Resolve(slot, val) ?? val;
                 if (slot == "帆") { sailFrom = SailOpen; sailStart = Find.TickManager.TicksGame; sailTicks = Mathf.RoundToInt(Mathf.Max(0f, seconds) * 60f); }
+                if (slot == "开合") { openWas = OpenNow; openStart = Find.TickManager.TicksGame; openTicks = Mathf.RoundToInt(Mathf.Max(0f, seconds) * 60f); openEase = ease; }
                 slots[slot] = now;
                 if (slot == "全") { slots.Remove("全"); for (int n = 1; n <= 6; n++) slots["条" + n] = Ext?.Resolve("条" + n, val) ?? val; }   // 屋顶：六条一起
                 if (slot == "球") { slots["左球"] = now; slots["右球"] = now; }   // 大鸟：旧写法 球=满 两个一起
@@ -189,6 +195,21 @@ namespace MemorialDirector
                 float t = (Find.TickManager.TicksGame - sailStart) / (float)sailTicks;
                 if (t >= 1f) { sailTicks = 0; return to; }
                 return Mathf.Lerp(sailFrom, to, Easing.K("两头", t));
+            }
+        }
+
+        // ---- 开合（木头小教堂）：关 0、半开 0.5、开 1；换状态写了 用时 就慢慢开 ----
+        float openWas; int openStart, openTicks; string openEase;
+        public float OpenNow
+        {
+            get
+            {
+                string s = slots.TryGetValue("开合", out var v) ? v : "";
+                float to = s == "开" ? 1f : s == "半开" ? 0.5f : 0f;
+                if (openTicks <= 0) return to;
+                float t = (Find.TickManager.TicksGame - openStart) / (float)openTicks;
+                if (t >= 1f) { openTicks = 0; return to; }
+                return Mathf.Lerp(openWas, to, Easing.K(openEase, t));
             }
         }
 
@@ -243,7 +264,7 @@ namespace MemorialDirector
         public void ResetPose()
         {
             travel = Vector3.zero; routeTicks = 0; tilt = 0f; tiltTicks = 0; shakeTicks = 0; rockAmp = 0f; flapAmp = 0f;
-            scale = scaleTo = scaleFrom = 1f; alpha = alphaTo = alphaFrom = 1f; tweenTicks = 0; liftFrom = liftTo = 0f; liftTicks = 0; sailTicks = 0;
+            scale = scaleTo = scaleFrom = 1f; alpha = alphaTo = alphaFrom = 1f; tweenTicks = 0; liftFrom = liftTo = 0f; liftTicks = 0; sailTicks = 0; openTicks = 0;
             layerAngle.Clear(); layerOffset.Clear(); layerAlpha.Clear(); layerScale.Clear(); layerTween.Clear(); layerColor.Clear();
             faceOverride = Rot4.Invalid; swingAmp = 0f;
         }
@@ -604,6 +625,7 @@ namespace MemorialDirector
             var body = ext.flies ? BodyCenter : center;
             var sky = Map?.skyManager?.CurSky.colors.sky ?? Color.white; sky.a = 1f;
             if (ext.flies) sailOpen = SailOpen;
+            float open = OpenNow;
             try {
             foreach (var l in ext.layers)
             {
@@ -630,6 +652,11 @@ namespace MemorialDirector
                 var from = ext.flies && !shade ? body : center;
                 if (shade) from += new Vector3(0.18f, 0f, -0.12f) * flyH * scale;
                 var size = l.drawSize * k0;
+                if (open > 0f && (l.openSize != Vector2.one || l.openOffset != Vector3.zero))
+                {
+                    float ok = Mathf.Clamp01((open - l.openFrom) / Mathf.Max(0.01f, 1f - l.openFrom));
+                    size.x *= Mathf.Lerp(1f, l.openSize.x, ok); size.y *= Mathf.Lerp(1f, l.openSize.y, ok); off += l.openOffset * ok;
+                }
                 if (l.roll && sailOpen > 0.04f && sailOpen < 1f) { size.y *= sailOpen; off.z = Mathf.Lerp(l.pivot.y, off.z, sailOpen); }   // 沿桅杆卷
                 var pos = from + whole * (off * kf);
                 if (l.rotSize && (rotName == "east" || rotName == "west")) size = new Vector2(size.y, size.x);

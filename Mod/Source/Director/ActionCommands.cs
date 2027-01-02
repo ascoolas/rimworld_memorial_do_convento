@@ -272,7 +272,7 @@ namespace MemorialDirector
                     if (!c.Has("状态") && !c.Has("缩放") && !c.Has("透明") && !c.Has("摆动") && !c.Has("倾斜") && !c.Has("层") && !c.Has("高度") && !c.Has("抖") && !c.Has("自转") && !c.Has("扇翅") && !c.Has("复位")) err("写 状态、缩放、透明、摆动、倾斜、自转、扇翅、复位、抖、层 或 高度 里的至少一个。");
                     if (c.Has("自转") && !c.Has("用时")) err("自转 写了几度，还要写 用时（几秒转完）。");
                     if (c.Has("扇翅") && !Commands.TryParseFloatPair(c.Get("扇翅"), out _, out _)) err("扇翅 写 \"幅度,周期\"，例如 扇翅=\"6,1.6\"；停下写 \"0,1\"。");
-                    if (c.Has("缓动") && !Easing.Known(c.Get("缓动"))) err("缓动 写 两头、起、停、匀 或 慢快慢。");
+                    if (c.Has("缓动") && !Easing.Known(c.Get("缓动"))) err("缓动 写 两头、起、停、匀、慢快慢 或 棘轮。");
                     if (c.Has("抖") && !Commands.TryParseFloatPair(c.Get("抖"), out _, out _)) err("抖 写 \"角度,次数\"，例如 抖=\"2,3\"（来回晃 3 下，±2°）。");
                     if (c.Has("层") && !c.Has("角度") && !c.Has("偏移") && !c.Has("透明") && !c.Has("颜色") && !c.Has("缩放")) err("写了 层，还要写 角度、偏移、透明、缩放 或 颜色。");
                     break;
@@ -429,6 +429,10 @@ namespace MemorialDirector
                     else Who();
                     if (c.Has("状态") && c.Get("状态") != "着" && c.Get("状态") != "灭") err("着火 的 状态 写 着 或 灭。");
                     if (c.Has("大小") && (Float(c, "大小", 1f) < 0.1f || Float(c, "大小", 1f) > 1.75f)) err("着火 大小 写 0.1–1.75（原版火的大小）。");
+                    break;
+                case CommandKind.CoverTwo:
+                    Who(); Who("同");
+                    if (c.Has("湿") && (Float(c, "湿", -1f) < 0f || Float(c, "湿", 0f) > 1f)) err("罩头 湿 写 0–1。");
                     break;
                 case CommandKind.BeatFire:
                     Who(); Cell("到", true);
@@ -858,7 +862,7 @@ namespace MemorialDirector
                         ?? cell.GetThingList(map).OfType<Building_MDProp>().FirstOrDefault() ?? Ride.FindProp(map, cell);
                     if (prop == null) { Log.Warning($"[导演] {c.Get("到")} 没有多层道具。"); return; }
                     if (Commands.IsYesPublic(c.Get("复位") ?? "否")) prop.ResetPose();
-                    if (c.Has("状态")) prop.SetState(c.Get("状态"), Commands.SecondsOf(c, "用时"));
+                    if (c.Has("状态")) prop.SetState(c.Get("状态"), Commands.SecondsOf(c, "用时"), c.Get("缓动"));
                     if (c.Has("自转")) prop.SpinBy(Float(c, "自转", 0f), Commands.SecondsOf(c, "用时"), c.Get("缓动"));
                     if (c.Has("扇翅") && Commands.TryParseFloatPair(c.Get("扇翅"), out var fa, out var fp)) prop.Flap(fa, fp);
                     if (c.Has("抖") && Commands.TryParseFloatPair(c.Get("抖"), out var sha, out var shn)) prop.Shake(sha, Mathf.RoundToInt(shn));
@@ -1159,6 +1163,9 @@ namespace MemorialDirector
                         Panic.Start(map, trc, Split(c.Get("角色")).SelectMany(g => Crowd.IsGroupRef(g) ? (IEnumerable<Pawn>)Crowd.Members(map, Crowd.GroupName(g)) : new[] { Commands.FindPawn(g, map, out _) }).Where(x => x != null).Distinct().ToList(),
                             Float(c, "半径", 7f), Float(c, "跑", 0.34f), Float(c, "跪", 0.33f), Float(c, "扔", 0.08f), Float(c, "气泡", 0f),
                             c.Has("气泡到") ? Find.TickManager.TicksGame + Mathf.RoundToInt(Float(c, "气泡到", 0f) * 60f) - c.tick : int.MaxValue, Commands.IsYesPublic(c.Get("只气泡")));
+                    break;
+                case CommandKind.CoverTwo:
+                    SkirtCover.Set(P(), P("同"), Commands.SecondsOf(c, "用时"), Float(c, "湿", 0f));
                     break;
                 case CommandKind.BeatFire:
                 {

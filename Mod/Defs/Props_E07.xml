@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 第七集《木岛》的物件（2027-01-02）。贴图规格见 /mnt/project-files/art/batch12/。 -->
+<Defs>
+  <!-- 会开墙的木头小教堂 7×5（SH01–02、SH64–65）：占格中心写坐标，朝南。里面能站人、能放蜡烛。
+       <道具 状态="开合=关|半开|开" 用时="5" 缓动="棘轮"/>：正面墙一格一格往上收成房檐，两侧墙往外分开。正面墙画在人前面，关着时看不见里面的神父 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Capela_Movel</defName><label>木头小教堂</label><description>能拆能搬的木制小教堂。绞盘一转，整面墙升成房檐，里面是祭台。</description>
+    <graphicData><texPath>MemorialDirector/Props/Capela_Movel/Capela_Fundo</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(7,5)</size><rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaults><li>开合=关</li></defaults>
+        <layers>
+          <li><name>影子</name><texPath>MemorialDirector/Props/Capela_Movel/Capela_Sombra</texPath><altitude>Shadows</altitude><drawSize>(9,7)</drawSize></li>
+          <li><name>里面</name><texPath>MemorialDirector/Props/Capela_Movel/Capela_Fundo</texPath><altitude>Building</altitude><drawSize>(7,5)</drawSize><order>2</order></li>
+          <li><name>左墙</name><texPath>MemorialDirector/Props/Capela_Movel/Capela_Lado_L</texPath><altitude>Building</altitude><drawSize>(1.5,4.5)</drawSize><offset>(-2.44,0,-0.25)</offset><openFrom>0.3</openFrom><openOffset>(-1.5,0,0)</openOffset></li>
+          <li><name>右墙</name><texPath>MemorialDirector/Props/Capela_Movel/Capela_Lado_R</texPath><altitude>Building</altitude><drawSize>(1.5,4.5)</drawSize><offset>(2.44,0,-0.25)</offset><openFrom>0.3</openFrom><openOffset>(1.5,0,0)</openOffset></li>
+          <li><name>正面墙</name><texPath>MemorialDirector/Props/Capela_Movel/Capela_Frente</texPath><altitude>PawnState</altitude><drawSize>(7,4)</drawSize><offset>(0,0,-0.5)</offset><order>2</order><openSize>(1,0.2)</openSize><openOffset>(0,0,1.6)</openOffset></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <!-- 竖轴绞盘 2×2：四个人推着杆绕圈走，<道具 状态="轮=转"/> 后推杆跟着最后一个 <绕> 它的人转 -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Sarilho</defName><label>绞盘</label><description>竖轴的木绞盘，四根推杆。</description>
+    <graphicData><texPath>MemorialDirector/Props/Sarilho/Sarilho_Base</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(1.4,0.5,1.2)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <modExtensions>
+      <li Class="MemorialDirector.MDPropLayers">
+        <defaults><li>轮=停</li></defaults>
+        <layers>
+          <li><name>底座</name><texPath>MemorialDirector/Props/Sarilho/Sarilho_Base</texPath><altitude>Building</altitude><drawSize>(2,2)</drawSize></li>
+          <li><name>轮停</name><texPath>MemorialDirector/Props/Sarilho/Sarilho_Roda</texPath><altitude>BuildingOnTop</altitude><drawSize>(3,3)</drawSize><onlyIn><li>轮:停</li></onlyIn></li>
+          <li><name>轮</name><texPath>MemorialDirector/Props/Sarilho/Sarilho_Roda</texPath><altitude>BuildingOnTop</altitude><drawSize>(3,3)</drawSize><onlyIn><li>轮:转</li></onlyIn><spin>1</spin></li>
+        </layers>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <!-- 裙子：手里拿着；<罩头 角色 同 用时 湿/> 把它扬起来罩住两个人（SkirtCover.cs） -->
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Saia</defName><label>裙子</label><description>一条粗布裙子，暗红褐色。下雨时罩在头上。</description>
+    <graphicData><texPath>MemorialDirector/Weapons/Saia</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+</Defs>

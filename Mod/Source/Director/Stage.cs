@@ -255,7 +255,7 @@ namespace MemorialDirector
             Lighting.Clear();
             Effects.Clear();
             Drag.Clear();
-            Ride.Clear(); Rope.Clear(); Pole.Clear(); Clasp.Clear(); PropFire.Clear(); Panic.Clear(); Gust.Clear(); Sky.Clear(); WayClear.Clear(); ActorFactory.dressed.Clear(); Patches.keepClean.Clear();
+            Ride.Clear(); Rope.Clear(); Pole.Clear(); Clasp.Clear(); PropFire.Clear(); SkirtCover.Clear(); Panic.Clear(); Gust.Clear(); Sky.Clear(); WayClear.Clear(); ActorFactory.dressed.Clear(); Patches.keepClean.Clear();
             E02.Clear(); Stake.Clear(); Performance.ClearBubbles(); Xray.Clear(); Tail.Clear(); Rename.Clear(); Sprinkle.Clear(); WeatherFade.Clear(); Birds.Clear(); Burning.Clear(); Wind.Clear(); MemorialDirector.Will.Clear(); HandOff.Clear(); Blasts.Clear(); KneelWave.Clear(); CarryChain.Clear(); Planks.Clear();
             Held.Clear(); Glint.Clear(); CarryPawn.Clear(map); Faint.Clear(map); Eyes.Clear(); Breath.Clear(script);
             TempProps.Clear(map);
@@ -357,10 +357,11 @@ namespace MemorialDirector
             CameraDirector.UnlockZoomRange();
             Recorder.Update(this);
             ShootGuard.Update(this);
+            FrameRate.Update(runner);
             if (Busy && S.lockCamera)
                 Traverse.Create(Find.CameraDriver).Field("velocity").SetValue(Vector3.zero);
             camera.Update();
-            Ride.Draw(); Sky.Draw(); Gust.Draw(); Rope.Draw(); Pole.Draw(); Clasp.Tick();
+            Ride.Draw(); Sky.Draw(); Gust.Draw(); Rope.Draw(); Pole.Draw(); SkirtCover.Draw(); Clasp.Tick();
             E02.Draw();
             Xray.Draw();
             Eyes.Draw();
