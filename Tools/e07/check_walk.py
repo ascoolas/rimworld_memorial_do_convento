@@ -18,6 +18,8 @@ def seatcells(txt):
         for e in re.findall(r'<(?:放置|建|家具|道具|地铺|物件)\b[^>]*>',s):
             n=re.search(r'物品="([^"]+)"',e) or re.search(r'(?:物|类型|def)="([^"]+)"',e); c=re.search(r'到="([\d.]+),([\d.]+)"',e)
             if n and c and SEATS.search(n[1]): out.add((int(float(c[1])),int(float(c[2]))))
+            if n and c and n[1].startswith('MD_Banco|') or n and c and n[1]=='MD_Banco':   # 长凳占两格
+                d=re.search(r'面向="(.)',e); dx,dz={'东':(0,-1),'西':(0,1),'北':(1,0),'南':(-1,0)}[d[1] if d else '北']; out.add((int(float(c[1]))+dx,int(float(c[2]))+dz))
     return out
 def check(f):
     txt=open(f,encoding='utf-8').read(); evs=[e for e in ET.fromstring(txt)]
