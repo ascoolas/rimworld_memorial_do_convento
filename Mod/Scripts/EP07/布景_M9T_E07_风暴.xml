@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  布景 M9T 增量：E07 风暴（美术指导 2027-01-02，由 art/sets/tools/m9t_e07.py 生成，别手改）
+  用法：读 M9T_特茹河（v3）→ 运行本文件 → 另存 M9T_特茹河_E07（S04 SH32–SH36、S08 SH74b）。
+  ① 大船停泊点 T_Navio_1–5：(48,30)(66,50)(72,46)(104,60)(128,34)，2 和 3 挨着好撞；冲上岸那条 T_Navio_Encalhado (32,60)（码头北边浅水）。船由镜头剧本放。
+  ② 清晨沙滩 x26–32 z38–52（沙地，东边一窄条浅水）：碎船板 MD_Destroco_a/b/c、断桅 MD_Mastro_Partido (29,38)、一只桶；
+     水手尸体躺位 T_Corpo_1–12（不整齐的一线，头向 东/西 混着写）；女人从 T_Praia_Mulher_Ini (27,38) 沿一排走到 T_Praia_Mulher_Fim (32,52) 旁边跪下。
+     SH36 拉远到 size 60：河面 x34–150 撒了 48 块碎船板。注意：这会改掉 E02 西岸到岸点的样子，所以要另存，别覆盖 M9T_特茹河。
+  ③ SH74b 上游河边：东岸南端 x240–249 z0–24 拆掉渔家，只有草、芦苇、六棵杨树；T_Rio_Margem (242,10)，镜头 size 8.5 对准 T_Rio_Camera (233,10)。
+-->
+<剧本 名称="布景 M9T 增量 E07 风暴">
+  <!-- ② 清晨沙滩 x26–32 z38–52（码头石岸 x22–25 外面） -->
+  <清场 秒="0" 区域="26,38,34,52"/>
+  <地形 区域="26,38,32,52" 类型="Sand"/>
+  <地形 区域="33,38,35,38" 类型="WaterShallow"/>
+  <地形 区域="33,39,35,39" 类型="WaterShallow"/>
+  <地形 区域="34,40,36,40" 类型="WaterShallow"/>
+  <地形 区域="33,41,35,41" 类型="WaterShallow"/>
+  <地形 区域="32,42,34,42" 类型="WaterShallow"/>
+  <地形 区域="34,43,36,43" 类型="WaterShallow"/>
+  <地形 区域="33,44,35,44" 类型="WaterShallow"/>
+  <地形 区域="33,45,35,45" 类型="WaterShallow"/>
+  <地形 区域="32,46,34,46" 类型="WaterShallow"/>
+  <地形 区域="32,47,34,47" 类型="WaterShallow"/>
+  <地形 区域="33,48,35,48" 类型="WaterShallow"/>
+  <地形 区域="34,49,36,49" 类型="WaterShallow"/>
+  <地形 区域="33,50,35,50" 类型="WaterShallow"/>
+  <地形 区域="33,51,35,51" 类型="WaterShallow"/>
+  <地形 区域="33,52,35,52" 类型="WaterShallow"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="27,40" 面向="东"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="31,43" 面向="东"/>
+  <放置 物品="MD_Destroco_c|ChunkSlagSteel" 到="28,47" 面向="东"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="32,50" 面向="西"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="26,51" 面向="东"/>
+  <放置 物品="MD_Mastro_Partido|ChunkSlagSteel" 到="29,38" 面向="西"/>
+  <放置 物品="MD_Destroco_c|ChunkSlagSteel" 到="33,45" 面向="东"/>
+  <放置 物品="MD_Tonel|Barrel" 到="30,52"/>
+  <!-- SH36 河面的碎木头（浮在水上，放不下就由导演挪旁边格） -->
+  <放置 物品="MD_Destroco_c|ChunkSlagSteel" 到="111,74" 面向="北"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="75,49" 面向="西"/>
+  <放置 物品="MD_Destroco_c|ChunkSlagSteel" 到="125,44" 面向="西"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="122,19" 面向="东"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="111,30" 面向="南"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="58,38" 面向="东"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="73,44" 面向="西"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="36,19" 面向="北"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="105,41" 面向="东"/>
+  <放置 物品="MD_Destroco_c|ChunkSlagSteel" 到="124,54" 面向="北"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="97,23" 面向="北"/>
+  <放置 物品="MD_Destroco_c|ChunkSlagSteel" 到="47,79" 面向="北"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="113,34" 面向="西"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="83,43" 面向="北"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="78,53" 面向="南"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="106,76" 面向="西"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="122,72" 面向="东"/>
+  <放置 物品="MD_Destroco_c|ChunkSlagSteel" 到="111,45" 面向="东"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="145,55" 面向="东"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="77,68" 面向="北"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="55,37" 面向="西"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="54,27" 面向="东"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="113,78" 面向="北"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="149,68" 面向="东"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="80,75" 面向="东"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="70,30" 面向="东"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="47,79" 面向="南"/>
+  <放置 物品="MD_Destroco_c|ChunkSlagSteel" 到="150,12" 面向="北"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="81,68" 面向="东"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="65,41" 面向="南"/>
+  <放置 物品="MD_Destroco_c|ChunkSlagSteel" 到="96,63" 面向="东"/>
+  <放置 物品="MD_Destroco_c|ChunkSlagSteel" 到="118,61" 面向="北"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="98,74" 面向="东"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="64,51" 面向="西"/>
+  <放置 物品="MD_Destroco_c|ChunkSlagSteel" 到="139,42" 面向="东"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="37,72" 面向="北"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="46,67" 面向="西"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="46,74" 面向="西"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="109,19" 面向="南"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="113,74" 面向="南"/>
+  <放置 物品="MD_Destroco_c|ChunkSlagSteel" 到="142,26" 面向="南"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="120,23" 面向="西"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="124,34" 面向="西"/>
+  <放置 物品="MD_Destroco_c|ChunkSlagSteel" 到="59,20" 面向="南"/>
+  <放置 物品="MD_Destroco_a|ChunkSlagSteel" 到="137,19" 面向="东"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="125,21" 面向="南"/>
+  <放置 物品="MD_Destroco_c|ChunkSlagSteel" 到="72,77" 面向="北"/>
+  <放置 物品="MD_Destroco_b|ChunkSlagSteel" 到="75,55" 面向="南"/>
+  <!-- ③ SH74b 上游河边：东岸南端 x240–249 z0–24 拆掉渔家，换芦苇、杨树、草（镜头 size 8.5 对准 233,10，画面不出图外） -->
+  <清场 秒="0" 区域="240,0,249,24"/>
+  <地形 区域="240,0,249,24" 类型="Soil"/>
+  <地形 区域="240,0,241,24" 类型="Mud"/>
+  <种植 区域="240,0,242,24" 植物="Plant_TallGrass|Plant_Grass" 密度="0.7" 种子="7401"/>
+  <种植 区域="243,0,249,24" 植物="Plant_Grass" 密度="0.6" 种子="7402"/>
+  <种植 区域="243,0,249,24" 植物="Plant_Dandelion" 密度="0.03" 种子="7403"/>
+  <种植 区域="244,3,244,3" 植物="Plant_TreePoplar|Plant_TreeOak" 密度="1" 种子="244003"/>
+  <种植 区域="247,7,247,7" 植物="Plant_TreePoplar|Plant_TreeOak" 密度="1" 种子="247007"/>
+  <种植 区域="243,12,243,12" 植物="Plant_TreePoplar|Plant_TreeOak" 密度="1" 种子="243012"/>
+  <种植 区域="248,15,248,15" 植物="Plant_TreePoplar|Plant_TreeOak" 密度="1" 种子="248015"/>
+  <种植 区域="245,19,245,19" 植物="Plant_TreePoplar|Plant_TreeOak" 密度="1" 种子="245019"/>
+  <种植 区域="247,23,247,23" 植物="Plant_TreePoplar|Plant_TreeOak" 密度="1" 种子="247023"/>
+  <锚点 名="T_Navio_1" 到="48,30"/>
+  <锚点 名="T_Navio_2" 到="66,50"/>
+  <锚点 名="T_Navio_3" 到="72,46"/>
+  <锚点 名="T_Navio_4" 到="104,60"/>
+  <锚点 名="T_Navio_5" 到="128,34"/>
+  <锚点 名="T_Navio_Encalhado" 到="32,60"/>
+  <锚点 名="T_Corpo_1" 到="30,39"/>
+  <锚点 名="T_Corpo_2" 到="29,41"/>
+  <锚点 名="T_Corpo_3" 到="31,42"/>
+  <锚点 名="T_Corpo_4" 到="30,44"/>
+  <锚点 名="T_Corpo_5" 到="28,45"/>
+  <锚点 名="T_Corpo_6" 到="31,46"/>
+  <锚点 名="T_Corpo_7" 到="29,48"/>
+  <锚点 名="T_Corpo_8" 到="30,49"/>
+  <锚点 名="T_Corpo_9" 到="28,50"/>
+  <锚点 名="T_Corpo_10" 到="31,51"/>
+  <锚点 名="T_Corpo_11" 到="27,43"/>
+  <锚点 名="T_Corpo_12" 到="32,47"/>
+  <锚点 名="T_Praia" 到="29,45"/>
+  <锚点 名="T_Praia_Mulher_Ini" 到="27,38"/>
+  <锚点 名="T_Praia_Mulher_Fim" 到="32,52"/>
+  <锚点 名="T_Rio_Margem" 到="242,10"/>
+  <锚点 名="T_Rio_Camera" 到="233,10"/>
+  <结束 秒="1"/>
+</剧本>

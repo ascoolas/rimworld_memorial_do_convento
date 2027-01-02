@@ -238,4 +238,82 @@
     <defName>MD_Malha</defName><label>铁圈</label><description>掷着玩的铁圈。</description>
     <graphicData><texPath>MemorialDirector/Props/Malha</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.45,0.45)</drawSize></graphicData>
   </ThingDef>
+  <!-- 第十二批 F：许愿蜡烛、烟囱；碎船板三种分开的名字（M9T 布景用） -->
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Velas_Votivas</defName><label>许愿蜡烛</label><description>一盘点着的许愿蜡烛。</description>
+    <graphicData><texPath>MemorialDirector/Props/Velas/Velas_Votivas_b</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability><building><isEdifice>false</isEdifice></building>
+    <comps><li Class="CompProperties_Glower"><glowRadius>3</glowRadius><glowColor>(255,175,85,0)</glowColor></li></comps>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><defaults><li>型=a|b|c</li></defaults>
+      <layers><li><texPath>MemorialDirector/Props/Velas/Velas_Votivas_{型}</texPath><altitude>Building</altitude><drawSize>(1,1)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Vela_Votiva</defName><label>一支许愿蜡烛</label><description>状态 样=Vela_Votiva（点着）/ Vela_Votiva_Apagada（灭，冒一缕烟）。</description>
+    <graphicData><texPath>MemorialDirector/Props/Velas/Vela_Votiva</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability><building><isEdifice>false</isEdifice></building>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><defaults><li>样=Vela_Votiva</li></defaults>
+      <layers><li><texPath>MemorialDirector/Props/Velas/{样}</texPath><altitude>BuildingOnTop</altitude><drawSize>(1.2,1.2)</drawSize><offset>(0,0,0.2)</offset></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Chamine</defName><label>烟囱</label><description>状态 样=Chamine（好的）/ Chamine_Ruina（塌成一堆）。</description>
+    <graphicData><texPath>MemorialDirector/Props/Chamine/Chamine</texPath><graphicClass>Graphic_Single</graphicClass><shadowData><volume>(1.0,0.9,0.7)</volume></shadowData></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Impassable</passability><building><isEdifice>true</isEdifice></building>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><defaults><li>样=Chamine</li></defaults>
+      <layers><li><texPath>MemorialDirector/Props/Chamine/{样}</texPath><altitude>Building</altitude><drawSize>(1.5,1.5)</drawSize><offset>(0,0,0.2)</offset></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Destroco_a</defName><label>碎船板</label><description>撞碎的船板。</description>
+    <graphicData><texPath>MemorialDirector/Props/Destroco/Destroco_a</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability><building><isEdifice>false</isEdifice></building>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><defaults><li>型=a</li></defaults>
+      <layers><li><texPath>MemorialDirector/Props/Destroco/Destroco_{型}</texPath><altitude>Building</altitude><drawSize>(2,1)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Destroco_b</defName><label>碎船板</label><description>撞碎的船板。</description>
+    <graphicData><texPath>MemorialDirector/Props/Destroco/Destroco_b</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability><building><isEdifice>false</isEdifice></building>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><defaults><li>型=b</li></defaults>
+      <layers><li><texPath>MemorialDirector/Props/Destroco/Destroco_{型}</texPath><altitude>Building</altitude><drawSize>(2,1)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Destroco_c</defName><label>碎船板</label><description>撞碎的船板。</description>
+    <graphicData><texPath>MemorialDirector/Props/Destroco/Destroco_c</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability><building><isEdifice>false</isEdifice></building>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><defaults><li>型=c</li></defaults>
+      <layers><li><texPath>MemorialDirector/Props/Destroco/Destroco_{型}</texPath><altitude>Building</altitude><drawSize>(2,1)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_ItemBase">
+    <defName>MD_Velas_Molho</defName><label>一捆蜡烛</label><description>扎成一捆的蜡烛。</description>
+    <graphicData><texPath>MemorialDirector/Props/Velas/Velas_Molho</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(0.8,0.8)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Gancho_Solto</defName><label>解下来的铁钩</label><description>放在甲板上的铁钩。</description>
+    <graphicData><texPath>MemorialDirector/Props/Gancho_Item</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability><building><isEdifice>false</isEdifice></building>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers">
+      <layers><li><name>件</name><texPath>MemorialDirector/Props/Gancho_Item</texPath><altitude>ItemImportant</altitude><drawSize>(0.7,0.7)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="MD_LayeredPropBase">
+    <defName>MD_Telha_Solta</defName><label>掉下来的瓦</label><description>状态 样=Props/Telha（整片）/ Filth/Telha_Caco/Telha_Caco_a（b、c，碎了）。</description>
+    <graphicData><texPath>MemorialDirector/Props/Telha</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <size>(1,1)</size><rotatable>false</rotatable>
+    <passability>Standable</passability><building><isEdifice>false</isEdifice></building>
+    <modExtensions><li Class="MemorialDirector.MDPropLayers"><defaults><li>样=Props/Telha</li></defaults>
+      <layers><li><texPath>MemorialDirector/{样}</texPath><altitude>ItemImportant</altitude><drawSize>(0.8,0.8)</drawSize></li></layers>
+    </li></modExtensions>
+  </ThingDef>
 </Defs>

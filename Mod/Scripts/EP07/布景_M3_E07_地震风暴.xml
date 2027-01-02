@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+
+  布景 M3 增量：E07 地震和风暴（美术指导 2027-01-02，由 art/sets/tools/m3_e07.py 生成，别手改）
+  用法：读 M3_里斯本（v3）→ 运行本文件 → 另存 M3_里斯本_E07（S04 SH30、SH31、SH34）。
+  SH30 游行街中段：烟囱 MD_Chamine M3_Chamine_1–5（塌的那个 M3_Chamine_Cai，换 Chamine_Ruina 再撒碎石、灰）；蜡烛摊 M3_Velas_Banca（摊主 _Dono，排队从 _Fila 往南）。镜头 WS size 16 对准 62,100。
+  SH31 教堂 CH 西侧祭台：圣克里斯多福 CH_Cristovao (23,172) 2×3 朝东；许愿蜡烛丛 41 丛铺满 x21–24 z164–178；'cansado' 处灭的那支 CH_Cristovao_Vela (24,170)；
+       跪着的人 CH_Cristovao_Fiel_1–10（x27/28），面向 西；东墙两座空祭台 CH_Altar_Vazio_1/2 (56,166)(56,180) 各一支高烛。
+  SH34 小礼拜室 x52–58 z87–93：门 M3_Oratorio_Porta (55,94) 朝北开向游行街，窗 M3_Oratorio_Janela (53,94)；圣像靠南墙 (55,87)，两盏陶烛台（画内光）。
+       女人 M3_Oratorio_Mulher_1–6（z89–90，面向 南 跪）；男人 M3_Oratorio_Homem_1–6（z91–93 围一圈，先面向 北 对着门窗）；(55,91–93) 门前一列空着。
+  新物件（第十二批 F，Props/Velas、Props/Chamine）：MD_Velas_Votivas（三变体 a/b/c，带光）、MD_Vela_Votiva（点着 / Apagada）、MD_Velas_Molho（物品）、MD_Chamine（+ Chamine_Ruina）。
+-->
+<剧本 名称="布景 M3 增量 E06 瘟疫">
+
+  <!-- ######## 清场 ######## -->
+  <清场 秒="0" 区域="21,164,24,178" 保留屋顶="是"/>
+  <清场 秒="0" 区域="52,87,58,93" 保留屋顶="是"/>
+
+  <!-- ######## 地形 ######## -->
+
+  <!-- ===== SH30 游行街中段：烟囱 ×5、蜡烛摊 ===== -->
+
+  <!-- ===== SH31 教堂 CH 西侧祭台：圣克里斯多福 + 许愿蜡烛丛；东墙两座空祭台 ===== -->
+
+  <!-- ===== SH34 小礼拜室 x52–58 z87–93（门 55,94 朝街，窗 53,94）：圣像靠南墙，两盏陶烛台，女人跪成两排，男人围一圈 ===== -->
+  <地形 区域="52,87,58,93" 类型="WoodPlankFloor"/>
+
+  <!-- ######## 墙 ######## -->
+
+  <!-- ===== SH30 游行街中段：烟囱 ×5、蜡烛摊 ===== -->
+
+  <!-- ===== SH31 教堂 CH 西侧祭台：圣克里斯多福 + 许愿蜡烛丛；东墙两座空祭台 ===== -->
+
+  <!-- ===== SH34 小礼拜室 x52–58 z87–93（门 55,94 朝街，窗 53,94）：圣像靠南墙，两盏陶烛台，女人跪成两排，男人围一圈 ===== -->
+
+  <!-- ######## 家具 ######## -->
+
+  <!-- ===== SH30 游行街中段：烟囱 ×5、蜡烛摊 ===== -->
+  <放置 物品="MD_Chamine" 到="62,106" 面向="南"/>
+  <放置 物品="MD_Chamine" 到="67,106" 面向="南"/>
+  <放置 物品="MD_Chamine" 到="57,93" 面向="南"/>
+  <放置 物品="MD_Chamine" 到="52,106" 面向="南"/>
+  <放置 物品="MD_Chamine" 到="72,106" 面向="南"/>
+  <放置 物品="MD_Banca" 到="63,103" 面向="北" 材料="WoodLog"/>
+
+  <!-- ===== SH31 教堂 CH 西侧祭台：圣克里斯多福 + 许愿蜡烛丛；东墙两座空祭台 ===== -->
+  <放置 物品="MD_Santo_Cristovao|MD_Santo_A" 到="23,172" 面向="东"/>
+  <放置 物品="MD_Candelabro" 到="24,167"/>
+  <放置 物品="MD_Candelabro" 到="24,176"/>
+  <放置 物品="MD_Vela_Votiva|MD_Vela_Mesa" 到="24,170" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="21,164" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="22,164" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas|MD_Vela_Mesa" 到="24,164" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="21,165" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas|MD_Vela_Mesa" 到="23,165" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="24,165" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="22,166" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas|MD_Vela_Mesa" 到="24,166" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="21,167" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="22,167" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="23,167" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="21,168" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas|MD_Vela_Mesa" 到="22,168" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="23,168" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="24,168" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="21,169" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="22,169" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="23,169" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas|MD_Vela_Mesa" 到="21,170" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="22,170" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="21,171" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas|MD_Vela_Mesa" 到="21,172" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="24,173" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="21,174" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="22,174" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="23,174" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas|MD_Vela_Mesa" 到="24,174" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="21,175" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="22,175" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="23,175" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="24,175" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="21,176" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="22,176" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="23,176" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="22,177" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="23,177" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="24,177" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="21,178" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="22,178" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="23,178" 面向="东"/>
+  <放置 物品="MD_Velas_Votivas" 到="24,178" 面向="东"/>
+  <放置 物品="MD_Luz_Vela" 到="22,179"/>
+  <放置 物品="Altar_Small|Table1x2c" 到="57,166" 面向="西" 材料="BlocksMarble|WoodLog"/>
+  <放置 物品="MD_Vela_Votiva|MD_Vela_Mesa" 到="58,166" 面向="西"/>
+  <放置 物品="Altar_Small|Table1x2c" 到="57,180" 面向="西" 材料="BlocksMarble|WoodLog"/>
+  <放置 物品="MD_Vela_Votiva|MD_Vela_Mesa" 到="58,180" 面向="西"/>
+
+  <!-- ===== SH34 小礼拜室 x52–58 z87–93（门 55,94 朝街，窗 53,94）：圣像靠南墙，两盏陶烛台，女人跪成两排，男人围一圈 ===== -->
+  <放置 物品="MD_Santo_B|MD_Santo_A" 到="55,87" 面向="南"/>
+  <放置 物品="MD_Vela_Mesa|Candle" 到="53,87" 面向="南"/>
+  <放置 物品="MD_Vela_Mesa|Candle" 到="57,87" 面向="南"/>
+
+  <!-- ######## 物品 ######## -->
+
+  <!-- ===== SH30 游行街中段：烟囱 ×5、蜡烛摊 ===== -->
+  <放置 物品="MD_Velas_Molho|MD_Cirio" 到="62,103"/>
+  <放置 物品="MD_Velas_Molho|MD_Cirio" 到="63,103"/>
+  <放置 物品="MD_Velas_Molho|MD_Cirio" 到="64,103"/>
+  <放置 物品="MD_Velas_Molho|MD_Cirio" 到="62,104"/>
+  <放置 物品="MD_Velas_Molho|MD_Cirio" 到="63,104"/>
+  <放置 物品="MD_Velas_Molho|MD_Cirio" 到="64,104"/>
+
+  <!-- ===== SH31 教堂 CH 西侧祭台：圣克里斯多福 + 许愿蜡烛丛；东墙两座空祭台 ===== -->
+
+  <!-- ===== SH34 小礼拜室 x52–58 z87–93（门 55,94 朝街，窗 53,94）：圣像靠南墙，两盏陶烛台，女人跪成两排，男人围一圈 ===== -->
+
+  <!-- ######## 植物 ######## -->
+
+  <!-- ===== SH30 游行街中段：烟囱 ×5、蜡烛摊 ===== -->
+
+  <!-- ===== SH31 教堂 CH 西侧祭台：圣克里斯多福 + 许愿蜡烛丛；东墙两座空祭台 ===== -->
+
+  <!-- ===== SH34 小礼拜室 x52–58 z87–93（门 55,94 朝街，窗 53,94）：圣像靠南墙，两盏陶烛台，女人跪成两排，男人围一圈 ===== -->
+
+  <!-- ######## 锚点 ######## -->
+  <锚点 名="M3_Chamine_1" 到="62,106"/>
+  <锚点 名="M3_Chamine_2" 到="67,106"/>
+  <锚点 名="M3_Chamine_3" 到="57,93"/>
+  <锚点 名="M3_Chamine_4" 到="52,106"/>
+  <锚点 名="M3_Chamine_5" 到="72,106"/>
+  <锚点 名="M3_Chamine_Cai" 到="62,106"/>
+  <锚点 名="M3_Velas_Banca" 到="63,103"/>
+  <锚点 名="M3_Velas_Dono" 到="65,104"/>
+  <锚点 名="M3_Velas_Fila" 到="63,101"/>
+  <锚点 名="CH_Altar_Vazio_1" 到="56,166"/>
+  <锚点 名="CH_Altar_Vazio_2" 到="56,180"/>
+  <锚点 名="CH_Cristovao" 到="23,172"/>
+  <锚点 名="CH_Cristovao_Vela" 到="24,170"/>
+  <锚点 名="CH_Cristovao_Fiel_1" 到="27,165"/>
+  <锚点 名="CH_Cristovao_Fiel_2" 到="28,165"/>
+  <锚点 名="CH_Cristovao_Fiel_3" 到="27,167"/>
+  <锚点 名="CH_Cristovao_Fiel_4" 到="28,167"/>
+  <锚点 名="CH_Cristovao_Fiel_5" 到="27,169"/>
+  <锚点 名="CH_Cristovao_Fiel_6" 到="28,169"/>
+  <锚点 名="CH_Cristovao_Fiel_7" 到="27,171"/>
+  <锚点 名="CH_Cristovao_Fiel_8" 到="28,171"/>
+  <锚点 名="CH_Cristovao_Fiel_9" 到="27,173"/>
+  <锚点 名="CH_Cristovao_Fiel_10" 到="28,173"/>
+  <锚点 名="M3_Oratorio_Mulher_1" 到="53,89"/>
+  <锚点 名="M3_Oratorio_Mulher_2" 到="54,89"/>
+  <锚点 名="M3_Oratorio_Mulher_3" 到="56,89"/>
+  <锚点 名="M3_Oratorio_Mulher_4" 到="57,89"/>
+  <锚点 名="M3_Oratorio_Mulher_5" 到="54,90"/>
+  <锚点 名="M3_Oratorio_Mulher_6" 到="56,90"/>
+  <锚点 名="M3_Oratorio_Homem_1" 到="52,92"/>
+  <锚点 名="M3_Oratorio_Homem_2" 到="53,93"/>
+  <锚点 名="M3_Oratorio_Homem_3" 到="54,92"/>
+  <锚点 名="M3_Oratorio_Homem_4" 到="56,92"/>
+  <锚点 名="M3_Oratorio_Homem_5" 到="57,93"/>
+  <锚点 名="M3_Oratorio_Homem_6" 到="58,91"/>
+  <锚点 名="M3_Oratorio" 到="55,90"/>
+  <锚点 名="M3_Oratorio_Porta" 到="55,94"/>
+  <锚点 名="M3_Oratorio_Janela" 到="53,94"/>
+  <镜头 秒="0.5" 对准="62,100" 缩放="16"/>
+  <结束 秒="1"/>
+</剧本>
